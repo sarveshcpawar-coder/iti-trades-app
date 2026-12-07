@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,8 +29,18 @@ jobs:
       # Test build only: signed with the debug key, so it installs on a phone
       # but cannot go to the Play Store. The Play build gets its own key later.
       - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk ITI-Trades-test.apk
       - uses: actions/upload-artifact@v4
         with:
           name: iti-trades-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+      # Puts the newest test APK on the repository's Releases page, so it can
+      # be downloaded straight to a phone.
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build-${{ github.run_number }}
+          name: Test build ${{ github.run_number }}
+          body: Test APK built from ${{ github.sha }}. Debug-signed, for testing only.
+          prerelease: true
+          files: ITI-Trades-test.apk
