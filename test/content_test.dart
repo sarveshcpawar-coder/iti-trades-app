@@ -1,0 +1,44 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:iti_trades/models/catalog.dart';
+import 'package:iti_trades/models/content.dart';
+
+void main() {
+  test('every content file exists and is a full HTML page', () {
+    for (final byModule in contentLibrary.values) {
+      for (final items in byModule.values) {
+        for (final c in items) {
+          final f = File(c.asset);
+          expect(f.existsSync(), isTrue, reason: c.asset);
+          expect(
+            f.readAsStringSync().trimLeft().toLowerCase(),
+            startsWith('<!doctype html'),
+            reason: c.asset,
+          );
+        }
+      }
+    }
+  });
+
+  test('content only for trades that exist, in years they have', () {
+    for (final e in contentLibrary.entries) {
+      final trade = tradeById(e.key);
+      for (final items in e.value.values) {
+        for (final c in items) {
+          expect(
+            c.years.every((y) => y >= 1 && y <= trade.years),
+            isTrue,
+            reason: c.title,
+          );
+        }
+      }
+    }
+  });
+
+  test('Plumber and Employability have interactive modules', () {
+    expect(contentFor('plumber', ModuleKind.interactive, 1), isNotEmpty);
+    expect(contentFor('employability', ModuleKind.interactive, 2), isNotEmpty);
+    expect(contentFor('fitter', ModuleKind.interactive, 1), isEmpty);
+  });
+}

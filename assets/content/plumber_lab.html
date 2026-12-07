@@ -1,0 +1,1141 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipe Fitting Lab – Plumber Trade</title>
+<meta name="author" content="Sarvesh C. Pawar, Craft Instructor, Government ITI Gevrai, Beed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8ecef; --panel:#fbfcfc; --ink:#1b2328; --muted:#5a6770; --line:#d2d9dd; --chip:#eef2f4;
+  --accent:#f2b705; --accent-ink:#1b2328;
+  --err:#d63a3a; --warn:#c07c00; --tip:#2f78b7; --ok:#2a9360;
+  --board:#22303a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0}
+}
+:root[data-theme="dark"]{--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0}
+*,*::before,*::after{box-sizing:inherit}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mr{font-family:"Noto Sans Devanagari","Barlow",sans-serif}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand h1{margin:0;font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-weight:700;font-size:19px;line-height:1.05;letter-spacing:.01em;white-space:nowrap}
+.brand .mr{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.brand .by{display:block;font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.credit{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:rgba(242,183,5,.1);font-size:13.5px;line-height:1.4}
+.credit small{display:block;color:var(--muted);font-size:11.5px}
+.credit b{font-size:15px}
+.credit .mr{display:block;font-size:12.5px;margin-top:3px}
+.hb{display:flex;gap:6px;flex-shrink:0}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:7px 11px;font-weight:600;font-size:14px;line-height:1}
+.btn.primary{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+
+.matrow{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--panel);overflow-x:auto;scrollbar-width:none}
+.matrow::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--chip);border-radius:20px;padding:5px 11px 5px 6px;font-weight:600;font-size:14px;white-space:nowrap;flex-shrink:0}
+.chip i{width:26px;height:10px;border-radius:5px;display:block;border:1.5px solid rgba(0,0,0,.35)}
+.chip.on{border-color:var(--ink);background:var(--panel);box-shadow:inset 0 -3px 0 var(--accent)}
+.sizewrap{margin-left:auto;display:flex;align-items:center;gap:5px;flex-shrink:0;padding-left:6px;font-size:13px;color:var(--muted)}
+.sizewrap select{border:1.5px solid var(--line);background:var(--chip);border-radius:8px;padding:5px 6px;font-weight:600;font-size:14px;color:var(--ink)}
+#matinfo{padding:0 12px 7px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.35;min-height:24px}
+#matinfo b{color:var(--ink);font-weight:600}
+
+#stage{position:relative;flex:1;min-height:0;background:var(--board);overflow:hidden}
+#board{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#hint{position:absolute;left:8px;top:8px;right:60px;pointer-events:none;color:#dfe7ec;font-size:12.5px;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#hint .mr{display:block;opacity:.8;font-size:11.5px}
+#hint.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75;font-size:12px}
+#hint.mini .mr{display:none}
+.hit{r:var(--hr,20px)}
+#zoom button[hidden]{display:none}
+#matinfo .mi-short{display:none}
+#matinfo .mi-short button{border:none;background:none;color:var(--accent-ink);font:inherit;padding:0 2px;text-decoration:underline;color:inherit}
+
+#zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(20,28,34,.78);color:#e6edf1;font-size:19px;font-weight:600;display:grid;place-items:center}
+#scale{position:absolute;right:8px;bottom:8px;text-align:right;max-width:45%;color:#b9c6cf;font-size:11px;pointer-events:none;opacity:.85}
+#selbar{position:absolute;left:8px;right:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+#selbar[hidden]{display:none}
+#selbar .si{flex:1;min-width:0;line-height:1.25}
+#selbar .si b{display:block;font-size:15px}
+#selbar .si small{display:block;color:var(--muted);font-size:12px}
+#selbar .sa{display:flex;gap:6px;align-items:center;flex-shrink:0}
+#selbar select{border:1.5px solid var(--line);background:var(--chip);border-radius:8px;padding:6px;font-weight:600;color:var(--ink)}
+.btn.del{color:var(--err)}
+
+#palette{background:var(--panel);border-top:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px 8px 7px;scrollbar-width:thin}
+.pg{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.pg>span{font-size:11px;color:var(--muted);font-weight:600;padding-left:4px}
+.pg>div{display:flex;gap:4px}
+.sep{width:1px;background:var(--line);margin:14px 4px 2px;flex-shrink:0}
+.pb{width:72px;border:1.5px solid transparent;background:var(--chip);border-radius:10px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pb svg{width:40px;height:34px;display:block}
+.pb span{font-size:11px;font-weight:600;line-height:1.1;text-align:center;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+.pb span small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10px;line-height:1.25;color:var(--muted);margin-top:1px}
+.btn small,.tab small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px;line-height:1.2;margin-top:2px;opacity:.85}
+.btn.primary small{opacity:1}
+#legend{position:absolute;left:8px;right:8px;bottom:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;padding:3px 8px;border-radius:8px;background:rgba(20,28,34,.72);color:#dfe7ec;font-size:10.5px;line-height:1.3;pointer-events:none}
+#legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#legend .mr{font-size:10px;opacity:.8;font-style:normal}
+#legend[hidden]{display:none}
+#ptsB[aria-pressed="true"]{background:rgba(242,183,5,.9);color:#1b2328}
+#waterB{color:#7cc4ff}
+#waterB[aria-pressed="true"]{background:#2f8be0;color:#fff;border-color:#9fd2ff}
+#waterB svg{width:20px;height:20px}
+#wstat{position:absolute;left:8px;right:56px;top:8px;z-index:3;pointer-events:none;border-radius:11px;padding:6px 10px;background:rgba(20,28,34,.92);color:#fff;border:2px solid #2f8be0;font-size:13.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#wstat[hidden]{display:none}
+#wstat b{font-size:15px}
+#wstat .mr{display:block;font-size:12px;color:#cfe3f3}
+#wstat i{font-style:normal;font-size:11.5px;color:#aebcc6}
+#wstat.bad{border-color:#e5484d}#wstat.ok{border-color:#2fbf71}
+#wstat .wl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#wstat .wl span{background:rgba(229,72,77,.22);border-radius:6px;padding:1px 6px;font-size:11.5px}
+.wbtn{display:block;width:100%;margin:10px 0 4px;padding:11px;border-radius:10px;border:none;background:#2f8be0;color:#fff;font-weight:700;font-size:15px}
+.wbtn small{display:block;font-weight:400;font-family:"Noto Sans Devanagari",sans-serif;font-size:12.5px;opacity:.95}
+@keyframes wfill{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.wf{stroke-dasharray:100 100;stroke-dashoffset:100;animation-name:wfill;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes wshow{to{opacity:1}}
+@keyframes wflow{to{stroke-dashoffset:-28}}
+.wd{opacity:0;stroke-dasharray:6 8;animation:wshow .2s linear forwards,wflow .6s linear infinite}
+@keyframes drop{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.45);opacity:0}}
+.dr{opacity:0;transform-box:fill-box;transform-origin:center;animation:drop .85s ease-out infinite}
+.fl{transform-box:fill-box;transform-origin:center}
+@keyframes pud{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:.6}}
+.pd{opacity:0;transform-box:fill-box;transform-origin:center;animation:pud 1.6s ease-out forwards}
+@keyframes lring{0%{transform:scale(.6);opacity:.95}100%{transform:scale(1.6);opacity:0}}
+.lr{opacity:0;transform-box:fill-box;transform-origin:center;animation:lring 1.1s ease-out infinite}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.fl{opacity:0;animation:fall .7s linear infinite}
+@media (prefers-reduced-motion:reduce){.wd,.dr,.lr,.fl{animation:wshow .01s forwards}.wf,.pd{animation-duration:.01s!important}}
+.pb.on{border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 2px rgba(242,183,5,.35)}
+.pb.na{opacity:.4}
+
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:78%;background:var(--panel);border-top-left-radius:16px;border-top-right-radius:16px;box-shadow:0 -10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;z-index:20;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);transition:transform .22s ease}
+#sheet.open{transform:none}
+@media (min-width:900px){#sheet{left:auto;top:0;width:400px;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top,0px);transform:translateX(105%)}#sheet.open{transform:none}}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}
+.sh{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{border:none;background:none;padding:7px 10px;border-radius:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tab.on{background:var(--chip);color:var(--ink)}
+.sb{overflow-y:auto;padding:12px 14px 20px;-webkit-overflow-scrolling:touch}
+.score{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.score svg{width:74px;height:74px;flex-shrink:0}
+.score h2{margin:0;font-size:21px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+.score .mr{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.stats div{background:var(--chip);border-radius:9px;padding:7px 8px}
+.stats b{display:block;font-size:18px}
+.stats small{color:var(--muted);font-size:11.5px}
+.issue{display:flex;gap:10px;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:10px 2px}
+.issue .n{flex-shrink:0;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12.5px}
+.issue .t{line-height:1.35;font-size:14px}
+.issue .t .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.n.err{background:var(--err)}.n.warn{background:var(--warn)}.n.tip{background:var(--tip)}
+.good{padding:12px;border-radius:10px;background:rgba(42,147,96,.12);color:var(--ok);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right}
+h3{font-size:15px;margin:16px 0 6px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+h3:first-child{margin-top:0}
+.sw{display:inline-block;width:16px;height:8px;border-radius:4px;border:1px solid rgba(0,0,0,.35);margin-right:6px;vertical-align:middle}
+.task{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--chip);border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.task b{display:block;font-size:15px}
+.task small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.35}
+.task .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:2px}.task .meta .pass{color:var(--ok);font-weight:700}.task.cur{border-color:var(--accent)}
+.task.bad{border-left:5px solid var(--err)}.task.goodd{border-left:5px solid var(--ok)}
+.note{font-size:13px;color:var(--muted);line-height:1.45}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#1b2328;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;max-width:92%;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.goal{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:rgba(242,183,5,.14);font-size:13.5px;line-height:1.4}
+.goal .mr{display:block;color:var(--muted);font-size:12.5px}
+@keyframes pulse{0%{stroke-width:3}50%{stroke-width:9}100%{stroke-width:3}}
+.mk.focus circle.ring{animation:pulse 1s ease 3}
+text.fxl{font:600 11px "Barlow Semi Condensed","Barlow","Noto Sans Devanagari",sans-serif;fill:#dde6eb;text-anchor:middle;paint-order:stroke;stroke:#1b262e;stroke-width:3px}
+text.ll{font:600 11px "Barlow Semi Condensed","Barlow",sans-serif;fill:#1b2328;text-anchor:middle}
+@media (max-width:700px){
+  header{padding:5px 8px 5px 10px;gap:6px}
+  .brand{gap:7px}.brand>svg{width:24px;height:24px}
+  .brand h1{font-size:17px}
+  .brand .mr{font-size:10.5px;line-height:1.25}
+  .brand .by{font-size:9.5px}
+  .hb{gap:5px}
+  .hb .btn{padding:5px 9px;font-size:13px}
+  .hb .btn small{font-size:9.5px;margin-top:1px}
+  .matrow{padding:5px 8px;gap:5px}
+  .chip{padding:3px 9px 3px 5px;font-size:13px;gap:6px}
+  .chip i{width:20px;height:8px}
+  .sizewrap select{padding:3px 4px;font-size:13px}
+  #matinfo{padding:0 10px 5px;min-height:0;font-size:12px}
+  #matinfo .mi-full{display:none}
+  #matinfo .mi-short{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #matinfo.open .mi-full{display:block}
+  #matinfo.open .mi-short{display:none}
+  #palette{padding:4px 6px 5px;gap:3px}
+  .pg>span{font-size:10px}
+  .pb{width:62px;padding:3px 1px 4px;border-radius:9px}
+  .pb svg{width:34px;height:27px}
+  .pb span{font-size:10.5px}
+  .pb span small{font-size:9.5px}
+  #zoom{gap:5px;right:6px;top:6px}
+  #zoom button{width:36px;height:36px}
+  #selbar{padding:7px 8px;gap:8px}
+  #selbar .si small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #legend{font-size:10px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  #app{display:grid;grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto auto minmax(0,1fr)}
+  header{grid-column:1/3;padding:4px 8px}
+  .brand .mr,.brand .by{display:none}
+  .hb .btn{padding:4px 9px}
+  .matrow{grid-column:1;grid-row:2;padding:4px 8px}
+  #matinfo{display:none}
+  #stage{grid-column:1;grid-row:3}
+  #palette{grid-column:2;grid-row:2/4;flex-direction:column;overflow-x:hidden;overflow-y:auto;border-top:none;border-left:1px solid var(--line);padding:4px}
+  .sep{width:auto;height:1px;margin:4px 2px}
+  .pg>div{flex-wrap:wrap}
+  .pb{width:76px}
+  #legend{display:none}
+  #zoom{gap:4px}#zoom button{width:32px;height:32px;font-size:16px}
+  #sheet{left:auto;right:0;top:0;bottom:0;width:min(420px,70vw);max-height:none;border-radius:0;transform:translateX(105%)}
+  #sheet.open{transform:none}
+}
+:fullscreen #app,:-webkit-full-screen #app{height:100vh}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 8h12a6 6 0 0 1 6 6v12" fill="none" stroke="#e8d6a0" stroke-width="7"/><path d="M4 8h12a6 6 0 0 1 6 6v12" fill="none" stroke="#8f7b45" stroke-width="1.5" stroke-dasharray="0" opacity=".0"/><rect x="1" y="3.5" width="6" height="9" rx="1.5" fill="#f2b705"/><rect x="17.5" y="23" width="9" height="6" rx="1.5" fill="#f2b705"/></svg>
+      <div><h1>Pipe Fitting Lab</h1><span class="mr">पाईप फिटिंग प्रयोगशाळा</span><span class="by">By Sarvesh C. Pawar, ITI Gevrai</span></div>
+    </div>
+    <div class="hb">
+      <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)">Undo<small>मागे</small></button>
+      <button class="btn" id="menuBtn">Tasks<small>कार्ये</small></button>
+      <button class="btn primary" id="checkBtn">Check<small>तपासा</small></button>
+    </div>
+  </header>
+  <div class="matrow" id="mats"></div>
+  <div id="matinfo"></div>
+  <main id="stage">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="160" height="160" patternUnits="userSpaceOnUse" x="0" y="0">
+          <g id="gridDots"></g>
+          <path d="M0 0H160M0 0V160" stroke="rgba(255,255,255,.13)" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <g id="world">
+        <rect id="bg" fill="url(#grid)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+        <g id="lPipes"></g>
+        <g id="lWater"></g>
+        <g id="lItems"></g>
+        <g id="lLeak"></g>
+        <g id="lTop"></g>
+      </g>
+    </svg>
+    <div id="hint"></div>
+    <div id="zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit" aria-label="Fit to screen" style="font-size:14px">⤢</button>
+      <button id="ptsB" aria-label="Show connection points" aria-pressed="true" title="Connection points / जोड बिंदू" style="font-size:17px">◎</button>
+      <button id="fsB" aria-label="Full screen" title="Full screen / पूर्ण स्क्रीन" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button id="waterB" aria-label="Turn water on" aria-pressed="false" title="Water on / पाणी सोडा"><svg viewBox="0 0 24 24"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5Z" fill="currentColor"/></svg></button>
+    </div>
+    <div id="wstat" hidden></div>
+    <div id="legend"><span><svg width="12" height="12" viewBox="-8 -8 16 16"><circle r="5.5" fill="#fff" stroke="#ff9f1a" stroke-width="2.5"/></svg>Join point <i class="mr">जोड बिंदू</i></span><span><svg width="12" height="12" viewBox="-8 -8 16 16"><path d="M-6 -5L6 0L-6 5Z" fill="#ff9f1a"/></svg>Open <i class="mr">उघडे</i></span><span><svg width="12" height="12" viewBox="-8 -8 16 16"><path d="M-6 -5L6 0L-6 5Z" fill="#2fbf71"/></svg>Joined <i class="mr">जोडलेले</i></span><span>□ = 250 mm</span></div>
+    <div id="selbar" hidden></div>
+  </main>
+  <nav id="palette" aria-label="Tools and fittings"></nav>
+</div>
+
+<div id="sheet" aria-hidden="true">
+  <div class="sh">
+    <div class="tabs">
+      <button class="tab" data-tab="check">Result<small>निकाल</small></button>
+      <button class="tab" data-tab="bom">Material list<small>साहित्य यादी</small></button>
+      <button class="tab" data-tab="tasks">Tasks &amp; guide<small>कार्ये व माहिती</small></button>
+    </div>
+    <button class="btn" id="closeSheet" aria-label="Close">Close<small>बंद</small></button>
+  </div>
+  <div class="sb" id="sheetBody"></div>
+</div>
+<div id="toast"></div>
+
+<script id="model">
+/* ================= MODEL (no DOM) ================= */
+const CELL=40, UNIT=250, BW=40, BH=40;
+const DIRS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+const INCH={15:'½″',20:'¾″',25:'1″',32:'1¼″',40:'1½″',50:'2″',75:'3″',110:'4″',160:'6″'};
+const MATS={
+  CPVC:{name:'CPVC',color:'#e8d6a0',edge:'#8f7b45',hot:true,sys:'supply',sizes:[15,20,25,32],std:3,inch:true,
+    use:'Hot & cold water supply inside buildings',useMr:'इमारतीतील गरम व थंड पाणी पुरवठा',
+    join:'Solvent cement (CPVC grade)',joinMr:'CPVC सॉल्व्हंट सिमेंटने जोड'},
+  UPVC:{name:'uPVC',color:'#f3f5f7',edge:'#74828e',hot:false,sys:'supply',sizes:[15,20,25,32,40,50],std:3,inch:true,
+    use:'Cold water supply only, indoor & outdoor',useMr:'फक्त थंड पाणी पुरवठा',
+    join:'Solvent cement (uPVC grade)',joinMr:'uPVC सॉल्व्हंट सिमेंटने जोड'},
+  PVC:{name:'PVC',color:'#7a838c',edge:'#3e454c',hot:false,sys:'supply',sizes:[20,25,32,40,50,63,75,90,110],std:6,inch:false,
+    use:'Cold water mains, borewell and farm lines (underground)',useMr:'मुख्य थंड पाणी लाईन, बोअरवेल, शेती (जमिनीखाली)',
+    join:'Solvent cement',joinMr:'सॉल्व्हंट सिमेंटने जोड'},
+  SWR:{name:'SWR',color:'#c9c2af',edge:'#6b6452',hot:false,sys:'drain',sizes:[75,90,110,160],std:3,inch:true,
+    use:'Soil, waste and rain-water drainage',useMr:'मैला, सांडपाणी व पावसाचे पाणी निचरा',
+    join:'Rubber ring (push-fit) or solvent cement',joinMr:'रबर रिंग (पुश-फिट) किंवा सॉल्व्हंट'},
+  GI:{name:'GI',color:'#a9b2ba',edge:'#555f67',hot:true,sys:'supply',sizes:[15,20,25,32,40,50],std:6,inch:true,
+    use:'Water supply; strong but rusts over the years',useMr:'पाणी पुरवठा; मजबूत पण कालांतराने गंजतो',
+    join:'Threading + PTFE (teflon) tape',joinMr:'थ्रेडिंग + टेफ्लॉन टेप'},
+  PPR:{name:'PPR',color:'#3ea35f',edge:'#1d6537',hot:true,sys:'supply',sizes:[20,25,32,40,50,63],std:4,inch:false,
+    use:'Hot & cold water supply',useMr:'गरम व थंड पाणी पुरवठा',
+    join:'Heat fusion (polyfusion welding)',joinMr:'हीट फ्युजन (पॉलीफ्युजन वेल्डिंग)'}
+};
+const MAT_ORDER=['CPVC','UPVC','PVC','SWR','GI','PPR'];
+const SUP=['CPVC','UPVC','PVC','GI','PPR'];
+const FIT={
+  elbow90:{n:'Elbow 90°',mr:'एल्बो 90°',ports:[4,2]},
+  elbow45:{n:'Elbow 45°',mr:'एल्बो 45°',ports:[4,1]},
+  tee:{n:'Equal tee',mr:'टी',ports:[4,0,2]},
+  rtee:{n:'Reducing tee',mr:'रिड्युसिंग टी',ports:[4,0,2]},
+  coupler:{n:'Coupler',mr:'कपलर / सॉकेट',ports:[4,0]},
+  reducer:{n:'Reducer',mr:'रिड्युसर',ports:[4,0]},
+  union:{n:'Union',mr:'युनियन',ports:[4,0],mats:SUP},
+  valve:{n:'Ball valve',mr:'बॉल व्हॉल्व्ह',ports:[4,0],mats:SUP},
+  adapter:{n:'Adapter MTA/FTA',mr:'अडॅप्टर (MTA/FTA)',ports:[4,0],mats:SUP},
+  endcap:{n:'End cap',mr:'एंड कॅप / प्लग',ports:[4]},
+  cross:{n:'Cross',mr:'क्रॉस',ports:[4,0,2,6],mats:SUP},
+  bend90:{n:'Bend 90°',mr:'बेंड 90°',ports:[4,2],mats:['SWR','PVC']},
+  bend45:{n:'Bend 45°',mr:'बेंड 45°',ports:[4,1],mats:['SWR','PVC']},
+  ytee:{n:'Y-tee',mr:'वाय टी',ports:[4,0,7],mats:['SWR','PVC']},
+  cowl:{n:'Vent cowl',mr:'व्हेंट काऊल',ports:[2],mats:['SWR']}
+};
+const FIX={
+  tank:{n:'Overhead tank',s:'Tank',mr:'टाकी',ports:[2],sys:'supply',stub:.95,ly:-40},
+  geyser:{n:'Geyser',s:'Geyser',mr:'गिझर',ports:[4,0],sys:'supply',stub:.75,ly:36},
+  tap:{n:'Tap',s:'Tap',mr:'नळ',ports:[4],sys:'supply',stub:.55,ly:30},
+  shower:{n:'Shower',s:'Shower',mr:'शॉवर',ports:[2],sys:'supply',stub:.6,ly:-18},
+  basin:{n:'Wash basin',s:'Basin',mr:'वॉश बेसिन',ports:[2],sys:'drain',stub:.7,ly:-20},
+  wc:{n:'WC',s:'WC',mr:'संडास (WC)',ports:[2],sys:'drain',stub:.8,ly:-38,minSize:100},
+  floortrap:{n:'Floor trap',s:'Floor trap',mr:'नाहणी ट्रॅप',ports:[0],sys:'drain',stub:.6,ly:30},
+  chamber:{n:'Inspection chamber',s:'Chamber',mr:'चेंबर',ports:[4,6,0],sys:'drain',stub:.75,ly:38,sink:true}
+};
+
+const uid=()=>Math.random().toString(36).slice(2,9);
+const itemDef=it=>it.kind==='fit'?FIT[it.type]:FIX[it.type];
+const itemPorts=it=>itemDef(it).ports.map((d,i)=>({i,dir:((it.f?(8-d)%8:d)+it.r)%8}));
+function dirOf(dx,dy){const sx=Math.sign(dx),sy=Math.sign(dy);return DIRS.findIndex(d=>d[0]===sx&&d[1]===sy);}
+const endPt=(p,e)=>e?{x:p.x2,y:p.y2}:{x:p.x1,y:p.y1};
+const endDir=(p,e)=>e?dirOf(p.x1-p.x2,p.y1-p.y2):dirOf(p.x2-p.x1,p.y2-p.y1);
+function pipeLen(p){const dx=Math.abs(p.x2-p.x1),dy=Math.abs(p.y2-p.y1),u=Math.max(dx,dy);return (dx&&dy)?u*UNIT*Math.SQRT2:u*UNIT;}
+const fmtM=mm=>(mm/1000).toFixed(2)+' m';
+function sizeLabel(mat,s){return MATS[mat].inch&&INCH[s]?`${s} mm (${INCH[s]})`:`${s} mm`;}
+function itemName(it){const d=itemDef(it);return it.kind==='fit'?`${MATS[it.mat].name} ${d.n}`:d.n;}
+const shortMr=s=>s.split(/ \/ | \(/)[0];
+function itemNameMr(it){const d=itemDef(it);return it.kind==='fit'?`${MATS[it.mat].name} ${d.mr}`:d.mr;}
+function onSegInterior(p,x,y){const dx=p.x2-p.x1,dy=p.y2-p.y1,cx=x-p.x1,cy=y-p.y1;if(dx*cy-dy*cx!==0)return false;const t=(cx*dx+cy*dy)/(dx*dx+dy*dy);return t>0&&t<1;}
+
+function bestFit(it,st){
+  const here=[],f0=it.f||0;
+  st.pipes.forEach(p=>[0,1].forEach(e=>{const q=endPt(p,e);if(q.x===it.x&&q.y===it.y)here.push(endDir(p,e));}));
+  if(!here.length)return {r:it.r,f:f0};
+  let best={r:it.r,f:f0},bs=-1;const base=itemDef(it).ports;
+  const fl=it.type==='ytee'?[f0,1-f0]:[f0];
+  for(const f of fl)for(let k=0;k<8;k++){const r=(it.r+k)%8;const ps=base.map(d=>((f?(8-d)%8:d)+r)%8);const c=here.filter(d=>ps.includes(d)).length;const sc=c*10+(c===here.length&&c===ps.length?5:0);if(sc>bs){bs=sc;best={r,f};}}
+  return best;
+}
+
+function analyze(st,task){
+  const issues=[];const seen=new Set();
+  const add=(sev,x,y,en,mr)=>{const k=sev+x+','+y+en;if(seen.has(k))return;seen.add(k);issues.push({sev,x,y,en,mr});};
+  const nodes=new Map();
+  const N=(x,y)=>{const k=x+','+y;if(!nodes.has(k))nodes.set(k,{x,y,items:[],ends:[]});return nodes.get(k);};
+  st.items.forEach(it=>N(it.x,it.y).items.push(it));
+  st.pipes.forEach(p=>[0,1].forEach(e=>{const q=endPt(p,e);N(q.x,q.y).ends.push({p,e,dir:endDir(p,e)});}));
+  const conn=new Map(), ends=new Map();
+  st.items.forEach(it=>conn.set(it.id,itemPorts(it).map(()=>[])));
+  st.pipes.forEach(p=>ends.set(p.id,[null,null]));
+
+  for(const n of nodes.values()){
+    if(n.items.length>1)add('err',n.x,n.y,'Two items are placed on the same point.','एकाच बिंदूवर दोन वस्तू ठेवल्या आहेत.');
+    const it=n.items[0];
+    if(it){
+      const ports=itemPorts(it);
+      n.ends.forEach(en=>{
+        const pt=ports.find(q=>q.dir===en.dir);
+        if(pt){conn.get(it.id)[pt.i].push(en.p);ends.get(en.p.id)[en.e]={it,port:pt.i};}
+        else add('err',n.x,n.y,`A pipe does not line up with a socket of the ${itemName(it)}. Rotate the fitting or re-route the pipe.`,`पाईप ${itemNameMr(it)} च्या सॉकेटमध्ये बसत नाही. फिटिंग फिरवा.`);
+      });
+    }else if(n.ends.length>1){
+      const straight=n.ends.length===2&&(n.ends[0].dir+4)%8===n.ends[1].dir;
+      if(straight)add('err',n.x,n.y,'Two pipes are butted together with no coupler. Pipes can only be joined through a socket or coupler.','कपलरशिवाय दोन पाईप जोडले आहेत. कपलर/सॉकेट आवश्यक.');
+      else add('err',n.x,n.y,'Pipes meet here with no fitting. Use an elbow, bend or tee.','येथे फिटिंगशिवाय पाईप जोडले आहेत. एल्बो / बेंड / टी वापरा.');
+    }else if(n.ends.length===1){
+      const en=n.ends[0];
+      if(en.p.mat==='SWR'&&en.dir===2)add('warn',n.x,n.y,'Open top of a drain stack. Fit a vent cowl so gases escape and insects stay out.','ड्रेनेज पाईपचे वरचे टोक उघडे. व्हेंट काऊल लावा.');
+      else add('err',n.x,n.y,'Open pipe end. Water will leak here. Connect it or fit an end cap.','पाईपचे टोक उघडे आहे, पाणी गळेल. जोडा किंवा एंड कॅप लावा.');
+    }
+  }
+  st.items.forEach(it=>st.pipes.forEach(p=>{if(onSegInterior(p,it.x,it.y))add('err',it.x,it.y,`A pipe runs straight through the ${itemName(it)}. Cut the pipe at the fitting.`,`पाईप ${itemNameMr(it)} मधून आरपार गेला आहे. फिटिंगजवळ पाईप कापा.`);}));
+
+  st.items.forEach(it=>{
+    const def=itemDef(it),c=conn.get(it.id),nm=itemName(it),nmr=itemNameMr(it);
+    const used=c.filter(a=>a.length).length;
+    c.forEach(a=>{if(a.length>1)add('err',it.x,it.y,`Two pipes are pushed into one socket of the ${nm}.`,`${nmr} च्या एका सॉकेटमध्ये दोन पाईप.`);});
+    const pp=c.map(a=>a[0]||null), ps=pp.filter(Boolean);
+    if(it.kind==='fit'){
+      if(used===0){add('warn',it.x,it.y,`Unused ${nm}. Remove it; it wastes material.`,`न वापरलेले ${nmr}. काढून टाका.`);return;}
+      if(used<c.length)add('err',it.x,it.y,`Open socket on the ${nm}. Connect a pipe or close it with an end cap.`,`${nmr} चे सॉकेट उघडे आहे. पाईप जोडा किंवा एंड कॅप लावा.`);
+      if(it.type==='adapter'){
+        if(ps.length===2&&ps[0].mat===ps[1].mat)add('warn',it.x,it.y,'Adapter not needed. Both pipes are the same material, so a coupler is enough.','अडॅप्टरची गरज नाही, दोन्ही पाईप एकाच प्रकारचे. कपलर पुरेसा.');
+        if(ps.some(p=>MATS[p.mat].sys==='drain'))add('err',it.x,it.y,'MTA/FTA adapters are for water-supply lines, not SWR drainage.','MTA/FTA अडॅप्टर फक्त पाणी पुरवठ्यासाठी.');
+      }else{
+        const bad=ps.find(p=>p.mat!==it.mat);
+        if(bad)add('err',it.x,it.y,`${MATS[bad.mat].name} pipe in a ${MATS[it.mat].name} fitting. Different materials do not join. Use the same material, or an MTA/FTA adapter.`,`${MATS[bad.mat].name} पाईप ${MATS[it.mat].name} फिटिंगमध्ये बसणार नाही. त्याच प्रकारची फिटिंग किंवा अडॅप्टर वापरा.`);
+      }
+      const sz=ps.map(p=>p.size);
+      if(it.type==='reducer'){
+        if(ps.length===2&&sz[0]===sz[1])add('warn',it.x,it.y,'Reducer not needed. Both pipes are the same size; use a coupler.','रिड्युसरची गरज नाही, दोन्ही पाईप एकाच आकाराचे.');
+      }else if(it.type==='rtee'||it.type==='ytee'){
+        const a=pp[0],b=pp[1],br=pp[2],run=a||b;
+        if(a&&b&&a.size!==b.size)add('err',it.x,it.y,`Size mismatch on the run of the ${nm} (${a.size} & ${b.size} mm). Add a reducer.`,`${nmr} वर आकार जुळत नाही. रिड्युसर लावा.`);
+        if(run&&br&&br.size>run.size)add('err',it.x,it.y,`Branch is bigger than the main run on the ${nm}. Rotate the tee so the big pipes are on the run.`,`${nmr} ची शाखा मुख्य लाईनपेक्षा मोठी आहे. टी फिरवा.`);
+        if(it.type==='rtee'&&run&&br&&br.size===run.size)add('warn',it.x,it.y,'All three pipes are the same size. An equal tee is enough.','तिन्ही पाईप समान आकाराचे. साधी टी पुरेशी.');
+      }else if(it.type!=='adapter'){
+        const u=[...new Set(sz)];
+        if(u.length>1)add('err',it.x,it.y,`Size mismatch at the ${nm} (${u.join(' & ')} mm). Use a reducer or a reducing tee.`,`${nmr} वर आकार जुळत नाही (${u.join(' व ')} mm). रिड्युसर / रिड्युसिंग टी वापरा.`);
+      }
+      if(it.mat==='SWR'){
+        if(it.type==='elbow90')add('warn',it.x,it.y,'Sharp 90° elbow in a drain line causes blockages. Use a long-radius bend or two 45° bends.','ड्रेनेजमध्ये 90° एल्बोमुळे चोकअप होतो. बेंड किंवा दोन 45° बेंड वापरा.');
+        if(it.type==='tee')add('warn',it.x,it.y,'Plain tee in drainage. Use a Y-tee so waste flows in smoothly.','ड्रेनेजमध्ये साध्या टी ऐवजी वाय टी वापरा.');
+        if(it.type==='cross')add('err',it.x,it.y,'Cross fittings are not allowed in drainage.','ड्रेनेजमध्ये क्रॉस फिटिंग वापरू नये.');
+      }
+    }else{
+      if(used===0){add('err',it.x,it.y,`${nm} is not connected to any pipe.`,`${nmr} ला पाईप जोडलेला नाही.`);return;}
+      if(it.type==='geyser'&&used<2)add('err',it.x,it.y,'Geyser needs both a cold inlet (blue) and a hot outlet (red) connected.','गिझरला थंड इनलेट (निळा) व गरम आउटलेट (लाल) दोन्ही जोडा.');
+      ps.forEach(p=>{
+        const m=MATS[p.mat];
+        if(def.sys==='supply'&&m.sys==='drain')add('err',it.x,it.y,`SWR pipe on the ${nm}. SWR is only for drainage; use a supply pipe.`,`${nmr} ला SWR पाईप. SWR फक्त ड्रेनेजसाठी.`);
+        if(def.sys==='drain'&&m.sys==='supply'){
+          if(p.mat==='PVC')add('warn',it.x,it.y,`PVC pressure pipe used for drainage at the ${nm}. SWR pipe is the correct choice.`,`${nmr} ड्रेनेजसाठी PVC ऐवजी SWR पाईप योग्य.`);
+          else add('err',it.x,it.y,`${m.name} is a water-supply pipe. Use SWR pipe for the ${nm} drain.`,`${m.name} पाणी पुरवठ्याचा पाईप आहे. ${nmr} साठी SWR वापरा.`);
+        }
+        if(def.minSize&&p.size<def.minSize)add('err',it.x,it.y,`${nm} outlet needs at least a 110 mm (4″) pipe. You used ${p.size} mm.`,`${nmr} साठी किमान 110 mm (4″) पाईप लागतो. तुम्ही ${p.size} mm वापरला.`);
+      });
+    }
+  });
+
+  const neigh=it=>{const r=[];conn.get(it.id).forEach(a=>a.forEach(p=>[0,1].forEach(e=>{const o=ends.get(p.id)[e];if(o&&o.it!==it)r.push(o.it);})));return r;};
+  const reach=starts=>{const s=new Set(starts.map(i=>i.id)),q=[...starts];while(q.length){const it=q.shift();neigh(it).forEach(n=>{if(!s.has(n.id)){s.add(n.id);q.push(n);}});}return s;};
+  const byType=t=>st.items.filter(i=>i.type===t);
+
+  // hot water
+  const hot=new Set();
+  byType('geyser').forEach(g=>{
+    const q=[...conn.get(g.id)[1]];
+    while(q.length){const p=q.shift();if(hot.has(p.id))continue;hot.add(p.id);
+      [0,1].forEach(e=>{const o=ends.get(p.id)[e];if(!o||o.it.type==='geyser')return;conn.get(o.it.id).flat().forEach(pp=>{if(!hot.has(pp.id))q.push(pp);});});}
+  });
+  st.pipes.forEach(p=>{if(hot.has(p.id)&&!MATS[p.mat].hot){const mx=(p.x1+p.x2)/2,my=(p.y1+p.y2)/2;add('err',mx,my,`${MATS[p.mat].name} pipe is carrying hot water from the geyser. It will soften and burst. Use CPVC, PPR or GI.`,`${MATS[p.mat].name} पाईपमधून गरम पाणी जात आहे, पाईप खराब होईल. CPVC / PPR / GI वापरा.`);}});
+
+  // supply reach
+  const tanks=byType('tank'), outs=st.items.filter(i=>['tap','shower','geyser'].includes(i.type));
+  if(outs.length){
+    if(!tanks.length){const o=outs[0];add('warn',o.x,o.y,'There is no water source. Add an overhead tank.','पाण्याचा स्रोत नाही. टाकी जोडा.');}
+    else{const r=reach(tanks);outs.forEach(o=>{if(!r.has(o.id)&&conn.get(o.id).some(a=>a.length))add('warn',o.x,o.y,`${itemName(o)} gets no water. It is not connected back to the tank.`,`${itemNameMr(o)} ला पाणी पोहोचत नाही. टाकीशी जोडणी पूर्ण करा.`);});}
+  }
+  // drain reach
+  const chambers=byType('chamber'), dsrc=st.items.filter(i=>['wc','basin','floortrap'].includes(i.type));
+  if(dsrc.length){
+    if(!chambers.length){const o=dsrc[0];add('warn',o.x,o.y,'Drainage has nowhere to go. Add an inspection chamber.','सांडपाणी जाण्यासाठी चेंबर नाही. चेंबर जोडा.');}
+    else{const r=reach(chambers);dsrc.forEach(o=>{if(!r.has(o.id)&&conn.get(o.id).some(a=>a.length))add('warn',o.x,o.y,`${itemName(o)} drain does not reach the chamber.`,`${itemNameMr(o)} चे सांडपाणी चेंबरपर्यंत पोहोचत नाही.`);});}
+  }
+  // valves
+  tanks.forEach(t=>{const r=reach([t]);if(r.size>1&&![...r].some(id=>{const i=st.items.find(x=>x.id===id);return i&&i.type==='valve';}))add('warn',t.x,t.y,'No isolation valve. Fit a ball valve near the tank outlet so the line can be shut for repairs.','आयसोलेशन व्हॉल्व्ह नाही. टाकीजवळ बॉल व्हॉल्व्ह लावा.');});
+  byType('valve').filter(v=>v.closed).forEach(v=>add('warn',v.x,v.y,'Ball valve is closed. Open it so water can flow.','बॉल व्हॉल्व्ह बंद आहे. पाणी जाण्यासाठी उघडा.'));
+  const valves=byType('valve');
+  if(valves.length&&!byType('union').length)add('tip',valves[0].x,valves[0].y,'Tip: fit a union next to the valve so it can be removed later without cutting the pipe.','टीप: व्हॉल्व्हजवळ युनियन लावल्यास पाईप न कापता व्हॉल्व्ह बदलता येतो.');
+
+  // pipe length and efficiency
+  st.pipes.forEach(p=>{const L=pipeLen(p),std=MATS[p.mat].std*1000;if(L>std+1){const mx=(p.x1+p.x2)/2,my=(p.y1+p.y2)/2;add('warn',mx,my,`This ${MATS[p.mat].name} run is ${fmtM(L)}, longer than one stock length (${MATS[p.mat].std} m). It needs a coupler joint.`,`हा ${MATS[p.mat].name} पाईप ${fmtM(L)} आहे, एका लांबीपेक्षा (${MATS[p.mat].std} m) जास्त. कपलर लागेल.`);}});
+  st.items.filter(i=>i.type==='coupler').forEach(it=>{const [a,b]=conn.get(it.id).map(x=>x[0]);
+    if(a&&b&&a.mat===b.mat&&a.size===b.size&&a.mat===it.mat&&pipeLen(a)+pipeLen(b)<=MATS[a.mat].std*1000+1)
+      add('warn',it.x,it.y,`Extra coupler. One ${fmtM(pipeLen(a)+pipeLen(b))} piece of pipe covers this run (stock length ${MATS[a.mat].std} m). Fewer joints, fewer leaks.`,`अनावश्यक कपलर. एकाच पाईपने हे अंतर भरते. कमी जोड = कमी गळती.`);});
+  st.pipes.forEach(p=>{if(pipeLen(p)<=UNIT+1&&MATS[p.mat].sys==='supply'){const e=ends.get(p.id);if(e[0]&&e[1]&&e[0].it.type==='elbow45'&&e[1].it.type==='elbow45')add('tip',(p.x1+p.x2)/2,(p.y1+p.y2)/2,'Tip: two 45° elbows this close together could be one 90° elbow (fewer joints).','टीप: जवळजवळ दोन 45° एल्बो ऐवजी एक 90° एल्बो वापरता येतो.');}});
+  const hz=st.pipes.find(p=>p.mat==='SWR'&&p.y1===p.y2);
+  if(hz)add('tip',(hz.x1+hz.x2)/2,hz.y1,'Tip: lay horizontal drain pipes with a fall of 1:40 to 1:60 towards the chamber.','टीप: आडव्या ड्रेनेज पाईपला चेंबरकडे 1:40 ते 1:60 उतार द्या.');
+
+  // task-specific rules
+  if(task&&task.req){
+    const Rq=task.req,a0=st.items[0]||{x:0,y:0},names=l=>l.map(m=>MATS[m].name).join(' / ');
+    if(Rq.mats){const sm=new Set();st.pipes.forEach(p=>{if(!Rq.mats.includes(p.mat)&&!sm.has(p.mat)){sm.add(p.mat);add('err',(p.x1+p.x2)/2,(p.y1+p.y2)/2,`Task rule: use ${names(Rq.mats)} pipe only. Replace the ${MATS[p.mat].name} pipe.`,`कार्य नियम: फक्त ${names(Rq.mats)} पाईप वापरा. ${MATS[p.mat].name} पाईप बदला.`);}});}
+    (Rq.needMat||[]).forEach(m=>{if(!st.pipes.some(p=>p.mat===m))add('err',a0.x,a0.y,`Task rule: the layout must include ${MATS[m].name} pipe.`,`कार्य नियम: ${MATS[m].name} पाईप असणे आवश्यक.`);});
+    (Rq.need||[]).forEach(t=>{if(!st.items.some(i=>i.type===t))add('err',a0.x,a0.y,`Task rule: use at least one ${FIT[t].n}.`,`कार्य नियम: किमान एक ${FIT[t].mr} वापरा.`);});
+    (Rq.ban||[]).forEach(t=>st.items.filter(i=>i.type===t).forEach(i=>add('err',i.x,i.y,`Task rule: no ${FIT[t].n} in this task.`,`कार्य नियम: या कार्यात ${FIT[t].mr} वापरू नका.`)));
+    if(Rq.fixSize)Object.entries(Rq.fixSize).forEach(([t,s])=>st.items.filter(i=>i.type===t).forEach(i=>conn.get(i.id).flat().forEach(p=>{if(p.size!==s)add('err',i.x,i.y,`Task rule: the ${FIX[t].n} needs a ${s} mm pipe. This one is ${p.size} mm.`,`कार्य नियम: ${FIX[t].mr} ला ${s} mm पाईप हवा. हा ${p.size} mm आहे.`);})));
+    if(Rq.maxFit){const n=st.items.filter(i=>i.kind==='fit').length;if(n>Rq.maxFit)add('warn',a0.x,a0.y,`Task target: ${Rq.maxFit} fittings or fewer. You used ${n}. Look for fittings you can remove.`,`कार्य लक्ष्य: जास्तीत जास्त ${Rq.maxFit} फिटिंग्ज. तुम्ही ${n} वापरल्या.`);}
+  }
+  const order={err:0,warn:1,tip:2};
+  issues.sort((a,b)=>order[a.sev]-order[b.sev]);
+  const nErr=issues.filter(i=>i.sev==='err').length,nWarn=issues.filter(i=>i.sev==='warn').length;
+  let joints=0;ends.forEach(v=>v.forEach(x=>{if(x)joints++;}));
+  const stats={pipeMM:st.pipes.reduce((s,p)=>s+pipeLen(p),0),fittings:st.items.filter(i=>i.kind==='fit').length,joints,nErr,nWarn};
+  const score=Math.max(0,100-nErr*12-nWarn*5);
+  return {issues,conn,ends,hot,stats,score};
+}
+
+function bom(st,an){
+  const pipes={},fits={},joints={},fixes={};
+  st.pipes.forEach(p=>{const k=p.mat+'|'+p.size;pipes[k]=pipes[k]||{mat:p.mat,size:p.size,mm:0,n:0};pipes[k].mm+=pipeLen(p);pipes[k].n++;});
+  st.items.forEach(it=>{
+    if(it.kind==='fix'){fixes[it.type]=(fixes[it.type]||0)+1;return;}
+    const sz=[...new Set(an.conn.get(it.id).flat().map(p=>p.size))].sort((a,b)=>b-a);
+    const k=it.mat+'|'+it.type+'|'+sz.join('x');
+    fits[k]=fits[k]||{mat:it.mat,type:it.type,sz:sz.length?sz.join(' × ')+' mm':'–',n:0};fits[k].n++;
+  });
+  an.ends.forEach((v,id)=>{const p=st.pipes.find(q=>q.id===id);v.forEach(x=>{if(x)joints[p.mat]=(joints[p.mat]||0)+1;});});
+  return {pipes:Object.values(pipes),fits:Object.values(fits),joints,fixes};
+}
+
+/* ---------- presets ---------- */
+const P=(mat,size,x1,y1,x2,y2)=>({id:uid(),mat,size,x1,y1,x2,y2});
+const F=(type,mat,x,y)=>({id:uid(),kind:'fit',type,mat,size:0,x,y,r:0});
+const X=(type,x,y,r=0)=>({id:uid(),kind:'fix',type,x,y,r});
+function fin(st){st.items.forEach(it=>{if(it.kind==='fit')Object.assign(it,bestFit(it,st));});return st;}
+const PRESETS={
+  task1:{title:'Task 1: Tank to two taps',mr:'कार्य 1: टाकीपासून दोन नळ',tag:'Water supply',mat:'CPVC',size:20,req:{mats:['CPVC'],maxFit:4},
+    goal:'Use CPVC 20 mm. Both taps must get water. Add an isolation valve and use the fewest fittings.',
+    goalMr:'CPVC 20 mm वापरा. दोन्ही नळांना पाणी मिळाले पाहिजे. व्हॉल्व्ह लावा व कमीत कमी फिटिंग्ज वापरा.',
+    build:()=>({pipes:[],items:[X('tank',3,2),X('tap',12,7),X('tap',12,12)]})},
+  task2:{title:'Task 2: Geyser line',mr:'कार्य 2: गिझर लाईन',tag:'Hot water',mat:'CPVC',size:20,req:{maxFit:4},
+    goal:'Cold water from the tank to the geyser and the tap. Hot water from the geyser to the shower. Pick a pipe that can carry hot water.',
+    goalMr:'टाकीपासून गिझर व नळाला थंड पाणी; गिझरपासून शॉवरला गरम पाणी. गरम पाण्यासाठी योग्य पाईप निवडा.',
+    build:()=>({pipes:[],items:[X('tank',3,2),X('geyser',10,7),X('shower',15,2),X('tap',3,13,2)]})},
+  task3:{title:'Task 3: Bathroom drainage',mr:'कार्य 3: बाथरूम ड्रेनेज',tag:'Drainage',mat:'SWR',size:110,req:{mats:['SWR']},
+    goal:'Connect the WC, basin and floor trap to the chamber with SWR. The WC needs 110 mm. Use bends and Y-tees, not sharp elbows.',
+    goalMr:'WC, बेसिन व नाहणी ट्रॅप SWR ने चेंबरला जोडा. WC ला 110 mm. एल्बो ऐवजी बेंड व वाय टी वापरा.',
+    build:()=>({pipes:[],items:[X('wc',3,3),X('basin',9,3),X('floortrap',3,11),X('chamber',14,14)]})},
+  task4:{title:'Task 4: Reduce the main line',mr:'कार्य 4: मुख्य लाईन कमी करणे',tag:'Pipe sizes',mat:'CPVC',size:32,
+    goal:'Run a 32 mm CPVC main down from the tank. Feed each of the three taps with 20 mm pipe, using reducing tees and a reducer.',
+    goalMr:'टाकीपासून 32 mm CPVC मुख्य लाईन. रिड्युसिंग टी व रिड्युसर वापरून तिन्ही नळांना 20 mm पाईप.',
+    req:{mats:['CPVC'],fixSize:{tank:32,tap:20},need:['rtee','reducer'],maxFit:6},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('tap',14,6),X('tap',14,10),X('tap',14,14)]})},
+  task5:{title:'Task 5: GI threaded line',mr:'कार्य 5: GI थ्रेडेड लाईन',tag:'Water supply',mat:'GI',size:25,
+    goal:'Supply both taps with GI 25 mm (1″). Fit a ball valve and a union near the tank so the valve can be taken out for repair.',
+    goalMr:'GI 25 mm (1″) ने दोन्ही नळांना पाणी द्या. दुरुस्तीसाठी टाकीजवळ बॉल व्हॉल्व्ह व युनियन लावा.',
+    req:{mats:['GI'],need:['valve','union'],maxFit:5},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('tap',12,8),X('tap',12,13)]})},
+  task6:{title:'Task 6: PPR hot water',mr:'कार्य 6: PPR गरम पाणी',tag:'Hot water',mat:'PPR',size:20,
+    goal:'Same job as Task 2, but in PPR. Cold water to the geyser and the tap, hot water from the geyser to the shower.',
+    goalMr:'कार्य 2 प्रमाणेच, पण PPR पाईपने. गिझर व नळाला थंड पाणी, गिझरपासून शॉवरला गरम पाणी.',
+    req:{mats:['PPR'],maxFit:4},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('geyser',11,8),X('shower',17,3),X('tap',3,14,2)]})},
+  task7:{title:'Task 7: Farm line over 6 m',mr:'कार्य 7: 6 m पेक्षा लांब शेती लाईन',tag:'Stock length',mat:'PVC',size:50,
+    goal:'Lay PVC 50 mm from the tank to the far outlet. The run is longer than one 6 m pipe, so use exactly the couplers you need and no more.',
+    goalMr:'टाकीपासून दूरच्या नळापर्यंत PVC 50 mm. अंतर 6 m पेक्षा जास्त, म्हणून गरजेइतकेच कपलर वापरा.',
+    req:{mats:['PVC'],maxFit:4},
+    build:()=>({pipes:[],items:[X('tank',2,2),X('tap',36,8)]})},
+  task8:{title:'Task 8: 45° offset',mr:'कार्य 8: 45° ऑफसेट',tag:'Fittings',mat:'CPVC',size:20,
+    goal:'The tap is offset from the tank line. Reach it with two 45° elbows and no 90° elbows. Shorter pipe and smoother flow.',
+    goalMr:'नळ बाजूला सरकलेला आहे. 90° एल्बो न वापरता दोन 45° एल्बोने पोहोचा. कमी पाईप, सुरळीत प्रवाह.',
+    req:{mats:['CPVC'],need:['elbow45'],ban:['elbow90'],maxFit:4},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('tap',12,10)]})},
+  task9:{title:'Task 9: Old GI to new CPVC',mr:'कार्य 9: जुना GI ते नवीन CPVC',tag:'Material change',mat:'CPVC',size:20,
+    goal:'An old GI pipe comes down from the tank. Join new CPVC 20 mm to it with an MTA/FTA adapter and take it to the tap. Keep the GI pipe.',
+    goalMr:'टाकीतून जुना GI पाईप येतो. MTA/FTA अडॅप्टरने नवीन CPVC 20 mm जोडा व नळापर्यंत न्या. GI पाईप काढू नका.',
+    req:{mats:['GI','CPVC'],needMat:['GI','CPVC'],need:['adapter'],maxFit:4},
+    build:()=>({pipes:[P('GI',20,3,2,3,5)],items:[X('tank',3,2),X('tap',14,9)]})},
+  task10:{title:'Task 10: Repair the leaks',mr:'कार्य 10: गळती दुरुस्त करा',tag:'Repair',mat:'CPVC',size:20,
+    goal:'A trainee left this line half done. Press Check to find every leak and mistake, then repair it so both taps get water.',
+    goalMr:'प्रशिक्षणार्थीने ही लाईन अर्धवट सोडली. Check दाबून सर्व चुका शोधा व दोन्ही नळांना पाणी मिळेल अशी दुरुस्ती करा.',
+    req:{mats:['CPVC'],fixSize:{tap:20}},
+    build:()=>fin({pipes:[P('CPVC',20,3,2,3,4),P('CPVC',20,3,4,3,7),P('CPVC',25,3,7,12,7),P('CPVC',20,3,7,3,12),P('CPVC',20,3,12,10,12)],
+      items:[X('tank',3,2),F('tee','CPVC',3,7),X('tap',12,7),X('tap',12,12)]})},
+  task11:{title:'Task 11: Two-floor soil stack',mr:'कार्य 11: दोन मजली सॉईल स्टॅक',tag:'Drainage',mat:'SWR',size:110,
+    goal:'One WC on each floor. Join both into one vertical 110 mm SWR stack with 45° bends and Y-tees, run it down to the chamber, and fit a vent cowl on top.',
+    goalMr:'प्रत्येक मजल्यावर एक WC. 45° बेंड व वाय टी वापरून दोन्ही एकाच 110 mm SWR स्टॅकला जोडा, खाली चेंबरला न्या व वर व्हेंट काऊल लावा.',
+    req:{mats:['SWR'],need:['cowl','ytee'],ban:['elbow90','tee'],maxFit:5},
+    build:()=>({pipes:[],items:[X('wc',8,4),X('wc',8,14),X('chamber',12,26)]})},
+  task12:{title:'Task 12: Basin and floor trap',mr:'कार्य 12: बेसिन व नाहणी ट्रॅप',tag:'Drainage',mat:'SWR',size:75,
+    goal:'Bring the basin waste into the floor-trap line with one Y-tee, then on to the chamber. 75 mm SWR, 2 fittings only. The Flip button mirrors a Y-tee.',
+    goalMr:'बेसिनचे सांडपाणी एका वाय टी ने नाहणी ट्रॅप लाईनमध्ये जोडा व चेंबरला न्या. 75 mm SWR, फक्त 2 फिटिंग्ज. Flip बटणाने वाय टी उलटी होते.',
+    req:{mats:['SWR'],need:['ytee'],maxFit:2},
+    build:()=>({pipes:[],items:[X('basin',6,3),X('floortrap',4,10),X('chamber',16,10)]})},
+  task13:{title:'Task 13: Kitchen sink',mr:'कार्य 13: किचन सिंक',tag:'Supply + drain',mat:'CPVC',size:20,
+    goal:'Supply the sink tap with CPVC 20 mm, and take the sink waste to the chamber in SWR. Two systems, two pipe types.',
+    goalMr:'सिंकच्या नळाला CPVC 20 mm ने पाणी द्या व सिंकचे सांडपाणी SWR ने चेंबरला न्या. दोन प्रणाली, दोन प्रकारचे पाईप.',
+    req:{mats:['CPVC','SWR'],needMat:['CPVC','SWR'],maxFit:4},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('tap',12,8),X('basin',12,12),X('chamber',20,16)]})},
+  task14:{title:'Task 14: Fewest fittings',mr:'कार्य 14: कमीत कमी फिटिंग्ज',tag:'Optimum fittings',mat:'CPVC',size:20,
+    goal:'Feed all four taps from one tank using 7 fittings or fewer, valve and union included. Every extra fitting is one more joint that can leak.',
+    goalMr:'एका टाकीतून चारही नळांना पाणी, जास्तीत जास्त 7 फिटिंग्ज (व्हॉल्व्ह व युनियनसह). प्रत्येक जादा फिटिंग म्हणजे गळतीचा एक जादा धोका.',
+    req:{mats:['CPVC'],maxFit:7},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('tap',8,12,2),X('tap',13,12,2),X('tap',18,12,2),X('tap',23,12,2)]})},
+  task15:{title:'Task 15: Complete bathroom',mr:'कार्य 15: संपूर्ण बाथरूम',tag:'Final test',mat:'CPVC',size:20,
+    goal:'Final test. Hot and cold supply for the geyser, shower and tap, plus drainage from the WC, basin and floor trap to the chamber. Score 90 or more to pass.',
+    goalMr:'अंतिम परीक्षा. गिझर, शॉवर व नळासाठी गरम-थंड पाणी आणि WC, बेसिन व नाहणी ट्रॅपचे सांडपाणी चेंबरपर्यंत. 90 किंवा जास्त गुण मिळवा.',
+    req:{need:['valve']},
+    build:()=>({pipes:[],items:[X('tank',3,2),X('geyser',12,7),X('shower',18,2),X('tap',3,12,2),X('wc',3,17),X('basin',7,17),X('floortrap',24,22,4),X('chamber',16,22)]})},
+  bad:{title:'Example: bad plumbing',mr:'उदाहरण: चुकीचे प्लंबिंग',bad:true,
+    goal:'Press Check to see every mistake in this layout, then try fixing them.',
+    goalMr:'Check दाबा, सर्व चुका पाहा आणि दुरुस्त करून बघा.',
+    build:()=>fin({pipes:[P('CPVC',20,3,2,3,6),P('CPVC',20,3,6,10,6),P('CPVC',20,3,6,3,9),P('CPVC',20,3,9,3,12),
+      P('UPVC',20,10,6,15,6),P('UPVC',20,15,6,15,2),
+      P('SWR',75,3,16,3,22),P('SWR',75,3,22,9,22),P('CPVC',20,8,26,12,26)],
+      items:[X('tank',3,2),X('geyser',10,6),X('tap',3,12,2),X('shower',15,2),F('coupler','CPVC',3,9),F('elbow90','CPVC',15,6),
+      X('wc',3,16),F('elbow90','SWR',3,22),X('floortrap',8,26)]})},
+  good:{title:'Example: good plumbing',mr:'उदाहरण: योग्य प्लंबिंग',good:true,
+    goal:'The same bathroom done right. Compare it with the bad example.',
+    goalMr:'हेच बाथरूम योग्य पद्धतीने. चुकीच्या उदाहरणाशी तुलना करा.',
+    build:()=>fin({pipes:[P('CPVC',20,3,2,3,4),P('CPVC',20,3,4,3,6),P('CPVC',20,3,6,10,6),P('CPVC',20,3,6,3,12),
+      P('CPVC',20,10,6,15,6),P('CPVC',20,15,6,15,2),
+      P('SWR',110,3,16,3,22),P('SWR',110,3,22,8,22),P('SWR',75,8,22,5,25),P('SWR',110,8,22,14,22)],
+      items:[X('tank',3,2),F('valve','CPVC',3,4),F('tee','CPVC',3,6),X('geyser',10,6),X('tap',3,12,2),F('elbow90','CPVC',15,6),X('shower',15,2),
+      X('wc',3,16),F('bend90','SWR',3,22),F('ytee','SWR',8,22),X('floortrap',5,25,7),X('chamber',14,22)]})}
+};
+
+/* ---------- water flow & leakage simulation ---------- */
+const SPEED=1600; // mm per second (visual)
+function simulate(st){
+  const key=(x,y)=>x+','+y;
+  const itemsAt=new Map();st.items.forEach(it=>{const k=key(it.x,it.y);if(!itemsAt.has(k))itemsAt.set(k,it);});
+  const endsAt=new Map();
+  st.pipes.forEach(p=>[0,1].forEach(e=>{const q=endPt(p,e),k=key(q.x,q.y);if(!endsAt.has(k))endsAt.set(k,[]);endsAt.get(k).push({p,e,dir:endDir(p,e)});}));
+  const wet=new Map(),leaks=[],leakSeen=new Set(),served=new Map(),outs=[];
+  let maxT=0;
+  const leak=(x,y,dir,kind,t,why,big)=>{const k=key(x,y)+'|'+dir+'|'+why;if(leakSeen.has(k))return;leakSeen.add(k);leaks.push({x,y,dir,kind,t,why,big:!!big});maxT=Math.max(maxT,t);};
+  const Q=[];
+  const push=(p,from,kind,t)=>Q.push({p,from,kind,t});
+  const startFrom=(it,kind)=>{itemPorts(it).forEach(pt=>{(endsAt.get(key(it.x,it.y))||[]).filter(en=>en.dir===pt.dir).forEach(en=>push(en.p,en.e,kind,0));});};
+  st.items.filter(i=>i.type==='tank').forEach(it=>startFrom(it,'cold'));
+  st.items.filter(i=>['wc','basin','floortrap'].includes(i.type)).forEach(it=>startFrom(it,'drain'));
+  const sizeBad=new Set();
+  let guard=0;
+  while(Q.length&&guard++<5000){
+    Q.sort((a,b)=>a.t-b.t);
+    const {p,from,kind,t}=Q.shift();
+    if(wet.has(p.id))continue;
+    const dur=pipeLen(p)/SPEED;
+    wet.set(p.id,{from,kind,t,dur});
+    const tEnd=t+dur;maxT=Math.max(maxT,tEnd);
+    const mx=(p.x1+p.x2)/2,my=(p.y1+p.y2)/2,pd=endDir(p,0);
+    if(kind==='hot'&&!MATS[p.mat].hot)leak(mx,my,(pd+2)%8,kind,t+dur/2,'burst',true);
+    if(kind!=='drain'&&MATS[p.mat].sys==='drain')leak(mx,my,(pd+2)%8,kind,t+dur/2,'swr',false);
+    const e=1-from,q=endPt(p,e),dirIn=endDir(p,e),k=key(q.x,q.y),it=itemsAt.get(k);
+    if(it){
+      const ports=itemPorts(it),port=ports.find(x=>x.dir===dirIn);
+      if(!port){leak(q.x,q.y,(dirIn+4)%8,kind,tEnd,'align',true);continue;}
+      const here=endsAt.get(k)||[];
+      if(it.kind==='fit'){
+        if(it.type!=='adapter'&&p.mat!==it.mat)leak(q.x,q.y,(dirIn+4)%8,kind,tEnd,'mat',false);
+        if(!['reducer','rtee','ytee','adapter'].includes(it.type)&&!sizeBad.has(it.id)&&new Set(here.map(x=>x.p.size)).size>1){sizeBad.add(it.id);leak(q.x,q.y,(dirIn+4)%8,kind,tEnd,'size',false);}
+        if(here.filter(x=>x.dir===dirIn).length>1)leak(q.x,q.y,(dirIn+4)%8,kind,tEnd,'double',false);
+        if(it.type==='valve'&&it.closed){served.set(it.id,'closed');continue;}
+        ports.filter(x=>x!==port).forEach(o=>{
+          const nx=here.filter(x=>x.dir===o.dir);
+          if(!nx.length)leak(q.x,q.y,o.dir,kind,tEnd,'socket',true);
+          else nx.forEach(x=>push(x.p,x.e,kind,tEnd+0.04));
+        });
+      }else{
+        served.set(it.id,kind);
+        if(it.type==='tap'||it.type==='shower'){outs.push({it,kind,t:tEnd});continue;}
+        if(it.type==='chamber'){outs.push({it,kind,t:tEnd});continue;}
+        if(it.type==='geyser'){
+          const o=ports.find(x=>x!==port),nk=o.i===1?'hot':kind,nx=here.filter(x=>x.dir===o.dir);
+          if(!nx.length)leak(q.x,q.y,o.dir,nk,tEnd+0.3,'socket',true);
+          else nx.forEach(x=>push(x.p,x.e,nk,tEnd+0.3));
+        }
+        continue;
+      }
+    }else{
+      const others=(endsAt.get(k)||[]).filter(x=>x.p!==p);
+      if(!others.length){leak(q.x,q.y,(dirIn+4)%8,kind,tEnd,'open',true);continue;}
+      leak(q.x,q.y,(dirIn+4)%8,kind,tEnd,'nofit',false);
+      others.forEach(x=>push(x.p,x.e,kind,tEnd+0.04));
+    }
+  }
+  const supplyOuts=st.items.filter(i=>['tap','shower','geyser'].includes(i.type));
+  const drainSrc=st.items.filter(i=>['wc','basin','floortrap'].includes(i.type));
+  const dry=supplyOuts.filter(i=>!served.has(i.id));
+  const tankLinked=st.items.some(i=>i.type==='tank'&&[...wet.values()].length&&(endsAt.get(key(i.x,i.y))||[]).length);
+  return {wet,leaks,outs,served,dry,maxT,supplyOuts,drainSrc,tankLinked,anyFlow:wet.size>0};
+}
+const LEAK_WHY={
+  open:['Open pipe end','पाईपचे टोक उघडे'],socket:['Open socket','सॉकेट उघडे'],nofit:['Pipes joined without a fitting','फिटिंगशिवाय जोड'],
+  align:['Pipe not in the socket','पाईप सॉकेटमध्ये नाही'],mat:['Wrong material joint','वेगळ्या प्रकारचा जोड'],size:['Size mismatch','आकार जुळत नाही'],
+  double:['Two pipes in one socket','एका सॉकेटमध्ये दोन पाईप'],burst:['Hot water burst the pipe','गरम पाण्याने पाईप फुटला'],swr:['SWR pipe under pressure','SWR पाईपवर दाब']
+};
+if(typeof module!=='undefined')module.exports={MATS,FIT,FIX,PRESETS,analyze,bom,bestFit,pipeLen,P,F,X,fin,simulate};
+</script>
+
+<script>
+/* ================= UI ================= */
+const $=s=>document.querySelector(s);
+const svg=$('#board'),world=$('#world'),Lp=$('#lPipes'),Li=$('#lItems'),Lt=$('#lTop');
+let showPts=true;
+let state={pipes:[],items:[]},cur={mat:'CPVC',size:20},tool='move',sel=null,view={x:0,y:0,s:.8};
+let hist=[],an=null,checked=false,drag=null,pinch=null,focusIdx=-1,taskKey=null,sheetTab='check';
+const pointers=new Map();
+const pw=size=>4+size*0.11;
+
+/* ---------- storage ---------- */
+function save(){try{localStorage.setItem('pfl-v1',JSON.stringify({state,cur,taskKey}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('pfl-v1')||'null');if(d&&d.state&&Array.isArray(d.state.pipes)){state=d.state;cur=d.cur||cur;taskKey=d.taskKey||null;return true;}}catch(e){}return false;}
+
+/* ---------- glyphs ---------- */
+function vec(d,len){const [dx,dy]=DIRS[d],k=len/Math.hypot(dx,dy);return [+(dx*k).toFixed(2),+(dy*k).toFixed(2)];}
+function fitGlyph(type,mat,size,closed){
+  const m=MATS[mat]||MATS.CPVC,w=pw(size)+5,L=CELL*.42,def=FIT[type],O=[],I=[],Xs=[];
+  const seg=(x1,y1,x2,y2,ww)=>{O.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${m.edge}" stroke-width="${ww+3}"/>`);I.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${m.color}" stroke-width="${ww}"/>`);};
+  const hub=r=>{O.push(`<circle r="${r+1.5}" fill="${m.edge}"/>`);I.push(`<circle r="${r}" fill="${m.color}"/>`);};
+  const hex=(r,f,s)=>{const pts=[];for(let i=0;i<6;i++){const a=Math.PI/3*i;pts.push((r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1));}Xs.push(`<polygon points="${pts.join(' ')}" fill="${f}" stroke="${s}" stroke-width="1.5"/>`);};
+  if(type==='bend90'||type==='bend45'){
+    const [ax,ay]=vec(def.ports[0],L*1.25),[bx,by]=vec(def.ports[1],L*1.25),d=`M${ax} ${ay}Q0 0 ${bx} ${by}`;
+    O.push(`<path d="${d}" fill="none" stroke="${m.edge}" stroke-width="${w+3}"/>`);I.push(`<path d="${d}" fill="none" stroke="${m.color}" stroke-width="${w}"/>`);
+    Xs.push(`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="3 3"/>`);
+  }else{
+    def.ports.forEach((d,i)=>{let ww=w;if((type==='rtee'||type==='ytee')&&i===2)ww=w*.78;if(type==='reducer'&&i===1)ww=w*.66;const [x,y]=vec(d,type==='coupler'?L*.62:L);seg(0,0,x,y,ww);});
+    if(['elbow90','elbow45','tee','rtee','ytee','cross'].includes(type))hub(w/2);
+    if(type==='endcap'){O.push(`<circle r="${w*.62+1.5}" fill="${m.edge}"/>`);I.push(`<circle r="${w*.62}" fill="${m.color}"/>`);}
+    if(type==='coupler'){Xs.push(`<line x1="0" y1="${-w/2}" x2="0" y2="${w/2}" stroke="${m.edge}" stroke-width="1.5"/>`);}
+    if(type==='union'){hex(w*.8,m.edge,'rgba(0,0,0,.45)');Xs.push(`<circle r="${w*.32}" fill="${m.color}"/>`);}
+    if(type==='valve'){Xs.push(`<circle r="${w*.72}" fill="#c9a043" stroke="#6f561c" stroke-width="1.5"/>`+(closed?`<line x1="0" y1="0" x2="0" y2="${-(w*.72+13)}" stroke="#d63a3a" stroke-width="5" stroke-linecap="round"/>`:`<line x1="0" y1="${-w*.4}" x2="${w*.72+12}" y2="${-w*.4}" stroke="#2a9360" stroke-width="5" stroke-linecap="round"/>`));}
+    if(type==='adapter'){hex(w*.74,'#c9a043','#6f561c');Xs.push(`<circle r="${w*.3}" fill="none" stroke="#6f561c" stroke-width="1.3"/>`);}
+    if(type==='cowl'){const r=w*.95;Xs.push(`<path d="M${-r} -1A${r} ${r} 0 0 1 ${r} -1Z" fill="${m.color}" stroke="${m.edge}" stroke-width="2"/><path d="M${-r*.6} -4H${r*.6}" stroke="${m.edge}" stroke-width="1.5"/>`);}
+  }
+  return O.join('')+I.join('')+Xs.join('');
+}
+const FIXART={
+  tank:'<rect x="-24" y="-28" width="48" height="42" rx="7" fill="#2c3237" stroke="#0c0f12" stroke-width="2"/><rect x="-13" y="-33" width="26" height="7" rx="3" fill="#3d444b"/><path d="M-18 -8H18" stroke="#58a8e0" stroke-width="2" stroke-dasharray="4 3"/>',
+  geyser:'<rect x="-15" y="-22" width="30" height="44" rx="13" fill="#f2f2ef" stroke="#7d868d" stroke-width="2"/><rect x="-15" y="-3" width="30" height="5" fill="#e0463f"/><circle cy="-11" r="4" fill="none" stroke="#7d868d" stroke-width="1.5"/>',
+  tap:'<rect x="-3.5" y="2" width="7" height="12" rx="2" fill="#c7cdd2" stroke="#6b747b" stroke-width="1.5"/><circle r="8" fill="#dde2e6" stroke="#6b747b" stroke-width="1.5"/><rect x="-10" y="-14" width="20" height="5" rx="2.5" fill="#e0463f"/>',
+  shower:'<rect x="-2.5" y="-4" width="5" height="5" fill="#c7cdd2"/><path d="M-16 -12H16L11 -4H-11Z" fill="#dde2e6" stroke="#6b747b" stroke-width="1.5"/><g fill="#58a8e0"><circle cx="-10" cy="2" r="1.7"/><circle cx="-6" cy="6" r="1.7"/><circle cx="6" cy="6" r="1.7"/><circle cx="10" cy="2" r="1.7"/></g>',
+  basin:'<path d="M-24 -12H24Q22 12 0 12Q-22 12 -24 -12Z" fill="#f4f4f1" stroke="#7d868d" stroke-width="2"/><circle cy="2" r="3" fill="#7d868d"/>',
+  wc:'<rect x="-17" y="-32" width="34" height="12" rx="3" fill="#f4f4f1" stroke="#7d868d" stroke-width="2"/><ellipse cy="-2" rx="15" ry="18" fill="#f4f4f1" stroke="#7d868d" stroke-width="2"/><ellipse cy="0" rx="8.5" ry="11" fill="#cfdde6"/>',
+  floortrap:'<rect x="-14" y="-14" width="28" height="28" rx="3" fill="#bfc6cb" stroke="#5f686f" stroke-width="2"/><path d="M-8 -9V9M-3 -9V9M2 -9V9M7 -9V9" stroke="#5f686f" stroke-width="2"/>',
+  chamber:'<rect x="-22" y="-22" width="44" height="44" rx="2" fill="#8b8778" stroke="#4d4a41" stroke-width="2"/><circle r="12" fill="#6b675a" stroke="#4d4a41" stroke-width="2"/>'
+};
+function fixGlyph(it,withLabel=true){
+  const d=FIX[it.type];let s='';
+  itemPorts(it).forEach(p=>{const [x,y]=vec(p.dir,d.stub*CELL);let col='#8d99a3';if(it.type==='geyser')col=p.i===1?'#e0463f':'#4a90d9';s+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;});
+  s+=FIXART[it.type];
+  if(withLabel)s+=`<text class="fxl" y="${d.ly}">${d.s} / ${shortMr(d.mr)}</text>`;
+  return s;
+}
+
+/* ---------- rendering ---------- */
+function applyView(){world.setAttribute('transform',`translate(${view.x.toFixed(1)} ${view.y.toFixed(1)}) scale(${view.s.toFixed(3)})`);svg.style.setProperty('--hr',Math.max(20,22/view.s).toFixed(1)+'px');svg.style.setProperty('--hl',Math.max(26,32/view.s).toFixed(1)+'px');}
+function nodeSize(it){let m=0;state.pipes.forEach(p=>[0,1].forEach(e=>{const q=endPt(p,e);if(q.x===it.x&&q.y===it.y)m=Math.max(m,p.size);}));return m;}
+function render(){
+  const bendAt=new Set(state.items.filter(i=>i.type==='bend90'||i.type==='bend45').map(i=>i.x+','+i.y));
+  let s='';
+  for(const p of state.pipes){
+    const m=MATS[p.mat],w=pw(p.size),dx=p.x2-p.x1,dy=p.y2-p.y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+    let x1=p.x1*CELL,y1=p.y1*CELL,x2=p.x2*CELL,y2=p.y2*CELL;const tr=CELL*.45;
+    if(bendAt.has(p.x1+','+p.y1)){x1+=ux*tr;y1+=uy*tr;}
+    if(bendAt.has(p.x2+','+p.y2)){x2-=ux*tr;y2-=uy*tr;}
+    const a=`x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`,ox=-uy*w*.2,oy=ux*w*.2;
+    const isSel=sel&&sel.t==='pipe'&&sel.id===p.id;
+    s+=`<g data-kind="pipe" data-id="${p.id}">${isSel?`<line ${a} stroke="#f2b705" stroke-width="${w+11}" stroke-linecap="round" opacity=".6"/>`:''}<line ${a} stroke="${m.edge}" stroke-width="${w+3}"/><line ${a} stroke="${m.color}" stroke-width="${w}"/><line x1="${x1+ox}" y1="${y1+oy}" x2="${x2+ox}" y2="${y2+oy}" stroke="#fff" stroke-opacity=".3" stroke-width="${Math.max(1.2,w*.2)}"/><line ${a} stroke="transparent" stroke-width="${Math.max(26,w+14)}" style="stroke-width:max(${Math.max(26,w+14)}px,var(--hl,26px))"/></g>`;
+  }
+  Lp.innerHTML=s;
+  let t='';
+  for(const it of state.items){
+    const isSel=sel&&sel.t==='item'&&sel.id===it.id;
+    if(it.kind==='fit'){
+      const sz=nodeSize(it)||it.size||20;
+      t+=`<g data-kind="item" data-id="${it.id}" transform="translate(${it.x*CELL},${it.y*CELL})">${isSel?'<circle r="26" fill="rgba(242,183,5,.18)" stroke="#f2b705" stroke-width="2.5" stroke-dasharray="5 4"/>':''}<g transform="rotate(${it.r*45})${it.f?' scale(1,-1)':''}">${fitGlyph(it.type,it.mat,sz,it.closed)}</g><circle class="hit" r="20" fill="transparent"/></g>`;
+    }else{
+      t+=`<g data-kind="item" data-id="${it.id}" transform="translate(${it.x*CELL},${it.y*CELL})">${isSel?'<circle r="36" fill="rgba(242,183,5,.14)" stroke="#f2b705" stroke-width="2.5" stroke-dasharray="5 4"/>':''}${fixGlyph(it)}<rect x="-26" y="-26" width="52" height="52" fill="transparent"/></g>`;
+    }
+  }
+  Li.innerHTML=t;
+  renderWater();
+  renderTop();
+}
+function lenLabel(x1,y1,x2,y2,txt,w){
+  const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l,off=w/2+11;
+  const mx=(x1+x2)/2*CELL+nx*off,my=(y1+y2)/2*CELL+ny*off;
+  return `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)})" pointer-events="none"><rect x="-21" y="-8.5" width="42" height="17" rx="4" fill="#f2f4f1" opacity=".92"/><text class="ll" y="4">${txt}</text></g>`;
+}
+function pointsSVG(){
+  if(!showPts)return '';
+  let s='';const endsAt=new Map(),items=new Set(state.items.map(i=>i.x+','+i.y));
+  state.pipes.forEach(p=>[0,1].forEach(e=>{const q=endPt(p,e),k=q.x+','+q.y;if(!endsAt.has(k))endsAt.set(k,[]);endsAt.get(k).push(endDir(p,e));}));
+  endsAt.forEach((ds,k)=>{if(items.has(k)||ds.length!==1)return;const [x,y]=k.split(',').map(Number);s+=`<circle cx="${x*CELL}" cy="${y*CELL}" r="7" fill="none" stroke="#ff9f1a" stroke-width="2.5" stroke-dasharray="3 2.5"/>`;});
+  state.items.forEach(it=>{
+    const cx=it.x*CELL,cy=it.y*CELL,here=endsAt.get(it.x+','+it.y)||[],isFix=it.kind==='fix';
+    const L=isFix?Math.max(FIX[it.type].stub*CELL,24):CELL*.44;let anyOpen=false;
+    itemPorts(it).forEach(pt=>{
+      const ok=here.includes(pt.dir),spare=!ok&&isFix&&FIX[it.type].sink&&here.length>0;if(!ok&&!spare)anyOpen=true;
+      const [dx,dy]=DIRS[pt.dir],n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n,px=-uy,py=ux,col=ok?'#2fbf71':spare?'#8a9ba8':'#ff9f1a';
+      const bx=cx+ux*L,by=cy+uy*L,tx=bx+ux*10,ty=by+uy*10;
+      if(isFix&&!ok)s+=`<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+      s+=`<path d="M${(bx+px*6).toFixed(1)} ${(by+py*6).toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}L${(bx-px*6).toFixed(1)} ${(by-py*6).toFixed(1)}Z" fill="${col}" stroke="#14202a" stroke-width="1.2"/>`;
+    });
+    s+=`<circle cx="${cx}" cy="${cy}" r="${isFix?7:5}" fill="#fff" stroke="${anyOpen?'#ff9f1a':'#2fbf71'}" stroke-width="${isFix?3:2.5}"/>`;
+  });
+  return `<g pointer-events="none">${s}</g>`;
+}
+function renderTop(){
+  let s=pointsSVG();
+  if(view.s>.42)state.pipes.forEach(p=>{s+=lenLabel(p.x1,p.y1,p.x2,p.y2,fmtM(pipeLen(p)),pw(p.size));});
+  if(sel&&sel.t==='pipe'){const p=state.pipes.find(q=>q.id===sel.id);if(p)[0,1].forEach(e=>{const q=endPt(p,e);s+=`<g data-kind="handle" data-id="${p.id}" data-end="${e}"><circle cx="${q.x*CELL}" cy="${q.y*CELL}" class="hit" r="20" fill="transparent"/><circle cx="${q.x*CELL}" cy="${q.y*CELL}" r="8" fill="#f2b705" stroke="#1b2328" stroke-width="2"/></g>`;});}
+  if(drag&&drag.mode==='draw'&&(drag.s.x!==drag.e.x||drag.s.y!==drag.e.y)){
+    const m=MATS[cur.mat],w=pw(cur.size),a=`x1="${drag.s.x*CELL}" y1="${drag.s.y*CELL}" x2="${drag.e.x*CELL}" y2="${drag.e.y*CELL}"`;
+    s+=`<g pointer-events="none"><line ${a} stroke="${m.color}" stroke-width="${w}" opacity=".75"/><line ${a} stroke="#f2b705" stroke-width="2" stroke-dasharray="6 5"/></g>`;
+    s+=lenLabel(drag.s.x,drag.s.y,drag.e.x,drag.e.y,fmtM(pipeLen({x1:drag.s.x,y1:drag.s.y,x2:drag.e.x,y2:drag.e.y})),w);
+  }
+  if(drag&&drag.mode==='draw')s+=`<circle cx="${drag.s.x*CELL}" cy="${drag.s.y*CELL}" r="6" fill="#f2b705" pointer-events="none"/>`;
+  if(checked&&an){
+    const col={err:'#e5484d',warn:'#f0a020',tip:'#4a9ae0'};const placed=new Map();
+    an.issues.forEach((is,i)=>{const k=is.x+','+is.y;if(placed.has(k))return;placed.set(k,1);
+      const cx=is.x*CELL,cy=is.y*CELL;
+      s+=`<g class="mk${i===focusIdx?' focus':''}" pointer-events="none"><circle class="ring" cx="${cx}" cy="${cy}" r="19" fill="${col[is.sev]}" fill-opacity=".14" stroke="${col[is.sev]}" stroke-width="3"/><circle cx="${cx+15}" cy="${cy-15}" r="9" fill="${col[is.sev]}"/><text x="${cx+15}" y="${cy-11}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Barlow,sans-serif">${i+1}</text></g>`;});
+  }
+  Lt.innerHTML=s;
+}
+
+/* ---------- UI chrome ---------- */
+function buildMats(){
+  $('#mats').innerHTML=MAT_ORDER.map(k=>`<button class="chip${k===cur.mat?' on':''}" data-mat="${k}"><i style="background:${MATS[k].color}"></i>${MATS[k].name}</button>`).join('')+
+    `<label class="sizewrap">Size <span class="mr">आकार</span> <select id="sizeSel">${MATS[cur.mat].sizes.map(s=>`<option value="${s}"${s===cur.size?' selected':''}>${sizeLabel(cur.mat,s)}</option>`).join('')}</select></label>`;
+  const m=MATS[cur.mat];
+  $('#matinfo').innerHTML=`<div class="mi-short"><b>${m.name}</b> · ${m.hot?'गरम + थंड':'फक्त थंड'} · ${m.joinMr} · ${m.std} m <button type="button" aria-label="More about this pipe">माहिती ▾</button></div><div class="mi-full"><b>${m.name}:</b> ${m.use}. ${m.hot?'Hot water OK.':'Cold water only.'} Joint: ${m.join}. Stock length ${m.std} m.<br><span class="mr">${m.useMr}. जोड: ${m.joinMr}.</span></div>`;
+  $('#sizeSel').onchange=e=>{cur.size=+e.target.value;if(sel&&sel.t==='pipe'){const p=getPipe(sel.id);if(p&&p.mat===cur.mat){pushHist();p.size=cur.size;changed();}}save();};
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setMat(b.dataset.mat));
+}
+function nearestSize(mat,s){const a=MATS[mat].sizes;return a.reduce((b,x)=>Math.abs(x-s)<Math.abs(b-s)?x:b,a[0]);}
+function setMat(k){
+  cur.mat=k;cur.size=nearestSize(k,cur.size);
+  if(sel){
+    if(sel.t==='pipe'){const p=getPipe(sel.id);if(p&&p.mat!==k){pushHist();p.mat=k;p.size=nearestSize(k,p.size);changed();}}
+    else{const it=getItem(sel.id);if(it&&it.kind==='fit'&&it.mat!==k){const f=FIT[it.type];if(f.mats&&!f.mats.includes(k))toast(`${f.n} is not made in ${MATS[k].name}.`);else{pushHist();it.mat=k;changed();}}}
+  }
+  buildMats();buildPalette();save();
+}
+const TOOLICON={
+  move:'<path d="M0 -15V15M-15 0H15M0 -15l-5 5M0 -15l5 5M0 15l-5 -5M0 15l5 -5M-15 0l5 -5M-15 0l5 5M15 0l-5 -5M15 0l-5 5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  pipe:'<line x1="-17" y1="8" x2="17" y2="-8" stroke="#8f7b45" stroke-width="10"/><line x1="-17" y1="8" x2="17" y2="-8" stroke="#e8d6a0" stroke-width="7"/><circle cx="-17" cy="8" r="3.5" fill="#f2b705"/><circle cx="17" cy="-8" r="3.5" fill="#f2b705"/>',
+  erase:'<path d="M-10 -8H10L8 14H-8Z M-13 -8H13 M-4 -8V-12H4V-8 M-3 -3V9 M3 -3V9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/>'
+};
+function buildPalette(){
+  const tb=(id,label,icon,extra='',mr='')=>`<button class="pb${tool===id?' on':''}${extra}" data-tool="${id}" title="${label}${mr?' / '+mr:''}"><svg viewBox="-24 -22 48 44">${icon}</svg><span>${label}${mr?`<small>${mr}</small>`:''}</span></button>`;
+  let h=`<div class="pg"><span>Tools <i class="mr" style="font-style:normal;font-weight:400">साधने</i></span><div>${tb('move','Move',TOOLICON.move,'','हलवा')}${tb('pipe','Pipe',TOOLICON.pipe,'','पाईप')}${tb('erase','Remove',TOOLICON.erase,'','काढा')}</div></div><div class="sep"></div>`;
+  h+=`<div class="pg"><span>Fittings (${MATS[cur.mat].name}) <i class="mr" style="font-style:normal;font-weight:400">फिटिंग्ज</i></span><div>`+Object.keys(FIT).map(k=>{const f=FIT[k],ok=!f.mats||f.mats.includes(cur.mat),mat=ok?cur.mat:f.mats[0];
+    return tb('place:'+k,f.n.replace(' MTA/FTA',''),`<g transform="scale(.82)">${fitGlyph(k,mat,MATS[mat].sys==='drain'?40:20)}</g>`,ok?'':' na',shortMr(f.mr));}).join('')+`</div></div><div class="sep"></div>`;
+  h+=`<div class="pg"><span>Fixtures <i class="mr" style="font-style:normal;font-weight:400">फिक्स्चर्स</i></span><div>`+Object.keys(FIX).map(k=>tb('place:'+k,FIX[k].s,`<g transform="scale(.5)">${fixGlyph({type:k,kind:'fix',r:0,x:0,y:0},false)}</g>`,'',shortMr(FIX[k].mr))).join('')+`</div></div>`;
+  $('#palette').innerHTML=h;
+  document.querySelectorAll('.pb').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+}
+function setTool(t){
+  if(t.startsWith('place:')){const k=t.slice(6),f=FIT[k];if(f&&f.mats&&!f.mats.includes(cur.mat)){toast(`${f.n} is made in ${f.mats.map(m=>MATS[m].name).join(' / ')}. Select that material first.`);return;}}
+  tool=(tool===t&&t!=='move')?'move':t;buildPalette();updateHint();
+}
+function updateHint(){
+  let en,mr;
+  if(tool==='pipe'){en=`Drag on the board to lay ${MATS[cur.mat].name} ${cur.size} mm pipe. It snaps to 90° and 45°.`;mr='पाईप टाकण्यासाठी बोर्डवर ओढा.';}
+  else if(tool==='erase'){en='Tap a pipe or fitting to remove it.';mr='काढण्यासाठी पाईप किंवा फिटिंगवर टॅप करा.';}
+  else if(tool.startsWith('place:')){const k=tool.slice(6),d=FIT[k]||FIX[k];en=`Tap a grid point to place the ${d.n}. It turns to fit pipes already there.`;mr=`${d.mr} ठेवण्यासाठी बिंदूवर टॅप करा.`;}
+  else{const task=taskKey&&PRESETS[taskKey];en=task&&!task.bad&&!task.good?task.goal:'Tap a pipe, then drag its yellow ends to change length. Drag fittings to move them. Pinch to zoom.';mr=task&&!task.bad&&!task.good?task.goalMr:'पाईपवर टॅप करा, पिवळे टोक ओढून लांबी बदला. झूमसाठी दोन बोटे वापरा.';}
+  const hn=$('#hint');hn.innerHTML=`${en}<span class="mr">${mr}</span>`;hn.classList.remove('mini');clearTimeout(updateHint.tm);updateHint.tm=setTimeout(()=>hn.classList.add('mini'),6000);
+}
+function updateSelbar(){
+  const bar=$('#selbar');
+  $('#legend').hidden=!showPts||!!sel;
+  if(!sel){bar.hidden=true;return;}
+  let h='';
+  if(sel.t==='pipe'){const p=getPipe(sel.id);if(!p){sel=null;bar.hidden=true;return;}const m=MATS[p.mat];
+    h=`<div class="si"><b>${m.name} pipe, ${fmtM(pipeLen(p))}</b><small><span class="mr">${m.name} पाईप. लांबी बदलण्यासाठी पिवळी टोके ओढा.</span> Drag the yellow ends to change length. Joint: ${m.join}.</small></div><div class="sa"><select id="pSize" aria-label="Pipe size">${m.sizes.map(s=>`<option value="${s}"${s===p.size?' selected':''}>${s} mm</option>`).join('')}</select><button class="btn del" id="selDel">Delete<small>काढा</small></button></div>`;
+  }else{const it=getItem(sel.id);if(!it){sel=null;bar.hidden=true;return;}
+    const sub=it.kind==='fit'?(it.type==='valve'?`${it.closed?'Closed (handle across the pipe).':'Open (handle along the pipe).'} `:'')+`Joint: ${it.type==='adapter'?'thread on one side, pipe material on the other':MATS[it.mat].join}.`:it.type==='geyser'?'Blue = cold in, red = hot out.':FIX[it.type].sys==='drain'?'Drainage fixture. Use SWR pipe.':'Water-supply fixture.';
+    h=`<div class="si"><b>${itemName(it)}</b><small><span class="mr">${itemNameMr(it)}</span>. ${sub}</small></div><div class="sa">${it.type==='ytee'?'<button class="btn" id="flipB" aria-label="Flip Y-tee">Flip<small>उलटा</small></button>':''}${it.type==='valve'?`<button class="btn" id="valveB">${it.closed?'Open<small>उघडा</small>':'Close<small>बंद करा</small>'}</button>`:''}<button class="btn" id="rot90" aria-label="Rotate 90 degrees">⟳90°</button><button class="btn" id="rot45" aria-label="Rotate 45 degrees">⟳45°</button><button class="btn del" id="selDel">Delete<small>काढा</small></button></div>`;}
+  bar.innerHTML=h;bar.hidden=false;
+  const ps=$('#pSize');if(ps)ps.onchange=e=>{const p=getPipe(sel.id);pushHist();p.size=+e.target.value;changed();};
+  $('#selDel').onclick=()=>{removeSel();};
+  const r9=$('#rot90'),r4=$('#rot45');
+  const vb=$('#valveB');if(vb)vb.onclick=()=>{const it=getItem(sel.id);pushHist();it.closed=!it.closed;changed();toast(it.closed?'व्हॉल्व्ह बंद. आता पुढील लाईन दुरुस्त करता येईल.':'व्हॉल्व्ह उघडला.');};
+  const fb=$('#flipB');if(fb)fb.onclick=()=>{const it=getItem(sel.id);pushHist();it.f=it.f?0:1;changed();};
+  if(r9)r9.onclick=()=>rotSel(2);if(r4)r4.onclick=()=>rotSel(1);
+}
+function rotSel(k){const it=sel&&sel.t==='item'&&getItem(sel.id);if(!it)return;pushHist();it.r=(it.r+k)%8;changed();}
+function removeSel(){if(!sel)return;pushHist();if(sel.t==='pipe')state.pipes=state.pipes.filter(p=>p.id!==sel.id);else state.items=state.items.filter(i=>i.id!==sel.id);sel=null;changed();}
+const curTask=()=>taskKey&&PRESETS[taskKey]||null;
+const TASKS=Object.keys(PRESETS).filter(k=>k.startsWith('task'));
+function getBest(){try{return JSON.parse(localStorage.getItem('pfl-best')||'{}')||{};}catch(e){return {};}}
+function recordBest(){if(!taskKey||!taskKey.startsWith('task')||!an||an.stats.nErr)return;const b=getBest();if(an.score>(b[taskKey]??-1)){b[taskKey]=an.score;try{localStorage.setItem('pfl-best',JSON.stringify(b));}catch(e){}}}
+const getPipe=id=>state.pipes.find(p=>p.id===id),getItem=id=>state.items.find(i=>i.id===id);
+function select(t,id){sel=t?{t,id}:null;updateSelbar();}
+function pushHist(){hist.push(JSON.stringify(state));if(hist.length>80)hist.shift();$('#undoBtn').disabled=false;}
+function undo(){if(!hist.length)return;state=JSON.parse(hist.pop());sel=null;changed();$('#undoBtn').disabled=!hist.length;}
+let waterOn=false,sim=null;
+const WCOL={cold:'#3fa2ff',hot:'#ff6a3d',drain:'#a8865a'};
+function renderWater(){
+  const Lw=$('#lWater'),Ll=$('#lLeak'),ws=$('#wstat');
+  if(!waterOn){Lw.innerHTML='';Ll.innerHTML='';ws.hidden=true;$('#hint').style.visibility='';return;}
+  sim=simulate(state);
+  let s='';
+  state.pipes.forEach(p=>{const w=sim.wet.get(p.id);if(!w)return;
+    const a=endPt(p,w.from),b=endPt(p,1-w.from),col=WCOL[w.kind],ww=Math.max(3,pw(p.size)*.5);
+    const L=`x1="${a.x*CELL}" y1="${a.y*CELL}" x2="${b.x*CELL}" y2="${b.y*CELL}"`;
+    s+=`<line ${L} pathLength="100" class="wf" stroke="${col}" stroke-width="${ww}" stroke-linecap="round" opacity=".85" style="animation-delay:${w.t.toFixed(2)}s;animation-duration:${Math.max(.15,w.dur).toFixed(2)}s"/>`;
+    s+=`<line ${L} class="wd" stroke="#fff" stroke-opacity=".75" stroke-width="${Math.max(1.5,ww*.35)}" stroke-linecap="round" style="animation-delay:${(w.t+w.dur).toFixed(2)}s,0s"/>`;
+  });
+  Lw.innerHTML=s;
+  let l='';
+  // good outflow at taps / shower / chamber
+  sim.outs.forEach(o=>{const it=o.it,cx=it.x*CELL,cy=it.y*CELL,col=WCOL[o.kind]||WCOL.cold,t0=o.t;
+    if(it.type==='tap'){for(let i=0;i<5;i++)l+=`<circle cx="${cx}" cy="${cy+12}" r="2.4" fill="${col}" class="fl" style="--dx:${(Math.random()*4-2).toFixed(1)}px;--dy:24px;animation-delay:${(t0+i*.14).toFixed(2)}s"/>`;}
+    else if(it.type==='shower'){for(let i=0;i<8;i++){const dx=(i-3.5)*3.2;l+=`<circle cx="${cx+dx*.6}" cy="${cy+2}" r="1.9" fill="${col}" class="fl" style="--dx:${(dx*1.4).toFixed(1)}px;--dy:22px;animation-delay:${(t0+(i%4)*.17).toFixed(2)}s"/>`;}}
+    else if(it.type==='chamber'){l+=`<circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="${col}" stroke-width="2.5" class="lr" style="animation-delay:${t0.toFixed(2)}s"/>`;}
+  });
+  // leaks
+  sim.leaks.forEach(k=>{const cx=k.x*CELL,cy=k.y*CELL,col=WCOL[k.kind],[dx0,dy0]=DIRS[k.dir],n=Math.hypot(dx0,dy0),ux=dx0/n,uy=dy0/n,R0=k.big?20:13,D=k.big?42:26,N=k.big?9:5;
+    l+=`<g pointer-events="none"><ellipse cx="${cx+ux*6}" cy="${cy+uy*6}" rx="${R0}" ry="${R0*.75}" fill="${col}" class="pd" style="animation-delay:${k.t.toFixed(2)}s"/>`;
+    for(let i=0;i<N;i++){const ang=Math.atan2(uy,ux)+(Math.random()-.5)*(k.big?1.1:.8),d=D*(.6+Math.random()*.5);
+      l+=`<circle cx="${cx}" cy="${cy}" r="${k.big?3.8:3}" fill="${col}" stroke="#fff" stroke-opacity=".55" stroke-width=".8" class="dr" style="--dx:${(Math.cos(ang)*d).toFixed(1)}px;--dy:${(Math.sin(ang)*d).toFixed(1)}px;animation-delay:${(k.t+i*.12).toFixed(2)}s"/>`;}
+    l+=`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#e5484d" stroke-width="2.5" class="lr" style="animation-delay:${k.t.toFixed(2)}s"/></g>`;
+  });
+  Ll.innerHTML=l;
+  // status
+  $('#hint').style.visibility='hidden';ws.hidden=false;
+  const nL=sim.leaks.length,dry=sim.dry.filter(i=>!(i.type==='geyser'&&sim.served.has(i.id)));
+  ws.className='';
+  if(!sim.anyFlow){ws.innerHTML='<b>💧 पाणी वाहत नाही</b><span class="mr">टाकी किंवा WC / बेसिनपासून पाईप जोडा</span>';ws.className='bad';return;}
+  const finish=()=>{if(!waterOn)return;
+    if(nL){const why={};sim.leaks.forEach(k=>{why[k.why]=(why[k.why]||0)+1;});
+      ws.className='bad';ws.innerHTML=`<b>💧 ${nL} ठिकाणी गळती!</b> <i>${nL} leak${nL>1?'s':''}</i><div class="wl">${Object.entries(why).map(([w,c])=>`<span>${LEAK_WHY[w][1]}${c>1?' ×'+c:''}</span>`).join('')}</div>`;}
+    else if(dry.length){ws.className='bad';ws.innerHTML=`<b>गळती नाही, पण ${dry.length} ठिकाणी पाणी पोहोचत नाही</b><span class="mr">${dry.map(i=>shortMr(FIX[i.type].mr)).join(', ')} टाकीशी जोडा${state.items.some(i=>i.type==='valve'&&i.closed)?' किंवा व्हॉल्व्ह उघडा':''}</span>`;}
+    else{ws.className='ok';ws.innerHTML='<b>✓ गळती नाही! सर्व ठिकाणी पाणी पोहोचले</b> <i>No leaks</i>';}
+  };
+  ws.innerHTML='<b>💧 पाणी सोडले… वाहत आहे</b> <i>Water flowing</i>';
+  clearTimeout(renderWater.tm);renderWater.tm=setTimeout(finish,Math.min(4000,(sim.maxT+.4)*1000));
+}
+function setWater(on){waterOn=on;$('#waterB').setAttribute('aria-pressed',on);$('#waterB').setAttribute('aria-label',on?'Turn water off':'Turn water on');renderWater();if(on)toast('पाणी सोडले. गळती लाल कड्यांनी दिसेल. / Water on.');}
+function changed(){checked=false;an=null;save();render();updateSelbar();}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- placement ---------- */
+const clampPt=g=>({x:Math.max(0,Math.min(BW,g.x)),y:Math.max(0,Math.min(BH,g.y))});
+function place(type,g){
+  if(state.items.some(i=>i.x===g.x&&i.y===g.y)){toast('Something is already placed on this point.');return;}
+  const isFit=!!FIT[type];
+  const it={id:uid(),kind:isFit?'fit':'fix',type,x:g.x,y:g.y,r:0};
+  if(isFit){it.mat=cur.mat;it.size=cur.size;}
+  Object.assign(it,bestFit(it,state));
+  pushHist();state.items.push(it);sel={t:'item',id:it.id};tool='move';buildPalette();updateHint();changed();
+}
+
+/* ---------- pointer handling ---------- */
+function toWorld(cx,cy){const r=svg.getBoundingClientRect();return {x:(cx-r.left-view.x)/view.s,y:(cy-r.top-view.y)/view.s};}
+const snap=w=>({x:Math.round(w.x/CELL),y:Math.round(w.y/CELL)});
+function constrain(s,w){
+  const dx=w.x/CELL-s.x,dy=w.y/CELL-s.y;if(Math.hypot(dx,dy)<.5)return {x:s.x,y:s.y};
+  let k=Math.round(Math.atan2(dy,dx)/(Math.PI/4));k=((k%8)+8)%8;const [ux,uy]=DIRS[k];
+  const L=(ux&&uy)?Math.round((Math.abs(dx)+Math.abs(dy))/2):Math.round(ux?Math.abs(dx):Math.abs(dy));
+  let e={x:s.x+ux*L,y:s.y+uy*L};
+  while((e.x<0||e.x>BW||e.y<0||e.y>BH)&&(e.x!==s.x||e.y!==s.y)){e={x:e.x-ux,y:e.y-uy};}
+  return e;
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+svg.addEventListener('pointerdown',e=>{
+  svg.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    if(drag&&drag.moved&&drag.snap){hist.push(drag.snap);changed();}
+    drag=null;const [a,b]=[...pointers.values()];pinch={d:dist(a,b)||1,m:mid(a,b),v:{...view}};renderTop();return;
+  }
+  if(pointers.size>2)return;
+  const w=toWorld(e.clientX,e.clientY),g=clampPt(snap(w));
+  const tg=e.target.closest('[data-kind]'),kind=tg&&tg.dataset.kind,id=tg&&tg.dataset.id;
+  if(tool==='pipe'){drag={mode:'draw',s:g,e:g};renderTop();return;}
+  if(tool.startsWith('place:')){place(tool.slice(6),g);return;}
+  if(tool==='erase'){if(kind==='pipe'||kind==='item'){sel={t:kind==='pipe'?'pipe':'item',id};removeSel();}return;}
+  if(kind==='handle'){drag={mode:'end',p:getPipe(id),end:+tg.dataset.end,snap:JSON.stringify(state),moved:false};return;}
+  if(kind==='item'){const it=getItem(id);select('item',id);render();drag={mode:'item',it,o:{x:it.x,y:it.y},w0:w,snap:JSON.stringify(state),moved:false};return;}
+  if(kind==='pipe'){const p=getPipe(id);select('pipe',id);render();drag={mode:'pipe',p,o:{...p},w0:w,snap:JSON.stringify(state),moved:false};return;}
+  if(sel){select(null);render();}
+  drag={mode:'pan',c:{x:e.clientX,y:e.clientY},v:{...view}};
+});
+let lastMove=null,apTimer=null;
+function autoPan(){
+  if(!drag||drag.mode==='pan'||!lastMove||pinch){clearInterval(apTimer);apTimer=null;return;}
+  const r=svg.getBoundingClientRect(),E=34,sp=9;let dx=0,dy=0;
+  if(lastMove.clientX<r.left+E)dx=sp;else if(lastMove.clientX>r.right-E-44)dx=-sp;
+  if(lastMove.clientY<r.top+E)dy=sp;else if(lastMove.clientY>r.bottom-E)dy=-sp;
+  if(!dx&&!dy)return;view.x+=dx;view.y+=dy;applyView();onMove(lastMove,true);renderTop();
+}
+svg.addEventListener('pointermove',e=>onMove(e));
+function onMove(e,fromPan){
+  if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!fromPan){lastMove={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY};if(drag&&drag.mode!=='pan'&&!apTimer)apTimer=setInterval(autoPan,30);}
+  if(pinch&&pointers.size>=2){
+    const [a,b]=[...pointers.values()],d=dist(a,b),m=mid(a,b),r=svg.getBoundingClientRect();
+    const s=Math.max(.25,Math.min(2.5,pinch.v.s*d/pinch.d));
+    const wx=(pinch.m.x-r.left-pinch.v.x)/pinch.v.s,wy=(pinch.m.y-r.top-pinch.v.y)/pinch.v.s;
+    view.s=s;view.x=m.x-r.left-wx*s;view.y=m.y-r.top-wy*s;applyView();renderTop();return;
+  }
+  if(!drag)return;
+  const w=toWorld(e.clientX,e.clientY);
+  if(drag.mode==='draw'){const n=constrain(drag.s,w);if(n.x!==drag.e.x||n.y!==drag.e.y){drag.e=n;renderTop();}}
+  else if(drag.mode==='pan'){view.x=drag.v.x+e.clientX-drag.c.x;view.y=drag.v.y+e.clientY-drag.c.y;applyView();}
+  else if(drag.mode==='item'){const it=drag.it,n=clampPt({x:drag.o.x+Math.round((w.x-drag.w0.x)/CELL),y:drag.o.y+Math.round((w.y-drag.w0.y)/CELL)});
+    if(n.x!==it.x||n.y!==it.y){it.x=n.x;it.y=n.y;drag.moved=true;render();}}
+  else if(drag.mode==='pipe'){const p=drag.p,o=drag.o;let dx=Math.round((w.x-drag.w0.x)/CELL),dy=Math.round((w.y-drag.w0.y)/CELL);
+    dx=Math.max(-Math.min(o.x1,o.x2),Math.min(BW-Math.max(o.x1,o.x2),dx));dy=Math.max(-Math.min(o.y1,o.y2),Math.min(BH-Math.max(o.y1,o.y2),dy));
+    if(o.x1+dx!==p.x1||o.y1+dy!==p.y1){p.x1=o.x1+dx;p.x2=o.x2+dx;p.y1=o.y1+dy;p.y2=o.y2+dy;drag.moved=true;render();}}
+  else if(drag.mode==='end'){const p=drag.p,other=endPt(p,drag.end?0:1),n=constrain(other,w);
+    if(n.x===other.x&&n.y===other.y)return;const q=endPt(p,drag.end);
+    if(n.x!==q.x||n.y!==q.y){if(drag.end){p.x2=n.x;p.y2=n.y;}else{p.x1=n.x;p.y1=n.y;}drag.moved=true;render();updateSelbar();}}
+}
+function refit(pts){pts.forEach(q=>{const it=state.items.find(i=>i.kind==='fit'&&i.x===q.x&&i.y===q.y);if(!it)return;const here=[];state.pipes.forEach(p=>[0,1].forEach(e=>{const r=endPt(p,e);if(r.x===it.x&&r.y===it.y)here.push(endDir(p,e));}));const ps=itemPorts(it).map(p=>p.dir);if(here.every(d=>ps.includes(d)))return;Object.assign(it,bestFit(it,state));});}
+let lastTap={t:0,x:0,y:0};
+function endPointer(e,cancel){
+  pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
+  clearInterval(apTimer);apTimer=null;lastMove=null;
+  if(drag&&drag.mode==='pan'&&!cancel&&Math.hypot(e.clientX-drag.c.x,e.clientY-drag.c.y)<8){const now=Date.now();if(now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){zoomAt(e.clientX,e.clientY,view.s<1.1?1.7:1/1.7);lastTap.t=0;}else lastTap={t:now,x:e.clientX,y:e.clientY};}
+  if(!drag)return;
+  if(drag.mode==='draw'){
+    if(!cancel&&(drag.s.x!==drag.e.x||drag.s.y!==drag.e.y)){pushHist();const p={id:uid(),mat:cur.mat,size:cur.size,x1:drag.s.x,y1:drag.s.y,x2:drag.e.x,y2:drag.e.y};state.pipes.push(p);refit([drag.s,drag.e]);sel={t:'pipe',id:p.id};drag=null;changed();return;}
+  }else if(drag.moved){if(drag.mode==='end')refit([endPt(drag.p,0),endPt(drag.p,1)]);else if(drag.mode==='item')refit([drag.it]);else if(drag.mode==='pipe')refit([endPt(drag.p,0),endPt(drag.p,1)]);hist.push(drag.snap);$('#undoBtn').disabled=false;drag=null;changed();return;}
+  drag=null;renderTop();
+}
+svg.addEventListener('pointerup',e=>endPointer(e,false));
+svg.addEventListener('pointercancel',e=>endPointer(e,true));
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12);},{passive:false});
+function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect(),s=Math.max(.25,Math.min(2.5,view.s*f)),wx=(cx-r.left-view.x)/view.s,wy=(cy-r.top-view.y)/view.s;view.s=s;view.x=cx-r.left-wx*s;view.y=cy-r.top-wy*s;applyView();renderTop();}
+function zoomCenter(f){const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f);}
+const MIN_CELL=28; // smallest comfortable grid square on screen, px
+function fit(all){
+  const r=svg.getBoundingClientRect();let xs=[],ys=[];
+  state.pipes.forEach(p=>{xs.push(p.x1,p.x2);ys.push(p.y1,p.y2);});state.items.forEach(i=>{xs.push(i.x);ys.push(i.y);});
+  if(!xs.length){xs=[0,10];ys=[0,10];}
+  const x0=Math.min(...xs)-1.6,x1=Math.max(...xs)+1.6,y0=Math.min(...ys)-1.8,y1=Math.max(...ys)+1.6;
+  const top=r.width<700?70:76,bot=r.width<700?34:50;
+  const sAll=Math.max(.25,Math.min(1.3,r.width/((x1-x0)*CELL),(r.height-top-bot)/((y1-y0)*CELL)));
+  view.s=all===true?sAll:Math.max(sAll,Math.min(1.3,MIN_CELL/CELL));
+  const wC=(x1-x0)*CELL*view.s,hC=(y1-y0)*CELL*view.s;
+  view.x=wC<=r.width?r.width/2-(x0+x1)/2*CELL*view.s:-x0*CELL*view.s;
+  view.y=hC<=r.height-top-bot?top+(r.height-top-bot)/2-(y0+y1)/2*CELL*view.s:top-y0*CELL*view.s;
+  applyView();render();
+  if(all!==true&&view.s>sAll+.01)toast('दृश्य हलवण्यासाठी बोर्ड ओढा · ⤢ = संपूर्ण लेआउट');
+}
+function centerOn(x,y){const r=svg.getBoundingClientRect();if(view.s<.7)view.s=.9;view.x=r.width/2-x*CELL*view.s;view.y=r.height/2-y*CELL*view.s;applyView();}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+  else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();removeSel();}
+  else if(e.key.toLowerCase()==='r'&&sel)rotSel(e.shiftKey?1:2);
+  else if(e.key.toLowerCase()==='f'&&sel&&sel.t==='item'){const it=getItem(sel.id);if(it&&it.type==='ytee'){pushHist();it.f=it.f?0:1;changed();}}
+  else if(e.key==='Escape'){if($('#sheet').classList.contains('open'))closeSheet();else{select(null);setTool('move');render();}}
+});
+
+/* ---------- sheet ---------- */
+function openSheet(tab){sheetTab=tab;$('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');renderSheet();}
+function closeSheet(){$('#sheet').classList.remove('open');$('#sheet').setAttribute('aria-hidden','true');}
+function renderSheet(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===sheetTab));
+  const b=$('#sheetBody');
+  if(sheetTab==='check')b.innerHTML=checkHTML();
+  else if(sheetTab==='bom')b.innerHTML=bomHTML();
+  else b.innerHTML=tasksHTML();
+  b.scrollTop=0;
+  b.querySelectorAll('.issue').forEach(x=>x.onclick=()=>{focusIdx=+x.dataset.i;const is=an.issues[focusIdx];closeSheet();centerOn(is.x,is.y);renderTop();});
+  b.querySelectorAll('.task').forEach(x=>x.onclick=()=>loadPreset(x.dataset.k));
+  const wt=b.querySelector('#wTest');if(wt)wt.onclick=()=>{closeSheet();setWater(true);};
+  const clr=b.querySelector('#clearBoard');if(clr)clr.onclick=()=>{pushHist();state={pipes:[],items:[]};taskKey=null;sel=null;changed();updateHint();closeSheet();fit();toast('Board cleared. Undo brings it back.');};
+}
+function checkHTML(){
+  if(!state.pipes.length&&!state.items.length)return '<p class="note">The board is empty. Lay some pipes and fittings, then press Check.</p>';
+  const {issues,stats,score}=an;
+  const g=score>=90?['Excellent plumbing','उत्कृष्ट प्लंबिंग','var(--ok)']:score>=70?['Good, with a few fixes','चांगले, थोड्या दुरुस्त्या','var(--ok)']:score>=40?['Needs work','सुधारणा आवश्यक','var(--warn)']:['Bad plumbing','चुकीचे प्लंबिंग','var(--err)'];
+  const C=2*Math.PI*30,task=taskKey&&PRESETS[taskKey];
+  let h=task&&!task.bad&&!task.good?`<div class="goal"><b>${task.title}</b><br>${task.goal}<span class="mr">${task.goalMr}</span></div>`:'';
+  h+=`<div class="score"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="${g[2]}" stroke-width="8" stroke-linecap="${score?'round':'butt'}" stroke-dasharray="${C*score/100} ${C}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" font-family="Barlow,sans-serif">${score}</text></svg><div><h2>${g[0]}</h2><div class="mr">${g[1]}</div></div></div>`;
+  h+=`<div class="stats"><div><b>${stats.nErr}</b><small>Mistakes <span class="mr">चुका</span></small></div><div><b>${stats.fittings}</b><small>Fittings used <span class="mr">फिटिंग्ज</span></small></div><div><b>${stats.joints}</b><small>Joints to make <span class="mr">जोड</span></small></div></div>`;
+  if(task&&task.req&&!stats.nErr&&score>=90)h+='<div class="good" style="margin-bottom:10px">Task passed. <span class="mr">कार्य पूर्ण झाले!</span></div>';
+  h+='<button class="wbtn" id="wTest">💧 Test with water<small>पाणी सोडून गळती तपासा</small></button>';
+  if(!issues.length)h+='<div class="good">No problems found. Every end is connected, materials and sizes match. <span class="mr">कोणतीही चूक नाही.</span></div>';
+  const ic={err:'✕',warn:'!',tip:'i'};
+  issues.forEach((is,i)=>{h+=`<button class="issue" data-i="${i}"><span class="n ${is.sev}" aria-label="${is.sev}">${i+1}</span><span class="t">${is.en}<span class="mr">${is.mr}</span></span></button>`;});
+  if(issues.length)h+='<p class="note" style="margin-top:12px">Tap a problem to see it on the board. Red costs 12 points, amber 5, blue tips are free advice.</p>';
+  h+='<p class="note" style="margin-top:16px;padding-top:10px;border-top:1px solid var(--line);text-align:center">Made by Craft Instructor Sarvesh C. Pawar, Government ITI Gevrai, Beed</p>';
+  return h;
+}
+function bomHTML(){
+  const a=an||analyze(state,curTask()),B=bom(state,a);
+  if(!state.pipes.length&&!state.items.length)return '<p class="note">Nothing on the board yet.</p>';
+  let h='<h3>Pipes <span class="mr" style="font-weight:400;color:var(--muted)">पाईप</span></h3><table><tr><th>Pipe<br><span class="mr">पाईप</span></th><th class="r">Total<br><span class="mr">एकूण</span></th><th class="r">Pieces<br><span class="mr">तुकडे</span></th><th class="r">Stock lengths<br><span class="mr">पूर्ण पाईप नग</span></th></tr>';
+  B.pipes.sort((x,y)=>x.mat.localeCompare(y.mat)||x.size-y.size).forEach(p=>{h+=`<tr><td><span class="sw" style="background:${MATS[p.mat].color}"></span>${MATS[p.mat].name} ${p.size} mm</td><td class="r">${fmtM(p.mm)}</td><td class="r">${p.n}</td><td class="r">${Math.ceil(p.mm/(MATS[p.mat].std*1000)-1e-9)} × ${MATS[p.mat].std} m</td></tr>`;});
+  h+='</table><h3>Fittings <span class="mr" style="font-weight:400;color:var(--muted)">फिटिंग्ज</span></h3>';
+  if(B.fits.length){h+='<table><tr><th>Fitting<br><span class="mr">फिटिंग</span></th><th>Size<br><span class="mr">आकार</span></th><th class="r">Qty<br><span class="mr">नग</span></th></tr>';
+    B.fits.sort((x,y)=>x.mat.localeCompare(y.mat)||x.type.localeCompare(y.type)).forEach(f=>{h+=`<tr><td><span class="sw" style="background:${MATS[f.mat].color}"></span>${MATS[f.mat].name} ${FIT[f.type].n}<br><span class="mr" style="color:var(--muted);font-size:12px">${FIT[f.type].mr}</span></td><td>${f.sz}</td><td class="r">${f.n}</td></tr>`;});h+='</table>';}
+  else h+='<p class="note">No fittings yet.</p>';
+  const J=Object.entries(B.joints);
+  if(J.length){h+='<h3>Joints to make <span class="mr" style="font-weight:400;color:var(--muted)">करावयाचे जोड</span></h3><table>';J.forEach(([m,n])=>{h+=`<tr><td>${MATS[m].name}: ${MATS[m].join}</td><td class="r">${n}</td></tr>`;});h+='</table>';}
+  const Fx=Object.entries(B.fixes);
+  if(Fx.length){h+='<h3>Fixtures <span class="mr" style="font-weight:400;color:var(--muted)">फिक्स्चर</span></h3><table>';Fx.forEach(([k,n])=>{h+=`<tr><td>${FIX[k].n} <span class="mr" style="color:var(--muted)">${FIX[k].mr}</span></td><td class="r">${n}</td></tr>`;});h+='</table>';}
+  h+='<p class="note" style="margin-top:12px">Stock lengths assume offcuts can be reused. Fewer fittings means fewer joints, lower cost and fewer leak points.</p>';
+  return h;
+}
+function tasksHTML(){
+  const best=getBest(),done=TASKS.filter(k=>best[k]>=90).length;
+  let h=`<div class="credit"><small>Made by</small><b>Craft Instructor: Sarvesh C. Pawar</b><br>Government ITI Gevrai, Beed<span class="mr">निर्मिती: शिल्प निदेशक सर्वेश सी. पवार, शासकीय औद्योगिक प्रशिक्षण संस्था, गेवराई, जि. बीड</span></div><h3>Practice tasks <span class="mr" style="font-weight:400;color:var(--muted)">सराव</span></h3><p class="note" style="margin:0 0 8px">${done} of ${TASKS.length} passed. A task passes at 90 or more with no red mistakes. The goal shows on the board after you open a task.</p>`;
+  TASKS.forEach(k=>{const t=PRESETS[k],b=best[k];h+=`<button class="task${k===taskKey?' cur':''}" data-k="${k}"><span class="meta"><span>${t.tag}</span>${b!=null?`<span class="${b>=90?'pass':''}">${b>=90?'✓ Passed':'Best'} ${b}</span>`:''}</span><b>${t.title}</b><small class="mr">${t.mr}</small></button>`;});
+  h+='<h3>Compare <span class="mr" style="font-weight:400;color:var(--muted)">तुलना</span></h3>';
+  ['bad','good'].forEach(k=>{const t=PRESETS[k];h+=`<button class="task ${t.bad?'bad':'goodd'}" data-k="${k}"><b>${t.title}</b><small>${t.goal}</small><small class="mr">${t.mr}</small></button>`;});
+  h+='<button class="task" id="clearBoard"><b>Free build</b><small>Start with an empty board.</small><small class="mr">रिकामा बोर्ड</small></button>';
+  h+='<h3>Pipe material guide <span class="mr" style="font-weight:400;color:var(--muted)">पाईप माहिती</span></h3><table><tr><th>Pipe<br><span class="mr">पाईप</span></th><th>Use<br><span class="mr">उपयोग</span></th><th>Joint<br><span class="mr">जोड</span></th></tr>';
+  MAT_ORDER.forEach(k=>{const m=MATS[k];h+=`<tr><td><span class="sw" style="background:${m.color}"></span><b>${m.name}</b><br><small style="color:var(--muted)">${m.hot?'Hot + cold':'Cold only'}<br>${m.std} m length</small></td><td>${m.use}<br><span class="mr" style="color:var(--muted);font-size:12px">${m.useMr}</span></td><td>${m.join}<br><span class="mr" style="color:var(--muted);font-size:12px">${m.joinMr}</span></td></tr>`;});
+  h+='</table><h3>Connection points <span class="mr" style="font-weight:400;color:var(--muted)">जोड बिंदू</span></h3><p class="note">The white dot on a tank, fixture or fitting is its join point. Start or end the pipe exactly on that dot, and lay it in the direction the arrow points. An orange arrow is an open socket; it turns green once a pipe is joined. A grey arrow on a chamber is a spare inlet that may stay empty. A dashed orange ring is a pipe end with nothing on it. Use the ◎ button to hide or show the points.<br><span class="mr">टाकी, फिक्स्चर किंवा फिटिंगवरील पांढरा ठिपका म्हणजे जोड बिंदू. पाईप त्याच ठिपक्यापासून सुरू करा आणि बाणाच्या दिशेने न्या. नारंगी बाण = उघडे सॉकेट, हिरवा बाण = जोडलेले.</span></p><h3>Water test <span class="mr" style="font-weight:400;color:var(--muted)">पाणी सोडून तपासणी</span></h3><p class="note">Press the blue 💧 button to turn the water on. Water flows from the tank (blue = cold, red = hot after the geyser) and waste water flows from the WC, basin and floor trap to the chamber (brown). Every open end, open socket, missing fitting, wrong joint or burst pipe sprays water with a red ring. Fix it and the leak stops at once. Select a ball valve to close or open it.<br><span class="mr">निळे 💧 बटण दाबून पाणी सोडा. टाकीतून पाणी वाहते (निळे = थंड, लाल = गरम) आणि WC, बेसिन व नाहणी ट्रॅपचे सांडपाणी चेंबरकडे जाते (तपकिरी). उघडे टोक, उघडे सॉकेट, फिटिंग नसणे, चुकीचा जोड किंवा फुटलेला पाईप येथे लाल कड्यासह गळती दिसते. दुरुस्त केल्यावर गळती लगेच थांबते. बॉल व्हॉल्व्ह निवडून बंद / उघडा करता येतो.</span></p><h3>Rules the checker uses</h3><p class="note">Every pipe end must sit in a fitting socket. Pipe and fitting must be the same material, or joined with an MTA/FTA adapter. Sizes must match, or change through a reducer. uPVC and PVC never carry hot water. Drainage uses SWR, with bends and Y-tees instead of sharp elbows and plain tees, and a WC needs 110 mm. Each supply line needs an isolation valve, and no extra couplers where one stock length would do. Practice tasks add their own rules on pipe type, size, required fittings and the fitting limit.</p>';
+  return h;
+}
+function loadPreset(k){
+  const t=PRESETS[k];pushHist();state=t.build();taskKey=k;sel=null;
+  if(t.mat){cur.mat=t.mat;cur.size=t.size;}
+  tool='move';buildMats();buildPalette();changed();updateHint();closeSheet();fit();
+  if(t.bad)toast('Press Check to find the mistakes.');
+}
+$('#checkBtn').onclick=()=>{an=analyze(state,curTask());checked=true;focusIdx=-1;recordBest();renderTop();openSheet('check');};
+$('#menuBtn').onclick=()=>openSheet('tasks');
+$('#closeSheet').onclick=closeSheet;
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.tab!=='tasks'&&!an){an=analyze(state,curTask());checked=true;renderTop();}sheetTab=t.dataset.tab;renderSheet();});
+$('#undoBtn').onclick=undo;
+$('#waterB').onclick=()=>setWater(!waterOn);
+(()=>{const b=$('#fsB'),el=document.documentElement,can=document.fullscreenEnabled||document.webkitFullscreenEnabled;if(!can)return;b.hidden=false;b.onclick=()=>{const fs=document.fullscreenElement||document.webkitFullscreenElement;if(fs)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el).catch(()=>{});}};const upd=()=>{setTimeout(()=>{applyView();renderTop();},250);};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);})();
+$('#matinfo').addEventListener('click',()=>{if(innerWidth<=700)$('#matinfo').classList.toggle('open');});
+$('#ptsB').onclick=()=>{showPts=!showPts;$('#ptsB').setAttribute('aria-pressed',showPts);$('#legend').hidden=!showPts||!!sel;try{localStorage.setItem('pfl-pts',showPts?'1':'0');}catch(e){}renderTop();};
+$('#zin').onclick=()=>zoomCenter(1.2);$('#zout').onclick=()=>zoomCenter(1/1.2);$('#zfit').onclick=()=>fit(true);
+
+/* ---------- init ---------- */
+(function init(){
+  let dots='';for(let i=0;i<4;i++)for(let j=0;j<4;j++)dots+=`<circle cx="${i*40}" cy="${j*40}" r="1.7" fill="rgba(255,255,255,.3)"/>`;
+  $('#gridDots').innerHTML=dots;
+  const bg=$('#bg');bg.setAttribute('x',-CELL/2);bg.setAttribute('y',-CELL/2);bg.setAttribute('width',BW*CELL+CELL);bg.setAttribute('height',BH*CELL+CELL);
+  try{if(localStorage.getItem('pfl-pts')==='0'){showPts=false;$('#ptsB').setAttribute('aria-pressed','false');$('#legend').hidden=true;}}catch(e){}
+  if(!load()){state=PRESETS.task1.build();taskKey='task1';}
+  if(!MATS[cur.mat]){cur={mat:'CPVC',size:20};}
+  $('#undoBtn').disabled=true;
+  buildMats();buildPalette();updateHint();render();
+  requestAnimationFrame(()=>fit());
+  window.addEventListener('resize',()=>renderTop());
+})();
+</script>
+</body>
+</html>
+
+</body></html>

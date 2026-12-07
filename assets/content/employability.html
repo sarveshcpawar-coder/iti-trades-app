@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>रोजगारक्षमता कौशल्ये वर्ग</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom, projector first, simple and warm
+   IDEA a teacher's wooden desk with white sheets: Year → Module → Lesson → steps, as in the DGT workbook
+   PICTURE a sir, two ITI students and an HR madam guide every step with speech bubbles; activities are the picture
+   COLOUR white ground, coffee-brown band, caramel support, green correct, red mistakes
+   TYPE Mukta (fallback Nirmala UI for offline Windows), Kalam for handwriting on paper
+   LAYOUT home: year tabs + module cards; module: lesson list; lesson: top bar, step pills, content, bottom prev/next */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b130e);--ink:light-dark(#2b1d14,#f6ece4);--mut:light-dark(#6e5a4b,#c4ad9b);--brown:light-dark(#6b3e1f,#e0ad80);--band:light-dark(#5a3518,#3a2414);--car:light-dark(#c8873a,#e3a862);--sand:light-dark(#f8f1ea,#2a1e16);--line:light-dark(#e6d6c7,#4a3628);--paper:light-dark(#ffffff,#231912);--rule:light-dark(#f0e4d8,#33251b);--green:light-dark(#1f8a5b,#5fd39a);--red:light-dark(#c62828,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:clamp(17px,1.3vw,23px)/1.5 Mukta,"Nirmala UI","Mangal","Noto Sans Devanagari",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(26px,2.6vw,46px);color:var(--brown)}
+p{margin:.3em 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--brown);background:var(--paper);color:var(--brown);padding:.35em .9em;min-height:44px;font-weight:600}
+button:hover{background:var(--sand)}
+button:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+button.on{background:var(--brown);color:var(--paper)}
+#main{flex:1;overflow-y:auto;padding:clamp(16px,2.4vw,40px) max(4vw,16px)}
+.paper{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),var(--rule) calc(1.6em - 1px) 1.6em);border:1px solid var(--line);border-left:5px solid var(--car);border-radius:6px;padding:1em 1.2em;box-shadow:0 3px 0 var(--line)}
+.hand{font-family:Kalam,"Nirmala UI",Mukta,cursive}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(14px,2vw,32px);align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+.tag{display:inline-block;padding:.1em .6em;border-radius:99px;background:var(--sand);color:var(--brown);font-weight:600;font-size:.8em}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.mut{color:var(--mut)}
+.head{display:flex;gap:1em;align-items:flex-end;margin-bottom:1em}
+.who{width:clamp(84px,8vw,140px);flex:none}
+.who svg{display:block;width:100%;height:auto}
+.bubble{position:relative;background:var(--sand);border:2px solid var(--line);border-radius:18px;padding:.6em 1em;margin-bottom:1.2em;font-weight:600}
+.bubble::before{content:"";position:absolute;left:-14px;bottom:14px;border:12px solid transparent;border-right-color:var(--line);border-left:0}
+.bubble b{color:var(--brown)}
+.lab{display:inline-block;background:var(--brown);color:var(--paper);border-radius:6px;padding:0 .5em;margin-right:.4em;font-size:.8em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.8em}
+.card{border:2px solid var(--line);border-radius:12px;padding:.8em 1em;min-height:5em;cursor:pointer;background:var(--paper);display:flex;flex-direction:column;justify-content:center}
+.card .back{display:none;color:var(--green);font-weight:700;margin-top:.3em}
+.card.show{border-color:var(--green)}
+.card.show .back{display:block}
+.m{cursor:pointer;border-bottom:2px dotted transparent}
+.m:hover{border-bottom-color:var(--mut)}
+.m.found{color:var(--red);text-decoration:line-through;border:0}
+.fix{display:none;color:var(--green);font-weight:700;margin-left:.3em}
+.m.found + .fix{display:inline}
+.big{font-size:clamp(28px,3vw,52px);font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.6em}
+.opts button{text-align:left;padding:.6em 1em}
+.opts button.right{background:var(--green);border-color:var(--green);color:#fff}
+.opts button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:.45em .5em;text-align:left;vertical-align:top}
+th{color:var(--brown)}
+.sec{cursor:pointer;border-radius:6px;padding:.1em .4em;margin:.1em 0;line-height:1.6em}
+.sec:hover{background:var(--sand)}
+.sec.on{background:color-mix(in srgb,var(--green) 20%,transparent)}
+.sec .mr{display:none;color:var(--green);font-family:Mukta,"Nirmala UI",sans-serif;font-size:.9em}
+.showmr .sec .mr{display:block}
+.info{border-left:5px solid var(--green);background:var(--sand);border-radius:0 12px 12px 0;padding:.7em 1em;min-height:7em}
+.info h3{color:var(--brown)}
+.blank{display:inline-block;min-width:6em;border-bottom:2px solid var(--car)}
+.bar{display:flex;align-items:center;gap:.6em;padding:.5em max(4vw,16px);background:var(--band);color:#fff;flex-wrap:wrap}
+.bar button{border-color:rgba(255,255,255,.8);background:transparent;color:#fff}
+.bar button:hover{background:rgba(255,255,255,.14)}
+.bar[hidden]{display:none}
+.pills{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:center}
+.pills button{min-width:44px;padding:.2em .5em}
+.pills button.cur{background:#fff;color:var(--band)}
+.crew{display:flex;justify-content:center;align-items:flex-end}
+.crew .who{width:clamp(90px,10vw,190px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar" id="top" hidden>
+<button id="bHome">⌂ मुख्य पान</button>
+<button id="bMod">← मॉड्यूल</button>
+<b id="crumb"></b>
+<div class="pills" id="pills"></div>
+<button id="fs">पूर्ण स्क्रीन</button>
+</header>
+<main id="main"></main>
+<footer class="bar" id="foot" hidden>
+<button id="prev">← मागे</button>
+<span style="flex:1"></span>
+<button id="next" style="background:#fff;color:var(--band)">पुढे →</button>
+</footer>
+
+<style>
+.ytabs{display:flex;gap:.6em;flex-wrap:wrap;margin:.6em 0 1em}
+.ytabs button{font-size:1.15em;padding:.4em 1.2em}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:1em}
+.mod{border:2px solid var(--line);border-top:7px solid var(--brown);border-radius:14px;padding:.8em 1em;background:var(--paper);cursor:pointer;text-align:left;color:var(--ink);font-weight:400;display:flex;flex-direction:column;gap:.2em}
+.mod:hover{border-color:var(--car)}
+.mod .n{font-weight:800;color:var(--car);font-size:.9em}
+.mod b{font-size:1.15em;color:var(--brown);line-height:1.2}
+.prog{height:9px;border-radius:9px;background:var(--sand);overflow:hidden;margin-top:.4em}
+.prog i{display:block;height:100%;background:var(--green)}
+.lessons{display:grid;gap:.5em;max-width:1000px}
+.les{display:flex;gap:.8em;align-items:center;text-align:left;border:2px solid var(--line);color:var(--ink);font-weight:600;padding:.5em .9em}
+.les .no{flex:none;min-width:3.4em;height:2.2em;border-radius:99px;background:var(--sand);color:var(--brown);display:grid;place-items:center;font-weight:800;font-size:.85em}
+.les.done .no{background:var(--green);color:#fff}
+.les .st{margin-left:auto;font-size:.8em;flex:none}
+.les.soon{opacity:.7}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:3vw;align-items:end;border-bottom:6px solid var(--band);margin-bottom:1em}
+.hero h1{font-size:clamp(36px,4.4vw,78px);color:var(--brown)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+
+<script>
+{
+/* ================= characters ================= */
+const PEOPLE={sir:{s:'#c68a5a',h:'#2b1a10',c:'#6b3e1f',g:1,mo:1},rahul:{s:'#b97a4e',h:'#1a110b',c:'#2f6db5',id:1},prashant:{s:'#c48452',h:'#24170e',c:'#8a5a3b'},priya:{s:'#d9a074',h:'#1d120b',c:'#c8873a',f:1,bi:1},hr:{s:'#e0ad84',h:'#3a2316',c:'#1f6b4f',f:1,g:1,id:1}};
+function person(k){const p=PEOPLE[k]||PEOPLE.sir,dk='rgba(0,0,0,.18)';let o=`<svg viewBox="0 0 120 160" aria-hidden="true"><ellipse cx="60" cy="157" rx="46" ry="3.5" fill="#000" opacity=".12"/>`;
+ if(p.f)o+=`<path d="M31 56 Q30 18 60 18 Q90 18 89 56 L93 104 Q60 114 27 104Z" fill="${p.h}"/>`;
+ o+=`<path d="M16 160 Q18 106 60 102 Q102 106 104 160Z" fill="${p.c}"/><path d="M16 160 Q18 106 60 102 L60 160Z" fill="${dk}" opacity=".35"/><path d="M47 104 L60 121 L73 104" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>`;
+ if(p.id)o+=`<path d="M50 104 L56 128 M70 104 L64 128" stroke="#e3a020" stroke-width="2"/><rect x="52" y="127" width="16" height="20" rx="2" fill="#fff"/><rect x="55" y="131" width="10" height="6" fill="${p.c}"/>`;
+ o+=`<rect x="52" y="72" width="16" height="22" rx="7" fill="${p.s}"/><rect x="52" y="80" width="16" height="6" fill="${dk}"/><circle cx="35" cy="55" r="5.5" fill="${p.s}"/><circle cx="85" cy="55" r="5.5" fill="${p.s}"/><circle cx="60" cy="52" r="25" fill="${p.s}"/>`;
+ o+=p.f?`<path d="M35 54 Q35 26 60 26 Q85 26 85 54 Q76 34 54 37 Q42 40 35 54Z" fill="${p.h}"/>`:`<path d="M35 52 Q33 22 60 23 Q87 22 85 52 Q82 35 62 35 Q44 35 35 52Z" fill="${p.h}"/>`;
+ o+=`<path d="M46 47 Q51 44 55 47 M65 47 Q69 44 74 47" stroke="${p.h}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="51" cy="54" r="2.8" fill="#24150c"/><circle cx="69" cy="54" r="2.8" fill="#24150c"/><circle cx="52" cy="53" r=".9" fill="#fff"/><circle cx="70" cy="53" r=".9" fill="#fff"/><circle cx="45" cy="62" r="4" fill="#e06b5a" opacity=".22"/><circle cx="75" cy="62" r="4" fill="#e06b5a" opacity=".22"/>`;
+ if(p.g)o+=`<circle cx="51" cy="54" r="7" fill="none" stroke="#3a2518" stroke-width="1.8"/><circle cx="69" cy="54" r="7" fill="none" stroke="#3a2518" stroke-width="1.8"/><path d="M58 54 L62 54" stroke="#3a2518" stroke-width="1.8"/>`;
+ if(p.mo)o+=`<path d="M51 63 Q60 59 69 63 Q60 66 51 63Z" fill="${p.h}"/>`;
+ o+=`<path d="M53 67 Q60 72 67 67" stroke="#7a3a24" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ if(p.bi)o+=`<circle cx="60" cy="43" r="1.8" fill="#c62828"/>`;
+ return o+`</svg>`}
+const W=k=>`<div class="who">${person(k)}</div>`;
+
+/* ================= syllabus (DGT, revised July 2025 / Year 2 2023) ================= */
+const SYL={
+1:{name:'वर्ष 1',sub:'Employability Skills – I · 120 तास · सर्व एक वर्षीय व दोन वर्षीय ट्रेडचे पहिले वर्ष',mods:[
+{t:'रोजगारक्षमता कौशल्यांचा पाया',e:'Foundations of Employability Skills',h:5,ls:[['1.1','भविष्य घडवणारी कौशल्ये','Skills That Shape Your Future'],['1.2','कामाचं जग बदलतंय – मी तयार आहे का?','The World of Work is Changing'],['1.3','कसं शिकायचं ते शिकणं','Learning How to Learn'],['1.4','वाढीची मानसिकता','Developing a Growth Mindset'],['1.5','चिकित्सक विचार','Critical Thinking at Work and in Daily Life']]},
+{t:'करिअर शोध व ध्येय निश्चिती',e:'Career Exploration and Goal Setting',h:5,ls:[['2.1','स्वतःला ओळखा – आवडी व क्षमता','Understanding Self'],['2.2','कामाचं जग – नोकऱ्या, करिअर, मार्ग','The World of Work'],['2.3','योग्य करिअर संधी शोधणे','Finding Suitable Career Opportunities'],['2.4','ध्येय ठरवणे व योजना','Setting Goals and Building a Plan']]},
+{t:'आवश्यक डिजिटल कौशल्ये',e:'Essential Digital Skills',h:15,ls:[['3.1','डिजिटल साक्षरता व संगणकाची ओळख','Digital Literacy and Computer Basics'],['3.2','MS Word – डॉक्युमेंट तयार करणे','Creating and Editing Documents'],['3.3','MS Excel – आकड्यांसोबत काम','Working with Numbers'],['3.4','इंटरनेट वापर व ऑनलाइन सुरक्षितता','Internet Use & Online Safety'],['3.5','ई-मेलद्वारे संवाद','Communication Using Emails'],['3.6','ऑनलाइन मीटिंग टूल्स','Using Online Meeting Tools'],['3.7','काम व जीवनासाठी सोशल मीडिया','Social Media for Work and Life'],['3.8','मोबाईल ॲप्स व IoT','Mobile Applications and Internet of Things']]},
+{t:'आर्टिफिशियल इंटेलिजन्सची ओळख',e:'Introduction to Artificial Intelligence',h:8,ls:[['4.1','AI समजून घेणे','Understanding AI'],['4.2','AI कसं काम करतं?','How does AI work?'],['4.3','AI चे प्रकार','Types of AI'],['4.4','AI काय करू शकतं?','What can AI do?'],['4.5','AI चा नोकऱ्यांवर परिणाम','Impact of AI on Jobs & Industries'],['4.6','AI सोबत करिअर शोध','Exploring Careers with AI'],['4.7','AI सोबत शिकणे','Learning with AI'],['4.8','AI चा जबाबदार वापर','Using AI Responsibly']]},
+{t:'आर्थिक व कायदेशीर साक्षरता',e:'Financial and Legal Literacy',h:8,ls:[['5.1','पैशांचं व्यवस्थापन','Introduction to Money Management'],['5.2','बँक व डिजिटल पेमेंट','Using Banks and Digital Payments'],['5.3','नियोजन, बचत व गुंतवणूक','Plan, Save and Grow Your Money'],['5.4','कर्ज व विमा','Loans and Insurance'],['5.5','पगार समजून घ्या','Understanding Your Salary'],['5.6','कायदेशीर साक्षरता','Legal Literacy']]},
+{t:'संवाद कौशल्ये',e:'Communication Skills',h:6,ls:[['6.1','संवादाचं महत्त्व','Importance of Communication'],['6.2','सक्रिय ऐकणे','Active Listening'],['6.3','आत्मविश्वासाने व आदराने बोलणे','Speaking Confidently and Respectfully'],['6.4','अभिप्राय देणे व घेणे','Giving & Receiving Feedback'],['6.5','कामाच्या ठिकाणचे वाद सोडवणे','Managing Conflicts at the Workplace']]},
+{t:'कामासाठी व्यावहारिक इंग्रजी',e:'Functional English for Daily Work and Life',h:13,ls:[['7.1','अभिवादन व स्वतःची ओळख','Greetings & Self-Introduction'],['7.2','प्रश्न विचारणे व उत्तर देणे','Asking and Responding to Questions'],['7.3','कामाच्या ठिकाणाबद्दल बोलणे','Speak and Share Information about Workplace'],['7.4','टेलिफोन कौशल्ये','Telephone Skills'],['7.5','गटचर्चा','Group Discussion on Simple Topics'],['7.6','सोपे मजकूर वाचणे','Reading and Understanding Simple Texts'],['7.7','कामासाठी लेखन','Writing for Work']]},
+{t:'जबाबदार व सर्वसमावेशक व्यावसायिक',e:'Becoming a Responsible and Inclusive Professional',h:6,ls:[['8.1','वैयक्तिक फरकांचा आदर','Respecting Individual Differences'],['8.2','विविधतापूर्ण टीममध्ये काम','Working in Diverse Teams'],['8.3','माझी मूल्ये, माझे हक्क','My Values, My Rights, My Choices'],['8.4','कामातील लिंगभाव समानता','Gender at Work'],['8.5','सुरक्षित व आदरयुक्त कार्यस्थळ (POSH)','Safe and Respectful Workplaces']]},
+{t:'कार्यस्थळ मानसिकता व परिणामकारकता',e:'Workplace Mindset and Effectiveness',h:5,ls:[['9.1','सकारात्मक कार्यवृत्ती','Building a Positive Work Attitude'],['9.2','वेळेचं व्यवस्थापन','Time Management in the Workplace'],['9.3','टीममध्ये चांगलं काम','Working Well in a Team'],['9.4','सुरक्षित, निरोगी व तणावमुक्त','Staying Safe, Healthy, and Stress-Free']]},
+{t:'हरित कौशल्ये',e:'Green For All',h:10,ls:[['10.1','शाश्वततेची काळजी का?','Why Should I Care About Sustainability'],['10.2','शाश्वतता कशी काम करते','What Makes Sustainability Work'],['10.3','एक गोष्ट दुसरीवर परिणाम करते','How Does One Thing Affect Another'],['10.4','ऊर्जा कुठून येईल?','Where Will Our Power Come From?'],['10.5','माझ्या निवडी पृथ्वीसाठी','Are My Choices Helping the Planet?'],['10.6','माझ्या परिसरातील समस्या','What Problems do I see in my Community?'],['10.7','समुदायासोबत उपाय','How Can I Create a Solution'],['10.8','पृथ्वीची काळजी घेणारं काम','Work That Cares for the Planet'],['10.9','माझं हरित करिअर','Planning My Green Career']]},
+{t:'उद्योजकता',e:'Entrepreneurship',h:18,ls:[['11.1','उद्योजक कोण?','Who is an Entrepreneur?'],['11.2','आजूबाजूच्या व्यवसाय संधी','Identifying Business Opportunities'],['11.3','व्यवसाय कल्पना मजबूत आहे का?','Is My Business Idea Strong Enough?'],['11.4','खर्च व किंमत ठरवणे','Business Costs and Pricing'],['11.5','पहिला व्यवसाय आराखडा','Building My First Business Plan'],['11.6','व्यवसाय समजावून सांगणे','How Can I Explain My Business'],['11.7','व्यवसायासाठी भांडवल','Getting Funding'],['11.8','व्यवसाय कायदेशीर करणे','Making My Business Legal'],['11.9','ग्राहकांपर्यंत पोहोचणे','Getting Customers to Notice'],['11.10','ग्राहक सेवा व विक्री','Customer Service & Selling Skills'],['11.11','कमाईचा हिशोब','Tracking Your Business Earnings']]},
+{t:'अप्रेंटिसशिप व नोकरीसाठी तयारी',e:'Getting Ready for Apprenticeship and Jobs',h:21,ls:[['12.1','व्यवस्थित दिसणं का महत्त्वाचं?','Why Should I Care about Being Presentable?'],['12.2','रिझ्युमे तयार करणे','Building Your Resume','resume'],['12.3','मुलाखतीची तयारी','Preparing for a Job Interview'],['12.4','करिअरसाठी ओळखी (नेटवर्किंग)','Building Connections for Your Career'],['12.5','ऑनलाइन नोकरी अर्ज','Applying For Jobs Online'],['12.6','NAPS वर अप्रेंटिसशिप','Start Your Apprenticeship Journey on NAPS'],['12.7','प्लॅटफॉर्म आधारित नोकऱ्या','How Platform-Based Jobs Work'],['12.8','योग्य करिअर मार्ग','Choosing the Right Career Pathway'],['12.9','अतिथी व्याख्यानातून शिकणे','Learning from Guest Lectures'],['12.10','उद्योग भेटीतून शिकणे','Learning From Industry Visits']]}]},
+2:{name:'वर्ष 2',sub:'Employability Skills – II · 60 तास · दोन वर्षीय ट्रेडचे दुसरे वर्ष',mods:[
+{t:'मूलभूत करिअर कौशल्ये',e:'Basic Career Skills',h:8,ls:[['1.1 अ','रिझ्युमे','Applying for a Job – Resume','resume'],['1.1 ब','कव्हर लेटर','Applying for a Job – Cover Letter','cover'],['1.2','इंग्रजीत औपचारिक संवाद','Formal Communication in English','formal'],['1.3','इंग्रजीत अनौपचारिक संवाद','Informal Communication in English','informal'],['1.4','कार्यस्थळ कौशल्ये I (शिष्टाचार)','Workplace Skills I','etiquette'],['1.5','कार्यस्थळ कौशल्ये II (टीमवर्क)','Workplace Skills II','teamwork']]},
+{t:'भविष्यातील कामाची कौशल्ये',e:'Future Work Skills',h:12,ls:[['2.1','भविष्यातील कौशल्यांची ओळख','Introduction to Future Work Skills','future'],['2.2','प्लॅटफॉर्म व गिग इकॉनॉमी','Platform & Gig Economy','gig'],['2.3','स्वयंरोजगार योजना','Self Employment Plan','selfemp'],['2.4','कामासाठी स्थलांतर','Migrating for Work','migrate'],['2.5','Skill India Digital','SIDH','sidh'],['2.6','हरित मानसिकता I','Green Mindset I','green1'],['2.7','हरित मानसिकता II','Green Mindset II','green2'],['कृती 1','कुटुंब संवाद (2 तास)','Family Engagement','family']]},
+{t:'इंटरनेट कौशल्ये',e:'Internet Skills',h:10,ls:[['3.1','स्व-अध्ययनासाठी इंटरनेट','Using Internet for Self Learning','selflearn'],['3.2','नोकरी शोधासाठी इंटरनेट','Using Internet for Job Search','jobsearch'],['3.3','अटॅचमेंटसह ई-मेल','Sending Email with Attachments','email'],['3.4','पर्यायी करिअरसाठी डिजिटल कौशल्ये','Digital Skills for Alternate Career','socialcareer'],['कृती 2','माजी विद्यार्थी संवाद (2 तास)','Alumni Engagement','alumni']]},
+{t:'व्यावसायिक कौशल्ये',e:'Professional Skills',h:12,ls:[['4.1','लोक कौशल्ये I','People Skills I','people1'],['4.2','लोक कौशल्ये II','People Skills II','people2'],['4.3','व्यक्तिमत्त्व कौशल्ये I','Personality Skills I','person1'],['4.4','व्यक्तिमत्त्व कौशल्ये II','Personality Skills II','person2'],['4.5','विचार कौशल्ये I','Thinking Skills I','think1'],['4.6','विचार कौशल्ये II','Thinking Skills II','think2'],['CPD','सतत व्यावसायिक विकास (अभ्यासक्रमात आहे, वर्कबुकमध्ये नाही)','CPD for Career Growth','cpd'],['कृती 3','HR संवाद (2 तास)','HR Interaction','hrmeet']]},
+{t:'उद्योजकीय कौशल्ये',e:'Entrepreneurial Skills',h:12,ls:[['4.7','डिझाइन थिंकिंग I','Design Thinking I (वर्कबुक 4.7)','design1'],['4.8','डिझाइन थिंकिंग II','Design Thinking II (वर्कबुक 4.8)','design2'],['5.1','उद्योजकीय मानसिकता','Build an Entrepreneurial Mindset','entmind'],['5.2','व्यवसाय / स्वयंरोजगार आराखडा','Build a Business/Self-Employment Plan','bplan'],['5.3','व्यवसाय आराखडा सादर करणे','Present a Business Plan','pitch']]}]}};
+
+/* ================= lessons ================= */
+const L={};
+L.resume={t:'रिझ्युमे',ref:'वर्ष 2 वर्कबुक पान 12–15 · वर्ष 1 पाठ 12.2',steps:[
+{t:'रिझ्युमे म्हणजे काय?',lab:'कथा',who:'prashant',say:'मी <b>प्रशांत</b>. आमच्या ITI मध्ये कंपनी भरतीसाठी येतेय. नोटीसमध्ये "रिझ्युमे आणा" लिहिलंय. रिझ्युमे म्हणजे काय?',type:'html',html:`<div class="grid2"><div class="paper"><h3 style="color:var(--brown)">📢 ITI कॅम्पस भरती</h3><p>स्थळ: वाळूज MIDC, छ. संभाजीनगर</p><p>पात्रता: 10वी + ITI (NCVT/SCVT), सर्व ट्रेड</p><p>वय: 18–30 वर्षे · पगार: ₹12,000–18,000</p><p><b>सोबत आणा: रिझ्युमे, 2 फोटो, सर्व कागदपत्रे</b></p><p class="mut" style="font-size:.8em">नमुना नोटीस</p></div><div class="cards" style="grid-template-columns:1fr">
+<div class="card" onclick="this.classList.toggle('show')"><b>रिझ्युमे म्हणजे?</b><span class="back">तुमचं शिक्षण, कौशल्ये आणि कामाचा अनुभव यांची एका पानावरची यादी.</span></div>
+<div class="card" onclick="this.classList.toggle('show')"><b>"Résumé" शब्दाचा अर्थ?</b><span class="back">फ्रेंच शब्द. अर्थ: सारांश (Summary).</span></div>
+<div class="card" onclick="this.classList.toggle('show')"><b>HR रिझ्युमे किती वेळ पाहतो?</b><span class="back">सरासरी फक्त 10 सेकंद! पहिली छाप महत्त्वाची.</span></div>
+<div class="card" onclick="this.classList.toggle('show')"><b>बायोडाटा आणि रिझ्युमे एकच?</b><span class="back">नाही. बायोडाटा = वैयक्तिक माहिती. रिझ्युमे = नोकरीसाठी कौशल्ये व पात्रता.</span></div></div></div>`},
+{t:'चांगल्या रिझ्युमेचे 7 गुण',lab:'शिका',who:'sir',say:'चांगल्या रिझ्युमेचे <b>7 गुण</b>. आधी अंदाज विचारा, मग कार्ड उघडा.',type:'cards',items:[['1. Layout (मांडणी)','स्वच्छ, साधी, वाचायला सोपी. रंगीबेरंगी फॉन्ट नको.'],['2. Correct Details (बरोबर माहिती)','फोन नंबर, ई-मेल, पत्ता अचूक.'],['3. Language (भाषा)','सोपे शब्द, छोटी वाक्ये, स्पेलिंग बरोबर.'],['4. Match the Job (नोकरीशी जुळवा)','जाहिरातीत मागितलेली कौशल्ये ठळक लिहा.'],['5. Skills (कौशल्ये)','पहिली नोकरी असली तरी टीमवर्क, वेळेचं नियोजन लिहा.'],['6. Be Yourself (खरी माहिती)','करिअरचं उद्दिष्ट व छंद खरे लिहा.'],['7. Check (तपासा)','पाठवण्याआधी पुन्हा वाचा; मित्र/शिक्षकाला दाखवा.']]},
+{t:'रिझ्युमेची रचना',lab:'शिका',who:'sir',say:'प्रत्येक भागावर <b>क्लिक करा</b>. मराठी अर्थ आणि टीप दिसेल. रिझ्युमे नेहमी <b>इंग्रजीत</b> लिहायचा.',type:'anatomy',note:'नमुना रिझ्युमे: नाव व माहिती उदाहरणासाठी.',lines:[
+['Photo + Name','<b style="font-size:1.25em">RAHUL SHINDE</b> &nbsp;[📷 फोटो]','फोटो आणि नाव','साधा पासपोर्ट फोटो. नाव मोठ्या अक्षरात, सगळ्यात वर.'],
+['Contact Details','Mobile: 98XXXXXXXX · rahul.shinde@gmail.com · Gevrai, Beed','संपर्क माहिती','10 अंकी नंबर तपासा. ई-मेल नावासारखा.'],
+['Career Objective','To work as an ITI Fitter in a reputed company and grow my skills.','करिअरचं उद्दिष्ट','1–2 ओळी: मला कोणतं काम करायचं आहे.'],
+['Educational Qualification','ITI Fitter (NCVT), Govt. ITI Gevrai – 2026<br>10th – SSC Board – 2024 – 72%','शैक्षणिक पात्रता','सर्वात नवीन आधी: ITI, मग 12वी/10वी.'],
+['Technical Skills','Fitting, drilling, filing, measuring instruments, MS Word','तांत्रिक कौशल्ये','ट्रेडची खरी कौशल्ये. "All work" असं नको.'],
+['Experience / OJT','OJT: 1 month, fabrication workshop, Chh. Sambhajinagar','अनुभव / ऑन-जॉब ट्रेनिंग','अनुभव नसेल तर OJT, अप्रेंटिसशिप, ITI प्रोजेक्ट लिहा.'],
+['Soft Skills','Teamwork, time management, problem solving','वर्तन कौशल्ये','खरी 3–4 कौशल्ये निवडा.'],
+['Hobbies','Cricket, reading, cycling','छंद','2–3 खरे छंद. "Sleeping" नको!'],
+['Languages','Marathi, Hindi, English','भाषा','ज्या भाषा बोलता येतात त्या.'],
+['Declaration','I hereby declare that the above information is true.<br>Place: Gevrai &nbsp; Date: ____ &nbsp; Signature','प्रतिज्ञापत्र','माहिती खरी असल्याचं विधान, ठिकाण, तारीख, सही.']]},
+{t:'मी हे केलंय! (कौशल्यांचा पुरावा)',lab:'विचार करा',who:'rahul',say:'"सर, मला <b>अनुभवच नाही</b>!" &nbsp;सर: रोजच्या कामातच कौशल्ये लपलेली आहेत. कार्ड उलटा!',type:'cards',items:[['गणपती मंडळाचं नियोजन केलं','= Planning & Leadership'],['शेतीत वडिलांना मदत','= Hard work, Work ethic'],['लग्नात पाहुण्यांची व्यवस्था','= Organisation, Teamwork'],['WhatsApp ग्रुपचा admin','= Communication'],['दुकानात ग्राहक सांभाळले','= Customer handling'],['ITI प्रॅक्टिकल वेळेत पूर्ण','= Time management']],after:`<div class="paper hand" style="margin-top:1em"><b>तुम्ही लिहा:</b> I showed <u>teamwork</u> when I <span class="blank"></span> .</div>`},
+{t:'10 सेकंदांचा HR',lab:'कृती',who:'hr',say:'आज <b>तुम्ही HR</b>! प्रत्येक रिझ्युमे फक्त <b>10 सेकंद</b> दिसेल. मग हात वर करा: ✅ बोलवा / ❌ नको.',type:'hr10',res:[
+{n:'स्नेहा',h:`<b style="font-size:1.2em">SNEHA PATIL</b> · ITI Electrician<br>Mobile: 98XXXXXXXX · sneha.patil@gmail.com<br><b>Career Objective:</b> To work as an Electrician and grow with the company.<br><b>Education:</b> ITI Electrician (NCVT) 2026 · 10th 2024<br><b>Skills:</b> House wiring, motor rewinding, MS Word<br><b>Soft skills:</b> Teamwork, punctual<br><b>Declaration:</b> I declare that the above information is true.`,v:'<span class="ok">✅ बोलवा!</span> स्वच्छ मांडणी, बरोबर संपर्क, ट्रेडची कौशल्ये.'},
+{n:'सचिन',h:`<b style="font-size:1.5em;color:#c62828">⭐ BIODATA!!! ⭐</b><br>Name: Sachin (Sachya) 😎<br>Email: rockstar_sachya@gmail.com<br>Hobbys: watching movies, sleeping<br>Qualification: pass<br>Skills: everything<br><i>Photo: selfie with goggles</i>`,v:'<span class="bad">❌ नको.</span> टोपणनाव, अव्यावसायिक ई-मेल, स्पेलिंग चुका, ट्रेड स्पष्ट नाही.'},
+{n:'विकास',h:`<b style="font-size:1.2em">VIKAS MORE</b><br><b>Education:</b> 10th 2023 · ITI Fitter 2026<br><b>Skills:</b> Fitting, drilling, measuring instruments<br><b>OJT:</b> 1 month at a fabrication workshop<br><b>Hobbies:</b> Cricket`,v:'<span class="bad">❌ अडचण!</span> <b>मोबाईल, ई-मेल नाही</b>, HR संपर्क कसा करणार? ITI आधी लिहायला हवं.'}]},
+{t:'रिझ्युमेतील चुका शोधा',lab:'सराव',who:'priya',say:'या रिझ्युमेत <b>8 चुका</b> आहेत. टीम करा. आधी सापडणारी टीम जिंकली!',type:'spot',html:`<p><b>SACHIN DESHMUKH</b> · {{Photo: selfie with goggles|साधा पासपोर्ट फोटो}}</p><p>Mobile: {{98765 4321|10 अंकी नंबर}} · Email: {{cooolboy007@gmail.com|sachin.deshmukh@gmail.com}}</p><p><b>{{Carrer Objective|Career Objective}}:</b> To get a job.</p><p><b>Education:</b> {{10th – 2023, ITI Fitter – 2026|ITI Fitter (2026) आधी, मग 10th}}</p><p><b>Skills:</b> {{All types of work|Fitting, drilling, measuring tools}}</p><p><b>{{Hobbys|Hobbies}}:</b> Cricket, reading</p><p><b>Other:</b> {{Favourite actor, favourite food|अनावश्यक माहिती काढा}}</p><p>{{(Declaration नाही)|I hereby declare that the above information is true.}}</p>`},
+{t:'स्वतःचा रिझ्युमे लिहा',lab:'कृती',who:'rahul',say:'आता <b>आमची पाळी</b>! हा साचा वहीत उतरवा आणि रिकाम्या जागा स्वतःच्या माहितीने भरा.',type:'write',min:20,template:`<b>YOUR NAME (CAPITAL)</b> &nbsp;[📷]<br>Mobile: <span class="blank"></span> · Email: <span class="blank"></span><br>Address: <span class="blank"></span><br><b>Career Objective:</b> To work as a/an <span class="blank"></span> and <span class="blank"></span>.<br><b>Education:</b> ITI <span class="blank"></span> (NCVT), <span class="blank"></span>, Year <span class="blank"></span><br>10th / 12th: Board <span class="blank"></span>, Year <span class="blank"></span>, <span class="blank"></span>%<br><b>Technical Skills:</b> <span class="blank"></span>, <span class="blank"></span>, <span class="blank"></span><br><b>Experience / OJT:</b> <span class="blank"></span><br><b>Soft Skills:</b> <span class="blank"></span>, <span class="blank"></span><br><b>Hobbies:</b> <span class="blank"></span> · <b>Languages:</b> Marathi, Hindi, English<br><b>Declaration:</b> I hereby declare that the above information is true.<br>Place: <span class="blank"></span> Date: <span class="blank"></span> Signature`,check:['नाव, नंबर, ई-मेल बरोबर?','शिक्षण: ITI आधी?','ट्रेडची खरी कौशल्ये लिहिली?','स्पेलिंग तपासलं?']},
+{t:'चाचणी: रिझ्युमे',lab:'चाचणी',who:'sir',say:'आता छोटी <b>चाचणी</b>. पहिले प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत) आहेत.',type:'quiz',qs:[
+{src:'प्रश्नपेढी प्र. 1',q:'रिझ्युमेमध्ये खालीलपैकी काय समाविष्ट असते?',o:['छंद, आवडते पदार्थ आणि वैयक्तिक आवडी','बालपणीच्या आठवणी, स्वप्ने आणि आकांक्षा','दिनक्रम, आवडते चित्रपट आणि सुट्टीचे नियोजन','संपर्क माहिती, शैक्षणिक तपशील, कौशल्ये आणि कामाचा अनुभव'],a:3,w:'रिझ्युमे = संपर्क, शिक्षण, कौशल्ये, अनुभव.'},
+{src:'प्रश्नपेढी प्र. 4',q:'प्रणव आपला रिझ्युमे तपासत आहे. तपासताना त्याने काय लक्षात ठेवावे?',o:['स्पेलिंग व व्याकरणाच्या चुका तपासणे','दिलेली माहिती बरोबर असल्याची खात्री करणे','नोकरीशी जुळणारी कौशल्ये व पात्रता ठळक करणे','वरील सर्व'],a:3,w:'तिन्ही गोष्टी तपासायच्या: वरील सर्व.'},
+{src:'सराव',q:'शिक्षण कोणत्या क्रमाने लिहावं?',o:['10वी आधी, ITI नंतर','सर्वात नवीन आधी (ITI आधी)','कोणत्याही क्रमाने','फक्त 10वी'],a:1,w:'सर्वात नवीन पात्रता आधी.'},
+{src:'सराव',q:'रिझ्युमेसाठी योग्य ई-मेल कोणता?',o:['rockstar_boy@gmail.com','sachin.deshmukh@gmail.com','cutie123@gmail.com','king_of_beed@gmail.com'],a:1,w:'नाव.आडनाव असा व्यावसायिक ई-मेल.'},
+{src:'सराव',q:'ऑनलाइन अर्जासाठी रिझ्युमे कोणत्या फाइलमध्ये पाठवावा?',o:['मोबाईल फोटो','PDF','व्हॉईस मेसेज','व्हिडिओ'],a:1,w:'नेहमी PDF.'}]}],
+end:'<b>घरचा अभ्यास:</b> स्वतःचा रिझ्युमे स्वच्छ लिहा. घरी आई-वडिलांना दाखवा आणि विचारा: "माझ्यात अजून कोणतं कौशल्य आहे?"'};
+
+const COVER_MODEL=[
+['Rahul Shinde, At post Gevrai, Dist. Beed – 431127','राहुल शिंदे, मु. पो. गेवराई, जि. बीड'],
+['Mobile: 98XXXXXXXX · rahul.shinde@gmail.com','मोबाईल व ई-मेल'],
+['Date: 05 December 2026','दिनांक: 05 डिसेंबर 2026'],
+['To,<br>The HR Manager,<br>Shakti Enterprises, Chakan, Pune.','प्रति, मा. मनुष्यबळ व्यवस्थापक (HR Manager), शक्ती एंटरप्रायझेस, चाकण, पुणे.'],
+['<b>Subject: Application for the post of ITI Fitter</b>','विषय: ITI फिटर पदासाठी अर्ज'],
+['Dear Sir/Madam,','आदरणीय महोदय/महोदया,'],
+['I am writing to apply for the post of ITI Fitter advertised by your company.','मी आपल्या कंपनीने जाहिरात दिलेल्या ITI फिटर पदासाठी अर्ज करत आहे.','a'],
+['I have completed ITI Fitter (NCVT) from Govt. ITI Gevrai. I can read drawings and do fitting and assembly work safely. I am punctual and a good team worker.','मी शासकीय आयटीआय गेवराई येथून फिटर (NCVT) ट्रेड पूर्ण केला आहे. मला ड्रॉइंग वाचता येते आणि फिटिंग व असेंब्लीचे काम सुरक्षितपणे करता येते. मी वक्तशीर असून टीममध्ये चांगले काम करतो.','b'],
+['I would be grateful for an opportunity to attend an interview. My resume is enclosed for your reference.','मुलाखतीची संधी मिळाल्यास मी आभारी राहीन. माझा रिझ्युमे सोबत जोडला आहे.','c'],
+['Thank you for your time and consideration.','आपला वेळ व विचार केल्याबद्दल धन्यवाद.'],
+['Yours sincerely,<br>Rahul Shinde','आपला विश्वासू, राहुल शिंदे'],
+['Enclosure: Resume','सोबत: रिझ्युमे']];
+
+L.cover={t:'कव्हर लेटर',ref:'वर्ष 2 वर्कबुक पान 16–19',steps:[
+{t:'कव्हर लेटर म्हणजे काय?',lab:'कथा',who:'sir',say:'रिझ्युमे तयार झाला. पण तो <b>एकटाच</b> पाठवायचा का? भेट देताना डब्यावर चिठ्ठी लिहितो ना?',type:'html',html:`<div class="grid2" style="margin-bottom:.8em">
+<div class="card" onclick="this.classList.add('show')" style="text-align:center;min-height:7em"><b style="font-size:1.4em">🎁 मिठाईचा डबा</b><span class="back" style="font-size:1.2em">= रिझ्युमे (शिक्षण, कौशल्य, अनुभव)</span></div>
+<div class="card" onclick="this.classList.add('show')" style="text-align:center;min-height:7em"><b style="font-size:1.4em">✉️ डब्यावरची चिठ्ठी</b><span class="back" style="font-size:1.2em">= कव्हर लेटर (हीच नोकरी का हवी, मी योग्य का)</span></div></div>
+<div class="paper"><p><b>कव्हर लेटर</b> म्हणजे रिझ्युमेसोबत पाठवलेलं छोटं, औपचारिक पत्र. त्यात आपण <b>कोणत्या पदासाठी</b> अर्ज करतोय, <b>आपण योग्य का</b> आहोत आणि <b>मुलाखतीची संधी</b> द्यावी अशी विनंती लिहितो.</p>
+<p><b>का महत्त्वाचं?</b> HR आधी पत्र वाचतो · पद व कंपनीचं नाव लिहिलं की गंभीरपणा दिसतो · ई-मेलमध्ये पत्र = मजकूर, रिझ्युमे = PDF जोड.</p></div>`},
+{t:'पत्राचा योग्य फॉरमॅट',lab:'शिका',who:'sir',say:'पत्र <b>कुठून सुरू</b> करायचं आणि कसं संपवायचं? वरपासून प्रत्येक भागावर क्लिक करा. <b>मराठी अर्थ</b> बटण दाबलं की प्रत्येक ओळीचा अर्थ दिसेल.',type:'anatomy',mrBtn:1,lines:[
+['1. तुमचं नाव व पत्ता','Rahul Shinde<br>At post Gevrai, Dist. Beed – 431127','पत्र लिहिणाऱ्याचं नाव व पत्ता','पत्राची सुरुवात नेहमी <b>वर डावीकडे तुमच्या नावाने</b>.'],
+['2. संपर्क','Mobile: 98XXXXXXXX<br>Email: rahul.shinde@gmail.com','मोबाईल व ई-मेल','HR याच नंबरवर फोन करेल. नीट तपासा.'],
+['3. Date','Date: 05 December 2026','दिनांक','महिना अक्षरात: 05 December 2026.'],
+['4. To (प्रति)','To,<br>The HR Manager,','प्रति, मनुष्यबळ व्यवस्थापक','अधिकाऱ्याचं नाव माहीत नसेल तर "The HR Manager".'],
+['5. कंपनी व शहर','Shakti Enterprises,<br>Chakan, Pune.','कंपनीचं नाव व ठिकाण','जाहिरातीत आहे तसंच अचूक नाव.'],
+['6. Subject (विषय)','Subject: Application for the post of ITI Fitter','विषय: ITI फिटर पदासाठी अर्ज','विषयात <b>पदाचं नाव</b> हवंच.'],
+['7. Salutation (संबोधन)','Dear Sir/Madam,','आदरणीय महोदय/महोदया,','"Dear Bhau", "Hi" नको. शेवटी स्वल्पविराम (,).'],
+['8. पहिली ओळ: ओळख','I am writing to apply for the post of ITI Fitter advertised in the newspaper on 01 December 2026.','मी … पदासाठी अर्ज करत आहे.','सुरुवात थेट <b>पदाच्या नावाने</b>. जाहिरात कुठे पाहिली तेही लिहा.'],
+['9. योग्यता','I have completed ITI Fitter (NCVT) from Govt. ITI Gevrai. I can … I am punctual and hardworking.','मी योग्य का आहे','ट्रेड, संस्था, कौशल्ये आणि 1–2 गुण.'],
+['10. विनंती','I would be grateful for an opportunity to attend an interview.','मुलाखतीची संधी द्यावी','नम्र, पण भीक मागितल्यासारखं नाही.'],
+['11. आभार','Thank you for your time and consideration.','धन्यवाद','एक ओळ पुरेशी.'],
+['12. शेवट','Yours sincerely,<br>Rahul Shinde','आपला विश्वासू, नाव','खाली सही आणि पूर्ण नाव.'],
+['13. सोबत जोडलेले','Enclosure: Resume','सोबत: रिझ्युमे','काय जोडलं ते शेवटी लिहा.']],
+extra:`<div class="paper" style="margin-top:1em"><b>पत्राची सुरुवात कशी करावी?</b>
+<p class="ok">✅ I am writing to apply for the post of ITI Electrician at your company.</p>
+<p class="ok">✅ With reference to your campus recruitment at Govt. ITI Gevrai, I wish to apply for the post of ITI Fitter.</p>
+<p class="bad">❌ Respected sir, I am poor student, please give me job.</p>
+<p class="bad">❌ Hi sir, I want job.</p>
+<p class="bad">❌ I am Rahul. (पद न सांगता सुरुवात)</p></div>`},
+{t:'नमुना पत्र: ओळख – योग्यता – विनंती',lab:'शिका',who:'sir',say:'मुख्य मजकुरात फक्त <b>3 गोष्टी</b>: मी कोण? मी योग्य का? मला संधी द्या! बटण दाबा, तो परिच्छेद हिरवा होईल.',type:'letter',lines:COVER_MODEL,keys:[['a','1. ओळख','मी कोण आणि कोणत्या पदासाठी अर्ज करतोय. पहिल्याच ओळीत पदाचं नाव!'],['b','2. योग्यता','ट्रेड, संस्था, जाहिरातीत मागितलेली कौशल्ये आणि 1–2 चांगले गुण.'],['c','3. विनंती','मुलाखतीची संधी द्या, रिझ्युमे जोडला आहे.']]},
+{t:'उपयोगी इंग्रजी वाक्ये',lab:'शिका',who:'priya',say:'ही वाक्ये पत्रात थेट वापरा. आधी अर्थ ओळखा, मग कार्डवर क्लिक करा.',type:'cards',hand:1,items:[['I am writing to apply for the post of …','मी … या पदासाठी अर्ज करत आहे.'],['I saw your advertisement in …','मी तुमची जाहिरात … मध्ये पाहिली.'],['I have completed ITI in … trade from …','मी … येथून … ट्रेडमध्ये आयटीआय पूर्ण केलं आहे.'],['I have done my apprenticeship / OJT at …','मी … येथे अप्रेंटिसशिप / OJT केलं आहे.'],['I am skilled in …','मला … चं कौशल्य आहे.'],['I am punctual, hardworking and a good team worker.','मी वक्तशीर, मेहनती आणि टीममध्ये चांगलं काम करणारा आहे.'],['I would be grateful for an opportunity to attend an interview.','मुलाखतीची संधी मिळाल्यास मी आभारी राहीन.'],['My resume is enclosed for your reference.','माझा रिझ्युमे सोबत जोडला आहे.'],['Thank you for your time and consideration.','आपला वेळ व विचार केल्याबद्दल धन्यवाद.']]},
+{t:'जज पॅनल',lab:'कृती',who:'priya',say:'आता फॉरमॅट माहीत आहे! तीन टीम = तीन जज. प्रत्येक पत्राला ⭐ द्या. <span class="tag">वर्कबुक पान 16–17 वरून सोपं केलेलं</span>',type:'judge',crit:['वाचायला सोपं','मुद्देसूद','योग्य लांबी','व्यावसायिक'],letters:[
+{n:'पूजा',t:`Date: 02 Jan 2026
+To, The HR Manager, Tata Motors, Chennai
+Subject: Application for Appointment
+
+Dear Sir/Madam,
+I want to work in your esteemed organization. I have done B.Com and CA (Inter). During articleship I did tax and audit work alone and in a team. I am confident I can contribute. I await your positive response.
+
+With kind regards,
+Pooja Singh`,mr:`दिनांक: 02 जाने 2026
+प्रति, HR मॅनेजर, टाटा मोटर्स, चेन्नई
+विषय: नियुक्तीसाठी अर्ज
+
+आदरणीय महोदय/महोदया,
+मला आपल्या प्रतिष्ठित संस्थेत काम करायचे आहे. मी B.Com आणि CA (Inter) केले आहे. आर्टिकलशिपमध्ये मी एकट्याने व टीममध्ये कर व ऑडिटचे काम केले. मी योगदान देऊ शकेन याची खात्री आहे. आपल्या सकारात्मक उत्तराची वाट पाहते.
+
+सादर, पूजा सिंग`,good:'शिक्षण आणि अनुभव व्यवस्थित लिहिला.',weak:'<b>कोणतं पद</b> हवं ते लिहिलंच नाही. विषय अस्पष्ट.'},
+{n:'वेणू',t:`Respected HR Team,
+I am sharing my resume to show my interest in working at your organization. I have a B.E. in Computer Science and I know Java, HTML and C++. I learn quickly and I am ready for new things. I would be grateful for a chance to talk in person.
+
+Yours sincerely,
+Venu Gopal`,mr:`आदरणीय HR टीम,
+आपल्या संस्थेत काम करण्याची इच्छा दाखवण्यासाठी मी रिझ्युमे पाठवत आहे. मी कॉम्प्युटर सायन्समध्ये B.E. केले असून मला Java, HTML आणि C++ येते. मी लवकर शिकतो आणि नवीन गोष्टींसाठी तयार असतो. प्रत्यक्ष बोलण्याची संधी मिळाल्यास आभारी राहीन.
+
+आपला विश्वासू, वेणू गोपाळ`,good:'भाषा मैत्रीपूर्ण, कौशल्ये स्पष्ट.',weak:'<b>तारीख, "To" पत्ता, विषय</b> काहीच नाही. पदही नाही.'},
+{n:'रघुराम',t:`Place: Visakhapatnam   Date: 05 Jan 2026
+To, The HR Manager, <mark>ABC Foundation</mark>, Visakhapatnam
+Subject: Application for "Marketing Executive"
+
+Dear Sir/Madam,
+I am writing about your opening for Marketing Executive at <mark>ABC Pvt Ltd</mark>. I recently graduated from Andhra University. I would be glad to come for an interview. My resume is enclosed.
+
+Sincerely,
+Raghuram Padala`,mr:`ठिकाण: विशाखापट्टणम, दिनांक: 05 जाने 2026
+प्रति, HR मॅनेजर, <mark>ABC फाउंडेशन</mark>, विशाखापट्टणम
+विषय: "मार्केटिंग एक्झिक्युटिव्ह" पदासाठी अर्ज
+
+आदरणीय महोदय/महोदया,
+<mark>ABC प्रा. लि.</mark> मधील मार्केटिंग एक्झिक्युटिव्ह पदाबद्दल मी लिहित आहे. मी नुकताच आंध्र विद्यापीठातून पदवीधर झालो आहे. मुलाखतीला यायला आनंद होईल. रिझ्युमे सोबत जोडला आहे.
+
+आपला, रघुराम पडाला`,good:'रचना सर्वात चांगली: ठिकाण, तारीख, To, पदाचं नाव असलेला विषय.',weak:'लपलेली चूक! पत्त्यात <b>ABC Foundation</b>, मजकुरात <b>ABC Pvt Ltd</b>: <b>कॉपी-पेस्टचा सापळा</b>.'}]},
+{t:'"थांबा!" चुका शोधा',lab:'सराव',who:'sir',say:'मी पत्र मोठ्याने वाचतो. चूक ऐकली की वर्गाने ओरडायचं <b>"थांबा!"</b> मग त्या शब्दावर क्लिक करा.',type:'spot',html:`<p>Rahul Shinde, Gevrai, Beed · 98XXXXXXXX · {{coolboy007@gmail.com|rahul.shinde@gmail.com}}</p><p>Date: 05 December 2026</p><p>To, The HR Manager, Shakti Enterprises, Chakan, Pune.</p><p>Subject: {{Application for job|Application for the post of ITI Electrician}}</p><p>{{Dear Bhau,|Dear Sir/Madam,}}</p><p>I am writing to apply for the post of ITI Electrician at {{Sai Engineering Works|Shakti Enterprises (वरचं नाव!)}}.</p><p>I have completed ITI Electrician from Govt. ITI Gevrai. {{I am from poor family, please give me job urgently.|I can do house wiring and motor rewinding safely.}}</p><p>{{Plz give me interview.|I would be grateful for an opportunity to attend an interview.}} My resume is enclosed.</p><p>{{Ur's faithfully,|Yours sincerely,}}</p><p>Rahul</p>`},
+{t:'स्वतःचं पत्र लिहा',lab:'कृती',who:'rahul',say:'आता <b>आमची पाळी</b>! एक नोकरी निवडा. डावीकडचा साचा वहीत उतरवा आणि रिकाम्या जागा भरा.',type:'write',min:20,jobs:[['ITI Electrician','XYZ रिसायकलिंग प्लांट, वाळूज MIDC'],['ITI (कोणताही ट्रेड)','शक्ती एंटरप्रायझेस, चाकण, पुणे'],['Motor Mechanic (2 वर्षे अनुभव)','अर्नेस्ट ऑटोमोबाईल्स, छ. संभाजीनगर'],['ITI फ्रेशर्स, सर्व ट्रेड','सोलर पॅनेल कंपनी, जालना']],template:`Your name, address<br>Mobile: <span class="blank"></span> · Email: <span class="blank"></span><br>Date: <span class="blank"></span><br>To,<br>The HR Manager,<br><span class="blank"></span> (company), <span class="blank"></span> (city).<br><b>Subject: Application for the post of <span class="blank"></span></b><br>Dear Sir/Madam,<br>I am writing to apply for the post of <span class="blank"></span> advertised by your company.<br>I have completed ITI in <span class="blank"></span> trade from <span class="blank"></span>. I can <span class="blank"></span>. I am <span class="blank"></span> and <span class="blank"></span>.<br>I would be grateful for an opportunity to attend an interview. My resume is enclosed for your reference.<br>Thank you for your time and consideration.<br>Yours sincerely,<br><span class="blank"></span><br>Enclosure: Resume`,check:['कंपनीचं नाव आणि पद बरोबर?','विषयात पदाचं नाव?','ओळख – योग्यता – विनंती?','"Dear Sir/Madam" आणि "Yours sincerely"?']},
+{t:'चाचणी: कव्हर लेटर',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. पहिले प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत) आहेत.',type:'quiz',qs:[
+{src:'प्रश्नपेढी प्र. 2',q:'राघव एका मार्केटिंग कंपनीत अर्ज करत आहे. त्याचे कव्हर लेटर वाचायला सोपे कशामुळे होईल?',o:['लांबलचक वर्णन','मजकूर छोट्या परिच्छेदांमध्ये विभागणे','फॉन्टचा आकार वाढवणे','वरील सर्व'],a:1,w:'छोटे परिच्छेद = वाचायला सोपे.'},
+{src:'प्रश्नपेढी प्र. 3',q:'चांगला रिझ्युमे तयार केल्यानंतर नोकरीसाठी अर्ज करताना पुढची पायरी कोणती?',o:['रिझ्युमे कंपनीला पाठवणे','प्रभावी कव्हर लेटर लिहिणे','मुलाखतीची तयारी','नोकरीसाठी अर्ज करणे'],a:1,w:'रिझ्युमेनंतर कव्हर लेटर, मग अर्ज.'},
+{src:'प्रश्नपेढी प्र. 5',q:'पूजा ऑटोमोबाईल कंपनीत मोटर मेकॅनिक पदासाठी अर्ज करत आहे. तिने कव्हर लेटरमध्ये काय लिहावे?',o:['अपेक्षित पगार','शिक्षणाचा तपशील','ती या पदासाठी योग्य का आहे याची कारणे','तिचे छंद – स्वयंपाक, बागकाम'],a:2,w:'कव्हर लेटरचा मुख्य भाग: मी योग्य का आहे.'},
+{src:'सराव',q:'कव्हर लेटरच्या विषयात (Subject) काय लिहावं?',o:['माझं नाव','पदाचं नाव','माझा पत्ता','अपेक्षित पगार'],a:1,w:'"Application for the post of ITI Fitter".'},
+{src:'सराव',q:'योग्य संबोधन कोणतं?',o:['Hi Bhau','Dear Sir/Madam,','Hello Friend','Yo Sir'],a:1,w:'औपचारिक पत्रात "Dear Sir/Madam,".'},
+{src:'सराव',q:'वर "Shakti Enterprises" आणि खाली "Sai Engineering" लिहिलं. याला काय म्हणतात?',o:['चांगली कल्पना','कॉपी-पेस्टचा सापळा','व्यावसायिक भाषा','योग्य रचना'],a:1,w:'पाठवण्याआधी कंपनीचं नाव तपासा!'}]}],
+end:'<b>आजचे 3 नियम:</b> 1) एकही अर्ज कव्हर लेटरशिवाय नाही. 2) ओळख – योग्यता – विनंती, अर्धे ते 1 पान. 3) पाठवण्याआधी कंपनीचं नाव, पद, स्पेलिंग तपासा.<br><b>घरचा अभ्यास:</b> निवडलेल्या नोकरीचं कव्हर लेटर स्वच्छ लिहून आणा.'};
+
+/* ================= state ================= */
+const main=document.getElementById('main'),top=document.getElementById('top'),foot=document.getElementById('foot'),pills=document.getElementById('pills'),crumb=document.getElementById('crumb');
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('es-done')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('es-done',JSON.stringify([...done]))}catch(e){}};
+let S={scr:'home',y:2,m:0,l:0,i:0};let timers=[];
+const clearT=()=>{timers.forEach(t=>clearInterval(t));timers=[]};
+const lesson=()=>SYL[S.y].mods[S.m].ls[S.l];
+const lid=(y,m,l)=>y+'-'+m+'-'+l;
+
+function render(){clearT();main.scrollTop=0;const inL=S.scr==='step';top.hidden=S.scr==='home';foot.hidden=!inL;document.getElementById('bMod').hidden=S.scr==='module';
+ if(S.scr==='home')return home();
+ const mod=SYL[S.y].mods[S.m];crumb.textContent=SYL[S.y].name+' › मॉड्यूल '+(S.m+1)+': '+mod.t+(S.scr==='module'?'':' › '+lesson()[1]);
+ pills.innerHTML='';
+ if(S.scr==='module')return modView();
+ if(S.scr==='soon')return soon();
+ if(S.scr==='end')return endView();
+ stepView()}
+
+function home(){const Y=SYL[S.y];
+ main.innerHTML=`<div class="hero"><div><p class="tag">DGT · CTS · रोजगारक्षमता कौशल्ये (Employability Skills)</p><h1>रोजगारक्षमता कौशल्ये वर्ग</h1><p class="mut" style="font-size:1.1em">वर्ष निवडा → मॉड्यूल निवडा → पाठ निवडा. प्रत्येक पाठाच्या शेवटी प्रश्नपेढीवर आधारित चाचणी.</p>
+ <div class="ytabs">${[1,2].map(y=>`<button class="${y===S.y?'on':''}" data-y="${y}">${SYL[y].name}</button>`).join('')}</div></div>
+ <div class="crew">${W('priya')}${W('sir')}${W('rahul')}</div></div>
+ <p class="mut">${Y.sub}</p>
+ <div class="mods">${Y.mods.map((m,i)=>{const ready=m.ls.filter(l=>l[3]).length,dn=m.ls.filter((l,j)=>done.has(lid(S.y,i,j))).length;return `<button class="mod" data-m="${i}"><span class="n">मॉड्यूल ${i+1} · ${m.h} तास</span><b>${m.t}</b><span class="mut" style="font-size:.85em">${m.e}</span><span style="font-size:.85em">${m.ls.length} पाठ · <span class="ok">${ready} तयार</span> · ${dn} पूर्ण</span><span class="prog"><i style="width:${Math.round(dn/m.ls.length*100)}%"></i></span></button>`}).join('')}</div>`;
+ main.querySelector('.ytabs').onclick=e=>{const b=e.target.closest('button');if(b){S.y=+b.dataset.y;render()}};
+ main.querySelector('.mods').onclick=e=>{const b=e.target.closest('.mod');if(b){S.m=+b.dataset.m;S.scr='module';render()}}}
+
+function modView(){const mod=SYL[S.y].mods[S.m];
+ main.innerHTML=`<div class="head">${W('sir')}<div class="bubble"><b>मॉड्यूल ${S.m+1}: ${mod.t}</b> <span class="mut">(${mod.e} · ${mod.h} तास)</span><br>पाठावर क्लिक करा. हिरवे "तयार" पाठ लगेच शिकवता येतात.</div></div>
+ <div class="lessons">${mod.ls.map((l,j)=>`<button class="les ${l[3]?'':'soon'} ${done.has(lid(S.y,S.m,j))?'done':''}" data-l="${j}"><span class="no">${done.has(lid(S.y,S.m,j))?'✔':l[0]}</span><span>${l[1]}<br><span class="mut" style="font-size:.8em;font-weight:400">${l[2]}</span></span><span class="st ${l[3]?'ok':'mut'}">${l[3]?'तयार ▶':'तयार होत आहे'}</span></button>`).join('')}</div>`;
+ main.querySelector('.lessons').onclick=e=>{const b=e.target.closest('.les');if(b)openLesson(+b.dataset.l)}}
+
+function openLesson(l){S.l=l;S.i=0;S.scr=lesson()[3]?'step':'soon';render()}
+
+function soon(){const l=lesson();
+ main.innerHTML=`<div class="head">${W('sir')}<div class="bubble">पाठ <b>${l[0]}: ${l[1]}</b> <span class="mut">(${l[2]})</span> अजून तयार होत आहे. तोपर्यंत वर्कबुकमधील याच पाठातून शिकवा.</div></div>
+ <div class="row"><button class="on" id="nx">पुढचा पाठ →</button><button id="bk">मॉड्यूलकडे परत</button></div>`;
+ main.querySelector('#nx').onclick=nextLesson;main.querySelector('#bk').onclick=()=>{S.scr='module';render()}}
+
+function nextLesson(){const mods=SYL[S.y].mods;if(S.l+1<mods[S.m].ls.length)openLesson(S.l+1);else if(S.m+1<mods.length){S.m++;S.scr='module';render()}else{S.scr='home';render()}}
+
+function endView(){const l=lesson(),Ld=L[l[3]];done.add(lid(S.y,S.m,S.l));save();
+ const mods=SYL[S.y].mods,nxt=S.l+1<mods[S.m].ls.length?mods[S.m].ls[S.l+1]:null;
+ main.innerHTML=`<div style="text-align:center"><div class="crew">${W('priya')}${W('sir')}${W('rahul')}</div><h2 style="font-size:clamp(32px,3.8vw,64px)">शाब्बास! "${l[1]}" पूर्ण 🎉</h2></div>
+ <div class="paper" style="max-width:1000px;margin:1em auto">${Ld.end}</div>
+ <p class="row" style="justify-content:center">${nxt?`<button class="on" id="nx">पुढचा पाठ: ${nxt[1]} →</button>`:`<button class="on" id="nx">पुढचं मॉड्यूल →</button>`}<button id="bk">मॉड्यूलकडे परत</button></p>`;
+ main.querySelector('#nx').onclick=nextLesson;main.querySelector('#bk').onclick=()=>{S.scr='module';render()}}
+
+/* ================= steps ================= */
+function stepView(){const Ld=L[lesson()[3]],st=Ld.steps[S.i];
+ pills.innerHTML=Ld.steps.map((s,i)=>`<button class="${i===S.i?'cur':''}" title="${s.t.replace(/"/g,'')}" data-i="${i}">${i+1}</button>`).join('');
+ main.innerHTML=`<h2>${st.t}</h2><div class="head">${W(st.who)}<div class="bubble"><span class="lab">${st.lab}</span>${st.say}</div></div><div id="body"></div>`;
+ const body=main.querySelector('#body');(T[st.type]||T.html)(st,body);
+ document.getElementById('prev').textContent=S.i===0?'← पाठांची यादी':'← '+Ld.steps[S.i-1].t;
+ document.getElementById('next').textContent=S.i===Ld.steps.length-1?'पाठ पूर्ण →':'पुढे: '+Ld.steps[S.i+1].t+' →'}
+pills.onclick=e=>{const b=e.target.closest('button');if(b&&S.scr==='step'){S.i=+b.dataset.i;render()}};
+function step(d){if(S.scr!=='step')return;const n=L[lesson()[3]].steps.length;S.i+=d;if(S.i<0){S.scr='module'}else if(S.i>=n){S.scr='end'}render()}
+document.getElementById('prev').onclick=()=>step(-1);
+document.getElementById('next').onclick=()=>step(1);
+document.getElementById('bHome').onclick=()=>{S.scr='home';render()};
+document.getElementById('bMod').onclick=()=>{S.scr='module';render()};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();step(-1)}});
+document.getElementById('fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen?.();if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+
+const T={};
+T.html=(s,b)=>{b.innerHTML=s.html||''};
+T.cards=(s,b)=>{b.innerHTML=`<p class="row"><button data-a="1">सगळे उघडा</button><button data-a="0">लपवा</button></p><div class="cards" style="margin-top:.6em">${s.items.map(c=>`<div class="card"><b class="${s.hand?'hand':''}">${c[0]}</b><span class="back">${c[1]}</span></div>`).join('')}</div>${s.after||''}`;
+ b.onclick=e=>{const c=e.target.closest('.card');if(c)c.classList.toggle('show');const a=e.target.closest('[data-a]');if(a)b.querySelectorAll('.card').forEach(x=>x.classList.toggle('show',a.dataset.a==='1'))}};
+T.anatomy=(s,b)=>{b.innerHTML=`<div class="grid2"><div><div class="paper hand" id="an">${s.lines.map((r,i)=>`<div class="sec" data-i="${i}">${r[1]}<span class="mr">${r[2]}</span></div>`).join('')}</div></div>
+ <div>${s.mrBtn?`<p class="row" style="margin-bottom:.6em"><button id="mrB">मराठी अर्थ दाखवा</button></p>`:''}<div class="info" id="inf"><h3>भागावर क्लिक करा</h3><p>वरपासून खाली एकेक भाग समजावून सांगा.</p></div>${s.note?`<p class="mut" style="font-size:.8em;margin-top:.5em">${s.note}</p>`:''}${s.extra||''}</div></div>`;
+ const an=b.querySelector('#an'),inf=b.querySelector('#inf');
+ an.onclick=e=>{const x=e.target.closest('.sec');if(!x)return;const r=s.lines[+x.dataset.i];an.querySelectorAll('.sec').forEach(y=>y.classList.toggle('on',y===x));inf.innerHTML=`<h3>${r[0]}</h3><p><b>मराठी अर्थ:</b> ${r[2]}</p><p><b>टीप:</b> ${r[3]}</p>`};
+ const mb=b.querySelector('#mrB');if(mb)mb.onclick=()=>{const on=an.classList.toggle('showmr');mb.classList.toggle('on',on);mb.textContent=on?'मराठी अर्थ लपवा':'मराठी अर्थ दाखवा'}};
+T.letter=(s,b)=>{b.innerHTML=`<div class="grid2"><div><p class="big" style="color:var(--brown)">मी कोण? मी योग्य का? मला संधी द्या!</p>
+ <p class="row" style="margin-top:.6em">${s.keys.map(k=>`<button data-k="${k[0]}">${k[1]}</button>`).join('')}</p>
+ <div class="info" id="fx" style="margin-top:.8em">बटणावर क्लिक करा.</div>
+ <p class="row" style="margin-top:.8em"><button id="mrB">मराठी अर्थ दाखवा</button></p><p class="mut" style="font-size:.8em">पत्र इंग्रजीतच लिहायचं. मराठी फक्त समजण्यासाठी. नमुना नाव व कंपनी.</p></div>
+ <div class="paper hand" id="lt">${s.lines.map(r=>`<div class="sec" data-p="${r[2]||''}">${r[0]}<span class="mr">${r[1]}</span></div>`).join('')}</div></div>`;
+ const lt=b.querySelector('#lt');
+ b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;b.querySelectorAll('[data-k]').forEach(y=>y.classList.toggle('on',y===x));lt.querySelectorAll('.sec').forEach(p=>p.classList.toggle('on',p.dataset.p===k));b.querySelector('#fx').innerHTML='<b>'+x.textContent+':</b> '+s.keys.find(q=>q[0]===k)[2]});
+ const mb=b.querySelector('#mrB');mb.onclick=()=>{const on=lt.classList.toggle('showmr');mb.classList.toggle('on',on);mb.textContent=on?'मराठी अर्थ लपवा':'मराठी अर्थ दाखवा'}};
+T.spot=(s,b)=>{b.innerHTML=`<div class="grid2"><div class="paper hand" id="sp" style="line-height:1.6em">${s.html.replace(/\{\{(.+?)\|(.+?)\}\}/g,'<span class="m">$1</span><span class="fix">$2</span>')}</div><div><p class="big bad" id="sc"></p><p class="row"><button id="all">सर्व दाखवा</button><button id="rs">पुन्हा</button></p></div></div>`;
+ const ms=[...b.querySelectorAll('.m')],sc=b.querySelector('#sc'),u=()=>sc.textContent='सापडल्या: '+ms.filter(m=>m.classList.contains('found')).length+' / '+ms.length;
+ ms.forEach(m=>m.onclick=()=>{m.classList.add('found');u()});b.querySelector('#all').onclick=()=>{ms.forEach(m=>m.classList.add('found'));u()};b.querySelector('#rs').onclick=()=>{ms.forEach(m=>m.classList.remove('found'));u()};u()};
+T.hr10=(s,b)=>{let hi=0,ht=null;b.innerHTML=`<div class="grid2"><div class="paper hand" id="rs" style="min-height:14em;transition:filter .3s"></div><div><p class="row" id="tb"></p><p class="big bad" id="cd">10</p><p class="row"><button id="go">10 सेकंद दाखवा</button><button id="an">उत्तर</button></p><div class="info" id="vr" style="display:none;margin-top:.6em"></div></div></div>`;
+ const rs=b.querySelector('#rs'),cd=b.querySelector('#cd'),vr=b.querySelector('#vr'),tb=b.querySelector('#tb');
+ const blur=v=>rs.style.filter=v?'blur(9px)':'none';
+ function d(){tb.innerHTML=s.res.map((r,i)=>`<button class="${i===hi?'on':''}" data-i="${i}">रिझ्युमे ${i+1}: ${r.n}</button>`).join('');rs.innerHTML=s.res[hi].h;blur(1);cd.textContent='10';vr.style.display='none';vr.innerHTML=s.res[hi].v;clearInterval(ht)}
+ tb.onclick=e=>{const x=e.target.closest('button');if(x){hi=+x.dataset.i;d()}};
+ b.querySelector('#go').onclick=()=>{clearInterval(ht);let t=10;cd.textContent=t;blur(0);ht=setInterval(()=>{t--;cd.textContent=t;if(t<=0){clearInterval(ht);blur(1);cd.textContent='वेळ संपली!'}},1000);timers.push(ht)};
+ b.querySelector('#an').onclick=()=>{vr.style.display='block';blur(0)};d()};
+T.judge=(s,b)=>{const sc=s.letters.map(()=>s.crit.map(()=>0));let ji=0,mr=false;
+ b.innerHTML=`<p class="row" id="jt"></p><div class="grid2" style="margin-top:.6em"><div><div class="paper hand" id="jl" style="white-space:pre-line;font-size:.92em"></div><p class="row" style="margin-top:.5em"><button id="jm">मराठी अर्थ</button></p></div><div><div id="jc" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3em .8em;align-items:center"></div><p class="big" id="jtot" style="color:var(--brown);font-size:1.4em"></p><p class="row"><button id="jr">उत्तर पाहा</button></p><div class="info" id="ja" style="display:none;margin-top:.6em"></div></div></div><style>#jl mark{background:transparent;color:inherit}#jl.rv mark{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red);font-weight:700}#jc button{border:0;background:none;font-size:1.5em;padding:0 .06em;color:var(--line)}#jc button.f{color:#e3a020}</style>`;
+ const jl=b.querySelector('#jl'),ja=b.querySelector('#ja');
+ function d(){const L1=s.letters[ji];b.querySelector('#jt').innerHTML=s.letters.map((l,i)=>`<button class="${i===ji?'on':''}" data-j="${i}">${l.n}</button>`).join('');jl.innerHTML=mr?L1.mr:L1.t;
+  b.querySelector('#jm').classList.toggle('on',mr);b.querySelector('#jm').textContent=mr?'इंग्रजी पत्र':'मराठी अर्थ';
+  b.querySelector('#jc').innerHTML=s.crit.map((c,ci)=>`<span>${c}</span><span>${[1,2,3,4,5].map(v=>`<button data-c="${ci}" data-v="${v}" class="${v<=sc[ji][ci]?'f':''}" aria-label="${v}">★</button>`).join('')}</span>`).join('');
+  b.querySelector('#jtot').textContent=L1.n+': '+sc[ji].reduce((a,c)=>a+c,0)+' / 20 ⭐';ja.innerHTML=`<p class="ok">✔ ${L1.good}</p><p class="bad">✘ ${L1.weak}</p>`}
+ b.querySelector('#jt').onclick=e=>{const x=e.target.closest('button');if(x){ji=+x.dataset.j;jl.classList.remove('rv');ja.style.display='none';d()}};
+ b.querySelector('#jc').onclick=e=>{const x=e.target.closest('button');if(x){sc[ji][+x.dataset.c]=+x.dataset.v;d()}};
+ b.querySelector('#jm').onclick=()=>{mr=!mr;d()};
+ b.querySelector('#jr').onclick=()=>{const on=jl.classList.toggle('rv');ja.style.display=on?'block':'none'};d()};
+T.write=(s,b)=>{let total=s.min*60,left=total,tid=null;
+ b.innerHTML=`<div class="grid2"><div>${s.jobs?`<div class="cards" id="jb" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:.8em">${s.jobs.map(j=>`<div class="card" style="min-height:3.5em"><b>${j[0]}</b><span class="mut" style="font-size:.85em">${j[1]}</span></div>`).join('')}</div>`:''}<div class="paper hand" style="line-height:1.7em">${s.template}</div></div>
+ <div><div class="paper" style="text-align:center"><p class="big" id="ck" style="font-size:clamp(52px,7vw,120px);color:var(--brown);margin:0;font-variant-numeric:tabular-nums"></p><p class="row" style="justify-content:center">${[10,15,20].map(m=>`<button data-min="${m}" class="${m===s.min?'on':''}">${m} मि.</button>`).join('')}</p><p class="row" style="justify-content:center;margin-top:.4em"><button id="ts">सुरू</button><button id="tr">रीसेट</button></p><p class="bad" id="tm" style="min-height:1.5em"></p></div>
+ <p style="margin-top:.8em"><b>मित्राचं काम तपासा:</b></p><ul style="margin:.3em 0;padding-left:1.2em">${s.check.map(c=>`<li>${c}</li>`).join('')}</ul></div></div>`;
+ const ck=b.querySelector('#ck'),ts=b.querySelector('#ts'),tm=b.querySelector('#tm');
+ const sh=()=>{ck.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');ck.style.color=left===0?'var(--red)':'var(--brown)'};
+ const stop=()=>{clearInterval(tid);tid=null;ts.textContent='सुरू'};
+ ts.onclick=()=>{if(tid){stop();return}if(left===0)left=total;tm.textContent='';ts.textContent='थांबवा';tid=setInterval(()=>{left--;sh();if(left<=0){left=0;sh();stop();tm.textContent='वेळ संपली! पेन खाली ठेवा ✋'}},1000);timers.push(tid)};
+ b.querySelector('#tr').onclick=()=>{stop();left=total;tm.textContent='';sh()};
+ b.querySelectorAll('[data-min]').forEach(x=>x.onclick=()=>{stop();total=left=+x.dataset.min*60;b.querySelectorAll('[data-min]').forEach(y=>y.classList.toggle('on',y===x));tm.textContent='';sh()});
+ const jb=b.querySelector('#jb');if(jb)jb.onclick=e=>{const c=e.target.closest('.card');if(c)jb.querySelectorAll('.card').forEach(x=>x.classList.toggle('show',x===c))};sh()};
+T.quiz=(s,b)=>{const Q=s.qs;let i=0,sc=0,ans=false;
+ b.innerHTML=`<p class="row"><span class="tag" id="qn"></span><span class="tag" id="qsrc"></span></p><p id="qq" style="font-size:1.25em;font-weight:700;margin:.3em 0 .7em"></p><div class="opts" id="op"></div><p id="qw" style="min-height:2.4em;margin-top:.6em;font-weight:600"></p><p class="row"><button id="qx">पुढचा प्रश्न →</button><span class="tag" id="qs"></span></p>`;
+ const g=id=>b.querySelector('#'+id);
+ function d(){if(i>=Q.length){g('qn').textContent='निकाल';g('qsrc').textContent='';g('qq').textContent='वर्गाचे गुण: '+sc+' / '+Q.length;g('op').innerHTML='';g('qw').textContent=sc>=Q.length-1?'उत्कृष्ट! 👏':'छान प्रयत्न. चुकलेले प्रश्न पुन्हा बोलूया.';g('qx').textContent='पुन्हा सुरू';return}
+  ans=false;const x=Q[i];g('qn').textContent='प्रश्न '+(i+1)+' / '+Q.length;g('qsrc').textContent=x.src||'';g('qq').textContent=x.q;g('qw').textContent='';g('qx').textContent='पुढचा प्रश्न →';g('qs').textContent='गुण: '+sc;
+  g('op').innerHTML=x.o.map((o,k)=>`<button data-k="${k}">${'ABCD'[k]}) ${o}</button>`).join('')}
+ g('op').onclick=e=>{const x=e.target.closest('button');if(!x||ans)return;ans=true;const q=Q[i],k=+x.dataset.k;g('op').children[q.a].classList.add('right');if(k!==q.a)x.classList.add('wrong');else sc++;g('qw').innerHTML=(k===q.a?'<span class="ok">बरोबर!</span> ':'<span class="bad">चूक.</span> ')+q.w;g('qs').textContent='गुण: '+sc};
+ g('qx').onclick=()=>{if(i>=Q.length){i=0;sc=0}else i++;d()};d()};
+
+/* ===== Year 2 Module 1: lessons 1.2 – 1.5 ===== */
+L.formal={t:'इंग्रजीत औपचारिक संवाद',steps:[
+{t:'परमीतची पहिली मुलाखत',lab:'कथा',who:'rahul',say:'परमीत <b>पहिल्यांदा मुलाखतीला</b> जातोय. मुलाखतकाराला स्वतःची ओळख कशी करून द्यायची? तिन्ही पर्याय मोठ्याने वाचा आणि जोडीदारासोबत सराव करा.',type:'dialog',cast:{i:{n:'Interviewer',p:'hr'},p:{n:'Parmeet',p:'rahul',r:1}},lines:[
+['i','Good morning. Please come in and have a seat.','सुप्रभात. आत या, बसा.'],
+['p','Good morning. My name is Parmeet and I want to thank you for this opportunity.','सुप्रभात. माझं नाव परमीत. ही संधी दिल्याबद्दल धन्यवाद.'],
+['#','किंवा'],
+['p','Hello! My name is Parmeet and it\'s a pleasure for me to be here.','नमस्कार! माझं नाव परमीत. इथे येऊन मला आनंद झाला.'],
+['#','किंवा'],
+['p','Good afternoon. I am Parmeet and I want to thank you for considering me for this role.','शुभ दुपार. मी परमीत. या पदासाठी माझा विचार केल्याबद्दल धन्यवाद.']]},
+{t:'औपचारिक संवाद म्हणजे काय?',lab:'शिका',who:'sir',say:'<b>औपचारिक संवाद (Formal Communication)</b> म्हणजे नियम पाळून, आदराने केलेला अधिकृत संवाद. कार्ड उघडा.',type:'cards',items:[
+['व्याख्या','अधिकृत संवाद. नियम पाळून, वरिष्ठांशी आदराने बोलणे.'],
+['कुठे होतो?','ऑफिस, शाळा/कॉलेज (शिक्षक–विद्यार्थी), मुलाखत, मीटिंग, सादरीकरण.'],
+['लेखी स्वरूप','ई-मेल, अहवाल (report), मेमो, नोटीस, रजा अर्ज.'],
+['लिहिताना नियम','पूर्ण वाक्ये, अधिकृत शब्द, स्पष्ट आणि नेमकी माहिती.'],
+['उदाहरण: मुलाखत','"Good morning, Sir." "Thank you for this opportunity."'],
+['तुम्हाला माहीत आहे का?','चांगल्या औपचारिक संवादामुळे टीमची कार्यक्षमता 20–25% वाढू शकते.']]},
+{t:'मुलाखतीतील उपयोगी वाक्ये',lab:'शिका',who:'hr',say:'मुलाखतीत अडचण आली तर <b>ही वाक्ये</b> वापरा. आधी मराठी अर्थ विचारा, मग कार्ड उघडा. <span class="tag">वर्कबुक पान 21</span>',type:'cards',hand:1,items:[
+['Sorry, could you please repeat the question?','प्रश्न ऐकू आला नाही: माफ करा, प्रश्न पुन्हा सांगाल का?'],
+['Excuse me, I didn\'t hear you. Can you please say that again?','माफ करा, मला ऐकू आलं नाही. पुन्हा सांगाल का?'],
+['I think I\'m the right choice for this job because I know how to …','ताकद सांगताना: मला … येतं, म्हणून मी या नोकरीसाठी योग्य आहे.'],
+['My top 3 skills are …, … and …','माझी 3 मुख्य कौशल्ये … आहेत.'],
+['I\'m very good at …, so I can handle this position.','मी … मध्ये चांगला आहे, म्हणून हे काम करू शकेन.'],
+['I\'m sorry, I don\'t know the answer. But I am ready to learn.','उत्तर माहीत नसेल: माफ करा, उत्तर माहीत नाही, पण शिकायला तयार आहे.'],
+['I am not familiar with this, but I can find out after this interview.','याची माहिती नाही, पण मुलाखतीनंतर नक्की शोधेन.']]},
+{t:'मॉक इंटरव्ह्यू',lab:'कृती',who:'sir',say:'जोड्या करा: एक <b>मुलाखतकार</b>, एक <b>उमेदवार</b>. रिकाम्या जागी स्वतःचं उत्तर बोला. मग भूमिका बदला आणि एकमेकांना अभिप्राय द्या.',type:'dialog',cast:{i:{n:'Interviewer',p:'hr'},c:{n:'Candidate',p:'rahul',r:1}},lines:[
+['i','Good morning. Please introduce yourself.','सुप्रभात. तुमची ओळख करून द्या.'],
+['c','Good morning. My name is ___. I have completed ITI in ___ trade from ___.','सुप्रभात. माझं नाव ___. मी ___ येथून ___ ट्रेडमध्ये ITI केलं आहे.'],
+['i','What are your strengths?','तुमच्या ताकदी कोणत्या?'],
+['c','My top 3 skills are ___, ___ and ___.','माझी 3 मुख्य कौशल्ये ___ आहेत.'],
+['i','Why should we hire you?','आम्ही तुम्हाला नोकरी का द्यावी?'],
+['c','I think I am the right choice because I know how to ___ and I am punctual.','मला ___ येतं आणि मी वक्तशीर आहे, म्हणून मी योग्य आहे.'],
+['i','Do you know how to operate a CNC machine?','तुम्हाला CNC मशीन चालवता येतं का?'],
+['c','I\'m sorry, I don\'t know that yet. But I am ready to learn.','माफ करा, अजून येत नाही. पण शिकायला तयार आहे.'],
+['i','Thank you. We will inform you soon.','धन्यवाद. आम्ही लवकरच कळवू.'],
+['c','Thank you for your time, Sir/Madam.','आपल्या वेळेबद्दल धन्यवाद.']],after:`<div class="paper" style="margin-top:1em"><b>अभिप्राय द्या:</b> आवाज स्पष्ट होता का? · "Sir/Madam" वापरलं का? · पूर्ण वाक्ये होती का? · हसतमुख आणि आत्मविश्वास?</div>`},
+{t:'औपचारिक की अनौपचारिक?',lab:'सराव',who:'priya',say:'प्रत्येक वाक्य <b>औपचारिक</b> आहे की <b>अनौपचारिक</b>? योग्य बटण दाबा. <span class="tag">वर्कबुक पान 22</span>',type:'tick',labels:['औपचारिक','अनौपचारिक'],items:[
+['It\'s a pleasure to meet you.',0,'तुम्हाला भेटून आनंद झाला.'],
+['Come on!',1,'चल रे!'],
+['At your earliest convenience.',0,'आपल्या सोयीनुसार लवकरात लवकर.'],
+['Never mind.',1,'जाऊ दे.'],
+['Please accept my apologies.',0,'कृपया माझी माफी स्वीकारा.'],
+['Don\'t forget.',1,'विसरू नकोस.'],
+['I regret to inform you …',0,'आपल्याला कळवताना खेद वाटतो …'],
+['It\'s up to you.',1,'तुझी मर्जी.'],
+['Sorry, I can\'t do this.',1,'सॉरी, मला जमणार नाही.']]},
+{t:'औपचारिक ई-मेल कसा लिहायचा?',lab:'शिका',who:'sir',say:'अर्जुनला घरी तातडीचं काम आलं. त्याने मॅनेजरला <b>लवकर निघण्याची परवानगी</b> मागणारा ई-मेल लिहिला. प्रत्येक भागावर क्लिक करा.',type:'anatomy',mrBtn:1,lines:[
+['To / प्रति','To: manager@company.com','कोणाला पाठवायचा','बरोबर ई-मेल पत्ता तपासा.'],
+['Subject / विषय','Subject: Request for permission to leave early today','विषय: आज लवकर जाण्याची परवानगी','विषय छोटा आणि स्पष्ट.'],
+['संबोधन','Dear Sir,','आदरणीय सर,','"Hi Boss" नको.'],
+['कारण','I am writing to request permission to leave early from work today. My wife is unwell and the doctor has asked for an immediate surgery.','आज लवकर जाण्याची परवानगी मागत आहे. पत्नीची तब्येत बरी नाही, डॉक्टरांनी तातडीने शस्त्रक्रिया सांगितली आहे.','पूर्ण वाक्ये, खरे कारण, थोडक्यात.'],
+['वेळ','I need to be at the hospital by 3 pm.','मला दुपारी 3 पर्यंत दवाखान्यात पोहोचायचं आहे.','नेमकी माहिती द्या.'],
+['काम कोण करेल','I have requested Shyam to support me. He will complete my tasks for today.','मी श्यामला मदत करायला सांगितलं आहे. तो आजचं माझं काम पूर्ण करेल.','जबाबदारी दाखवा: काम अडणार नाही.'],
+['आभार','Thank you for considering my request.','माझ्या विनंतीचा विचार केल्याबद्दल धन्यवाद.','शेवटी नम्रपणे आभार.'],
+['शेवट','Regards,<br>Arjun','आपला, अर्जुन','नाव लिहा.']],note:'वर्कबुक पान 22 वरून सोपं केलेलं.'},
+{t:'स्वतःचा औपचारिक ई-मेल लिहा',lab:'कृती',who:'rahul',say:'एक प्रसंग निवडा आणि <b>निदेशक (Instructor) किंवा मॅनेजरला</b> औपचारिक ई-मेल लिहा.',type:'write',min:15,jobs:[['आजारपणामुळे रजा','उद्या ताप असल्याने ITI ला येऊ शकत नाही'],['लग्नासाठी रजा','भावाच्या लग्नासाठी 2 दिवस रजा'],['मुलाखतीची वेळ बदलणे','परीक्षा असल्याने मुलाखत दुसऱ्या दिवशी'],['साहित्याची मागणी','प्रॅक्टिकलसाठी टूल्सची मागणी']],template:`To: <span class="blank"></span><br><b>Subject:</b> Request for <span class="blank"></span><br>Dear Sir/Madam,<br>I am writing to request <span class="blank"></span>.<br>The reason is <span class="blank"></span>.<br>I will <span class="blank"></span> (काम पूर्ण कसं करणार).<br>Thank you for considering my request.<br>Regards,<br><span class="blank"></span>`,check:['विषय स्पष्ट आहे?','"Dear Sir/Madam" ने सुरुवात?','पूर्ण वाक्ये, खरे कारण?','शेवटी आभार आणि नाव?']},
+{t:'चाचणी: औपचारिक संवाद',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. पहिले 5 प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{src:'प्रश्नपेढी प्र. 1',q:'औपचारिक संवाद म्हणजे काय?',o:['सर्व लेखी संवाद','नियमांनुसार होणारा अधिकृत संवाद','मित्र व कुटुंबाशी बोलणे','सोशल मीडियावर गप्पा'],a:1,w:'औपचारिक = अधिकृत, नियम पाळून.'},
+{src:'प्रश्नपेढी प्र. 2',q:'नोकरीच्या मुलाखतीत औपचारिक ओळख कोणती?',o:['"Hey there! I\'m Parmeet, nice to meet you!"','"Hi, I\'m Parmeet. Thanks for having me!"','"Yo, I\'m Parmeet. Let\'s get started!"','"Good morning. I am Parmeet and I want to thank you for considering me for this role."'],a:3,w:'"Good morning" आणि आभार = औपचारिक.'},
+{src:'प्रश्नपेढी प्र. 3',q:'औपचारिक लेखी संवादाचे उदाहरण कोणते?',o:['मित्राला मेसेज करणे','WhatsApp मेसेज पाठवणे','मॅनेजरला ई-मेल लिहिणे','सोशल मीडियावर पोस्ट करणे'],a:2,w:'मॅनेजरला ई-मेल = औपचारिक लेखन.'},
+{src:'प्रश्नपेढी प्र. 4',q:'मुलाखतीत प्रश्न ऐकू आला नाही किंवा समजला नाही तर काय म्हणाल?',o:['"Sorry! I didn\'t understand. Could you please repeat the question?"','"Hey, can you repeat that? I wasn\'t paying attention."','"I am lost. Can you say it again?"','"Speak clearly and repeat the question."'],a:0,w:'"Sorry … Could you please repeat" = नम्र व औपचारिक.'},
+{src:'प्रश्नपेढी प्र. 5',q:'मुलाखतीत रमेशला त्याच्या 3 ताकदी विचारल्या. कोणते उत्तर चांगला औपचारिक संवाद दाखवते?',o:['"I\'m pretty good at a lot of things."','"Uh, I guess I can do a little bit of everything."','"My top three skills are problem-solving, teamwork, and attention to detail."','"I don\'t know, I never really thought about it."'],a:2,w:'नेमकी 3 कौशल्ये, पूर्ण वाक्य.'},
+{src:'सराव (खरे/खोटे)',q:'औपचारिक संवाद मित्रांमध्ये होतो.',o:['खरे','खोटे'],a:1,w:'मित्रांमध्ये अनौपचारिक संवाद होतो.'},
+{src:'सराव (खरे/खोटे)',q:'रजा अर्ज, ऑफिस पत्रव्यवहार आणि अहवालासाठी औपचारिक संवाद वापरतात.',o:['खरे','खोटे'],a:0,w:'बरोबर.'}]}],
+end:'<b>लक्षात ठेवा:</b> मुलाखत, मीटिंग, ई-मेल = औपचारिक. "Good morning", "Please", "Thank you", पूर्ण वाक्ये.<br><b>घरचा अभ्यास:</b> मॉक इंटरव्ह्यूची उत्तरे वहीत लिहा आणि आरशासमोर 3 वेळा बोला.'};
+
+L.informal={t:'इंग्रजीत अनौपचारिक संवाद',steps:[
+{t:'कॅन्टीनमधल्या गप्पा',lab:'कथा',who:'priya',say:'कामाच्या ठिकाणी सगळं बोलणं औपचारिक नसतं. ही <b>मोकळी गप्पा</b> वाचा. <b>मराठी अर्थ</b> बटणाने अर्थ पाहा.',type:'dialog',cast:{a:{n:'Ravi',p:'prashant'},b:{n:'Asif',p:'rahul',r:1},s:{n:'Seema',p:'priya'},d:{n:'David',p:'rahul',r:1},f:{n:'Fatima',p:'hr',r:1}},lines:[
+['#','प्रसंग 1: कॅन्टीनमध्ये'],
+['a','Hey Asif, what are your plans for the weekend?','अरे आसिफ, या वीकेंडला काय प्लॅन?'],
+['b','I am not sure. I will be relaxing and maybe watch a movie.','अजून ठरलं नाही. आराम करेन आणि कदाचित सिनेमा बघेन.'],
+['#','प्रसंग 2: सीमाचा सलूनमधील पहिला दिवस'],
+['s','So many new people! Should I talk to someone? … Hi!','किती नवीन लोक! कोणाशी बोलू का? … हाय!'],
+['d','Hi, I am David! I am from Tinsukia in Assam.','हाय, मी डेव्हिड! मी आसाममधील तिनसुकियाचा आहे.'],
+['f','Hi, my name is Fatima. I am from Guwahati.','हाय, माझं नाव फातिमा. मी गुवाहाटीची आहे.'],
+['s','Me too! Did you grow up there?','मी पण! तू तिथेच लहानाची मोठी झालीस का?'],
+['f','Yes!','हो!']]},
+{t:'अनौपचारिक संवाद म्हणजे काय?',lab:'शिका',who:'sir',say:'<b>अनौपचारिक संवाद (Informal Communication)</b> म्हणजे अधिकृत कामाबाहेरच्या साध्या, मोकळ्या गप्पा. कार्ड उघडा.',type:'cards',items:[
+['व्याख्या','अधिकृत कामाबाहेर लोक मोकळेपणाने बोलतात तो संवाद.'],
+['उदाहरणे','शेजाऱ्याशी दुकानात बोलणे, कॅन्टीनमध्ये वीकेंड प्लॅनबद्दल गप्पा.'],
+['फायदा','सकारात्मक वातावरण, टीमवर्क आणि सहकार्य वाढतं.'],
+['पण लक्षात ठेवा','मोकळं बोलणं असलं तरी आदर ठेवायचा.'],
+['कोणत्या विषयांवर बोलावं?','सामायिक आवडी, बातम्या, स्वतःचे अनुभव, खेळ किंवा मनोरंजन.'],
+['काय टाळावं?','पगार विचारणे, दुसऱ्याबद्दल गॉसिप, टोमणे.'],
+['तुम्हाला माहीत आहे का?','ऑफिसमधील सहकाऱ्यांमधला सुमारे 70% संवाद अनौपचारिक असतो.']]},
+{t:'कोणता प्रसंग अनौपचारिक?',lab:'सराव',who:'hr',say:'कामाच्या ठिकाणचे हे प्रसंग <b>अनौपचारिक</b> आहेत की <b>औपचारिक</b>? <span class="tag">वर्कबुक पान 25</span>',type:'tick',labels:['अनौपचारिक','औपचारिक'],items:[
+['कॅन्टीनमध्ये एकत्र जेवण',0],['वॉटर कूलरजवळ पाणी पिताना',0],['लॉबी/कॉरिडॉरमध्ये वाट पाहताना',0],['कॉन्फरन्स रूममध्ये मीटिंग',1],['मॅनेजरसोबत मुलाखत',1],['कंपनीच्या बसमध्ये सहकाऱ्याशी गप्पा',0],['HR ला रजा अर्ज',1]]},
+{t:'गप्पा सुरू करण्याची वाक्ये',lab:'शिका',who:'priya',say:'नवीन ठिकाणी <b>पहिलं वाक्य</b> कसं बोलायचं? ही सोपी वाक्ये वापरा.',type:'cards',hand:1,items:[
+['Hi, I\'m … Nice to meet you!','हाय, मी … तुला भेटून आनंद झाला!'],
+['Where are you from?','तू कुठला/कुठली आहेस?'],
+['How was your weekend?','तुझा वीकेंड कसा गेला?'],
+['Did you watch the match yesterday?','काल मॅच पाहिलीस का?'],
+['Shall we have lunch together?','आपण एकत्र जेवूया का?'],
+['Sure, I can help. What do you need?','हो, मी मदत करतो. काय हवंय?'],
+['Congratulations on your promotion!','प्रमोशनबद्दल अभिनंदन!']]},
+{t:'रोल-प्ले: मदत मागणे',lab:'कृती',who:'sir',say:'जोड्या करा. ही सुरुवात वापरून <b>पूर्ण संवाद</b> वहीत लिहा आणि रोल-प्ले करा. <span class="tag">वर्कबुक पान 25</span>',type:'dialog',cast:{y:{n:'You',p:'rahul'},c:{n:'Co-worker',p:'priya',r:1}},lines:[
+['y','Hi ___, are you free for 5 minutes? I need your help.','हाय ___, 5 मिनिटं वेळ आहे का? मला तुझी मदत हवी आहे.'],
+['c','Sure ___. What\'s up?','हो ___. काय झालं?'],
+['y','I am not able to set the pipe die properly. Can you show me once?','मला पाईप डाय नीट लावता येत नाही. एकदा दाखवशील का?'],
+['c','No problem. Come, I will show you. It is easy.','काही हरकत नाही. चल, दाखवतो. सोपं आहे.'],
+['y','Thanks a lot! Lunch is on me today.','खूप धन्यवाद! आज जेवण माझ्याकडून.'],
+['c','Ha ha, okay! See you at lunch.','हा हा, ठीक आहे! जेवताना भेटू.']]},
+{t:'अनौपचारिक मेसेज लिहा',lab:'कृती',who:'rahul',say:'एक काम निवडा आणि <b>मित्रांना मेसेज</b> लिहा. छोटी वाक्ये, मैत्रीपूर्ण भाषा, पण आदराने.',type:'write',min:10,jobs:[['सिनेमाचा प्लॅन','सीमाला मित्रांसोबत सिनेमाला जायचं आहे'],['प्रमोशनचं अभिनंदन','कामावरील मित्राला प्रमोशन मिळालं']],template:`<b>सिनेमा:</b> Hi friends! 🎬 Shall we go for a movie on <span class="blank"></span>? The show is at <span class="blank"></span> at <span class="blank"></span>. Who is coming?<br><br><b>अभिनंदन:</b> Congratulations <span class="blank"></span>! 🎉 So happy for you. You really deserve it. Party when? 😄`,check:['छोटी, सोपी वाक्ये?','मैत्रीपूर्ण पण आदरयुक्त?','वेळ, ठिकाण स्पष्ट?']},
+{t:'चाचणी: अनौपचारिक संवाद',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{src:'प्रश्नपेढी प्र. 1',q:'अनौपचारिक संवाद म्हणजे काय?',o:['सर्व तोंडी संवाद','नियमांनुसार होणारा अधिकृत संवाद','अधिकृत कामाबाहेरील साध्या, मोकळ्या गप्पा','अधिकृत मीटिंगमध्ये बोलणे'],a:2,w:'अनौपचारिक = कामाबाहेरच्या मोकळ्या गप्पा.'},
+{src:'प्रश्नपेढी प्र. 2',q:'कामाच्या ठिकाणी अनौपचारिक प्रसंग कोणते?',o:['कॅन्टीनमध्ये जेवण','वॉटर कूलरजवळ पाणी पिणे','लॉबी/कॉरिडॉरमध्ये थांबणे','वरील सर्व'],a:3,w:'तिन्ही अनौपचारिक प्रसंग.'},
+{src:'प्रश्नपेढी प्र. 3',q:'कामाच्या ठिकाणी अनौपचारिक संवादाचा फायदा कोणता?',o:['लोक एकत्र चांगले काम करतात','काम अधिक औपचारिक होते','वातावरण कडक होते','लोक कमी बोलतात'],a:0,w:'टीमवर्क आणि सहकार्य वाढतं.'},
+{src:'प्रश्नपेढी प्र. 4',q:'नवीन नोकरीत जेवणाच्या सुट्टीत सहकारी गप्पा मारत आहेत. तुम्ही अनौपचारिक गप्पा कशा सुरू कराल?',o:['औपचारिक ओळख देऊन त्यांच्या पदांबद्दल विचारणे','आवडते टीव्ही शो, खेळ, पुस्तके किंवा वीकेंड प्लॅनबद्दल विचारणे','त्यांचा पगार विचारणे','दुर्लक्ष करून जेवत राहणे'],a:1,w:'हलके, सर्वांना आवडणारे विषय.'},
+{src:'प्रश्नपेढी प्र. 5',q:'कामावर सहकारी मदत मागतो. अनौपचारिक उत्तर कसं द्याल?',o:['"I can help, but seriously, you don\'t even know this much?"','"I am too busy right now. Ask someone else."','"Sure, I can help. What do you need?"','"Could you please submit a formal request via email?"'],a:2,w:'मैत्रीपूर्ण आणि आदरयुक्त उत्तर.'}]}],
+end:'<b>लक्षात ठेवा:</b> कॅन्टीन, बस, लॉबी = अनौपचारिक. मोकळं बोला, पण आदर ठेवा. पगार आणि गॉसिप टाळा.<br><b>घरचा अभ्यास:</b> उद्या ITI मध्ये एका नवीन मित्राशी इंग्रजीत 3 वाक्ये बोला.'};
+
+L.etiquette={t:'कार्यस्थळ कौशल्ये I: शिष्टाचार',steps:[
+{t:'चार सहकारी, चार सवयी',lab:'कथा',who:'sir',say:'या चौघांची एक <b>चांगली सवय</b> आहे. कार्ड उघडा आणि ओळखा: कोणता शिष्टाचार?',type:'cards',items:[
+['मेहुलला 9 वाजता कामावर यायचं असतं. ती 8:55 ला डेस्कवर असते.','= वक्तशीरपणा (Punctuality)'],
+['प्रतापला रंगीत स्पोर्ट्स शूज आवडतात, पण कामावर तो फॉर्मल शूज घालतो.','= योग्य पोशाख (Dress Code)'],
+['मर्सीच्या टीममध्ये 25 जण आहेत. तिला सगळ्यांची नावं आणि चेहरे माहीत आहेत.','= आदर (Respect)'],
+['युसूफचे सहकारी वेगवेगळ्या पार्श्वभूमीचे आहेत. बोलताना तो त्यांच्या फरकांची जाणीव ठेवतो.','= सजगता (Mindfulness)']]},
+{t:'कार्यस्थळ शिष्टाचार म्हणजे काय?',lab:'शिका',who:'sir',say:'<b>Workplace Etiquette</b> = कामाच्या ठिकाणचं योग्य वर्तन.',type:'html',html:`<div class="grid2"><div class="paper"><p><b>व्याख्या:</b> आदर, मूल्ये आणि व्यावसायिकता (professionalism) यांवर आधारित कामाच्या ठिकाणच्या वर्तनाचे नियम.</p><p><b>चांगल्या सवयींपेक्षा वेगळं कसं?</b> रोजच्या चांगल्या सवयींसारखंच, पण <b>कमी मोकळं, कमी वैयक्तिक</b>. व्यावसायिकतेसाठी थोडी औपचारिकता लागते.</p><p>बहुतेक कंपन्यांचे स्वतःचे नियम असतात, पण ते सगळीकडे जवळजवळ सारखे असतात.</p><p class="mut"><b>तुम्हाला माहीत आहे का?</b> घट्ट हस्तांदोलन, नम्र आवाज आणि हसरा चेहरा यांमुळे पहिली छाप चांगली पडते.</p></div>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">${[['⏰','Punctuality','वक्तशीरपणा'],['👔','Dress Code','योग्य पोशाख'],['🙏','Respect','आदर'],['👀','Mindfulness','इतरांची जाणीव'],['👂','Listening','लक्षपूर्वक ऐकणे'],['😊','Politeness','नम्रता']].map(e=>`<div class="card" style="cursor:default;text-align:center"><b style="font-size:1.5em">${e[0]}</b><b>${e[1]}</b><span class="ok">${e[2]}</span></div>`).join('')}</div></div>`},
+{t:'साबीना आणि ख्रिस्टी: कोणता प्रसंग योग्य?',lab:'कृती',who:'priya',say:'एकच प्रसंग <b>दोन प्रकारे</b>. कोणता योग्य आणि कोणता अयोग्य? का? <span class="tag">वर्कबुक पान 30</span>',type:'dialog',cast:{s:{n:'Sabeena',p:'priya'},c:{n:'Christy',p:'hr',r:1}},lines:[
+['#','प्रसंग अ'],
+['s','Hi Christy, could you share the …','हाय ख्रिस्टी, तू जरा … शेअर करशील का'],
+['c','(मध्येच तोडून) Sabeena! Just the person I wanted to see. Do you know when the new training is happening?','(मध्येच) साबीना! तुलाच शोधत होते. नवीन ट्रेनिंग कधी आहे माहीत आहे का?'],
+['#','प्रसंग ब'],
+['s','Hi Christy, could you share the new training seminar schedule?','हाय ख्रिस्टी, नवीन ट्रेनिंग सेमिनारचं वेळापत्रक शेअर करशील का?'],
+['c','Sabeena! I was going to ask you the same thing. Let\'s look it up on the calendar.','साबीना! मीही तुलाच हेच विचारणार होते. चल, कॅलेंडरमध्ये पाहू.']],after:`<div class="paper" style="margin-top:1em"><button onclick="this.nextElementSibling.style.display='block';this.remove()">उत्तर पाहा</button><div style="display:none"><p class="bad">प्रसंग अ: अयोग्य. ख्रिस्टीने साबीनाचं बोलणं <b>मध्येच तोडलं</b>, ऐकून घेतलं नाही.</p><p class="ok">प्रसंग ब: योग्य. आधी <b>पूर्ण ऐकलं</b>, नम्रपणे उत्तर दिलं आणि मदत केली.</p></div></div>`},
+{t:'योग्य आणि अयोग्य वर्तन',lab:'शिका',who:'sir',say:'वर्कबुकमधील ही यादी <b>फळ्यावर</b> लिहा. डावीकडचं टाळा, उजवीकडचं करा.',type:'html',html:`<table><thead><tr><th class="bad">❌ अयोग्य वर्तन</th><th class="ok">✅ योग्य वर्तन</th></tr></thead><tbody>
+<tr><td>मोठ्याने बोलणे (Talking loudly)</td><td>नम्र आवाज (Polite tone)</td></tr>
+<tr><td>मध्येच तोडणे (Interrupting)</td><td>लक्षपूर्वक ऐकणे (Listening actively)</td></tr>
+<tr><td>उशिरा येणे (Being late)</td><td>वेळेवर येणे (Being punctual)</td></tr>
+<tr><td>उद्धट वागणे (Being rude)</td><td>आदराने वागणे (Being respectful)</td></tr>
+<tr><td>गॉसिप करणे (Gossiping)</td><td>स्पष्ट व प्रामाणिक बोलणे</td></tr>
+<tr><td>दुसऱ्याच्या कामाचं श्रेय घेणे</td><td>सहकाऱ्यांच्या कामाची दखल घेणे</td></tr></tbody></table>`},
+{t:'योग्य की अयोग्य?',lab:'सराव',who:'hr',say:'कामाच्या ठिकाणी हे वर्तन <b>योग्य</b> की <b>अयोग्य</b>? <span class="tag">वर्कबुक पान 31</span>',type:'tick',labels:['✅ योग्य','❌ अयोग्य'],items:[
+['दुसऱ्यासाठी दार उघडून धरणे',0],['तोंड उघडं ठेवून जांभई देणे',1],['मोठ्याने आवाज करत खाणे',1],['"Please" आणि "Thank you" म्हणणे',0],['घाणेरडा वास येणारे बूट घालणे',1],['डेस्कवर बसून शिट्टी वाजवणे',1],['कामाची जागा स्वच्छ ठेवणे',0],['इस्त्री केलेले स्वच्छ कपडे',0],['मीटिंगमध्ये टेबलवर सतत बोटं वाजवणे',1],['मीटिंगमध्ये फोन सायलेंट ठेवणे',0]]},
+{t:'रिकाम्या जागा भरा',lab:'विचार करा',who:'priya',say:'शब्द: <b>punctuality · mindfulness · polite · listening · respect</b>. आधी उत्तर विचारा, मग कार्ड उघडा.',type:'cards',items:[
+['1. मीटिंगसाठी तीन महत्त्वाचे शिष्टाचार: ____, ____ आणि ____.','punctuality, listening, respect'],
+['2. वरिष्ठ किंवा सहकाऱ्याला ई-मेलचा टोन नेहमी ____ असावा.','polite'],
+['3. मोठ्याने गाणी लावणे, मोठ्याने बोलणे म्हणजे ____ चा अभाव.','mindfulness']]},
+{t:'चाचणी: कार्यस्थळ शिष्टाचार',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{src:'प्रश्नपेढी प्र. 1',q:'कार्यस्थळ शिष्टाचार म्हणजे काय?',o:['कामाबाहेरील रोजच्या चांगल्या सवयी','आदर व व्यावसायिकतेवर आधारित कामाच्या ठिकाणचे योग्य वर्तन','सहकाऱ्यांशी बेफिकीर वर्तन','यापैकी नाही'],a:1,w:'आदर + व्यावसायिकता = शिष्टाचार.'},
+{src:'प्रश्नपेढी प्र. 2',q:'खालीलपैकी योग्य कार्यस्थळ वर्तन कोणते?',o:['नेहमी उशिरा येणे','मीटिंगमध्ये इतरांना मध्येच तोडणे','फोनवर मोठ्याने बोलणे','कामाची जागा स्वच्छ ठेवणे'],a:3,w:'स्वच्छ जागा = योग्य वर्तन.'},
+{src:'प्रश्नपेढी प्र. 3',q:'ख्रिस्टी डेस्कवर काम करत आहे. खालीलपैकी अयोग्य वर्तन कोणते?',o:['जागा स्वच्छ ठेवणे','नम्र व स्पष्ट बोलणे','टेबलवर सतत बोटं वाजवणे','फोनपासून दूर राहून कामावर लक्ष'],a:2,w:'सतत आवाज करणे इतरांना त्रासदायक.'},
+{src:'प्रश्नपेढी प्र. 4',q:'टीम मीटिंगमध्ये आयशाचे कोणते वर्तन योग्य शिष्टाचार दाखवते?',o:['सतत फोन पाहून मेसेजला उत्तर देणे','कामाव्यतिरिक्त गप्पा मारणे','बोलणाऱ्याला मध्येच तोडून आपले मत देणे','फोन सायलेंट करून चर्चेत सक्रिय सहभाग'],a:3,w:'फोन सायलेंट + सहभाग.'},
+{src:'प्रश्नपेढी प्र. 5',q:'जेवणाच्या सुट्टीत अर्जुन सहकाऱ्यांना दुसऱ्या सहकाऱ्याबद्दल गॉसिप करताना ऐकतो. त्याने काय करावे?',o:['गॉसिप करणे अयोग्य आहे असे सहकाऱ्यांना सांगणे','गप्पांत सामील होऊन स्वतःचे मत देणे','दुसऱ्या सहकाऱ्याला ही गॉसिप सांगणे','नुसते ऐकत राहणे'],a:0,w:'गॉसिप थांबवणे हेच योग्य.'}]}],
+end:'<b>लक्षात ठेवा:</b> वक्तशीरपणा, योग्य पोशाख, आदर, सजगता, ऐकणे, नम्रता.<br><b>घरचा अभ्यास:</b> या आठवड्यात ITI मध्ये पाळलेले 3 चांगले शिष्टाचार वहीत लिहा.'};
+
+L.teamwork={t:'कार्यस्थळ कौशल्ये II: टीमवर्क',steps:[
+{t:'एक मोबाईल, हजार हात',lab:'कथा',who:'sir',say:'एक मोबाईल फोन बनवायला असेंब्ली लाइनवर <b>100 ते 1200 लोक</b> एकत्र काम करतात. प्रत्येकाचं काम ठरलेलं असतं. यालाच म्हणतात <b>टीमवर्क</b>!',type:'html',html:`<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))">${['📦 पार्ट्स आणणे','🔩 फ्रेम बसवणे','🔌 सर्किट लावणे','📱 स्क्रीन बसवणे','🧪 टेस्टिंग','📦 पॅकिंग'].map((x,i)=>`<div class="card" style="cursor:default;text-align:center"><b style="font-size:1.2em">${x}</b><span class="mut">टप्पा ${i+1}</span></div>`).join('')}</div>
+<div class="paper" style="margin-top:1em"><b>आपल्या ट्रेडमधील उदाहरण:</b> घराचं बांधकाम होताना मेसन भिंत बांधतो, <b>प्लंबर</b> पाईपलाइन टाकतो, <b>इलेक्ट्रिशियन</b> वायरिंग करतो, <b>फिटर</b> ग्रिल बसवतो. एकाने जरी उशीर केला तर सगळ्यांचं काम अडतं.<p class="mut">विद्यार्थ्यांना विचारा: तुमच्या ट्रेडचं काम कोणासोबत मिळून होतं?</p></div>`},
+{t:'टीमवर्क म्हणजे काय? 5 घटक',lab:'शिका',who:'sir',say:'<b>टीमवर्क</b> = एक काम पूर्ण करण्यासाठी लोकांनी मिळून काम करणे. चांगल्या टीमचे <b>5 घटक</b> उघडा.',type:'cards',items:[
+['1. Trust (विश्वास)','एकमेकांवर विश्वास: तो त्याचं काम नक्की करेल.'],
+['2. Division of Work (कामाची विभागणी)','प्रत्येकाचं काम ठरलेलं, कोणाचं काम दुप्पट नाही.'],
+['3. Healthy Communication (चांगला संवाद)','नम्रपणे, स्पष्ट आणि वेळेवर बोलणे.'],
+['4. Adaptability (बदल स्वीकारणे)','अडचण आली तर नवीन पद्धत स्वीकारण्याची तयारी.'],
+['5. Clear Goals (स्पष्ट ध्येय)','सगळ्यांना माहीत: आपल्याला नक्की काय साध्य करायचं आहे.'],
+['तुम्हाला माहीत आहे का?','चांगल्या टीमवर्कमुळे संस्था सुमारे 50% जास्त चांगलं काम करतात आणि कर्मचारी आनंदी राहतात.']]},
+{t:'फुग्यांचा खेळ',lab:'कृती',who:'rahul',say:'कल्पना करा: तुम्ही सगळे एका मोठ्या हॉलमध्ये आहात. हॉल <b>फुग्यांनी भरलेला</b> आहे, प्रत्येक फुग्यावर एकाचं नाव. <b>एकही फुगा न फोडता</b> प्रत्येकाला स्वतःचा फुगा कसा मिळेल?',type:'html',html:`<div class="grid2"><div class="paper"><p>🎈🎈🎈🎈🎈🎈🎈🎈🎈🎈🎈🎈</p><p><b>गटात 2 मिनिटं चर्चा करा.</b> सर्वात जलद मार्ग कोणता?</p><p class="mut">वर्ग खरंच करून पाहू शकतो: कागदाच्या चिठ्ठ्यांवर नावं लिहून टेबलवर पसरवा.</p></div>
+<div class="paper"><button onclick="this.nextElementSibling.style.display='block';this.remove()">उत्तर पाहा</button><div style="display:none"><p><b>प्रत्येकाने फक्त स्वतःचा फुगा शोधला</b> तर गर्दी, धक्काबुक्की आणि वेळ खूप जातो.</p><p class="ok"><b>टीमवर्क:</b> जो फुगा हातात येईल त्यावरचं नाव वाचा आणि त्या व्यक्तीला द्या. काही सेकंदांत सगळ्यांना आपला फुगा मिळतो!</p><p>धडा: <b>दुसऱ्याला मदत केली की आपलंही काम लवकर होतं.</b></p></div></div></div>`},
+{t:'तुम्ही टीम प्लेयर आहात का?',lab:'विचार करा',who:'priya',say:'प्रत्येक विधानासाठी <b>प्रामाणिक</b> उत्तर निवडा. गुण आपोआप मोजले जातील. <span class="tag">वर्कबुक पान 33</span>',type:'self',items:['मी जे वचन देतो ते पूर्ण करतो. (I do what I promise.)','टीमला मदत व्हावी म्हणून मी माझ्या कल्पना सांगतो.','मी सहकाऱ्यांना साथ आणि मदत करतो.','मी माझ्या चुकांतून शिकतो.','दुसऱ्या टीममधील लोकांशीही मी चांगलं वागतो.','मला पटत नसलं तरी मी इतरांच्या कल्पना लक्षपूर्वक ऐकतो.']},
+{t:'चांगला टीम प्लेयर कोण?',lab:'सराव',who:'hr',say:'हे वर्तन <b>चांगल्या टीम प्लेयरचं</b> आहे का? योग्य बटण दाबा.',type:'tick',labels:['✅ टीम प्लेयर','❌ नाही'],items:[
+['टीमचं काम लवकर व्हावं म्हणून कल्पना सांगणे',0],['इतर ऐकत नाहीत तेव्हा रागावणे',1],['यशानंतर सर्वांचे आभार मानणे',0],['चुकांसाठी गटाला दोष देणे',1],['अडचणीत असलेल्या सहकाऱ्याला मदत करणे',0],['सगळ्या कल्पना स्वतःकडेच ठेवणे',1],['"माझी कधीच चूक होत नाही" असं मानणे',1],['ठरलेलं काम वेळेत पूर्ण करणे',0]]},
+{t:'चाचणी: टीमवर्क',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{src:'प्रश्नपेढी प्र. 1',q:'खालीलपैकी कोणते विधान चांगले टीमवर्क दाखवते?',o:['सर्व कल्पना स्वतःकडे ठेवणे','सहकाऱ्यांच्या प्रयत्नांवर टीका करणे','सामायिक ध्येयासाठी एकत्र काम करणे','इतरांच्या कल्पना व मतांकडे दुर्लक्ष'],a:2,w:'एकत्र, एका ध्येयासाठी.'},
+{src:'प्रश्नपेढी प्र. 2',q:'टीमवर्कसाठी खालीलपैकी कशाची गरज नाही?',o:['चांगला संवाद','कामाची विभागणी','भांडण व वाद','विश्वास'],a:2,w:'भांडण टीमवर्कचा घटक नाही.'},
+{src:'प्रश्नपेढी प्र. 3',q:'रवी दोन सहकाऱ्यांसोबत प्रोजेक्ट करत आहे. कोणती गोष्ट त्याला चांगला टीम प्लेयर बनवते?',o:['इतर ऐकत नाहीत तेव्हा रागावणे','टीमचे काम लवकर व्हावे म्हणून कल्पना सांगणे','आपली कधीच चूक होत नाही असे मानणे','सहकाऱ्यांच्या कल्पना न ऐकणे'],a:1,w:'कल्पना शेअर करणे.'},
+{src:'प्रश्नपेढी प्र. 4',q:'तुमच्या टीमने अवघड प्रोजेक्ट यशस्वी केला. यश कसे साजरे कराल?',o:['सगळं मीच केलं म्हणणे, इतरांचे कौतुक न करणे','चुकांसाठी गटाला दोष देणे','साजरे न करता पुढचे काम सुरू करणे','मदत केल्याबद्दल सर्वांचे आभार मानणे'],a:3,w:'सर्वांचे आभार.'},
+{src:'प्रश्नपेढी प्र. 5',q:'गट प्रोजेक्टमध्ये एका सहकाऱ्याला त्याचे काम पूर्ण करता येत नाही. तुम्ही काय कराल?',o:['दुर्लक्ष करून स्वतःच्या कामावर लक्ष देणे','मदत देऊ करून काम पूर्ण करण्यास साथ देणे','कार्यक्षम नसल्याबद्दल टीका करणे','शिक्षकाकडे तक्रार करणे'],a:1,w:'मदत करणे = टीमवर्क.'}]}],
+end:'<b>लक्षात ठेवा:</b> विश्वास, कामाची विभागणी, चांगला संवाद, बदल स्वीकारणे, स्पष्ट ध्येय.<br><b>मॉड्यूल 1 पूर्ण!</b> पुढचं मॉड्यूल: भविष्यातील कामाची कौशल्ये.'};
+
+/* ===== new step types ===== */
+const mini=k=>`<span style="display:inline-block;width:46px;flex:none">${person(k)}</span>`;
+T.dialog=(s,b)=>{b.innerHTML=`<p class="row"><button id="dmr">मराठी अर्थ दाखवा</button></p><div id="dl" style="display:grid;gap:.5em;margin-top:.6em;max-width:1100px">${s.lines.map(l=>{if(l[0]==='#')return `<p class="tag" style="justify-self:center;font-size:.95em">${l[1]}</p>`;const c=s.cast[l[0]];const txt=l[1].replace(/___/g,'<span class="blank"></span>');
+ return `<div style="display:flex;gap:.6em;align-items:flex-end;${c.r?'flex-direction:row-reverse;':''}">${mini(c.p)}<div style="max-width:78%;background:${c.r?'var(--sand)':'var(--paper)'};border:2px solid var(--line);border-radius:16px;padding:.45em .9em"><b style="color:var(--brown);font-size:.85em">${c.n}</b><div class="hand">${txt}</div><div class="dm ok" style="display:none;font-weight:600">${l[2]||''}</div></div></div>`}).join('')}</div>${s.after||''}`;
+ const bt=b.querySelector('#dmr');bt.onclick=()=>{const on=!bt.classList.contains('on');bt.classList.toggle('on',on);bt.textContent=on?'मराठी अर्थ लपवा':'मराठी अर्थ दाखवा';b.querySelectorAll('.dm').forEach(x=>x.style.display=on?'block':'none')}};
+T.tick=(s,b)=>{b.innerHTML=`<p class="row"><span class="big" id="tk" style="font-size:1.4em;color:var(--brown)"></span><button id="tall">सर्व उत्तरे</button><button id="trs">पुन्हा</button></p><div id="tl" style="display:grid;gap:.45em;margin-top:.6em;max-width:1100px">${s.items.map((it,i)=>`<div class="row" style="border:2px solid var(--line);border-radius:12px;padding:.35em .8em;background:var(--paper);justify-content:space-between" data-i="${i}"><span style="flex:1;min-width:12em"><span class="${/[A-Za-z]/.test(it[0][0])?'hand':''}">${it[0]}</span>${it[2]?`<span class="mut" style="font-size:.85em"> · ${it[2]}</span>`:''}</span><span class="row">${s.labels.map((lb,k)=>`<button data-k="${k}">${lb}</button>`).join('')}</span></div>`).join('')}</div>`;
+ const rows=[...b.querySelectorAll('#tl>div')],tk=b.querySelector('#tk');let got=new Map();
+ const u=()=>{tk.textContent='बरोबर: '+[...got.values()].filter(Boolean).length+' / '+s.items.length};
+ const mark=(r,k)=>{const i=+r.dataset.i,ok=s.items[i][1]===k;got.set(i,ok);r.querySelectorAll('button').forEach(x=>{const kk=+x.dataset.k;x.style.background=kk===s.items[i][1]?'var(--green)':(kk===k?'var(--red)':'');x.style.color=(kk===s.items[i][1]||kk===k)?'#fff':'';x.style.borderColor=kk===s.items[i][1]?'var(--green)':(kk===k?'var(--red)':'')});r.style.borderColor=ok?'var(--green)':'var(--red)';u()};
+ b.querySelector('#tl').onclick=e=>{const x=e.target.closest('button');if(!x)return;const r=x.closest('[data-i]');if(got.has(+r.dataset.i))return;mark(r,+x.dataset.k)};
+ b.querySelector('#tall').onclick=()=>rows.forEach(r=>{if(!got.has(+r.dataset.i))mark(r,s.items[+r.dataset.i][1])});
+ b.querySelector('#trs').onclick=()=>T.tick(s,b);u()};
+T.self=(s,b)=>{const O=[['हो',2],['कधी कधी',1],['नाही',0]];const val=s.items.map(()=>null);
+ b.innerHTML=`<div style="display:grid;gap:.45em;max-width:1100px" id="sl">${s.items.map((t,i)=>`<div class="row" style="border:2px solid var(--line);border-radius:12px;padding:.35em .8em;background:var(--paper);justify-content:space-between" data-i="${i}"><span style="flex:1;min-width:12em">${i+1}. ${t}</span><span class="row">${O.map((o,k)=>`<button data-k="${k}">${o[0]}</button>`).join('')}</span></div>`).join('')}</div><div class="info" id="sr" style="margin-top:1em"></div>`;
+ const sr=b.querySelector('#sr');
+ const u=()=>{const n=val.filter(v=>v!==null).length,sum=val.reduce((a,v)=>a+(v===null?0:O[v][1]),0);sr.innerHTML=n<s.items.length?`<b>गुण: ${sum}</b> <span class="mut">(${n}/${s.items.length} उत्तरे)</span>`:(sum>=10?`<b class="ok">गुण: ${sum}/12 · उत्कृष्ट टीम प्लेयर! 🌟</b>`:sum>=6?`<b style="color:var(--car)">गुण: ${sum}/12 · चांगले! "कधी कधी" ची उत्तरे "हो" करण्याचा प्रयत्न करा.</b>`:`<b class="bad">गुण: ${sum}/12 · टीमवर्कवर काम करूया. एक सवय निवडा आणि या आठवड्यात पाळा.</b>`)};
+ b.querySelector('#sl').onclick=e=>{const x=e.target.closest('button');if(!x)return;const r=x.closest('[data-i]');val[+r.dataset.i]=+x.dataset.k;r.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));u()};u()};
+
+/* ===== Year 2 Module 2: Future Work Skills ===== */
+const QBT=(n)=>({src:'प्रश्नपेढी प्र. '+n});
+L.future={t:'भविष्यातील कामाची कौशल्ये',steps:[
+{t:'रूपा पुन्हा नोकरी शोधतेय',lab:'कथा',who:'priya',say:'कोविडच्या काळात <b>रूपा</b>कडे नोकरी नव्हती. आता ती पुन्हा नोकरी शोधतेय. कोविडनंतर कामाचं जग <b>बदललंय</b>. काय बदललं? कार्ड उघडा.',type:'cards',items:[
+['🏠 + 🏢 मिश्र काम','काही दिवस घरून, काही दिवस ऑफिसमधून काम.'],
+['💻 तंत्रज्ञानावर भर','बहुतेक काम डिजिटल साधनांनी होतं.'],
+['⏰ लवचिक वेळ','फक्त 9 ते 5 नाही; वेळ लवचिक झाली.'],
+['🎯 निकालाला महत्त्व','किती तास काम केलं यापेक्षा काम किती चांगलं केलं ते महत्त्वाचं.'],
+['🤝 समाजासाठी काम','कंपन्या दान, स्वयंसेवा करून समाजाला मदत करतात.'],
+['तुम्हाला माहीत आहे का?','57% कंपन्यांमध्ये अर्ध्यापेक्षा जास्त कर्मचारी आठवड्यातून किमान 2 दिवस घरून काम करतात.']],after:`<div class="paper" style="margin-top:1em"><b>विचार करा:</b> तुमच्या ट्रेडमधलं कोणतं काम <b>ऑनलाइन</b> होऊ शकतं आणि कोणतं <b>प्रत्यक्ष</b> करावंच लागतं? <span class="mut">(उदा. प्लंबर: अंदाजपत्रक/कोटेशन ऑनलाइन, पाईप फिटिंग प्रत्यक्ष)</span></div>`},
+{t:'भविष्यासाठी 4 कौशल्ये',lab:'शिका',who:'sir',say:'<b>सिद्धू</b> कामासाठी नवीन तंत्रज्ञान शिकतोय. त्याचे सुपरवायझर <b>अमर</b> खूश आहेत. भविष्यात कोणती कौशल्ये लागतील?',type:'cards',items:[
+['1. तांत्रिक कौशल्ये अद्ययावत ठेवा','ट्रेडमधील नवीन पद्धती शिका. उदा. ब्युटिशियनने नवीन हेअर-मेकअप ट्रेंड, प्लंबरने नवीन PPR/CPVC फिटिंग.'],
+['2. तंत्रज्ञान कौशल्ये','ऑनलाइन माहिती शोधणे, ॲप्स वापरणे. उदा. YouTube/Instagram वर कामाचे व्हिडिओ.'],
+['3. नेटवर्किंग (ओळखी)','ओळखीतून नोकऱ्या मिळतात. उदा. Ola/Uber चालवताना भेटलेला ग्राहक चांगली नोकरी सुचवू शकतो.'],
+['4. बदल स्वीकारा, शिकत रहा','कंपनीने सर्वांना टॅबलेट दिला तर तो वापरायला शिकण्याची तयारी ठेवा.']]},
+{t:'माझी आजची आणि उद्याची कौशल्ये',lab:'कृती',who:'rahul',say:'जोडीदार निवडा. वहीत दोन यादी करा: <b>आज माझ्याकडे असलेली कौशल्ये</b> आणि <b>भविष्यात शिकायची कौशल्ये</b>. मग एकमेकांशी चर्चा करा.',type:'write',min:10,template:`<b>आज माझ्याकडे असलेली कौशल्ये:</b><br>1. <span class="blank"></span> 2. <span class="blank"></span> 3. <span class="blank"></span><br><br><b>भविष्यात शिकायची कौशल्ये:</b><br>1. <span class="blank"></span> 2. <span class="blank"></span> 3. <span class="blank"></span><br><br><b>तंत्रज्ञान कौशल्य सुधारण्यासाठी मी हे करेन:</b> <span class="blank"></span>`,check:['ट्रेडचं एक कौशल्य लिहिलं?','एक तंत्रज्ञान कौशल्य लिहिलं?','शिकण्याचा एक मार्ग लिहिला?']},
+{t:'चाचणी: भविष्यातील कौशल्ये',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'कोविडनंतर कामाची ठिकाणे कशी बदलली?',o:['तंत्रज्ञानावर जास्त भर','लवचिक कामाचे तास','ऑफिस व घरून कामाचे मिश्रण','वरील सर्व'],a:3,w:'तिन्ही बदल झाले.'},
+{...QBT(2),q:'कामाच्या ठिकाणी "शिकण्याची तयारी" दाखवणारे उदाहरण कोणते?',o:['तंत्रज्ञान प्रशिक्षणाला जाण्यास नकार','कामाच्या पद्धतीतील बदल स्वीकारून जुळवून घेणे','सहकाऱ्यांचा अभिप्राय टाळणे','तंत्रज्ञानातील प्रगतीकडे दुर्लक्ष'],a:1,w:'बदल स्वीकारणे = शिकण्याची तयारी.'},
+{...QBT(3),q:'इरफानला नोकरी हवी आहे. भविष्यातील कामासाठी तो कशी तयारी करेल?',o:['रील्स आणि TikTok व्हिडिओ बनवायला शिकणे','नवीन कौशल्ये शिकणे टाळणे','इंटरनेट कौशल्यांमध्ये प्रावीण्य मिळवणे','व्यावसायिक ओळखी टाळणे'],a:2,w:'इंटरनेट कौशल्ये भविष्यासाठी आवश्यक.'},
+{...QBT(4),q:'कर्मचाऱ्यांसाठी भविष्यातील महत्त्वाचे कौशल्य कोणते?',o:['कागदपत्रांचे काम','हाताने काम','नेटवर्किंग व नातेसंबंध जोडणे','सुट्ट्यांचे नियोजन'],a:2,w:'ओळखी आणि नातेसंबंध.'},
+{...QBT(5),q:'राघव कोविडनंतर नवीन कंपनीत रुजू झाला. कामावर दिलेले डिजिटल टॅबलेट वापरायला तो घाबरतो. त्याने काय करावे?',o:['मॅनेजरकडे तक्रार करणे','सहकाऱ्यांना सगळं डिजिटल काम करायला सांगणे','नोकरी सोडणे','मन मोकळं ठेवून सहकाऱ्यांकडून शिकणे'],a:3,w:'शिकण्याची तयारी.'}]}],
+end:'<b>लक्षात ठेवा:</b> ट्रेडचं ज्ञान अद्ययावत, तंत्रज्ञान, ओळखी, आणि बदल स्वीकारण्याची तयारी.<br><b>घरचा अभ्यास:</b> तुमच्या ट्रेडमधील एक नवीन तंत्रज्ञान/साधन शोधा आणि त्याबद्दल 3 ओळी लिहा.'};
+
+L.gig={t:'प्लॅटफॉर्म व गिग इकॉनॉमी',steps:[
+{t:'केनीचा नवीन स्मार्टफोन',lab:'कथा',who:'prashant',say:'<b>केनी</b>ने नवीन स्मार्टफोन घेतला. त्याने ऐकलं की काही <b>ॲप्सवरून काम मिळतं</b>. कोणतं ॲप काय सेवा देतं? कार्ड उघडा.',type:'cards',items:[['Uber / Ola','टॅक्सी सेवा: ड्रायव्हरला काम'],['Swiggy / Zomato','जेवण पोहोचवणे: डिलिव्हरी पार्टनरला काम'],['Urban Company','घरगुती सेवा: प्लंबर, इलेक्ट्रिशियन, ब्युटिशियन'],['Zepto / Blinkit / Dunzo','किराणा पोहोचवणे'],['Amazon / Meesho','वस्तू ऑनलाइन विकणे']]},
+{t:'गिग इकॉनॉमी म्हणजे काय?',lab:'शिका',who:'sir',say:'<b>गिग इकॉनॉमी</b> = लोक कायमच्या नोकरीऐवजी <b>अर्धवेळ किंवा तात्पुरती कामं</b> करतात. प्रत्येक काम म्हणजे एक "<b>गिग</b>".',type:'html',html:`<div class="grid2"><div class="paper"><p><b>गिग (Gig):</b> एक ठरावीक काम किंवा प्रोजेक्ट. उदा. एका घरातील नळ दुरुस्ती.</p><p><b>गिग कामगार:</b> फ्रीलान्सर किंवा स्वतंत्र कंत्राटदार. एकाच मालकाकडे नाही.</p><p><b>प्लॅटफॉर्म:</b> ॲप/वेबसाइट जी ग्राहकाला गिग कामगाराशी जोडते आणि ठरलेल्या दरात सेवा देते.</p><p class="mut"><b>तुम्हाला माहीत आहे का?</b> 2020-21 मध्ये भारतात 77 लाख गिग कामगार होते. 2029-30 पर्यंत ही संख्या 2.35 कोटी होण्याचा अंदाज आहे.</p></div>
+<table><thead><tr><th>ॲप/प्लॅटफॉर्म आधारित</th><th>साधे (ॲपशिवाय)</th></tr></thead><tbody><tr><td>Uber, Ola, Swiggy, Dunzo, Urban Company</td><td>रोजंदारी कामगार, स्वतंत्र कंत्राटदार</td></tr><tr><td>ॲपवरून काम मिळतं, दर ठरलेले</td><td>कार्यक्रमात इलेक्ट्रिकल/सुतारकाम, घरगुती केटरिंग, वादक</td></tr></tbody></table></div>`},
+{t:'कोणते गिग प्लॅटफॉर्म?',lab:'सराव',who:'priya',say:'यापैकी कोणत्या कंपन्या <b>गिग कामगारांना काम</b> देणारे प्लॅटफॉर्म आहेत? <span class="tag">वर्कबुक पान 42</span>',type:'tick',labels:['गिग प्लॅटफॉर्म','नाही'],items:[['Uber',0],['Swiggy',0],['Zepto',0],['Ola',0],['Dunzo',0],['Urban Company',0],['Zoom (व्हिडिओ कॉल)',1],['Spotify (गाणी)',1],['Microsoft (सॉफ्टवेअर)',1],['Canva (डिझाइन टूल)',1]]},
+{t:'सुलतान आणि रझिया',lab:'कथा',who:'rahul',say:'<b>सुलतान</b> एका कुटुंबाकडे ड्रायव्हर व हँडीमन होता. ते कुटुंब परदेशी गेलं. त्याला <b>लवचिक वेळेचं</b> काम हवं आहे. मैत्रीण <b>रझिया</b> मदत करते.',type:'dialog',cast:{r:{n:'Razia',p:'priya'},s:{n:'Sultan',p:'rahul',r:1}},lines:[
+['r','Since you don\'t want to work for a single employer, why don\'t you sign up with Ola or Uber as a driver?','तुला एकाच मालकाकडे काम नको, मग Ola/Uber वर ड्रायव्हर म्हणून नोंदणी का करत नाहीस?'],
+['r','You are also good at basic house repairs. You could join Urban Company in your free time.','तुला घरातली छोटी दुरुस्तीही येते. मोकळ्या वेळेत Urban Company वर काम करू शकतोस.'],
+['s','But isn\'t it all very complicated?','पण हे सगळं खूप अवघड नाही का?'],
+['r','It\'s easy, and they give training too. I work as an electrician with Urban Company. I choose the jobs I take. You are your own boss.','सोपं आहे, ते प्रशिक्षणही देतात. मी Urban Company वर इलेक्ट्रिशियन आहे. कोणतं काम घ्यायचं ते मी ठरवते. तूच तुझा मालक.'],
+['s','So how do I get started?','मग सुरुवात कशी करू?'],
+['r','Give me your smartphone. Download the partner app, open it and let us get started.','तुझा फोन दे. पार्टनर ॲप डाउनलोड कर, उघड आणि सुरुवात करू.']]},
+{t:'गिग काम कसं शोधायचं?',lab:'शिका',who:'sir',say:'गिग काम मिळवण्याच्या <b>4 पायऱ्या</b>. मग सराव: कोणती पायरी योग्य?',type:'tick',labels:['✅ योग्य पायरी','❌ नको'],items:[
+['रिझ्युमे आणि ऑनलाइन प्रोफाइल अपडेट करणे',0],['मित्र, ओळखीचे, समाजातील गटांशी संपर्क (नेटवर्किंग)',0],['गिग प्लॅटफॉर्मवर नोंदणी करणे',0],['नियमित ऑनलाइन संधी शोधणे',0],['जाहिरातींवर (पत्रके, पोस्टर) खूप पैसे खर्च करणे',1],['गाडीने फिरत काम शोधत राहणे',1]],after:`<div class="paper" style="margin-top:1em"><b>4 पायऱ्या:</b> 1) रिझ्युमे अपडेट · 2) लोकांशी बोला · 3) योग्य प्लॅटफॉर्म शोधा · 4) कौशल्य वेगवेगळ्या गिग्ससाठी वापरा.<br><b>विचार करा:</b> नळ दुरुस्तीच्या टिप्सचा छोटा व्हिडिओ YouTube/Instagram वर टाकला तर ग्राहक तुम्हाला कसे शोधतील?</div>`},
+{t:'चाचणी: गिग इकॉनॉमी',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'गिग इकॉनॉमीचे सर्वोत्तम वर्णन कोणते?',o:['कर्मचारी एकाच मालकाकडे पूर्णवेळ काम करतात','कामगार अर्धवेळ किंवा तात्पुरती कामे घेतात','कामगारांना ठरलेला मासिक पगार मिळतो','कामाचे तास आणि ठिकाण ठरलेले असते'],a:1,w:'अर्धवेळ/तात्पुरती कामे.'},
+{...QBT(2),q:'गिग इकॉनॉमीमध्ये "गिग" म्हणजे काय?',o:['पूर्णवेळ आणि सुविधा असलेली नोकरी','नेहमीची 9 ते 5 नोकरी','एखादे ठरावीक काम किंवा प्रोजेक्ट','यापैकी नाही'],a:2,w:'गिग = एक ठरावीक काम.'},
+{...QBT(3),q:'गिग कामगारांना ग्राहक शोधायला आणि ठरलेल्या दरात सेवा द्यायला _____ मदत करते.',o:['Netflix','प्लॅटफॉर्म/ॲप','शाळा','बँक'],a:1,w:'प्लॅटफॉर्म/ॲप.'},
+{...QBT(4),q:'सीमाला गिग कामगार व्हायचे आहे. तिला गिग कामाच्या संधी कशा मिळतील?',o:['योग्य गिग प्लॅटफॉर्म शोधणे','मित्र, ओळखीचे आणि समाजातील गटांशी संपर्क','पात्रता व कौशल्यांसह रिझ्युमे अपडेट करणे','वरील सर्व'],a:3,w:'सर्व पायऱ्या.'},
+{...QBT(5),q:'सुलतान कुशल इलेक्ट्रिशियन आहे. त्याच्या कौशल्यानुसार काम मिळवण्यासाठी कोणता प्लॅटफॉर्म योग्य?',o:['Amazon: वस्तू ऑनलाइन विकणे','Zoom: व्हिडिओ कॉल','Uber: प्रवासी वाहतूक','Urban Company: घरगुती दुरुस्ती सेवा'],a:3,w:'इलेक्ट्रिशियनसाठी Urban Company.'}]}],
+end:'<b>लक्षात ठेवा:</b> गिग = एक काम. प्लॅटफॉर्म ग्राहक व कामगाराला जोडतो. रिझ्युमे, नेटवर्किंग, प्लॅटफॉर्म, कौशल्य.<br><b>घरचा अभ्यास:</b> तुमच्या परिसरातील 10 गिग कामगारांची उदाहरणे लिहा (कोण, काय काम, कोणतं ॲप).'};
+
+L.selfemp={t:'स्वयंरोजगार योजना',steps:[
+{t:'मिहीरचा प्रश्न',lab:'कथा',who:'prashant',say:'<b>मिहीर</b>ने ITI मध्ये <b>कटिंग व सुइंग</b> पूर्ण केलं. त्याला नोकरी नको, <b>स्वतःचं काहीतरी</b> करायचं आहे. तो काय करू शकतो? जोडीदारासोबत कल्पना लिहा, मग कार्ड उघडा.',type:'cards',items:[['कल्पना 1: घरगुती टेलरिंग सेवा','घरून ऑर्डर घेणे. सोशल मीडिया किंवा टेलरिंग ॲप्सवरूनही ऑर्डर.'],['कल्पना 2: बुटीक','अनुभवानंतर स्वतःचं बुटीक: स्वतःचे डिझाइन आणि मापानुसार कपडे.'],['आपल्या ट्रेडसाठी? (प्लंबर)','घरगुती दुरुस्ती सेवा, सोसायट्यांचा वार्षिक देखभाल करार, सोलर वॉटर हीटर फिटिंग.']]},
+{t:'स्वयंरोजगार: फायदे आणि अडचणी',lab:'शिका',who:'sir',say:'<b>स्वयंरोजगार</b> = कंपनीसाठी नाही, <b>स्वतःसाठी</b> काम. कमाई थेट तुमच्या कामातून.',type:'html',html:`<div class="grid2"><table><thead><tr><th class="ok">✅ फायदे</th><th class="bad">⚠️ अडचणी</th></tr></thead><tbody><tr><td><b>तुमचा वेळ:</b> कधी काम करायचं ते तुम्ही ठरवता</td><td><b>कमाई बदलते:</b> कधी जास्त, कधी कमी</td></tr><tr><td><b>स्वातंत्र्य:</b> तुम्हीच मालक</td><td><b>प्रेरणा टिकवणे:</b> रोज स्वतःला ढकलावं लागतं, शिकत राहावं लागतं</td></tr><tr><td><b>पैसा:</b> कमाई तुमचीच</td><td><b>सगळं काम:</b> खरेदी, हिशोब, जाहिरात, सगळं स्वतः</td></tr></tbody></table>
+<div class="paper"><b>सुरुवात कशी करावी? (5 पायऱ्या)</b><ol style="margin:.3em 0;padding-left:1.2em"><li><b>शिका:</b> हे काम आणखी कोण करतं? लोकांना काय हवं?</li><li><b>सुधारा:</b> छोटे कोर्स करा.</li><li><b>लोकांशी बोला:</b> सल्ला मिळेल किंवा ग्राहक मिळतील.</li><li><b>लहान सुरुवात:</b> आधी छोट्या प्रमाणात करून पाहा.</li><li><b>सगळ्यांना सांगा:</b> WhatsApp, स्थानिक जाहिरात, मित्र.</li></ol><p class="mut">उदाहरणे: हँडीमन, घरगुती जेवण, खासगी शिकवणी, हस्तकला विक्री, स्थानिक गाईड.<br>भारतात 2021 मध्ये 33.3 कोटी लोक स्वयंरोजगारात होते.</p></div></div>`},
+{t:'माझी स्वयंरोजगार कल्पना',lab:'कृती',who:'rahul',say:'तुमच्या <b>ट्रेडचं कौशल्य</b> वापरून स्वतःचं काम कसं सुरू कराल? हा साचा भरा.',type:'write',min:15,template:`<b>माझं कौशल्य:</b> <span class="blank"></span><br><b>माझी कल्पना:</b> <span class="blank"></span><br><b>माझे ग्राहक कोण?</b> <span class="blank"></span><br><b>लहान सुरुवात कशी करेन?</b> <span class="blank"></span><br><b>ग्राहकांना कळवण्याचे 5 मार्ग:</b><br>1. <span class="blank"></span> 2. <span class="blank"></span> 3. <span class="blank"></span> 4. <span class="blank"></span> 5. <span class="blank"></span>`,check:['कल्पना ट्रेडशी जुळते?','ग्राहक स्पष्ट आहेत?','5 मार्ग लिहिले? (WhatsApp, पत्रक, दुकानदार, सोसायटी, Instagram)']},
+{t:'चाचणी: स्वयंरोजगार',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'स्वयंरोजगार म्हणजे काय?',o:['एकाच मालकाकडे काम करणे','स्वतंत्रपणे काम करून त्यातून थेट कमाई करणे','ठरलेला मासिक पगार मिळवणे','घरून अर्धवेळ काम करणे'],a:1,w:'स्वतंत्र काम, थेट कमाई.'},
+{...QBT(2),q:'स्वयंरोजगाराचा एक फायदा कोणता?',o:['कामातून थेट कमाई','ठरलेले कामाचे तास','मासिक पगार','कामावर मर्यादित नियंत्रण'],a:0,w:'थेट कमाई.'},
+{...QBT(3),q:'खालीलपैकी स्वयंरोजगाराचे उदाहरण कोणते?',o:['कंपनीत पूर्णवेळ काम','टॅक्सी कंपनीसाठी गाडी चालवणे','विद्यापीठात विद्यार्थी असणे','खासगी शिक्षक म्हणून विषय/कौशल्ये शिकवणे'],a:3,w:'खासगी शिकवणी = स्वयंरोजगार.'},
+{...QBT(4),q:'स्वयंरोजगार कसा सुरू करता येईल?',o:['कामाबद्दल शिकणे, छोटे कोर्स करणे','कल्पना लहान प्रमाणात करून पाहणे','चॅट, स्थानिक जाहिराती, मित्रांमार्फत माहिती पसरवणे','वरील सर्व'],a:3,w:'सर्व पायऱ्या.'},
+{...QBT(5),q:'रोहनला फोटोग्राफी आवडते आणि त्याला स्वतःचा व्यवसाय सुरू करायचा आहे. त्याने काय करावे?',o:['बजेटबाहेर असले तरी नवीनतम कॅमेरा घेणे','कुठलेही फोटो काढून ऑनलाइन टाकणे','फोटोग्राफीबद्दल अधिक शिकून बेसिक कोर्स करणे','नियोजनाशिवाय जाहिरात सुरू करणे'],a:2,w:'आधी शिका.'}]}],
+end:'<b>लक्षात ठेवा:</b> शिका → सुधारा → लोकांशी बोला → लहान सुरुवात → सगळ्यांना सांगा.<br><b>घरचा अभ्यास:</b> तुमच्या ट्रेडमधील स्वयंरोजगार करणाऱ्या एका व्यक्तीशी बोला आणि त्यांच्या 3 टिप्स लिहा.'};
+
+L.migrate={t:'कामासाठी स्थलांतर',steps:[
+{t:'मंजूची गोष्ट',lab:'कथा',who:'priya',say:'<b>मंजू</b>ने श्रावस्ती (उ.प्र.) येथील ITI मधून शिक्षण घेतलं. मग ती <b>गाझियाबाद</b> या मोठ्या शहरात गेली. तिथे शिकण्या-वाढण्याच्या जास्त संधी मिळाल्या. आज ती उ.प्र. तांत्रिक शिक्षण विभागात सरकारी नोकरी करते.',type:'html',html:`<div class="grid2"><div class="paper"><p><b>स्थलांतर (Migration for work)</b> म्हणजे नोकरीसाठी <b>दुसऱ्या ठिकाणी जाणे</b>. चांगल्या संधी आणि जास्त कमाईसाठी लोक स्थलांतर करतात.</p><p class="mut">भारतात 2011 मध्ये 45.36 कोटी लोकांनी स्थलांतर केलं होतं. दरवर्षी सरासरी 1.4 कोटी.</p></div><div class="paper"><b>विचार करा आणि सांगा:</b><ul style="padding-left:1.2em;margin:.3em 0"><li>तुमचं स्वप्नातलं कामाचं शहर कोणतं? (पुणे, छ. संभाजीनगर, मुंबई, नाशिक…)</li><li>तिथे का जायचं आहे?</li><li>तिथे कोणत्या अडचणी येतील?</li></ul></div></div>`},
+{t:'जाण्याआधी 5 गोष्टींचा विचार',lab:'शिका',who:'sir',say:'बंगळुरूला जायला <b>कल्पना</b> उत्सुक आहे, दुबईला जायला <b>मनजीत</b> घाबरलाय. निर्णयाआधी कशाचा विचार करावा?',type:'cards',items:[
+['1. प्रवास खर्च','नवीन शहरात जायला किती पैसे लागतील? घरी वारंवार येता येईल का?'],
+['2. राहण्याचा खर्च','भाडं, जेवण, रोजच्या वस्तू, पाणी, वीज बिल.'],
+['3. चांगली नोकरी','काम आवडेल का? शिकायला, पुढे जायला संधी आहे का?'],
+['4. कमाई','तिथे जास्त पैसे मिळतील का? बचत करून घरी पाठवता येईल का?'],
+['5. कुटुंब-मित्रांपासून दूर','स्वतःची काळजी घेता येईल का? घरचे तुमच्याशिवाय ठीक राहतील का?']]},
+{t:'सुरक्षित स्थलांतर',lab:'शिका',who:'hr',say:'<b>सुरक्षा आधी!</b> नवीन ठिकाणी जाण्याआधी हे 4 नियम.',type:'html',html:`<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">${[['🗺️ ठिकाणाची माहिती','संस्कृती, भाषा, नियम, खर्च. कुठे राहणार, जेवण, प्रवास कसा?'],['📄 नोकरी पक्की करा','जाण्याआधी नोकरी निश्चित (ऑफर लेटर) असावी.'],['🗂️ तयारी','महत्त्वाची कागदपत्रे आणि त्यांच्या प्रती. आपत्कालीन खर्चासाठी बँक खाते.'],['🤝 संपर्कात रहा','शेजारी, सहकाऱ्यांशी मैत्री करा, मदत मिळेल.']].map(c=>`<div class="card" style="cursor:default"><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>
+<div class="paper" style="margin-top:1em"><b class="bad">परदेशात जाताना:</b> खूप काळजी घ्या. नोकरीचं आमिष दाखवणाऱ्या <b>दलाल/एजंटवर</b> विश्वास ठेवू नका. सर्व काही <b>लेखी</b> घ्या. सुरक्षा प्रशिक्षण घ्या.<br><span class="mut">नजमाला एका दलालाने कतारमध्ये नोकरीचं आमिष दाखवून जास्त पैसे घेतले. नंतर तिने स्वतः पासपोर्ट-व्हिसा काढला आणि आज सौदी अरेबियात सुरक्षित काम करते.</span></div>`},
+{t:'सुरक्षित की धोकादायक?',lab:'सराव',who:'priya',say:'स्थलांतर करताना हे वागणं <b>सुरक्षित</b> आहे की <b>धोकादायक</b>?',type:'tick',labels:['✅ सुरक्षित','❌ धोकादायक'],items:[['जाण्याआधी ऑफर लेटर घेणे',0],['दलालाच्या तोंडी आश्वासनावर पैसे देणे',1],['कागदपत्रांच्या प्रती घरी ठेवणे',0],['आपलं नेमकं लोकेशन सतत सोशल मीडियावर टाकणे',1],['नवीन शहरातील भाडं, जेवणाचा खर्च आधी शोधणे',0],['आपत्कालीन खर्चासाठी बँक खाते ठेवणे',0],['पासपोर्ट एजंटकडेच ठेवून देणे',1]]},
+{t:'चाचणी: स्थलांतर',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'कामासाठी स्थलांतर म्हणजे काय?',o:['कामासाठी एकाच ठिकाणी राहणे','त्याच शहरात नोकरी बदलणे','नोकरी शोधण्यासाठी दुसऱ्या ठिकाणी जाणे','घरून काम करणे'],a:2,w:'दुसऱ्या ठिकाणी जाणे.'},
+{...QBT(2),q:'लोक कामासाठी स्थलांतर का करतात? सामान्य कारण कोणते?',o:['नवीन भाषा शिकण्यासाठी','चांगल्या नोकरीच्या संधींसाठी','कुटुंबासोबत वेळ घालवण्यासाठी','नवीन ठिकाणे पाहण्यासाठी'],a:1,w:'चांगल्या संधी.'},
+{...QBT(3),q:'स्नेहा कामासाठी दुसऱ्या शहरात जाणार आहे. निर्णयाआधी तिने कशाचा विचार करावा?',o:['प्रवास आणि राहण्याचा खर्च','शिकायला व पुढे जायला मदत करणारी नोकरी मिळेल का','जास्त कमाई आणि बचत होईल का','वरील सर्व'],a:3,w:'सर्व गोष्टी.'},
+{...QBT(4),q:'राहुल कामासाठी कतारला जात आहे. सुरक्षित स्थलांतरासाठी त्याने काय करावे?',o:['ठिकाणाची माहिती घेऊन सुरक्षा प्रशिक्षण घेणे','जाण्याआधी नोकरी निश्चित करणे','कागदपत्रे व्यवस्थित ठेवून आपत्कालीन बँक खाते ठेवणे','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(5),q:'कल्पना नवीन नोकरीसाठी हुबळीहून बंगळुरूला जात आहे. तिला ऑफर लेटर मिळाले आहे. सुरक्षित स्थलांतरासाठी तिने काय करावे?',o:['बंगळुरूमध्ये राहण्याबद्दल माहिती घेणे','आपले नेमके लोकेशन सोशल मीडियावर सतत शेअर करणे','नवीन शेजाऱ्यांसाठी भेटवस्तू घेणे','दलाल सांगतील त्यावर विश्वास ठेवणे'],a:0,w:'आधी माहिती घ्या.'}]}],
+end:'<b>लक्षात ठेवा:</b> खर्च, नोकरी, कमाई, कुटुंब यांचा विचार. नोकरी पक्की, कागदपत्रे तयार, दलालापासून सावध.<br><b>घरचा अभ्यास:</b> पुणे किंवा छ. संभाजीनगरमध्ये राहण्याचा महिन्याचा अंदाजे खर्च (भाडं, जेवण, प्रवास) काढा.'};
+
+L.sidh={t:'Skill India Digital',steps:[
+{t:'रवीची यशोगाथा',lab:'कथा',who:'rahul',say:'अजमेरचा <b>रवी</b> दुकानात काम करायचा. त्याला कॉम्प्युटरचं काम आवडायचं. एके दिवशी त्याला <b>Skill India Digital</b> ची जाहिरात दिसली…',type:'html',html:`<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">${[['1','Skill India Digital वर साधा कॉम्प्युटर कोर्स सुरू केला. व्हिडिओ आणि प्रश्न, समजायला सोपे.'],['2','अडचण आली की कोर्स चॅटमध्ये प्रश्न विचारला.'],['3','जयपूरमधील चुलत भावाने कॉम्प्युटरचं काम दिलं.'],['4','आता रवी जयपूरमध्ये चांगली नोकरी करतो आणि मित्रांनाही Skill India Digital बद्दल सांगतो.']].map(c=>`<div class="card" style="cursor:default"><b class="big" style="font-size:1.6em;color:var(--car)">${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>`},
+{t:'प्लॅटफॉर्मची 6 वैशिष्ट्ये',lab:'शिका',who:'sir',say:'<b>skillindiadigital.gov.in</b> हे भारत सरकारचं कौशल्य व नोकरी पोर्टल. कार्ड उघडा.',type:'cards',items:[
+['1. सोपं आणि सगळीकडे','कॉम्प्युटर, टॅबलेट, फोनवर. अनेक भारतीय भाषांत.'],
+['2. जलद व सुरक्षित नोंदणी','OTP ने एका पायरीत नोंदणी. आधार आधारित e-KYC मुळे फक्त खरे वापरकर्ते.'],
+['3. शिकण्याचं केंद्र','कोर्स, कौशल्य केंद्रे, नोकऱ्या, ई-बुक्स. स्वतःच्या गतीने शिका, लाइव्ह क्लास.'],
+['4. डिजिटल ओळख','डिजिटल CV बनवा आणि QR कोडने शेअर करा.'],
+['5. सुरक्षा व मदत','माहिती सुरक्षित. प्रश्न असल्यास चॅटबॉट किंवा सर्च.'],
+['6. संपर्कात रहा','WhatsApp, SMS, ई-मेलवर महत्त्वाचे अपडेट.']]},
+{t:'वेबसाइटचे 5 विभाग',lab:'शिका',who:'hr',say:'वेबसाइटवर कोणता विभाग कशासाठी? आधी विद्यार्थ्यांना विचारा, मग कार्ड उघडा.',type:'cards',items:[
+['Schemes (योजना)','प्रशिक्षण, आर्थिक मदत देणाऱ्या सरकारी योजना.'],
+['Recommendations (सूचना)','तुमच्या प्रोफाइल व आवडीनुसार कोर्स, नोकऱ्या, केंद्रे सुचवतो.'],
+['Skill Courses (कोर्स)','प्लॅटफॉर्मचं हृदय. नवीन कौशल्य शिकण्यासाठी कोर्स.'],
+['Job Exchange (नोकऱ्या)','शिकलेल्या कौशल्याशी जुळणाऱ्या नोकऱ्या. शिक्षण ते कमाई यांतील पूल.'],
+['Centres (केंद्रे)','जवळची प्रत्यक्ष प्रशिक्षण केंद्रे शोधा.']],after:`<div class="paper" style="margin-top:1em"><b>लॅबमध्ये कृती:</b> skillindiadigital.gov.in उघडा → तुमच्या ट्रेडचा एक कोर्स शोधा → कालावधी, ऑनलाइन/वर्ग, पूर्वअट, नोकरीच्या संधी लिहा → आवडलेले 3 कोर्स निवडा.</div>`},
+{t:'चाचणी: Skill India Digital',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. पहिले 5 प्रश्न DGT <b>प्रश्नपेढीतून</b>, नंतर वर्कबुकमधील सराव प्रश्न.',type:'quiz',qs:[
+{...QBT(1),q:'Skill India Digital प्लॅटफॉर्मचा मुख्य उद्देश काय?',o:['ऑफलाइन प्रशिक्षण देणे','नोकरी शोधणाऱ्यांना आर्थिक मदत','ऑनलाइन शिक्षण आणि कौशल्य विकासाला मदत','परदेशी नोकऱ्यांना प्रोत्साहन'],a:2,w:'ऑनलाइन शिक्षण व कौशल्य विकास.'},
+{...QBT(2),q:'Skill India Digital प्लॅटफॉर्म कसा वापरता येतो?',o:['फक्त ऑफलाइन केंद्रांतून','फक्त ठरावीक उपकरणावर','फक्त खास ॲपमधून','कॉम्प्युटर, टॅबलेट आणि फोनवर'],a:3,w:'सगळ्या उपकरणांवर.'},
+{...QBT(3),q:'जवळची प्रत्यक्ष प्रशिक्षण केंद्रे शोधायला कोणता विभाग मदत करतो?',o:['Skill Courses','Job Exchange','Skill Centres','Recommendations'],a:2,w:'Skill Centres.'},
+{...QBT(4),q:'मोहम्मदला नोकरी हवी आहे. Skill India Digital वर त्याला काय मिळेल?',o:['फक्त नोकऱ्यांची यादी','कोर्स, कौशल्य केंद्रे, नोकऱ्या आणि बरंच काही','फक्त ई-बुक्स','आर्थिक सेवा व सरकारी योजना'],a:1,w:'सर्व संसाधने.'},
+{...QBT(5),q:'तुम्हाला डिजिटल मार्केटिंग शिकायचं आहे. प्लॅटफॉर्मवर आधी काय कराल?',o:['नोकऱ्या शोधणे','कोणताही कोर्स घेणे','Skill Courses विभाग पाहणे','यापैकी नाही'],a:2,w:'आधी Skill Courses.'},
+{src:'वर्कबुक सराव',q:'प्लॅटफॉर्मवर फक्त खरे वापरकर्ते यावेत म्हणून काय वापरले जाते?',o:['ई-मेल पडताळणी','गुप्त पासवर्ड','आधार आधारित e-KYC','प्रत्येकाला फोन'],a:2,w:'आधार e-KYC.'},
+{src:'वर्कबुक सराव',q:'QR कोडने काय शेअर करता येते?',o:['आवडती गाणी','मित्रांची यादी','तुमचा डिजिटल CV','फोनमधील फोटो'],a:2,w:'डिजिटल CV.'}]}],
+end:'<b>लक्षात ठेवा:</b> skillindiadigital.gov.in · OTP व आधार e-KYC · कोर्स, केंद्रे, नोकऱ्या, डिजिटल CV.<br><b>घरचा अभ्यास:</b> प्लॅटफॉर्मवर नोंदणी करा आणि एक कोर्स सुरू करा. मित्राला 3 ओळीत सांगा: "Skill India Digital म्हणजे काय आणि ते कशी मदत करतं?"'};
+
+L.green1={t:'हरित मानसिकता I',steps:[
+{t:'पद्मा, प्रकाश आणि संध्या',lab:'कथा',who:'priya',say:'या तिघांच्या सवयी पाहा. यात काय <b>सारखं</b> आहे?',type:'cards',items:[['पद्मा भाजी आणायला जाताना नेहमी कापडी पिशवी नेते.','= प्लास्टिक पिशवी टाळते'],['प्रकाश नेहमी स्वतःची पाण्याची बाटली सोबत ठेवतो आणि ती पुन्हा भरतो.','= प्लास्टिक बाटली टाळतो'],['संध्या कचरा टाकण्याआधी कागद, प्लास्टिक आणि ओला कचरा वेगळा करते.','= कचरा वर्गीकरण'],['तिघांमध्ये काय सारखं?','तिघेही पर्यावरणाची काळजी घेतात: यालाच म्हणतात हरित मानसिकता (Green Mindset)!']]},
+{t:'महत्त्वाचे शब्द',lab:'शिका',who:'sir',say:'<b>हरित मानसिकता</b> = पर्यावरणाची काळजी घेणे आणि संसाधने जपून वापरणे. हे 4 शब्द लक्षात ठेवा.',type:'cards',items:[['Eco-friendly (पर्यावरणपूरक)','पर्यावरणाला हानी न करणारं. उदा. प्लास्टिकऐवजी कापडी पिशवी.'],['Sustainability (शाश्वतता)','वस्तू अशा वापरणे की हानी न होता दीर्घकाळ टिकतील. उदा. सौरऊर्जा, प्लास्टिक पुनर्वापर.'],['Resources (संसाधने)','निसर्गातील साधने: तेल, पाणी, धातू, खनिजे, दगड, वाळू, झाडे, प्राणी.'],['Pollution (प्रदूषण)','निसर्गात हानिकारक गोष्टी टाकणे. उदा. प्लास्टिक, जुने फोन फेकणे.'],['Green Practice (हरित कृती)','पर्यावरण व संसाधनांची काळजी घेणारी कोणतीही कृती.']]},
+{t:'शेखरचा चहा',lab:'कृती',who:'prashant',say:'<b>शेखर</b> ऑफिसबाहेरच्या टपरीवर दिवसाला <b>4 कप चहा</b> पितो आणि प्लास्टिक कप रस्त्यावर फेकतो. त्याने काय करावं? मग हरित मानसिकता वाढवण्याचे 6 मार्ग पाहा.',type:'cards',items:[['शेखरने काय करावं?','स्वतःचा स्टील/काचेचा कप सोबत ठेवावा, किंवा कुल्हड वापरावा; कप कचराकुंडीतच टाकावा.'],['1. गरजेचंच घ्या','नको असलेल्या वस्तू विकत घेऊ नका.'],['2. जपून वापरा','अन्न, पाणी, वीज वाया घालवू नका.'],['3. प्लास्टिक टाळा','निसर्गाला हानिकारक वस्तू कमी वापरा.'],['4. पुनर्वापर','घरातील प्लास्टिक कचरा गोळा करून रिसायकल करा.'],['5. पुन्हा वापरा','जुने कपडे पुसण्यासाठी, जुनी वर्तमानपत्रे गिफ्ट रॅपसाठी.'],['6. शेअर करा','पुस्तकं ग्रंथालयाला दान करा.']]},
+{t:'माझी हरित मानसिकता किती?',lab:'विचार करा',who:'priya',say:'प्रामाणिक उत्तरे द्या. <b>नेहमी = 2, कधी कधी = 1, कधीच नाही = 0</b>. <span class="tag">वर्कबुक पान 60</span>',type:'self',opts:[['नेहमी',2],['कधी कधी',1],['कधीच नाही',0]],items:['खोलीतून बाहेर जाताना पंखा, लाईट बंद करतो.','ब्रश करताना नळ बंद ठेवतो.','स्वतःची पाण्याची बाटली ठेवतो, प्लास्टिक बाटली घेत नाही.','खरेदीसाठी कापडी पिशवी नेतो.','शक्य तितका बस/सार्वजनिक वाहतुकीने प्रवास करतो.','घरातील कचरा वेगळा करून टाकतो.','स्वतःचा डबा नेतो, बाहेरून जेवण मागवत नाही.'],msg:['हिरवा हिरो! 🌱','चांगलं! "कधी कधी" ला "नेहमी" करूया.','आजपासून एक सवय सुरू करा.']},
+{t:'चाचणी: हरित मानसिकता I',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'हरित कृती (green practice) म्हणजे अशी कोणतीही कृती जी _____.',o:['पर्यावरणाला हानी करते','पर्यावरण व संसाधनांचे संरक्षण व काळजी घेते','खूप जास्त वापर करते','प्रदूषण निर्माण करते'],a:1,w:'पर्यावरणाची काळजी.'},
+{...QBT(2),q:'हानी न करता वस्तू दीर्घकाळ टिकतील अशा प्रकारे वापरण्याला काय म्हणतात?',o:['शाश्वतता (Sustainability)','प्रदूषण','पर्यावरणपूरकता','संसाधने'],a:0,w:'शाश्वतता.'},
+{...QBT(3),q:'हरित मानसिकता असणे म्हणजे काय?',o:['पर्यावरणाला हानीकारक निवडी करणे','शाश्वततेचा विचार न करता संसाधने वापरणे','प्रदूषण व कचरा व्यवस्थापनाकडे दुर्लक्ष','पर्यावरणाची काळजी घेणे आणि संसाधने जपून वापरणे'],a:3,w:'काळजी + जपून वापर.'},
+{...QBT(4),q:'रवीच्या सवयींपैकी हरित कृती कोणती?',o:['अनावश्यक वस्तू घेणे','खोलीतून जाताना लाईट-पंखा सुरू ठेवणे','किराणा आणायला कापडी पिशवी नेणे','एकदाच वापरायच्या प्लास्टिक बाटल्या घेणे'],a:2,w:'कापडी पिशवी.'},
+{...QBT(5),q:'मैत्रीण पिकनिकला डिस्पोजेबल प्लेट-कप आणायला सांगते. हरित मानसिकता दाखवणारी कृती कोणती?',o:['होय म्हणून डिस्पोजेबल प्लेट-कप आणणे','पुन्हा वापरता येणाऱ्या प्लेट-कप आणणे','पिकनिकला न जाणे','हिरव्या रंगाचे डिस्पोजेबल प्लेट-कप आणणे'],a:1,w:'पुन्हा वापरता येणारे.'}]}],
+end:'<b>लक्षात ठेवा:</b> कापडी पिशवी, स्वतःची बाटली, कचरा वर्गीकरण, वीज-पाणी बचत.<br><b>घरचा अभ्यास:</b> एका दिवसात तुम्ही निर्माण केलेला कचरा लिहा आणि त्यातील कोणता पुन्हा वापरता येईल ते शोधा.'};
+
+L.green2={t:'हरित मानसिकता II',steps:[
+{t:'रीमा कोणती कंपनी निवडेल?',lab:'कथा',who:'priya',say:'<b>रीमा</b>ला दोन कंपन्यांकडून ऑफर आहे. हरित मानसिकतेनुसार कोणती चांगली? प्रत्येक सवय <b>हरित</b> की <b>नाही</b> ते ठरवा.',type:'tick',labels:['🌱 हरित','🚫 नाही'],items:[['कमी कागद वापरणे',0],['खूप प्रिंट काढणे',1],['ऊर्जा बचत करणारे LED दिवे',0],['सोलर पॅनेल',0],['सतत लाईट सुरू ठेवणे',1],['कचरा वेगळा करून रिसायकल',0],['AC नेहमी सुरू ठेवणे',1],['कॅन्टीनमध्ये एकदाच वापरायचे कप-प्लेट',1],['ऑफिसमध्ये झाडं लावणे',0],['कर्मचाऱ्यांना स्वतःची बाटली आणायला सांगणे',0],['कंपोस्ट बिन',0],['तीव्र रसायनांनी स्वच्छता',1]]},
+{t:'हरित कार्यस्थळ',lab:'शिका',who:'sir',say:'<b>हरित कार्यस्थळ</b> म्हणजे जिथे कंपनी कर्मचारी, पर्यावरण आणि स्वतःचं यश या तिघांची काळजी घेते. लहान बदलही मोठा फरक करतात.',type:'html',html:`<table><thead><tr><th class="ok">🌱 चांगल्या सवयी</th><th class="bad">🚫 टाळायच्या सवयी</th></tr></thead><tbody>
+<tr><td>कमी कागद, ऊर्जा बचत दिवे, सोलर पॅनेल</td><td>खूप प्रिंट, उष्णता देणारे जास्त विजेचे दिवे</td></tr>
+<tr><td>गरज नसताना लाईट-पंखा बंद</td><td>लाईट सतत सुरू</td></tr>
+<tr><td>कचरा वेगळा करून रिसायकल, कंपोस्ट बिन</td><td>कचरा वर्गीकरण नाही</td></tr>
+<tr><td>AC फक्त गरज असेल तेव्हा</td><td>AC सतत सुरू</td></tr>
+<tr><td>कॅन्टीनमध्ये कमी डिस्पोजेबल वस्तू</td><td>एकदाच वापरायचे कप-प्लेट</td></tr>
+<tr><td>झाडं लावणे, स्वतःची बाटली</td><td>प्लास्टिक बाटल्या, झाडं नाहीत</td></tr>
+<tr><td>सार्वजनिक वाहतुकीला प्रोत्साहन, परिसर स्वच्छता</td><td>समाज व कचऱ्याची पर्वा नाही</td></tr>
+<tr><td>सुरक्षित स्वच्छता साहित्य</td><td>तीव्र रसायने</td></tr></tbody></table>`},
+{t:'श्यामचं सलून',lab:'कृती',who:'rahul',say:'सलूनच्या मालकाने <b>श्याम</b>कडे हरित कल्पना मागितल्या. या 4 समस्यांवर उपाय सुचवा, मग कार्ड उघडा.',type:'cards',items:[['चहा-पाण्यासाठी कागदी कप','→ स्टील/काचेचे कप, धुऊन पुन्हा वापर.'],['एकदा वापरून टाकलेले प्लास्टिक हातमोजे','→ पुन्हा वापरता येणारे हातमोजे.'],['फरशी पुसायला तीव्र रसायने','→ सुरक्षित, जैवविघटनशील (biodegradable) क्लीनर.'],['केस कापल्यानंतरचा कचरा','→ पर्यावरणपूरक विल्हेवाट (कंपोस्ट/संकलन).']]},
+{t:'हरित नोकऱ्या (Green Jobs)',lab:'शिका',who:'sir',say:'<b>हरित नोकरी</b> = पर्यावरणाला मदत करणारी, शाश्वत नोकरी. कोणत्याही क्षेत्रात असू शकते, पण प्रदूषण कमी करण्याचं आणि संसाधने वाचवण्याचं कौशल्य लागतं.',type:'cards',items:[['☀️ सोलर टेक्निशियन','सौर पॅनेल बसवणे व देखभाल (इलेक्ट्रिशियन)'],['💧 जलसंधारण प्लंबर','पावसाचे पाणी साठवण, सोलर वॉटर हीटर, पाणी गळती थांबवणे (प्लंबर)'],['🔋 EV मेकॅनिक','इलेक्ट्रिक वाहन दुरुस्ती (मेकॅनिक)'],['♻️ रिसायकलिंग प्लांट','कचऱ्यातून पुनर्वापर (फिटर, ऑपरेटर)'],['🌬️ पवनऊर्जा','विंड टर्बाइन देखभाल'],['तुम्हाला माहीत आहे का?','हरित कौशल्यांची मागणी खूप आहे, पण जगात 8 पैकी फक्त 1 कामगाराकडे हरित कौशल्य आहे.']],after:`<div class="paper" style="margin-top:1em"><b>विचार करा:</b> भविष्यातील कामाच्या ठिकाणी हरित मानसिकतेसाठी तुम्ही कोणता कार्यक्रम घ्याल? (पोस्टर, तज्ज्ञांची कार्यशाळा, झाडं लावणे…)</div>`},
+{t:'चाचणी: हरित मानसिकता II',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'हरित नोकऱ्या (green jobs) म्हणजे काय?',o:['हिरव्या रंगात जाहिरात केलेल्या नोकऱ्या','पर्यावरणाला हानी करणाऱ्या नोकऱ्या','कचरा वर्गीकरण व रिसायकलिंगकडे दुर्लक्ष करणाऱ्या नोकऱ्या','संसाधने वाचवणाऱ्या आणि पर्यावरणाला मदत करणाऱ्या नोकऱ्या'],a:3,w:'पर्यावरणाला मदत.'},
+{...QBT(2),q:'खालीलपैकी कोणती हरित कृती नाही?',o:['तापमान नियंत्रित करणारा स्मार्ट AC','रोज प्लास्टिक डब्यातून जेवण मागवणे','कचरा वेगळा करून रिसायकल करणे','शक्य तिथे झाडं लावणे'],a:1,w:'रोजचे प्लास्टिक डबे.'},
+{...QBT(3),q:'हरित कार्यस्थळ _____.',o:['कमी कागद आणि ऊर्जा बचत दिवे वापरते','डिस्पोजेबल वस्तू व प्लास्टिक बाटल्या वापरते','लाईट सतत सुरू ठेवते','कचरा वर्गीकरण व रिसायकलिंगकडे दुर्लक्ष करते'],a:0,w:'कमी कागद, बचत दिवे.'},
+{...QBT(4),q:'रीमा रेस्टॉरंटमध्ये काम करते. हरित सवयींसाठी मॅनेजरला कोणती कल्पना सुचवावी?',o:['प्लास्टिक पॅकिंगमध्ये डिलिव्हरी','स्टीलच्या प्लेट आणि कप वापरणे','कर्मचाऱ्यांना डिस्पोजेबल प्लेटमध्ये जेवण','वरील सर्व'],a:1,w:'स्टील प्लेट-कप.'},
+{...QBT(5),q:'श्याम ब्युटी सलूनमध्ये काम करतो. सलूनमधील कोणती गोष्ट पर्यावरणासाठी चांगली नाही?',o:['एकदाच वापरायच्या ऐवजी पुन्हा वापरता येणारे हातमोजे','सुरक्षित, जैवविघटनशील क्लीनर','चहा-पाण्यासाठी कागदी कप','केसांच्या कचऱ्याची पर्यावरणपूरक विल्हेवाट'],a:2,w:'कागदी कप.'}]}],
+end:'<b>लक्षात ठेवा:</b> हरित कार्यस्थळ = कमी कागद, बचत दिवे, रिसायकल, झाडं, स्वतःची बाटली. हरित नोकऱ्या प्रत्येक ट्रेडमध्ये.<br><b>घरचा अभ्यास:</b> तुमच्या ट्रेडमधील 2 हरित नोकऱ्या शोधा आणि त्यासाठी लागणारी कौशल्ये लिहा.'};
+
+L.family={t:'कुटुंब संवाद',steps:[
+{t:'कुटुंब संवाद म्हणजे काय?',lab:'शिका',who:'sir',say:'<b>कुटुंब संवाद</b> = विद्यार्थी, कुटुंब आणि निदेशक एकत्र भेटून मोकळेपणाने बोलतात. एकमेकांना समजून घेऊन साथ देण्यासाठी.',type:'cards',items:[['का करायचा?','घरून शिक्षणाला पाठिंबा मिळतो.'],['कुटुंबाला काय कळतं?','तुम्ही ITI मध्ये काय शिकताय आणि करताय.'],['टीम म्हणून','विद्यार्थी + कुटुंब + निदेशक = एक टीम.'],['भविष्याची चर्चा','नोकरी, अप्रेंटिसशिप, स्वयंरोजगार, स्थलांतर यावर एकत्र बोलणे.'],['फायदा','कुटुंबाला माहिती असेल तर ते योग्य मार्गदर्शन करू शकतात; अडचणींसाठी सगळे तयार.']]},
+{t:'कार्यक्रमाची रूपरेषा (2 तास)',lab:'कृती',who:'hr',say:'निदेशकांसाठी नियोजन. वेळेनुसार हा क्रम पाळा.',type:'html',html:`<table><thead><tr><th>वेळ</th><th>काय करायचं</th><th>कोण</th></tr></thead><tbody>
+<tr><td>15 मि.</td><td>स्वागत, ओळख, कार्यक्रमाचा उद्देश</td><td>निदेशक</td></tr>
+<tr><td>20 मि.</td><td>ट्रेड प्रॅक्टिकल प्रात्यक्षिक / वर्कशॉप फेरी</td><td>विद्यार्थी</td></tr>
+<tr><td>20 मि.</td><td>विद्यार्थ्यांनी बनवलेले रिझ्युमे, प्रोजेक्ट दाखवणे</td><td>विद्यार्थी</td></tr>
+<tr><td>25 मि.</td><td>नोकरी, NAPS अप्रेंटिसशिप, स्वयंरोजगार योजना, स्थलांतर यांची माहिती</td><td>निदेशक</td></tr>
+<tr><td>25 मि.</td><td>पालकांचे प्रश्न आणि मोकळी चर्चा</td><td>सर्व</td></tr>
+<tr><td>15 मि.</td><td>अभिप्राय फॉर्म, आभार</td><td>निदेशक</td></tr></tbody></table>`},
+{t:'कुटुंबासोबत चर्चेचे प्रश्न',lab:'विचार करा',who:'priya',say:'हे प्रश्न घरी किंवा कार्यक्रमात कुटुंबासोबत बोला. उत्तरे वहीत लिहा.',type:'write',min:15,template:`1. माझ्या ट्रेडमध्ये मला सगळ्यात जास्त काय आवडतं? <span class="blank"></span><br>2. ITI नंतर मला काय करायचं आहे? (नोकरी / अप्रेंटिसशिप / स्वतःचं काम) <span class="blank"></span><br>3. कामासाठी दुसऱ्या शहरात जायला घरच्यांची तयारी आहे का? <span class="blank"></span><br>4. घरच्यांना माझ्यात कोणतं कौशल्य दिसतं? <span class="blank"></span><br>5. पुढच्या 6 महिन्यांत आम्ही मिळून काय करू? <span class="blank"></span>`,check:['पालकांचं मत लिहिलं?','स्वतःचं ध्येय स्पष्ट?','पुढची कृती ठरली?']}],
+end:'<b>मॉड्यूल 2 पूर्ण!</b> पुढचं मॉड्यूल: इंटरनेट कौशल्ये.'};
+
+/* self type: allow custom options & messages */
+(function(){const base=T.self;T.self=(s,b)=>{if(!s.opts)return base(s,b);const O=s.opts,max=s.items.length*O[0][1];const val=s.items.map(()=>null);
+ b.innerHTML=`<div style="display:grid;gap:.45em;max-width:1100px" id="sl">${s.items.map((t,i)=>`<div class="row" style="border:2px solid var(--line);border-radius:12px;padding:.35em .8em;background:var(--paper);justify-content:space-between" data-i="${i}"><span style="flex:1;min-width:12em">${i+1}. ${t}</span><span class="row">${O.map((o,k)=>`<button data-k="${k}">${o[0]}</button>`).join('')}</span></div>`).join('')}</div><div class="info" id="sr" style="margin-top:1em"></div>`;
+ const sr=b.querySelector('#sr');const u=()=>{const n=val.filter(v=>v!==null).length,sum=val.reduce((a,v)=>a+(v===null?0:O[v][1]),0),m=s.msg||['उत्कृष्ट!','चांगले!','सुधारणा करूया.'];sr.innerHTML=n<s.items.length?`<b>गुण: ${sum}</b> <span class="mut">(${n}/${s.items.length} उत्तरे)</span>`:`<b class="${sum>=max*.8?'ok':sum>=max*.5?'':'bad'}">गुण: ${sum}/${max} · ${sum>=max*.8?m[0]:sum>=max*.5?m[1]:m[2]}</b>`};
+ b.querySelector('#sl').onclick=e=>{const x=e.target.closest('button');if(!x)return;const r=x.closest('[data-i]');val[+r.dataset.i]=+x.dataset.k;r.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));u()};u()}})();
+
+/* ===== Year 2 Module 3: Internet Skills ===== */
+L.selflearn={t:'स्व-अध्ययनासाठी इंटरनेट',steps:[
+{t:'अनिलने Google वापरलं',lab:'कथा',who:'prashant',say:'<b>अनिल</b> मेकॅनिक अप्रेंटिस आहे. सुपरवायझरने एका टूलबद्दल विचारलं. अनिलला माहीत नव्हतं, पण त्याने <b>Google</b> वर शोधलं, महत्त्वाचे मुद्दे निवडले आणि स्पष्टपणे सांगितले. सुपरवायझर खूश झाले!',type:'html',html:`<div class="grid2"><div class="paper"><b>तुम्ही अनिल असता तर?</b><ol style="padding-left:1.2em;margin:.3em 0"><li>तुमच्या ट्रेडमधील माहीत नसलेलं एक टूल किंवा काम कोणतं? Google वर कसं शोधाल?</li><li>इतक्या निकालांतून सर्वोत्तम माहिती कशी निवडाल?</li><li>ती माहिती इतरांना कशी सांगाल?</li></ol></div><div class="cards" style="grid-template-columns:1fr">${[['🔍 शोधा (Search)','योग्य शब्द टाका'],['🗂️ निवडा (Sort)','महत्त्वाचं वेगळं करा'],['📢 सांगा (Present)','सोप्या शब्दांत, उदाहरणासह']].map(c=>`<div class="card" style="cursor:default;min-height:3.5em"><b>${c[0]}</b><span class="mut">${c[1]}</span></div>`).join('')}</div></div>`},
+{t:'शोधा, निवडा, सांगा',lab:'शिका',who:'sir',say:'Google म्हणजे इंटरनेटचं <b>पुस्तक</b>. पुस्तकात अनुक्रमणिका पाहतो तसं Google वर शब्द टाकायचे.',type:'cards',items:[
+['🔍 योग्य शब्द टाका','"how to fix pipe leakage" किंवा "पाईप गळती दुरुस्ती पद्धत". योग्य शब्द = योग्य उत्तर.'],
+['⚠️ सगळ्या वेबसाइट बरोबर नसतात','ब्लॉगवर वैयक्तिक मत असू शकतं; कंपनीच्या/तज्ज्ञांच्या साइटवर खात्रीशीर माहिती.'],
+['🗂️ काळजीपूर्वक वाचा','एक साइट "टेफ्लॉन टेप" सांगते, दुसरी "सीलंट". कोणतं बरोबर वाटतं?'],
+['✏️ महत्त्वाचं लिहा','"पाणी बंद करा → जुना जॉइंट काढा → टेप लावा → घट्ट करा".'],
+['📦 सारखे मुद्दे एकत्र','"जॉइंट काढणे" संबंधी सगळ्या पायऱ्या एकत्र.'],
+['📢 सोपं सांगा','आधी मुख्य मुद्दा, मग उदाहरण, शक्य असल्यास चित्र. आधी मित्राला समजावून सराव करा.']]},
+{t:'लर्निंग बुक',lab:'कृती',who:'priya',say:'<b>प्रिया</b>ने अनिलला वहीत लिहिताना पाहिलं. अनिल म्हणाला, "ही माझी <b>लर्निंग बुक</b>. मी काय शिकलो आणि काय सुधारायचं ते रोज लिहितो." तुम्हीही सुरू करा!',type:'write',min:10,template:`<b>दिनांक:</b> <span class="blank"></span><br><b>आज मी काय शिकलो?</b> <span class="blank"></span><br><b>ते सोपं होतं की अवघड?</b> <span class="blank"></span><br><b>कुठून शिकलो?</b> (निदेशक / Google / YouTube / मित्र) <span class="blank"></span><br><b>अजून चांगलं कसं शिकेन?</b> <span class="blank"></span>`,check:['रोज थोडं लिहायचं ठरवलं?','वही, Google Doc किंवा Word फाइल निवडली?']},
+{t:'चाचणी: स्व-अध्ययन',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'Google वर नवीन माहिती शोधताना योग्य शब्द वापरणे का महत्त्वाचे?',o:['बरोबर आणि उपयुक्त माहिती मिळवण्यासाठी','सर्च पेजचा रंग बदलण्यासाठी','स्क्रीन उजळ करण्यासाठी','नवीन भाषा शिकण्यासाठी'],a:0,w:'योग्य शब्द = योग्य माहिती.'},
+{...QBT(2),q:'सान्याने प्रोजेक्टसाठी अनेक वेबसाइटवरून माहिती गोळा केली. आता ती माहिती निवडण्यासाठी (sort) काय करावे?',o:['सगळी माहिती मिसळून टाकणे','सगळी माहिती सहकाऱ्यांना पाठवणे','माहिती वाचून महत्त्वाचे मुद्दे खुणावणे','माहिती वेगवेगळ्या फोल्डरमध्ये ठेवणे'],a:2,w:'वाचा आणि खुणा करा.'},
+{...QBT(3),q:'सुनीताने इंटरनेटवरून माहिती गोळा करून निवडली. टीमला सांगण्याचा उत्तम मार्ग कोणता?',o:['वाचलेलं सगळं सविस्तर सांगणे','फक्त मुख्य मुद्दे स्पष्टपणे, सोप्या शब्दांत व शक्य तर चित्रांसह','फक्त वाईट वेबसाइटबद्दल बोलणे','सगळी माहिती प्रिंट करून देणे'],a:1,w:'मुख्य मुद्दे, सोपे शब्द.'},
+{...QBT(4),q:'आपण काय शिकलो याचा विचार करणे का चांगले?',o:['चांगला वेळ जातो','लक्षात राहते आणि जास्त चांगले समजते','अक्षर सुधारते','यापैकी नाही'],a:1,w:'लक्षात राहते.'},
+{...QBT(5),q:'शिकण्याबद्दल विचार करताना स्वतःला कोणते प्रश्न विचारू शकतो?',o:['मी काय शिकलो?','शिकणं सोपं होतं की अवघड?','मी अजून चांगलं कसं शिकू?','वरील सर्व'],a:3,w:'तिन्ही प्रश्न.'}]}],
+end:'<b>लक्षात ठेवा:</b> शोधा → निवडा → सांगा. रोज लर्निंग बुक लिहा.<br><b>घरचा अभ्यास:</b> तुमच्या ट्रेडमधील एका नवीन टूलबद्दल Google वर शोधा आणि 5 मुद्दे लिहून वर्गात सांगा.'};
+
+L.jobsearch={t:'नोकरी शोधासाठी इंटरनेट',steps:[
+{t:'रवी आणि सुनीता',lab:'कथा',who:'rahul',say:'ITI झालेल्या <b>रवी</b>ची मैत्रीण <b>सुनीता</b>ला ऑनलाइन अर्ज करून नोकरी मिळाली. रवीला कुठून सुरुवात करावी कळत नाही. सुनीता त्याला <b>जॉब पोर्टल</b> दाखवते.',type:'cards',items:[
+['जॉब पोर्टल म्हणजे?','अशी वेबसाइट जिथे कंपन्या नोकऱ्या टाकतात आणि लोक शोधून अर्ज करतात.'],
+['सरकारी पोर्टल','ncs.gov.in (National Career Service), महास्वयं (mahaswayam.gov.in), apprenticeshipindia.gov.in'],
+['खासगी पोर्टल','Naukri.com, Indeed.co.in, Apna.co, Shine.com, Freshersworld.com, TimesJobs.com, LinkedIn.com'],
+['तुम्हाला माहीत आहे का?','77% भरती अधिकारी कर्मचारी शोधण्यासाठी LinkedIn वापरतात.']]},
+{t:'पोर्टलवर नोकरी कशी शोधायची?',lab:'शिका',who:'sir',say:'4 सोप्या पायऱ्या. उदाहरण: तुम्ही <b>प्लंबर</b> आहात आणि <b>पुण्यात</b> नोकरी हवी आहे.',type:'cards',items:[
+['1. सर्च बॉक्समध्ये टाका','"Plumber jobs in Pune" (काम + शहर).'],
+['2. यादी पाहा','आवडलेल्या नोकरीवर क्लिक करून तपशील पाहा. उदा. "मोठ्या हाउसिंग सोसायटीसाठी प्लंबर हवा".'],
+['3. कौशल्ये जुळवा','"पाईप दुरुस्ती आणि गळती थांबवणे येणे आवश्यक". ITI मध्ये शिकलात का? जुळतं तरच अर्ज.'],
+['4. नोंद करा','कंपनीचं नाव, मागितलेली कौशल्ये, आणि तुम्हाला अजून शिकायची कौशल्ये लिहा.']]},
+{t:'प्रोफाइल आणि अर्ज',lab:'शिका',who:'hr',say:'नोकरी आवडली की <b>प्रोफाइल</b> बनवा आणि <b>Apply Now</b> दाबा. वेल्डर <b>राज</b>चं उदाहरण पाहा.',type:'dialog',cast:{s:{n:'Sunita',p:'priya'},r:{n:'Raj (Welder)',p:'rahul',r:1}},lines:[
+['s','First, create your profile. Fill in your real name, phone number and training.','आधी प्रोफाइल बनव. खरं नाव, फोन नंबर आणि प्रशिक्षण भर.'],
+['r','Name: Raj Kumar. Welding course from XYZ Institute. Worked on 2 small projects.','नाव: राज कुमार. XYZ संस्थेतून वेल्डिंग कोर्स. 2 छोट्या प्रोजेक्टवर काम.'],
+['s','Good. Always be truthful. Don\'t say 10 projects if you did 2.','छान. नेहमी खरं लिही. 2 केले असतील तर 10 म्हणू नकोस.'],
+['r','I see "Welder needed for construction company". I click "Apply Now".','"बांधकाम कंपनीसाठी वेल्डर हवा" दिसतंय. मी "Apply Now" दाबतो.'],
+['s','Now write a short message to the company.','आता कंपनीला छोटा संदेश लिही.'],
+['r','Hello, I\'m Raj Kumar. I trained as a welder at XYZ Institute and have worked on two projects. I\'m hardworking and eager to join your team.','नमस्कार, मी राज कुमार. XYZ संस्थेत वेल्डरचं प्रशिक्षण घेतलं आणि दोन प्रोजेक्ट केले. मी मेहनती आहे आणि तुमच्या टीममध्ये यायला उत्सुक आहे.']]},
+{t:'लॅब कृती: 5 नोकऱ्या शोधा',lab:'कृती',who:'rahul',say:'कॉम्प्युटर लॅबमध्ये पोर्टल उघडा. तुमच्या ट्रेडच्या <b>5 नोकऱ्या</b> शोधा आणि ही तक्ता भरा.',type:'write',min:20,template:`<table style="font-family:Mukta,'Nirmala UI',sans-serif"><thead><tr><th>#</th><th>पोर्टल</th><th>कंपनी</th><th>मागितलेली कौशल्ये</th><th>मला शिकायचं</th></tr></thead><tbody>${[1,2,3,4,5].map(n=>`<tr><td>${n}</td><td><span class="blank"></span></td><td><span class="blank"></span></td><td><span class="blank"></span></td><td><span class="blank"></span></td></tr>`).join('')}</tbody></table><br><b>एका नोकरीसाठी छोटा संदेश:</b> Hello, I'm <span class="blank"></span>. I trained as a <span class="blank"></span> at <span class="blank"></span>. I am <span class="blank"></span> and eager to join your team.`,check:['काम + शहर टाकून शोधलं?','कौशल्ये जुळवली?','प्रोफाइलमध्ये खरी माहिती?']},
+{t:'चाचणी: नोकरी शोध',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'जॉब पोर्टल म्हणजे काय?',o:['काम शोधायला जायची इमारत','खेळ खेळण्याची आणि मित्रांशी बोलण्याची जागा','ऑनलाइन मुलाखत होणारी खास खोली','कंपन्या नोकऱ्या टाकतात आणि लोक शोधून अर्ज करतात अशी वेबसाइट'],a:3,w:'नोकरीची वेबसाइट.'},
+{...QBT(2),q:'जॉब पोर्टलवर प्रोफाइल बनवताना नेहमी काय लक्षात ठेवावे?',o:['नसली तरी नोकरीची कौशल्ये लिहिणे','खोटे नाव वापरणे','नेहमी खरी माहिती देणे','महत्त्वाची माहिती सोडून देणे'],a:2,w:'नेहमी खरी माहिती.'},
+{...QBT(3),q:'अर्ज करण्याआधी नोकरीसाठी लागणारी कौशल्ये तपासणे का महत्त्वाचे?',o:['आपण ते काम चांगले करू शकू याची खात्री करण्यासाठी','मित्रांशी गप्पा मारण्यासाठी','मुलाखतकाराला प्रभावित करण्यासाठी','तपासणे महत्त्वाचे नाही'],a:0,w:'काम जमेल याची खात्री.'},
+{...QBT(4),q:'तुम्ही इलेक्ट्रिशियन आहात आणि दिल्लीत नोकरी हवी आहे. सर्च बॉक्समध्ये काय टाकाल?',o:['Electrician job','Delhi job','Electrician jobs in Delhi','Electrician training'],a:2,w:'काम + शहर.'},
+{...QBT(5),q:'अर्जुन Naukri.com वर अर्ज करत आहे. त्याने काय करावे?',o:['सगळी शहरे निवडणे','त्याची कौशल्ये नोकरीच्या वर्णनाशी जुळवणे','दिसलेल्या सगळ्या नोकऱ्यांना अर्ज करणे','नोकरीचे वर्णन न वाचणे'],a:1,w:'कौशल्ये जुळवा.'}]}],
+end:'<b>लक्षात ठेवा:</b> काम + शहर टाकून शोधा, कौशल्ये जुळवा, प्रोफाइलमध्ये खरी माहिती.<br><b>घरचा अभ्यास:</b> ncs.gov.in किंवा Apna वर तुमचं प्रोफाइल बनवा.'};
+
+L.email={t:'अटॅचमेंटसह ई-मेल',steps:[
+{t:'राहुलला कागदपत्रे पाठवायची आहेत',lab:'कथा',who:'rahul',say:'ITI झालेल्या इलेक्ट्रिशियन <b>राहुल</b>ला मैत्रीण <b>पूजा</b>कडून नोकरीबद्दल कळलं. कंपनीला रिझ्युमे आणि प्रमाणपत्रे <b>ई-मेलने</b> पाठवायची आहेत, पण कसं ते त्याला माहीत नाही. कोणती कागदपत्रे लागतील?',type:'cards',items:[['1. रिझ्युमे','कौशल्ये, प्रशिक्षण, अनुभव सांगणारा कागद.'],['2. प्रमाणपत्रे','ITI/NCVT प्रमाणपत्र, इतर कोर्सची प्रमाणपत्रे.'],['3. ओळखपत्र','आधार कार्ड किंवा मतदार ओळखपत्र.']]},
+{t:'कागदपत्रे तयार करा',lab:'शिका',who:'sir',say:'कागदावरची कागदपत्रे ई-मेलने पाठवण्याआधी <b>3 पायऱ्या</b>.',type:'cards',items:[['1. स्कॅन करा','कागदाची डिजिटल प्रत बनवा. फोनमध्ये Google Drive / Adobe Scan सारखं स्कॅनर ॲप वापरा.'],['2. सेव्ह करा','फोन/कॉम्प्युटरमध्ये सहज सापडेल अशा फोल्डरमध्ये. उदा. "Job Documents".'],['3. PDF मध्ये ठेवा','बहुतेक कंपन्या PDF सहज उघडू शकतात. नाव नीट ठेवा: Rahul_Sharma_Resume.pdf'],['तपासा','प्रत स्पष्ट आहे? अक्षरं वाचता येतात? सावली/बोट दिसत नाही ना?']]},
+{t:'व्यावसायिक ई-मेलचे भाग',lab:'शिका',who:'hr',say:'प्रत्येक भागावर क्लिक करा. <b>मराठी अर्थ</b> बटणाने प्रत्येक ओळीचा अर्थ पाहा.',type:'anatomy',mrBtn:1,lines:[
+['To','To: hr@shaktienterprises.com','कोणाला','कंपनीचा ई-मेल पत्ता अचूक कॉपी करा.'],
+['1. Subject','Subject: Application for Electrician Position - Rahul Sharma','विषय: इलेक्ट्रिशियन पदासाठी अर्ज - राहुल शर्मा','विषय स्पष्ट: पद + तुमचं नाव.'],
+['2. Greeting','Dear Sir/Madam,','आदरणीय महोदय/महोदया,','साधं आणि नम्र अभिवादन.'],
+['3. Body','I am Rahul Sharma, an ITI Electrician from Govt. ITI Gevrai. I am applying for the post of Electrician. I have attached my resume, ITI certificate and Aadhaar card.','मी राहुल शर्मा, शासकीय ITI गेवराई येथून इलेक्ट्रिशियन. इलेक्ट्रिशियन पदासाठी अर्ज करत आहे. रिझ्युमे, ITI प्रमाणपत्र आणि आधार कार्ड जोडले आहे.','ओळख, कोणतं पद, आणि काय जोडलं ते सांगा.'],
+['4. Closing','Thank you.<br>Regards,<br>Rahul Sharma, 98XXXXXXXX','धन्यवाद. आपला, राहुल शर्मा','शेवटी नाव आणि मोबाईल नंबर.'],
+['📎 Attachment','📎 Rahul_Sharma_Resume.pdf · ITI_Certificate.pdf · Aadhaar.pdf','जोडलेली कागदपत्रे','पेपर-क्लिप 📎 आयकॉन दाबा → फाइल निवडा. पाठवण्याआधी सगळ्या जोडल्या का ते तपासा.']],note:'नमुना ई-मेल: नाव व कंपनी उदाहरणासाठी.'},
+{t:'मॉक ई-मेल पाठवा',lab:'कृती',who:'rahul',say:'फोन/कॉम्प्युटरवर <b>Gmail</b> उघडा. काल्पनिक कंपनीसाठी ई-मेल लिहा, एक फाइल जोडा आणि <b>मित्राला पाठवा</b>. मित्र तपासेल.',type:'write',min:15,template:`To: <span class="blank"></span> (मित्राचा ई-मेल)<br><b>Subject:</b> Application for <span class="blank"></span> Position - <span class="blank"></span><br>Dear Sir/Madam,<br>I am <span class="blank"></span>, an ITI <span class="blank"></span> from <span class="blank"></span>. I am applying for the post of <span class="blank"></span>. I have attached my resume and certificates.<br>Thank you.<br>Regards,<br><span class="blank"></span>, <span class="blank"></span> (mobile)<br>📎 <span class="blank"></span>.pdf`,check:['विषयात पद + नाव?','अभिवादन नम्र?','अटॅचमेंट जोडली?','शेवटी नाव व नंबर?']},
+{t:'चाचणी: ई-मेल',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'राहुल नोकरीसाठी अर्ज करत आहे. अर्जाच्या ई-मेलसोबत त्याने कोणती कागदपत्रे जोडावीत?',o:['जन्म दाखला','रिझ्युमे, कोर्स आणि प्रशिक्षण प्रमाणपत्रे','पत्त्याचा पुरावा','लहानपणीचे फोटो'],a:1,w:'रिझ्युमे + प्रमाणपत्रे.'},
+{...QBT(2),q:'वेणू ई-मेलमध्ये स्पष्ट विषय (Subject) लिहितो. ते का महत्त्वाचे?',o:['विषयाशिवाय ई-मेल जात नाही','ई-मेल कशाबद्दल आहे हे कंपनीला कळावे म्हणून','चांगले इंग्रजी दाखवण्यासाठी','यापैकी नाही'],a:1,w:'ई-मेल कशाबद्दल ते कळतं.'},
+{...QBT(3),q:'सिया इलेक्ट्रिशियन पदासाठी अर्ज करत आहे. तिने ई-मेलची सुरुवात कशी करावी?',o:['विनोदाने','आवडते फोटो जोडून','स्पष्ट विषय आणि नम्र अभिवादनाने','छंदांबद्दल छोटी गोष्ट लिहून'],a:2,w:'स्पष्ट विषय + नम्र अभिवादन.'},
+{...QBT(4),q:'अर्चना ई-मेलने अर्ज पाठवत आहे. रिझ्युमे व इतर कागदपत्रे कशी पाठवावी?',o:['फोनने फोटो काढून पाठवणे','ई-मेलने कागदपत्रे पाठवणे सुरक्षित नाही','कागदपत्रांचा मजकूर ई-मेलमध्ये कॉपी-पेस्ट करणे','स्कॅन केलेली कागदपत्रे PDF म्हणून जोडणे'],a:3,w:'स्कॅन करून PDF.'},
+{...QBT(5),q:'इलेक्ट्रिशियन पदासाठी अर्जाच्या ई-मेलचा सर्वात योग्य विषय कोणता?',o:['Electrician Job Application','Applying for a New Job','Urgent Attention Needed','Application for Electrician Position - [Your Name]'],a:3,w:'पद + नाव.'}]}],
+end:'<b>लक्षात ठेवा:</b> स्कॅन → PDF → स्पष्ट विषय → नम्र अभिवादन → 📎 जोडा → तपासा → पाठवा.<br><b>घरचा अभ्यास:</b> तुमचा रिझ्युमे व ITI प्रमाणपत्र PDF करून फोनमध्ये "Job Documents" फोल्डरमध्ये ठेवा.'};
+
+L.socialcareer={t:'पर्यायी करिअरसाठी डिजिटल कौशल्ये',steps:[
+{t:'सुतार राज',lab:'कथा',who:'prashant',say:'<b>राज</b> हुशार सुतार आहे. <b>आयशा</b> म्हणते, "तुझं काम Instagram, YouTube वर दाखव आणि ग्राहकांशी <b>WhatsApp Business</b> वर बोल. करिअरला फायदा होईल!"',type:'cards',items:[
+['📸 कौशल्य दाखवा','Instagram, YouTube वर कामाचे फोटो/व्हिडिओ. का? लोकांना तुमचं कौशल्य दिसतं.'],
+['🤝 नेटवर्किंग','LinkedIn वर व्यावसायिकांशी जोडले जा. का? ते नोकरी देऊ शकतात किंवा ओळख करून देऊ शकतात.'],
+['💬 ग्राहकांशी संवाद','WhatsApp Business वर ग्राहकांच्या प्रश्नांना उत्तर. का? थेट, जलद संवादाने विश्वास वाढतो.']],after:`<div class="paper" style="margin-top:1em"><b>चर्चा करा:</b> सोशल मीडियामुळे काम/व्यवसाय मिळालेली तुमच्या ओळखीतील एक व्यक्ती कोण? ती काय करते?</div>`},
+{t:'सोशल मीडियावर चमकण्याच्या टिप्स',lab:'शिका',who:'sir',say:'राजने व्हिडिओ आणि फोटो टाकायला सुरुवात केली. अनेकांचं लक्ष गेलं! प्रत्येक प्लॅटफॉर्मसाठी टिप्स:',type:'html',html:`<table><thead><tr><th>प्लॅटफॉर्म</th><th>टिप</th><th>का?</th></tr></thead><tbody>
+<tr><td rowspan="2"><b>YouTube</b></td><td>स्पष्ट, टप्प्याटप्प्याने व्हिडिओ</td><td>लोकांना नीट समजतं</td></tr><tr><td>कमेंटना उत्तर द्या</td><td>पाहणाऱ्यांना जवळीक वाटते</td></tr>
+<tr><td rowspan="2"><b>Instagram</b></td><td>चांगल्या प्रकाशात, तपशील दिसणारे फोटो</td><td>कौशल्य स्पष्ट दिसतं</td></tr><tr><td>रोजचे अपडेट Stories मध्ये</td><td>फॉलोअर्स जोडलेले राहतात</td></tr>
+<tr><td rowspan="2"><b>WhatsApp Business</b></td><td>Quick Reply / ऑटो-उत्तर</td><td>ग्राहकाला वाट पाहावी लागत नाही</td></tr><tr><td>कामाचा किंवा लोगोचा स्पष्ट प्रोफाइल फोटो</td><td>विश्वासार्ह आणि गंभीर दिसता</td></tr></tbody></table>
+<p class="mut" style="margin-top:.6em">सोशल मीडियावर दररोज 320 कोटींहून जास्त फोटो शेअर होतात. तुमचं काम वेगळं दिसायला हवं!</p>`},
+{t:'WhatsApp Business: Quick Reply',lab:'कृती',who:'rahul',say:'तुमच्या ट्रेडमधील ग्राहकाचा <b>एक नेहमीचा प्रश्न</b> आणि त्याचं <b>तयार उत्तर</b> लिहा.',type:'dialog',cast:{c:{n:'ग्राहक',p:'prashant'},y:{n:'Sai Plumbing Services',p:'rahul',r:1}},lines:[
+['c','Hello, do you repair bathroom tap leakage? What is the charge?','नमस्कार, बाथरूमच्या नळाची गळती दुरुस्त करता का? किती पैसे?'],
+['y','Namaste! 🙏 Thank you for contacting Sai Plumbing Services. Yes, we repair tap leakage. Visit charge ₹___, parts extra. Please share your address and a photo of the tap. We will reach within ___ hours.','नमस्ते! साई प्लंबिंगशी संपर्क केल्याबद्दल धन्यवाद. हो, नळ गळती दुरुस्त करतो. भेट शुल्क ₹___, पार्ट्स वेगळे. पत्ता आणि नळाचा फोटो पाठवा. ___ तासांत पोहोचू.']],after:`<div class="paper" style="margin-top:1em"><b>तुमचा प्रश्न-उत्तर लिहा:</b><br>ग्राहकाचा प्रश्न: <span class="blank"></span><br>तयार उत्तर (Quick Reply): <span class="blank"></span><span class="blank"></span></div>`},
+{t:'चाचणी: डिजिटल करिअर',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'Instagram, YouTube आणि WhatsApp काम मिळवायला कशी मदत करतात?',o:['कामाचे फोटो/व्हिडिओ टाकता येतात','व्यावसायिकांशी जोडले जाता येते','ग्राहकांशी थेट आणि जलद संवाद होतो','वरील सर्व'],a:3,w:'तिन्ही प्रकारे.'},
+{...QBT(2),q:'YouTube वरील कमेंटना उत्तर का द्यावे?',o:['जास्त व्हिडिओ मिळवण्यासाठी','पाहणाऱ्यांना जवळीक वाटावी म्हणून','इंटरनेट वापरण्यासाठी','जास्त मित्र मिळवण्यासाठी'],a:1,w:'जवळीक वाटते.'},
+{...QBT(3),q:'राज हुशार सुतार आहे. YouTube वर काम दाखवल्याने त्याला काय फायदा होईल?',o:['लोकांना त्याचे कौशल्य दिसेल आणि कौतुक होईल','त्याच्या कामात रस असलेल्यांशी संवाद वाढेल','जास्त ग्राहक मिळू शकतील','वरील सर्व'],a:3,w:'सर्व फायदे.'},
+{...QBT(4),q:'रणजितची छोटी बेकरी आहे. WhatsApp Business मुळे रणजित _____.',o:['मित्रांशी गप्पा मारू शकतो','ग्राहकांच्या ऑर्डर व प्रश्नांना पटकन उत्तर देऊ शकतो','बेकिंगचे व्हिडिओ पाहू शकतो','स्टेटस पाहू शकतो'],a:1,w:'पटकन उत्तर.'},
+{...QBT(5),q:'महिमाचे दागिन्यांच्या व्यवसायाचे Instagram पेज आहे. ग्राहकांशी जोडले राहण्यासाठी तिने काय करावे?',o:['डान्स रील्स टाकणे','आवडत्या टीव्ही शोबद्दल पोस्ट','व्यवसायाचे रोजचे अपडेट Stories मध्ये टाकणे','स्वयंपाकाचे व्हिडिओ टाकणे'],a:2,w:'व्यवसायाचे रोजचे अपडेट.'}]}],
+end:'<b>लक्षात ठेवा:</b> कौशल्य दाखवा (YouTube/Instagram), ओळखी (LinkedIn), ग्राहक (WhatsApp Business).<br><b>घरचा अभ्यास:</b> तुमच्या ट्रेडचे 3 चांगले YouTube व्हिडिओ पाहा आणि सर्वोत्तम व्हिडिओत काय आवडलं ते लिहा.'};
+
+L.alumni={t:'माजी विद्यार्थी संवाद',steps:[
+{t:'माजी विद्यार्थी संवाद म्हणजे काय?',lab:'शिका',who:'sir',say:'आपल्या ITI मधून शिकून <b>नोकरी/व्यवसाय करणारे माजी विद्यार्थी (Alumni)</b> वर्गात येऊन अनुभव सांगतात.',type:'cards',items:[['नोकरीच्या खऱ्या गोष्टी','कामावर रोज काय होतं, काय चांगलं, काय अवघड.'],['मोठ्या भावंडांसारखे','मार्गदर्शन आणि मदत, नोकरी लागल्यानंतरही.'],['सल्ला','बॉसशी, कुटुंबाशी कसं बोलायचं.'],['नोकरीच्या संधी','कुठे जागा आहेत ते सांगतात, कंपनीतील लोकांशी ओळख करून देतात.']]},
+{t:'माजी विद्यार्थ्यांना विचारायचे प्रश्न',lab:'कृती',who:'priya',say:'कार्यक्रमाआधी वर्गाने <b>प्रश्न तयार</b> करा. हे नमुना प्रश्न वापरा आणि स्वतःचे 2 जोडा.',type:'cards',items:[['ITI नंतर पहिली नोकरी कशी मिळाली?','How did you get your first job after ITI?'],['मुलाखतीत काय विचारलं?','What questions were asked in your interview?'],['कामावर पहिल्या महिन्यात सगळ्यात अवघड काय होतं?','What was hardest in your first month at work?'],['ITI मध्ये शिकलेलं कोणतं कौशल्य सगळ्यात कामी आलं?','Which ITI skill helped you the most?'],['आम्ही आत्तापासून काय तयारी करावी?','What should we prepare from now?'],['तुमच्या कंपनीत अप्रेंटिसशिप/नोकरीच्या जागा आहेत का?','Are there apprenticeship or job openings in your company?']]},
+{t:'संवादाची नोंद',lab:'कृती',who:'rahul',say:'कार्यक्रमानंतर ही <b>नोंद</b> वहीत लिहा.',type:'write',min:15,template:`<b>माजी विद्यार्थ्याचं नाव:</b> <span class="blank"></span> · <b>ट्रेड / बॅच:</b> <span class="blank"></span><br><b>सध्याचं काम / कंपनी:</b> <span class="blank"></span><br><b>मी शिकलेल्या 3 गोष्टी:</b> 1. <span class="blank"></span> 2. <span class="blank"></span> 3. <span class="blank"></span><br><b>मला मिळालेला सल्ला:</b> <span class="blank"></span><br><b>संपर्क (परवानगीने):</b> <span class="blank"></span>`,check:['3 गोष्टी लिहिल्या?','आभार मानले?','पुढील संपर्क ठरवला?']}],
+end:'<b>मॉड्यूल 3 पूर्ण!</b> पुढचं मॉड्यूल: व्यावसायिक कौशल्ये.'};
+
+/* ===== Year 2 Module 4: Professional Skills ===== */
+L.people1={t:'लोक कौशल्ये I',steps:[
+{t:'राज आणि सुपरवायझर आयशा',lab:'कथा',who:'rahul',say:'<b>राज</b> स्थानिक कारखान्यात रुजू झाला. सुपरवायझर <b>आयशा</b> नेहमी लक्षपूर्वक ऐकते आणि टीमला एकत्र ठेवते. राज विचार करतो: "आयशासारखं वागलो तर मी चांगला टीम मेंबर होईन."',type:'html',html:`<div class="paper"><b>चर्चा करा:</b><ul style="padding-left:1.2em;margin:.3em 0"><li>कामावर किंवा गावात कोणी खूप समजूतदारपणे, मदतीने वागलं होतं? त्यांनी काय केलं?</li><li>कोणासोबत काम करणं <b>सोपं</b> का वाटतं?</li></ul><p class="mut">तुम्हाला माहीत आहे का? 30% वेळ बोलणे आणि 70% वेळ ऐकणे, यामुळे सगळ्यांना बोलायची संधी मिळते.</p></div>`},
+{t:'लोकांसोबत चांगलं काम करण्याचे 6 मार्ग',lab:'शिका',who:'sir',say:'आयशाचे <b>6 गुण</b>. प्रत्येक कार्ड उघडा आणि उदाहरण वाचा.',type:'cards',items:[
+['👂 ऐकणे (Listening)','राज काळजीत होता. आयशाने मध्ये न तोडता ऐकलं. राजला समजून घेतल्यासारखं वाटलं.'],
+['🏃 स्वतः करून दाखवणे (Leading by doing)','आयशा नेहमी वेळेवर काम पूर्ण करते. ते पाहून राजही उशीर न करता काम पूर्ण करू लागला.'],
+['💛 दयाळूपणा (Being kind)','एक सहकारी उदास होता. आयशाने त्याच्याशी बोलून मदत कशी करता येईल ते पाहिलं.'],
+['👏 प्रोत्साहन (Encouraging)','राजची छोटी चूक झाली तरी आयशाने प्रयत्नांचं कौतुक केलं आणि पुन्हा प्रयत्न करायला सांगितलं.'],
+['🙋 चूक मान्य करणे (Owning up)','आयशाने वेळापत्रकात चूक केली. तिने लगेच मान्य करून टीमची माफी मागितली.'],
+['😌 शांत राहणे (Staying calm)','मशीन बिघडलं तेव्हा न रागावता शांतपणे परिस्थिती समजून घेतली आणि पुढे काय करायचं ते सांगितलं.']]},
+{t:'रोल-प्ले: कामावरील प्रसंग',lab:'कृती',who:'priya',say:'जोड्या करा: एक <b>टीम लीडर</b>, एक <b>टीम मेंबर</b>. एक प्रसंग निवडा आणि 6 मार्ग वापरून सोडवा.',type:'cards',items:[
+['1. टूल हरवलं','कामगाराला टूल सापडत नाही. दोघं मिळून ते कुठे असेल याचा विचार करतात.'],
+['2. चुकीचं साहित्य','कामगाराने चुकीचं साहित्य वापरलं. पुढे असं होऊ नये म्हणून चर्चा.'],
+['3. सुरक्षेची भीती','मशीन सुरक्षित नाही असं कामगाराला वाटतं. तो लीडरला सांगतो आणि दोघं दुरुस्त करतात.'],
+['4. उशीर','काम पूर्ण व्हायला उशीर. वेग कसा वाढवायचा यावर चर्चा.'],
+['5. काम समजलं नाही','लीडर काम सोप्या भाषेत समजावतो.'],
+['6. प्रशिक्षण हवं','कामगार प्रशिक्षण किंवा मदत मागतो.']]},
+{t:'लीडर आणि सहकारी म्हणून कसं वागायचं?',lab:'शिका',who:'hr',say:'चार प्रसंगांत <b>लीडर</b> आणि <b>सहकारी</b> म्हणून योग्य वर्तन.',type:'html',html:`<table><thead><tr><th>प्रसंग</th><th>लीडर म्हणून</th><th>सहकारी म्हणून</th></tr></thead><tbody>
+<tr><td><b>लोक भांडतात</b></td><td>दोघांना एकत्र बसवून मधला मार्ग काढा</td><td>दोन्ही बाजू ऐका, शांतपणे बोलायला सांगा</td></tr>
+<tr><td><b>टीम निराश आहे</b></td><td>जुन्या यशाची आठवण करून द्या, पुढच्या कामासाठी प्रेरणा द्या</td><td>तुमची चूक आणि त्यातून शिकलेलं सांगा</td></tr>
+<tr><td><b>चूक झाली</b></td><td>दोष न देता विचारा: "यातून काय शिकलो?"</td><td>दुरुस्त करायला मदत करा: "चुका सगळ्यांच्या होतात."</td></tr>
+<tr><td><b>काम छान झालं</b></td><td>सगळ्यांचे आभार मानून यश साजरं करा</td><td>हसून म्हणा: "आज तू मस्त काम केलंस!"</td></tr></tbody></table>`},
+{t:'चाचणी: लोक कौशल्ये I',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'खालीलपैकी कोणते कामाच्या ठिकाणचे "लोक कौशल्य" नाही?',o:['ऐकणे','दयाळूपणा','तांत्रिक कौशल्ये','सहकाऱ्यांना साथ देणे'],a:2,w:'तांत्रिक कौशल्य हे लोक कौशल्य नाही.'},
+{...QBT(2),q:'लोकांसोबत चांगले काम करायला कोणते मार्ग मदत करतात?',o:['अवघड प्रसंगातही शांत राहणे','स्वतःच्या चुका मान्य करणे','लोक काय म्हणतात ते लक्षपूर्वक ऐकणे','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(3),q:'वेणू कापड कापणारा (fabric cutter) आहे. त्याच्या टीमने कापड कापताना चूक केली. योग्य मार्ग कोणता?',o:['कापड कापणाऱ्याला दोष देणे','दुसरा कोणी सोडवेल याची वाट पाहणे','चर्चा करून दुरुस्तीचा मार्ग शोधणे','रागावून टीमला ओरडणे'],a:2,w:'चर्चा करून उपाय.'},
+{...QBT(4),q:'प्रोजेक्टवर काम करताना एका सहकाऱ्याला काम पूर्ण करणे अवघड जात आहे. तुम्ही काय कराल?',o:['त्याचे काम स्वतः पूर्ण करणे','दुर्लक्ष करून स्वतःच्या कामावर लक्ष','बॉसकडे तक्रार','मदत करून काम पूर्ण करायला साथ देणे'],a:3,w:'मदत आणि साथ.'},
+{...QBT(5),q:'प्रोजेक्ट अपयशी झाल्याने अमितची टीम निराश आहे. लीडर म्हणून त्याने काय करावे?',o:['अपयशासाठी दोष देणे','चुकांतून शिकायला प्रोत्साहन देणे','ओरडणे','टीमकडे दुर्लक्ष'],a:1,w:'प्रोत्साहन.'}]}],
+end:'<b>लक्षात ठेवा:</b> ऐका, करून दाखवा, दयाळू रहा, प्रोत्साहन द्या, चूक मान्य करा, शांत रहा.<br><b>घरचा अभ्यास:</b> ITI किंवा घरी तुम्ही पाहिलेल्या 3 चांगल्या वर्तनांची यादी करा.'};
+
+L.people2={t:'लोक कौशल्ये II: टीम भूमिका',steps:[
+{t:'तीन गोष्टी: कोणती टीम चांगली?',lab:'कथा',who:'sir',say:'तीन प्रसंग वाचा. <b>कोणत्या प्रसंगात चांगलं टीमवर्क</b> आहे? मग कार्ड उघडा.',type:'cards',items:[
+['1. बांधकामावर राज आणि रवीमध्ये विटा कशा लावायच्या यावर मतभेद. भांडण्याऐवजी ते सुपरवायझरचा सल्ला घेऊन उपाय शोधतात.','✅ चांगलं टीमवर्क: सल्ला घेऊन उपाय'],
+['2. गॅरेजमध्ये विनयला दुरुस्ती जमत नाही. अमित टीका न करता मदत करतो आणि सोपी पद्धत दाखवतो.','✅ चांगलं टीमवर्क: मदत'],
+['3. प्रिया आणि नेहा शिवणकाम करतात. प्रियाची पद्धत जलद, नेहाची अचूक. दोघी बोलत नाहीत, वेगवेगळं काम करतात. प्रोजेक्ट उशिरा होतो.','❌ टीमवर्क नाही. दोन्ही पद्धतींवर बोलून मधला मार्ग काढायला हवा होता.']],after:`<div class="paper" style="margin-top:1em"><b>एकत्र काम करणे म्हणजे:</b> बोलणे (कल्पना सांगणे आणि ऐकणे) · समजून घेणे (दुसऱ्याचा दृष्टिकोन) · मिळून उपाय शोधणे · गरज असेल तेव्हा मदत.<br><span class="mut">97% कर्मचाऱ्यांच्या मते टीमवर्कच्या अभावामुळे प्रोजेक्टचा निकाल खराब होतो.</span></div>`},
+{t:'टीममधील 5 भूमिका',lab:'शिका',who:'hr',say:'राजच्या कारखान्यात प्रत्येकाची <b>भूमिका</b> वेगळी आहे. कार्ड उघडा.',type:'cards',items:[
+['💡 कल्पना देणारा (Idea Person)','प्रिया: पॅकिंग जलद करण्याच्या नवीन कल्पना सुचवते.'],
+['🔧 काम करणारा (Doer)','अमित: सगळे कामावर आहेत आणि मशीन्स वेळेवर चालू आहेत याची खात्री करतो.'],
+['🤝 मदत करणारा (Helper)','नेहा: नवीन कामगाराला टूल वापरायला मदत करते.'],
+['🕊️ शांतता राखणारा (Peacekeeper)','करण: भांडणाऱ्या दोन टीमचं ऐकून दोघांना पटेल असा मार्ग काढतो.'],
+['📋 नियोजन करणारा (Planner)','दीपक: वार्षिक मोजणीआधी कामांची यादी करतो, त्यामुळे सगळं व्यवस्थित होतं.']]},
+{t:'माझी टीम भूमिका कोणती?',lab:'विचार करा',who:'priya',say:'प्रत्येक प्रश्नासाठी तुम्हाला <b>सगळ्यात जास्त लागू</b> असलेलं उत्तर निवडा. शेवटी तुमची मुख्य भूमिका दिसेल. <span class="tag">वर्कबुक पान 101</span>',type:'roles',roles:['💡 कल्पना देणारा','🔧 काम करणारा','🤝 मदत करणारा','🕊️ शांतता राखणारा','📋 नियोजन करणारा'],items:[
+['टीमसमोर अडचण आली की मी…',['नवीन मार्ग शोधतो','लगेच कामाला लागतो','सगळ्यांना काम समजलं का ते पाहतो','सगळ्यांचं मत ऐकलं जाईल याची काळजी घेतो','टीमसाठी योजना बनवतो']],
+['टीम मीटिंगमध्ये मी बहुतेक…',['नवीन कल्पना सुचवतो','करायच्या कामांवर लक्ष देतो','प्रत्येकाला बोलायची संधी मिळेल असं पाहतो','मतभेद झाले तर मदत करतो','कामं आणि वेळ यांचा हिशोब ठेवतो']],
+['माझे मित्र म्हणतात मी…',['कल्पनांनी भरलेला','नेहमी कामात व्यस्त','दयाळू आणि मदत करणारा','भांडणं मिटवण्यात हुशार','व्यवस्थित']],
+['टीमचा प्रोजेक्ट यशस्वी झाला की मला…',['नवीन शक्यतांबद्दल उत्साह वाटतो','माझ्या कामाचं समाधान वाटतं','सगळ्यांसाठी आनंद वाटतो','सगळे एकत्र राहिले याचा आनंद','योजना यशस्वी झाली याचा आनंद']],
+['टीममध्ये मतभेद झाले तर मी…',['नवीन मार्ग सुचवतो','माझं काम चालू ठेवतो','सगळे ठीक आहेत ना ते पाहतो','वाद मिटवण्याचा प्रयत्न करतो','योजना तपासतो']]]},
+{t:'चाचणी: टीम भूमिका',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'एकत्र चांगले काम करणे म्हणजे काय?',o:['कल्पना सांगणे आणि ऐकणे','मिळून उपाय शोधणे','गरज असेल तेव्हा मदत करणे','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(2),q:'खालीलपैकी कोणते वर्तन चांगल्या टीम प्लेयरचे नाही?',o:['दुसऱ्याच्या कामाचे श्रेय घेणे','सहकाऱ्यांच्या कल्पना ऐकणे','वेगवेगळ्या मतांचा आदर','इतरांना मदत करण्याची तयारी'],a:0,w:'श्रेय घेणे चुकीचे.'},
+{...QBT(3),q:'टीममधील सदस्यांच्या कल्पना वेगळ्या आहेत आणि मतभेद आहेत. काय करावे?',o:['त्यांना भांडू द्यावे','चर्चा न करता एक कल्पना निवडणे','दोन्ही कल्पनांवर चर्चा करून सगळ्यांना पटेल असा मार्ग काढणे','दुसऱ्या कोणाला तरी ठरवायला सांगणे'],a:2,w:'चर्चा करून मधला मार्ग.'},
+{...QBT(4),q:'सिमी नेहमी टाकाऊ साहित्याचा पुनर्वापर करण्याचे नवीन मार्ग शोधते. ती _____ आहे.',o:['नियोजन करणारी (Planner)','काम करणारी (Doer)','कल्पना देणारी (Idea Person)','शांतता राखणारी (Peacekeeper)'],a:2,w:'नवीन मार्ग = Idea Person.'},
+{...QBT(5),q:'कोणता प्रसंग टीम म्हणून एकत्र चांगले काम दाखवतो?',o:['दोघे भांडत आहेत आणि सहमत होत नाहीत','गट कल्पना सांगतो आणि एकमेकांचे ऐकतो','एकच व्यक्ती मदतीशिवाय सगळे काम करते','यापैकी नाही'],a:1,w:'सांगणे + ऐकणे.'}]}],
+end:'<b>लक्षात ठेवा:</b> 5 भूमिका: कल्पना देणारा, काम करणारा, मदत करणारा, शांतता राखणारा, नियोजन करणारा. चांगल्या टीममध्ये सगळ्या भूमिका लागतात.<br><b>घरचा अभ्यास:</b> तुमच्या ओळखीच्या एका टीममध्ये (क्रिकेट, मंडळ, कुटुंब) कोण कोणती भूमिका करतो ते लिहा.'};
+
+L.person1={t:'व्यक्तिमत्त्व कौशल्ये I: स्व-व्यवस्थापन',steps:[
+{t:'रवीचे नवीन सहकारी',lab:'कथा',who:'rahul',say:'<b>रवी</b> कारखान्यात रुजू झाला. पहिल्या दिवशी त्याला चार सहकारी दिसले. प्रत्येकाचा <b>चांगला गुण</b> कोणता? कार्ड उघडा.',type:'cards',items:[
+['मोहन नेहमी लवकर येतो आणि दिलेलं काम पूर्ण करतो.','= बांधिलकी (Commitment): नेहमी काम करणे आणि सर्वोत्तम प्रयत्न'],
+['मशीन बंद पडलं की प्रिया पटकन दुसरी पद्धत शिकून काम चालू ठेवते.','= जुळवून घेणे व लवचिकता (Adaptability & Flexibility)'],
+['चूक झाली की अझीम बॉसला स्वतः सांगतो.','= प्रामाणिकपणा व सचोटी (Honesty & Integrity)'],
+['जॉयस काम नेहमी चांगलं करेल यावर सगळ्यांचा विश्वास आहे.','= विश्वासार्हता (Reliability)']],after:`<div class="paper" style="margin-top:1em"><span class="mut">2022 च्या सर्वेक्षणानुसार मालकांना उमेदवारात हवं असलेलं दुसऱ्या क्रमांकाचं कौशल्य: <b>जुळवून घेण्याची क्षमता</b> (पहिलं: समस्या सोडवणे).</span></div>`},
+{t:'कोणता गुण?',lab:'सराव',who:'priya',say:'वर्णन वाचा आणि योग्य <b>गुण</b> निवडा. <span class="tag">वर्कबुक पान 105</span>',type:'quiz',qs:[
+{src:'वर्कबुक सराव',q:'कामात आपले सर्वोत्तम प्रयत्न करणे',o:['बांधिलकी','जुळवून घेणे','प्रामाणिकपणा','विश्वासार्हता'],a:0,w:'Commitment.'},
+{src:'वर्कबुक सराव',q:'नवीन गोष्टी पटकन शिकणे',o:['विश्वासार्हता','प्रामाणिकपणा','बांधिलकी','जुळवून घेणे'],a:3,w:'Adaptability.'},
+{src:'वर्कबुक सराव',q:'चूक झाली तरी खरं सांगणे',o:['विश्वासार्हता','प्रामाणिकपणा','जुळवून घेणे','बांधिलकी'],a:1,w:'Honesty.'},
+{src:'वर्कबुक सराव',q:'काम पूर्ण करेल असा विश्वास असणे',o:['जुळवून घेणे','प्रामाणिकपणा','विश्वासार्हता','बांधिलकी'],a:2,w:'Reliability.'}]},
+{t:'कठीण प्रसंगात काय कराल?',lab:'शिका',who:'sir',say:'रवीसमोर कामावर <b>4 अडचणी</b>. कोणता गुण वापरावा? आधी विचारा, मग कार्ड उघडा.',type:'cards',items:[
+['रवीचं मशीन बंद पडलं.','→ जुळवून घेणे: दुसरी पद्धत शिकून काम चालू ठेवा.'],
+['चुकून जास्त माल ऑर्डर केला.','→ प्रामाणिकपणा: बॉसला लगेच सांगा, लपवू नका.'],
+['कामाची पद्धत अचानक बदलली.','→ लवचिकता: नवीन पद्धत पटकन शिका.'],
+['महत्त्वाच्या कामासाठी टीमला रवीची गरज आहे.','→ बांधिलकी व विश्वासार्हता: काम चांगलं पूर्ण करा.'],
+['रवीला जमिनीवर पैसे सापडले.','→ सचोटी: ऑफिसच्या हरवले-सापडले (lost & found) मध्ये द्या.']],after:`<div class="paper" style="margin-top:1em"><b>लक्षात ठेवा:</b> चुका सगळ्यांच्या होतात. महत्त्वाचं म्हणजे <b>माफी मागून उपाय शोधणं</b>.</div>`},
+{t:'चाचणी: स्व-व्यवस्थापन',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'खालीलपैकी स्व-व्यवस्थापन कौशल्य कोणते?',o:['प्रामाणिकपणा व सचोटी','बांधिलकी','जुळवून घेणे व लवचिकता','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(2),q:'"विश्वासार्हता" (reliability) चे सर्वोत्तम वर्णन कोणते?',o:['काम वेळेवर पूर्ण न करणे','तुम्ही काम चांगले कराल यावर लोकांचा नेहमी विश्वास','इतरांच्या गरजांकडे दुर्लक्ष','सहकाऱ्यांशी अप्रामाणिक'],a:1,w:'लोकांचा विश्वास.'},
+{...QBT(3),q:'प्रिया पॅकिंग मशीन चालवते. मशीन अचानक बंद पडल्यावर ती पटकन दुसऱ्या पद्धतीने काम करते. ती कोणते कौशल्य वापरते?',o:['प्रामाणिकपणा व सचोटी','जुळवून घेणे (Adaptability)','संघर्ष व्यवस्थापन','यापैकी नाही'],a:1,w:'Adaptability.'},
+{...QBT(4),q:'कमी वेळेत पूर्ण करायच्या प्रोजेक्टमध्ये सहकारी आजारी पडल्याने त्याचे काम अपूर्ण राहिले. तुम्ही काय कराल?',o:['सहकाऱ्यावर टीका','फक्त स्वतःचे काम करत राहणे','इतर सदस्यांची मदत घेऊन त्याचे काम पूर्ण करणे','सुपरवायझरकडे तक्रार'],a:2,w:'मिळून काम पूर्ण.'},
+{...QBT(5),q:'तुमच्या कामातील चुकीमुळे प्रोजेक्टला उशीर झाला हे तुम्हाला कळले. काय कराल?',o:['उशिरासाठी टीमला दोष देणे','दुसऱ्याला चूक सापडेपर्यंत वाट पाहणे','बॉसला चुकीबद्दल सांगणे','दुर्लक्ष करून काम चालू ठेवणे'],a:2,w:'प्रामाणिकपणे सांगा.'}]}],
+end:'<b>लक्षात ठेवा:</b> बांधिलकी, जुळवून घेणे, प्रामाणिकपणा, विश्वासार्हता.<br><b>घरचा अभ्यास:</b> या आठवड्यात तुम्ही यापैकी कोणता गुण कुठे वापरला ते 3 उदाहरणांसह लिहा.'};
+
+L.person2={t:'व्यक्तिमत्त्व कौशल्ये II: चांगल्या सवयी',steps:[
+{t:'कारखान्यातील पाच सहकारी',lab:'कथा',who:'prashant',say:'रवीला कारखान्यात <b>पाच चांगल्या सवयी</b> दिसल्या. कोणती सवय? कार्ड उघडा.',type:'cards',items:[
+['आवाज असला, काम कठीण असलं तरी अनिता शांत राहते.','= शांत राहणे (Staying calm)'],
+['विकास रोज आनंदी आणि कामाला तयार असतो.','= कामाची तयारी (Being ready to work)'],
+['काही चुकलं तर प्रियांका पुन्हा प्रयत्न करते: "पुढच्या वेळी अजून चांगलं करेन."','= पुन्हा प्रयत्न (Trying again)'],
+['सुरेशला पॅकिंगची जलद पद्धत सापडली. त्याने टीमला सांगितली.','= नवीन कल्पना सांगणे (Sharing new ideas)'],
+['चॅरिटी कारखान्याचे नियम पाळते आणि खास कार्यक्रमांत सहभागी होते.','= नियम पाळणे (Following rules)'],
+['तुम्हाला माहीत आहे का?','"दोन मिनिटांचा नियम": जे काम 2 मिनिटांत होतं ते लगेच करून टाका!']]},
+{t:'वेगवेगळ्या प्रसंगांत सवयी',lab:'सराव',who:'priya',say:'रवीसमोर नवीन प्रसंग. योग्य उत्तर निवडा. <span class="tag">वर्कबुक पान 112</span>',type:'quiz',qs:[
+{src:'वर्कबुक सराव',q:'सणाआधी कामावर खूप गडबड आहे. काय कराल?',o:['चिडणे','कामाकडे दुर्लक्ष','शांत राहून सर्वोत्तम काम करणे','लवकर निघून जाणे'],a:2,w:'शांत राहा.'},
+{src:'वर्कबुक सराव',q:'एखाद्या दिवशी फारसं काम नाही. तुम्ही…',o:['काहीच करत नाही','मोकळं असल्याची तक्रार','काहीतरी शिकायला किंवा छोटं काम शोधायला','कामाची जागा सोडून जाता'],a:2,w:'शिकत रहा.'},
+{src:'वर्कबुक सराव',q:'माल ठेवण्याची चांगली पद्धत सुचली. तुम्ही…',o:['गुप्त ठेवता','बाहेरच्या मित्रांना सांगता','टीमला सांगता','विसरून जाता'],a:2,w:'कल्पना शेअर करा.'},
+{src:'वर्कबुक सराव',q:'कामाच्या ठिकाणी तुम्हाला माहीत नसलेल्या पद्धतीने सण साजरा होतो. काय कराल?',o:['दूर राहणे','शिकून सहभागी होणे','आवडत नाही असं सगळ्यांना सांगणे','सोडून देणे'],a:1,w:'शिकून सहभागी.'}]},
+{t:'माझ्या सवयी',lab:'विचार करा',who:'sir',say:'तुमच्या रोजच्या सवयी तपासा. प्रामाणिक उत्तर द्या.',type:'self',opts:[['नेहमी',2],['कधी कधी',1],['कधीच नाही',0]],items:['काम जास्त असलं तरी मी शांत राहतो.','मी वेळेवर आणि तयारीने ITI/कामाला येतो.','प्रॅक्टिकल चुकलं तर मी पुन्हा प्रयत्न करतो.','चांगली पद्धत सुचली तर मी इतरांना सांगतो.','मी वर्कशॉपचे नियम आणि सुरक्षा नियम पाळतो.','2 मिनिटांत होणारं काम मी लगेच करतो.'],msg:['उत्कृष्ट सवयी! 🌟','चांगलं! एक सवय निवडून सुधारा.','आजपासून एक सवय सुरू करूया.']},
+{t:'चाचणी: चांगल्या सवयी',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'तुम्ही अवघड काम करत आहात, पण ते जमत नाही. काय कराल?',o:['प्रयत्न चालू ठेवून दुसरा मार्ग शोधणे','ब्रेक घेऊन सोडून देणे','दुसऱ्याला करायला सांगणे','चिडून प्रयत्न सोडणे'],a:0,w:'पुन्हा प्रयत्न.'},
+{...QBT(2),q:'एका सहकाऱ्यावर कामाचा खूप भार आहे. काय कराल?',o:['दुर्लक्ष करून स्वतःचे काम','त्याच्या कामात मदत करण्याची तयारी दाखवणे','त्याला हसणे','सुपरवायझरकडे तक्रार'],a:1,w:'मदत करा.'},
+{...QBT(3),q:'खालीलपैकी चांगल्या कामाच्या सवयी कोणत्या?',o:['काम अवघड असताना शांत राहणे','कामाच्या ठिकाणचे नियम पाळणे','काही चुकले तरी हार न मानणे','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(4),q:'प्रियांकाला पॅकिंगची जलद पद्धत सापडली. तिने काय करावे?',o:['सहकाऱ्यांपेक्षा जलद पॅक करणे','टीम करते तसेच पॅकिंग चालू ठेवणे','जलद पद्धत टीमला सांगणे','यापैकी नाही'],a:2,w:'कल्पना शेअर करा.'},
+{...QBT(5),q:'सविताने यापूर्वी न वापरलेले नवीन मशीन बंद पडले. तिने काय करावे?',o:['दुर्लक्ष करणे','पुन्हा प्रयत्न करणे आणि दुरुस्त करू शकेन असा विश्वास ठेवणे','दुसऱ्याला दोष देणे','मशीन लपवणे'],a:1,w:'पुन्हा प्रयत्न.'}]}],
+end:'<b>लक्षात ठेवा:</b> शांत रहा, कामाला तयार रहा, पुन्हा प्रयत्न करा, कल्पना सांगा, नियम पाळा.<br><b>घरचा अभ्यास:</b> "2 मिनिटांचा नियम" एक आठवडा पाळा आणि अनुभव लिहा.'};
+
+L.think1={t:'विचार कौशल्ये I: नवीन मार्ग आणि निवड',steps:[
+{t:'हळू पॅकिंग मशीन',lab:'कथा',who:'rahul',say:'कारखान्यात एक मशीन <b>हळू पॅकिंग</b> करतं. कामगारांना खूप वेळ थांबावं लागतं. रवी विचारतो: "<b>नवीन मशीन न घेता</b> जलद पॅकिंग करता येईल का?" तुम्हाला काय सुचतं?',type:'cards',items:[['पॅकिंगची पद्धत बदलायची?','उदा. एकाने भरायचं, दुसऱ्याने सील करायचं (काम वाटून).'],['मशीन दुरुस्त करायचं?','सर्व्हिसिंग, झिजलेले पार्ट बदलणे.'],['वस्तू नीट मांडायच्या?','पॅकिंगचं साहित्य हाताजवळ ठेवणे.'],['तुम्हाला माहीत आहे का?','70% मालकांच्या मते विचार कौशल्य हे व्यावसायिक प्रगतीसाठी सर्वात महत्त्वाचं कौशल्य आहे.']]},
+{t:'नवीन कल्पना कशा सुचतात?',lab:'शिका',who:'sir',say:'नेहमीची पद्धत नेहमीच सर्वोत्तम नसते. तेव्हा <b>नवीन कल्पना</b> लागतात.',type:'cards',items:[['1. अनेक मार्गांचा विचार करा','मन मोकळं सोडा. एक नाही, अनेक उपाय लिहा.'],['2. स्वतःला प्रश्न विचारा','"हे दुसऱ्या पद्धतीने करता येईल का?"'],['3. कल्पनांवर बोला','कल्पना परिपूर्ण नसली तरी सांगा. बोलण्याने ती अजून चांगली होते.'],['नवीन कल्पनांचा फायदा','काम जलद आणि सोपं होतं.']]},
+{t:'चांगली निवड कशी करायची?',lab:'शिका',who:'hr',say:'कारखाना <b>नवीन साहित्य</b> वापरण्याचा विचार करतोय. काहींना ते स्वस्त म्हणून आवडतं, काहींना ते मजबूत नसेल अशी भीती वाटते. निर्णय कसा घ्यायचा?',type:'cards',items:[['1. आधी नीट पाहा','साहित्य मजबूत आहे? टिकेल? सुरक्षित आहे? शर्ट घेताना माप आणि रंग पाहतो तसं.'],['2. विचार करा, मग निवडा','घाई नको. सगळी माहिती पाहून मग ठरवा.'],['👂 इतरांचं ऐका','प्रत्येकाच्या कल्पना वेगळ्या असतात.'],['❓ विचारा','माहीत नसेल तर विचारा.'],['🧠 आधी विचार, मग बोला','काय बोलायचं ते आधी ठरवा.']],after:`<div class="paper" style="margin-top:1em"><b>प्लंबर उदाहरण:</b> GI पाईप की CPVC पाईप? किंमत, टिकाऊपणा, गरम पाण्याला चालेल का, फिटिंग सोपं आहे का, हे पाहून निवड करा.</div>`},
+{t:'चाचणी: विचार कौशल्ये I',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'समस्या सोडवण्यासाठी नवीन मार्गांचा विचार का महत्त्वाचा?',o:['नवीन कल्पनांनी काम सोपे किंवा जलद होते','नवीन गोष्टी करून पाहण्यात मजा येते','वेळ घालवण्यासाठी','नवीन गोष्टी करण्याची गरज नाही'],a:0,w:'काम सोपे/जलद.'},
+{...QBT(2),q:'कामावर निर्णय घेण्याआधी काय करावे?',o:['सगळे तपशील पाहणे','इतरांच्या कल्पना ऐकून प्रश्न विचारणे','वेळ घेऊन विचार करून निवडणे','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(3),q:'कल्पना परिपूर्ण नसल्या तरी इतरांना सांगणे का महत्त्वाचे?',o:['इतरांना सामील वाटावे म्हणून','ज्ञान दाखवण्यासाठी','बोलण्याने कल्पना अधिक चांगल्या होतात','इतरांना प्रभावित करण्यासाठी'],a:2,w:'बोलल्याने कल्पना सुधारतात.'},
+{...QBT(4),q:'उत्पादन युनिटमध्ये पॅकिंगला नेहमीपेक्षा जास्त वेळ लागतो, त्यामुळे माल पाठवायला उशीर होतो. कामगारांनी काय करावे?',o:['त्याच पद्धतीने पॅकिंग चालू ठेवणे','समस्येकडे दुर्लक्ष','जलद पॅकिंगच्या वेगवेगळ्या मार्गांचा विचार','व्यवस्थापनाकडे तक्रार'],a:2,w:'नवीन मार्ग शोधा.'},
+{...QBT(5),q:'रवी आणि टीम कारखान्यासाठी नवीन मशीन निवडत आहेत. अंतिम निवड कशी करावी?',o:['सगळ्यात स्वस्त मशीन घेणे','सगळे तपशील पाहून, गरज व बजेटचा विचार करून निवड','रवीला आवडेल ते मशीन','पहिले दिसेल ते मशीन'],a:1,w:'तपशील + गरज + बजेट.'}]}],
+end:'<b>लक्षात ठेवा:</b> अनेक मार्ग शोधा, प्रश्न विचारा, कल्पना सांगा. निर्णयाआधी पाहा, ऐका, विचार करा.<br><b>घरचा अभ्यास:</b> तुमचा वेळ चांगला वापरण्यासाठी 5 नवीन कल्पना लिहा.'};
+
+L.think2={t:'विचार कौशल्ये II: समस्या सोडवणे',steps:[
+{t:'मोठी ऑर्डर, कमी साधनं',lab:'कथा',who:'sir',say:'रवीच्या कारखान्याला <b>मोठी ऑर्डर</b> पूर्ण करायची आहे, पण <b>साहित्य कमी</b> आहे. दुसऱ्या विभागात <b>कामगार कमी</b> आहेत. काय करता येईल? वर्गात चर्चा करा.',type:'html',html:`<div class="grid2"><div class="paper"><b>👷 लोकांशी संबंधित समस्या</b><table><tbody><tr><td><b>कामगार कमी</b></td><td>जादा तास · दुसऱ्या विभागाची मदत · काम वाटून सोपं करा</td></tr><tr><td><b>काम येत नाही</b></td><td>प्रशिक्षण · नवीन कामगाराला अनुभवी कामगारासोबत जोडा · मार्गदर्शिका</td></tr><tr><td><b>संवादाची अडचण</b></td><td>टीम मीटिंग · स्पष्ट सूचना · प्रश्न विचारू द्या</td></tr></tbody></table></div>
+<div class="paper"><b>🧰 साधनांशी संबंधित समस्या</b><table><tbody><tr><td><b>साहित्य कमी</b></td><td>दुसरं योग्य साहित्य वापरा · आधी नियोजन करा · पुरवठादाराशी बोला</td></tr><tr><td><b>मशीन बिघडलं</b></td><td>नियमित तपासणी · दुरुस्ती करणारा तयार ठेवा · कामगारांना बेसिक दुरुस्ती शिकवा</td></tr><tr><td><b>जागा कमी</b></td><td>वस्तू नीट मांडा · शेल्फ वापरा · काम आळीपाळीने करा</td></tr></tbody></table></div></div>
+<p class="row" style="margin-top:.6em"><span class="tag">टीप 1: वेगवेगळे मार्ग शोधा</span><span class="tag">टीप 2: इतरांना कल्पना विचारा</span><span class="tag">टीप 3: मदत मागणं ठीक आहे</span></p>`},
+{t:'"जर-तर" (If-Then) विचार',lab:'शिका',who:'hr',say:'रवीकडे नवीन मशीन आहे. तो विचार करतो: "<b>जर</b> मी दोघांना शिकवलं, <b>तर</b> जास्त काम होईल. <b>जर</b> एकालाच शिकवलं, <b>तर</b> कदाचित हळू होईल." निकालाचा आधी विचार म्हणजे <b>जर-तर</b>.',type:'cards',items:[['जर जास्त कामगारांना काम येत असेल…','तर जास्त काम होतं.'],['जर कमी कामगारांना काम येत असेल…','तर काम हळू होतं, पण ते नीट येतं.'],['जर मशीन खूप वापरलं…','तर ते बिघडू शकतं.'],['जर मशीन कमी वापरलं…','तर ते जास्त टिकतं, पण काम हळू होतं.'],['प्लंबर: जर पाईप टाकण्याआधी प्रेशर टेस्ट केली नाही…','तर भिंत बंद केल्यावर गळती सापडेल आणि भिंत फोडावी लागेल.']]},
+{t:'तुमची जर-तर वाक्ये',lab:'कृती',who:'rahul',say:'तुमच्या ट्रेड किंवा रोजच्या जीवनातून <b>3 जर-तर वाक्ये</b> लिहा आणि वर्गात सांगा.',type:'write',min:10,template:`1. <b>जर</b> <span class="blank"></span>, <b>तर</b> <span class="blank"></span>.<br>2. <b>जर</b> <span class="blank"></span>, <b>तर</b> <span class="blank"></span>.<br>3. <b>जर</b> <span class="blank"></span>, <b>तर</b> <span class="blank"></span>.<br><br><b>प्रसंग:</b> काम पूर्ण करायचं आहे पण टीममध्ये लोक कमी आहेत. मी या पायऱ्या घेईन: <span class="blank"></span>`,check:['निकालाचा विचार केला?','एक ट्रेडचं उदाहरण?']},
+{t:'चाचणी: समस्या सोडवणे',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'कामाच्या ठिकाणी साधनांशी संबंधित समस्या कोणत्या?',o:['साहित्याची कमतरता','मशीनच्या अडचणी','जागा कमी','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(2),q:'कामाच्या ठिकाणी लोकांशी संबंधित समस्या कोणत्या?',o:['कामगार कमी','कामगारांना काम येत नाही','संवादाच्या अडचणी','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(3),q:'जास्त कामगारांना काम येत असेल तर काय होईल?',o:['कंपनीचे नुकसान','गोंधळ','जास्त काम होईल','कमी काम होईल'],a:2,w:'जर-तर: जास्त काम.'},
+{...QBT(4),q:'राज कारखान्याचा मॅनेजर आहे. मोठी ऑर्डर पूर्ण करायची आहे पण कामगार कमी आहेत. त्याने काय करावे?',o:['काम थांबवणे','कामगारांना जादा तास काम करायची विनंती','समस्येकडे दुर्लक्ष','ऑर्डर रद्द करणे'],a:1,w:'जादा तास.'},
+{...QBT(5),q:'वेणूला नवीन मशीन वापरता येत नाही. त्याने काय करावे?',o:['मदत मागून मशीन वापरायला शिकणे','ब्रेक घेऊन नंतर करणे','कोणी शिकवेपर्यंत गप्प राहणे','नोकरी सोडणे'],a:0,w:'मदत मागणे ठीक आहे.'}]}],
+end:'<b>लक्षात ठेवा:</b> समस्या: लोक किंवा साधनं. वेगवेगळे मार्ग शोधा, इतरांना विचारा, मदत मागा. निर्णयाआधी जर-तर विचार.<br><b>घरचा अभ्यास:</b> घरातली एक छोटी समस्या निवडा आणि 3 उपाय + जर-तर निकाल लिहा.'};
+
+L.cpd={t:'सतत व्यावसायिक विकास (CPD)',steps:[
+{t:'CPD म्हणजे काय?',lab:'शिका',who:'sir',say:'हा विषय <b>DGT अभ्यासक्रमात</b> आहे, पण वर्कबुकमध्ये नाही. <b>CPD (Continuous Professional Development)</b> = नोकरी लागल्यानंतरही <b>सतत शिकत राहणे</b>, म्हणजे करिअरमध्ये पुढे जाता येतं.',type:'cards',items:[['का गरजेचं?','तंत्रज्ञान, साहित्य आणि पद्धती बदलत असतात. जुनं ज्ञान लवकर मागे पडतं.'],['फायदा 1: बढती','नवीन कौशल्यामुळे हेल्पर → टेक्निशियन → सुपरवायझर.'],['फायदा 2: जास्त पगार','प्रमाणपत्र असलेल्या कुशल कामगाराला जास्त मोबदला.'],['फायदा 3: नवीन संधी','परदेशी नोकरी, स्वतःचा व्यवसाय, प्रशिक्षक बनणे.']]},
+{t:'CPD चे मार्ग',lab:'शिका',who:'hr',say:'ITI झाल्यावर पुढे शिकण्याचे <b>मार्ग</b>. आधी विद्यार्थ्यांना विचारा, मग कार्ड उघडा.',type:'cards',items:[['🏭 अप्रेंटिसशिप (NAPS)','कंपनीत प्रत्यक्ष शिक्षण आणि विद्यावेतन. apprenticeshipindia.gov.in'],['💻 ऑनलाइन कोर्स','Skill India Digital, YouTube वरील कंपनी प्रशिक्षण, उत्पादकांचे वेबिनार.'],['📜 पुढचं प्रमाणपत्र','दुसरा ट्रेड, उच्च NSQF स्तराचे कोर्स, डिप्लोमा (लॅटरल एंट्री).'],['👨‍🏫 CITS','प्रशिक्षक (Instructor) बनायचं असेल तर Craft Instructor Training.'],['🧰 कंपनीचे प्रशिक्षण','नवीन मशीन/उत्पादनावर कंपनी देणारं प्रशिक्षण. उदा. पाईप, सोलर, फायर फायटिंग कंपन्या.'],['📒 लर्निंग बुक','रोज शिकलेलं लिहा, कमतरता ओळखा.']]},
+{t:'माझा CPD प्लॅन',lab:'कृती',who:'rahul',say:'पुढच्या <b>1 वर्षाचा</b> तुमचा शिकण्याचा प्लॅन बनवा. ध्येय स्पष्ट, मोजता येईल असं आणि वेळ ठरलेलं असावं.',type:'write',min:15,template:`<b>माझं करिअर ध्येय (3 वर्षांत):</b> <span class="blank"></span><br><b>त्यासाठी लागणारी 3 कौशल्ये:</b> 1. <span class="blank"></span> 2. <span class="blank"></span> 3. <span class="blank"></span><br><b>कसं शिकणार?</b> (कोर्स / अप्रेंटिसशिप / YouTube / प्रमाणपत्र) <span class="blank"></span><br><b>कधीपर्यंत?</b> <span class="blank"></span><br><b>पहिली पायरी (या महिन्यात):</b> <span class="blank"></span>`,check:['ध्येय स्पष्ट?','वेळ ठरवली?','पहिली पायरी लगेच करता येईल अशी?']},
+{t:'सराव चाचणी: CPD',lab:'चाचणी',who:'hr',say:'या विषयावर DGT प्रश्नपेढीत प्रश्न नाहीत. हे <b>सराव प्रश्न</b> आहेत.',type:'quiz',qs:[
+{src:'सराव',q:'CPD म्हणजे काय?',o:['एकदा शिकलं की पुरे','नोकरी लागल्यानंतरही सतत शिकत राहणे','फक्त परीक्षेसाठी अभ्यास','सुट्टीचं नियोजन'],a:1,w:'सतत शिकणे.'},
+{src:'सराव',q:'ITI नंतर कंपनीत प्रत्यक्ष शिकण्यासाठी कोणती योजना?',o:['NAPS अप्रेंटिसशिप','बँक कर्ज','UPI','सोशल मीडिया'],a:0,w:'NAPS.'},
+{src:'सराव',q:'ITI प्रशिक्षक बनण्यासाठी कोणतं प्रशिक्षण?',o:['CITS','MS Excel','ड्रायव्हिंग','फोटोग्राफी'],a:0,w:'CITS.'},
+{src:'सराव',q:'CPD मुळे काय मिळतं?',o:['बढती','जास्त पगार','नवीन संधी','वरील सर्व'],a:3,w:'सर्व.'}]}],
+end:'<b>लक्षात ठेवा:</b> शिकणं कधीच थांबवू नका. NAPS, ऑनलाइन कोर्स, प्रमाणपत्रे, CITS, कंपनी प्रशिक्षण.<br><b>घरचा अभ्यास:</b> तुमच्या CPD प्लॅनची पहिली पायरी या आठवड्यात करा.'};
+
+L.hrmeet={t:'HR संवाद',steps:[
+{t:'HR संवाद म्हणजे काय?',lab:'शिका',who:'hr',say:'कंपनीचे <b>HR (मनुष्यबळ) अधिकारी</b> ITI मध्ये येऊन विद्यार्थ्यांशी बोलतात: कंपनीला कोणते कर्मचारी हवे, भरती कशी होते, कामावर काय अपेक्षा असतात.',type:'cards',items:[['भरती कशी होते?','जाहिरात → अर्ज → लेखी/प्रॅक्टिकल चाचणी → मुलाखत → ऑफर लेटर → रुजू.'],['HR काय पाहतात?','तांत्रिक कौशल्य + वक्तशीरपणा, शिस्त, संवाद, टीमवर्क.'],['कामावरच्या अपेक्षा','सुरक्षा नियम, ड्रेस कोड, हजेरी, गुणवत्ता.'],['फायदा','प्रत्यक्ष उद्योगाची माहिती, संपर्क, नोकरी/अप्रेंटिसशिपच्या संधी.']]},
+{t:'HR ला विचारायचे प्रश्न',lab:'कृती',who:'priya',say:'कार्यक्रमाआधी <b>इंग्रजीत</b> प्रश्न तयार करा. "Good morning, Sir/Madam" ने सुरुवात आणि "Thank you" ने शेवट.',type:'cards',hand:1,items:[['What qualities do you look for in an ITI fresher?','ITI फ्रेशरमध्ये तुम्ही कोणते गुण पाहता?'],['What is the selection process in your company?','तुमच्या कंपनीत निवड प्रक्रिया कशी असते?'],['Do you offer apprenticeship under NAPS?','NAPS अंतर्गत अप्रेंटिसशिप देता का?'],['What are common mistakes candidates make in interviews?','मुलाखतीत उमेदवार सहसा कोणत्या चुका करतात?'],['What growth opportunities are there for a technician?','टेक्निशियनला पुढे जाण्याच्या कोणत्या संधी?'],['Which skills should we learn now to get a job in your company?','तुमच्या कंपनीत नोकरीसाठी आत्ता कोणती कौशल्ये शिकावी?']]},
+{t:'संवादाची नोंद',lab:'कृती',who:'rahul',say:'कार्यक्रमानंतर ही नोंद वहीत लिहा.',type:'write',min:15,template:`<b>HR अधिकाऱ्याचं नाव व कंपनी:</b> <span class="blank"></span><br><b>कंपनीचं काम / उत्पादन:</b> <span class="blank"></span><br><b>निवड प्रक्रिया:</b> <span class="blank"></span><br><b>त्यांना हवे असलेले 3 गुण:</b> 1. <span class="blank"></span> 2. <span class="blank"></span> 3. <span class="blank"></span><br><b>मी आत्तापासून काय तयारी करेन:</b> <span class="blank"></span>`,check:['इंग्रजीत किमान एक प्रश्न विचारला?','आभार मानले?']}],
+end:'<b>मॉड्यूल 4 पूर्ण!</b> पुढचं मॉड्यूल: उद्योजकीय कौशल्ये.'};
+
+/* team role tally */
+T.roles=(s,b)=>{const ans=s.items.map(()=>null);
+ b.innerHTML=`<div style="display:grid;gap:.7em;max-width:1100px" id="rl">${s.items.map((it,i)=>`<div style="border:2px solid var(--line);border-radius:12px;padding:.5em .8em;background:var(--paper)" data-i="${i}"><b>${i+1}. ${it[0]}</b><div class="row" style="margin-top:.3em">${it[1].map((o,k)=>`<button data-k="${k}">${'ABCDE'[k]}) ${o}</button>`).join('')}</div></div>`).join('')}</div><div class="info" id="rr" style="margin-top:1em"></div>`;
+ const rr=b.querySelector('#rr');const u=()=>{const c=s.roles.map(()=>0);ans.forEach(v=>{if(v!==null)c[v]++});const n=ans.filter(v=>v!==null).length;const mx=Math.max(...c);rr.innerHTML=`<p>${s.roles.map((r,k)=>`<span class="tag" style="margin:.15em">${r}: ${c[k]}</span>`).join('')}</p>`+(n<s.items.length?`<p class="mut">${n}/${s.items.length} उत्तरे</p>`:`<p class="ok" style="font-size:1.2em">तुमची मुख्य भूमिका: ${s.roles.filter((r,k)=>c[k]===mx).join(' + ')}</p><p class="mut">दोन भूमिकांचे गुण सारखे असतील तर तुम्ही टीममध्ये अनेक भूमिका करता.</p>`)};
+ b.querySelector('#rl').onclick=e=>{const x=e.target.closest('button');if(!x)return;const r=x.closest('[data-i]');ans[+r.dataset.i]=+x.dataset.k;r.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));u()};u()};
+
+/* ===== Year 2 Module 5: Entrepreneurial Skills (incl. Design Thinking 4.7, 4.8) ===== */
+L.design1={t:'डिझाइन थिंकिंग I',steps:[
+{t:'रोहन आणि चहा',lab:'कथा',who:'rahul',say:'<b>रोहन</b>ला लोकांना उपयोगी वस्तू बनवायच्या आहेत. शिक्षक सांगतात: <b>डिझाइन थिंकिंग</b> म्हणजे काहीतरी बनवण्याआधी <b>लोकांची गरज समजून घेणे</b>. हे अगदी <b>चहा बनवण्यासारखं</b> आहे!',type:'cards',items:[
+['☕ 1. विचारा','पाहुण्यांना चहा कसा आवडतो? साखर कमी, आलं जास्त? (समजून घेणे)'],
+['☕ 2. ठरवा','कोणता चहा बनवायचा ते ठरवा. (निवडणे)'],
+['☕ 3. योजना','चहा बनवण्याच्या पद्धतींचा विचार. (नियोजन)'],
+['☕ 4. करून पाहा','चहा बनवा. (प्रयत्न)'],
+['☕ 5. विचारा','"चहा आवडला का?" नसेल तर पुन्हा बनवा. (तपासणे)']],after:`<div class="paper" style="margin-top:1em"><b>चर्चा करा:</b> रोज वापरणारी कोणती वस्तू तुम्हाला आवडते (उदा. दप्तर)? का? आणि कोणती वस्तू वापरायला अवघड आहे? ती कशी सुधारता येईल?</div>`},
+{t:'डिझाइन थिंकिंगच्या 5 पायऱ्या',lab:'शिका',who:'sir',say:'बूट बांधणे किंवा बी पेरणे जसं <b>क्रमाने</b> करतो, तसंच डिझाइन थिंकिंगच्या 5 पायऱ्या क्रमाने.',type:'cards',items:[
+['1. ऐका (Listen / Empathize)','लोकांना काय वाटतं, काय हवं ते विचारा. गरज समजून घेण्याची पहिली पायरी.'],
+['2. निवडा (Choose / Define)','ऐकलेल्यातून मुख्य समस्या निवडा.'],
+['3. योजना (Plan / Ideate)','त्या समस्येवर वेगवेगळे उपाय सुचवा.'],
+['4. करून पाहा (Try / Prototype)','सर्वोत्तम कल्पनेचं सोपं मॉडेल बनवा.'],
+['5. विचारा (Ask / Test)','लोकांना दाखवा आणि विचारा: आवडलं का? सुधारणा काय?'],
+['तुम्हाला माहीत आहे का?','डिझाइन थिंकिंग वापरणाऱ्या 71% संस्थांमध्ये कामाचं वातावरण सुधारलं.']]},
+{t:'शाळेसाठी नवीन खुर्ची',lab:'कृती',who:'priya',say:'तुम्हाला ITI च्या वर्गासाठी <b>नवीन बेंच/खुर्ची</b> बनवायची आहे. 5 पायऱ्या वापरून नियोजन लिहा.',type:'write',min:15,template:`<b>1. ऐका:</b> विद्यार्थ्यांना काय विचारेन? <span class="blank"></span><br><b>2. निवडा:</b> मुख्य समस्या: <span class="blank"></span><br><b>3. योजना:</b> 3 उपाय: <span class="blank"></span>, <span class="blank"></span>, <span class="blank"></span><br><b>4. करून पाहा:</b> सोपं मॉडेल कसं बनवेन? <span class="blank"></span><br><b>5. विचारा:</b> कोणाला दाखवेन आणि काय विचारेन? <span class="blank"></span>`,check:['आधी विद्यार्थ्यांचं ऐकलं?','एकच मुख्य समस्या निवडली?','मॉडेल सोपं आहे?']},
+{t:'चाचणी: डिझाइन थिंकिंग I',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'डिझाइन थिंकिंगच्या पायऱ्या कोणत्या?',o:['कल्पना, योजना, प्रयत्न','प्रयत्न, निर्मिती, निर्णय','ऐका, निवडा, योजना, करून पाहा, विचारा','कल्पना, निर्णय, निर्मिती, प्रयत्न'],a:2,w:'5 पायऱ्या.'},
+{...QBT(2),q:'डिझाइन थिंकिंग समस्या सोडवायला कशी मदत करते?',o:['कठोर प्रक्रिया पाळून','अंदाजाने उपाय शोधून','लोकांची गरज समजून उपाय सुधारत जाऊन','स्वतःच्या गृहितकांवर विश्वास ठेवून'],a:2,w:'गरज समजून सुधारणा.'},
+{...QBT(3),q:'रोहनला डिझाइन थिंकिंग वापरून काम सुधारण्याची कल्पना सुचली. पुढे काय करावे?',o:['कल्पना लिहून सुरक्षित ठेवणे','प्रत्यक्ष करून पाहणे आणि चालते का ते तपासणे','सगळ्यांना सांगणे','दुसरी कल्पना शोधणे'],a:1,w:'करून पाहा, तपासा.'},
+{...QBT(4),q:'रवीला डिझाइन थिंकिंग वापरून शाळेसाठी नवीन खुर्ची बनवायची आहे. आधी काय करावे?',o:['खुर्ची कशी बनवायची याचे नियोजन','विद्यार्थ्यांना खुर्चीत काय हवे ते ऐकणे','खुर्चीचा रंग निवडणे','वेगवेगळ्या डिझाइनची चाचणी'],a:1,w:'आधी ऐका.'},
+{...QBT(5),q:'समीराला चांगले दप्तर बनवायचे आहे. विद्यार्थ्यांची गरज समजल्यानंतर पुढची पायरी कोणती?',o:['वेगवेगळ्या दप्तरांच्या डिझाइनचे नियोजन','विद्यार्थ्यांना दप्तरांची चाचणी घ्यायला सांगणे','साहित्य निवडणे','रंग निवडणे'],a:0,w:'(ऐका → निवडा →) योजना.'}]}],
+end:'<b>लक्षात ठेवा:</b> ऐका → निवडा → योजना → करून पाहा → विचारा.<br><b>घरचा अभ्यास:</b> घरातली एक वस्तू (चमचा, बादली, नळ) निवडा. ती बनवणाऱ्याने 5 पायऱ्या कशा वापरल्या असतील ते लिहा.'};
+
+L.design2={t:'डिझाइन थिंकिंग II',steps:[
+{t:'रोहनचं नवीन दप्तर',lab:'कथा',who:'rahul',say:'पायऱ्या समजल्यावर <b>रोहन</b> वर्गमित्रांसाठी <b>चांगलं दप्तर</b> बनवायचं ठरवतो. जोडीने करा: एक <b>डिझायनर</b>, एक <b>वापरकर्ता</b>. मग भूमिका बदला.',type:'dialog',cast:{d:{n:'Designer',p:'rahul'},u:{n:'User',p:'priya',r:1}},lines:[
+['d','What do you like about your school bag?','तुला तुझ्या दप्तरात काय आवडतं?'],
+['u','It has many pockets.','त्याला खूप कप्पे आहेत.'],
+['d','What do you dislike?','काय आवडत नाही?'],
+['u','The straps hurt my shoulders, and books get wet in the rain.','पट्टे खांद्याला टोचतात, आणि पावसात पुस्तकं भिजतात.'],
+['d','What do you wish it had?','त्यात अजून काय हवं असं वाटतं?'],
+['u','A bottle holder on the side.','बाजूला बाटली ठेवायची जागा.']]},
+{t:'पायऱ्या प्रत्यक्ष वापरा',lab:'शिका',who:'sir',say:'दप्तराच्या उदाहरणात <b>5 पायऱ्या</b> कशा वापरल्या? कार्ड उघडा.',type:'cards',items:[
+['1. ऐका','तुम्हाला काय आवडतं ते नाही, वापरकर्त्याला काय हवं ते. अनेकांचं ऐकून सामायिक मुद्दे शोधा.'],
+['2. निवडा','सामायिक समस्या: पट्टे टोचतात, पाण्याने भिजतं.'],
+['3. योजना','गादीचे (cushioned) पट्टे, जलरोधक (waterproof) कापड.'],
+['4. करून पाहा','खरं दप्तर नको. कागदावर चित्र किंवा कागद/कापडाचं मॉडेल.'],
+['5. विचारा','इतरांना दाखवा: समस्या सुटेल का?'],
+['🔁 सतत सुधारणा','मित्रांनी नवीन कल्पना दिल्या. डिझाइन थिंकिंग कधीच थांबत नाही. प्रत्येक बदलानंतर पुन्हा अभिप्राय घ्या.']]},
+{t:'तुमच्या ट्रेडमधील समस्या',lab:'कृती',who:'priya',say:'गटात एक <b>रोजची समस्या</b> निवडा आणि 5 पायऱ्यांनी उपाय शोधा. मग 3 जणांना दाखवून <b>अभिप्राय</b> घ्या.',type:'write',min:20,jobs:[['बाथरूमचा नळ गळतो','प्लंबर'],['वर्कशॉपमध्ये टूल्स सापडत नाहीत','सर्व ट्रेड'],['ITI परिसरात प्लास्टिक कचरा','सर्व ट्रेड'],['पाण्याची बाटली / कंपास बॉक्स','रोजची वस्तू']],template:`<b>समस्या:</b> <span class="blank"></span><br><b>1. कोणाकोणाचं ऐकलं?</b> <span class="blank"></span><br><b>2. मुख्य समस्या:</b> <span class="blank"></span><br><b>3. उपाय:</b> <span class="blank"></span><br><b>4. मॉडेल/चित्र:</b> <span class="blank"></span><br><b>5. अभिप्राय (3 जण):</b> आवडलं: <span class="blank"></span> · बदलायचं: <span class="blank"></span><br><b>सुधारित डिझाइन:</b> <span class="blank"></span>`,check:['अनेकांचं ऐकलं?','अभिप्रायानंतर बदल केला?']},
+{t:'चाचणी: डिझाइन थिंकिंग II',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'तुमचे पहिले डिझाइन चालले नाही तर काय कराल?',o:['सोडून देणे','अभिप्राय घेऊन सुधारण्याचा प्रयत्न','दुसरेच काहीतरी बनवणे','यापैकी नाही'],a:1,w:'अभिप्राय + सुधारणा.'},
+{...QBT(2),q:'रंजना रेस्टॉरंटमध्ये काम करते. डिझाइन थिंकिंग वापरून मेनू कसा सुधारेल?',o:['ग्राहकांना काय हवे याचा अंदाज लावून','इतर रेस्टॉरंटची नक्कल करून','ग्राहकांशी बोलून, आवड समजून, मेनूत बदल करून आणि अभिप्राय घेऊन','कोणतेही नवीन पदार्थ जोडून'],a:2,w:'पूर्ण प्रक्रिया.'},
+{...QBT(3),q:'तुम्ही भाषा शिकवणारे ॲप बनवत आहात. पूर्ण होण्याआधी काही लोकांना वापरून का पाहू द्यावे?',o:['आपण किती चांगले ॲप बनवतो हे दाखवायला','कौतुक मिळवायला','इतरांना वापरताना पाहण्यात मजा येते म्हणून','लोक कसे वापरतात ते पाहून सुधारणा करायला'],a:3,w:'वापर पाहून सुधारणा.'},
+{...QBT(4),q:'श्रेजाने नवीन दप्तराचे डिझाइन 5 जणांना दाखवले. फक्त एकाचे नाही तर अनेकांचे ऐकणे का महत्त्वाचे?',o:['मजा येते म्हणून','खूप कल्पना मिळाव्यात म्हणून','वेगवेगळ्या वापरकर्त्यांच्या सामायिक समस्या समजाव्यात म्हणून','खूप कौतुक मिळावे म्हणून'],a:2,w:'सामायिक समस्या.'},
+{...QBT(5),q:'तुमच्या परिसराला प्लास्टिक कचरा कमी करायचा आहे. डिझाइन थिंकिंगने नवीन कल्पना कशा शोधाल?',o:['समस्या अवघड म्हणून दुर्लक्ष','जवळच्या दुकानदार व लोकांसोबत मिळून प्लास्टिक कमी वापरण्याचे मार्ग शोधणे','वापरायला सोपे म्हणून प्लास्टिकच्या जास्त वस्तू बनवणे','इतरांना दोष देणे'],a:1,w:'लोकांसोबत मिळून.'}]}],
+end:'<b>लक्षात ठेवा:</b> वापरकर्त्याची गरज, अनेकांचं ऐकणं, सोपं मॉडेल, अभिप्राय, आणि सतत सुधारणा.<br><b>घरचा अभ्यास:</b> काळानुसार बदललेली एक वस्तू (मोबाईल, नळ, बूट) शोधा. ती कशी आणि का बदलली ते लिहा.'};
+
+L.entmind={t:'उद्योजकीय मानसिकता',steps:[
+{t:'निरमाची गोष्ट',lab:'कथा',who:'sir',say:'अहमदाबादचे <b>करसनभाई पटेल</b>. स्वप्न: <b>सगळ्यांना परवडेल</b> अशी चांगली धुण्याची पावडर.',type:'cards',items:[['1969: सुरुवात','घराच्या मागच्या अंगणात पावडर बनवायला सुरुवात. मुलीच्या नावावरून नाव "निरमा".'],['वेगळा मार्ग','दुकानांत विकण्याऐवजी घरोघरी जाऊन फक्त ₹3 किलो दराने विक्री.'],['आज','एका माणसापासून सुरू झालेल्या कंपनीत सुमारे 18,000 कर्मचारी आणि ₹7,000 कोटींहून जास्त वार्षिक उत्पन्न.'],['चर्चा करा','सुरुवातीला त्यांना कोणत्या अडचणी आल्या असतील? छोटा व्यवसाय मोठा कसा झाला?']]},
+{t:'उद्योजकाचे गुण',lab:'शिका',who:'hr',say:'करसनभाईंच्या प्रवासातून <b>उद्योजकीय मानसिकता</b> शिका. हे गुण फक्त व्यवसायात नाही, <b>रोजच्या जीवनातही</b> उपयोगी.',type:'html',html:`<div class="grid2"><div class="paper"><b>🌱 सुरुवात</b><ul style="padding-left:1.2em;margin:.3em 0"><li><b>स्वप्न:</b> सगळ्यांना परवडेल अशी चांगली पावडर</li><li><b>मेहनत:</b> घरोघरी विक्री सोपी नसते</li><li><b>जोखीम घेणे:</b> मोठा निर्णय घेतला</li><li><b>जे आहे ते वापरा:</b> आपल्याच अंगणात सुरुवात</li></ul><b>📈 वाढ</b><ul style="padding-left:1.2em;margin:.3em 0"><li><b>बदलाला तयार:</b> व्यवसाय वाढला तसे बदल केले</li><li><b>चुकांतून शिकणे:</b> प्रत्येक व्यवसायात अडचणी येतात</li><li><b>संबंध जोडणे:</b> दुकानदारांशी बोलून नाव पसरवलं</li></ul></div>
+<div class="paper"><b>🧭 जीवनात उपयोग</b><ul style="padding-left:1.2em;margin:.3em 0"><li><b>रोजच्या समस्या सोडवणे:</b> अवघड अभ्यास, मित्राशी मतभेद</li><li><b>पुढाकार घेणे:</b> ITI किंवा गावात समस्या दिसली तर पहिलं पाऊल उचला</li><li><b>नवीन परिस्थितीत जुळवून घेणे</b></li><li><b>सगळीकडे मैत्री:</b> चांगल्या नात्यांमुळे कामं होतात</li><li><b>सतत शिकणे</b></li></ul><p class="mut">जगात सुमारे 58.2 कोटी उद्योजक आहेत.</p></div></div>`},
+{t:'उद्योजकासारखा विचार',lab:'सराव',who:'priya',say:'हा विचार <b>उद्योजकासारखा</b> आहे का? <span class="tag">वर्कबुक पान 140</span>',type:'tick',labels:['✅ उद्योजकीय','❌ नाही'],items:[['समस्या म्हणजे सोडवायची संधी',0],['फक्त पैशांचा विचार',1],['नवीन गोष्टी करायला घाबरणे',1],['आत्ता जे आहे त्यापासून सुरुवात',0],['सगळं परिपूर्ण होईपर्यंत थांबणे',1],['चुकांतून शिकून सुधारणा',0],['दुकानदार, ग्राहकांशी संबंध जोडणे',0],['बदल आवडत नाही',1]]},
+{t:'चाचणी: उद्योजकीय मानसिकता',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'उद्योजकीय मानसिकता म्हणजे:',o:['संधी ओळखून त्याचा फायदा घेणे','समस्या सोडवण्यासाठी वेगवेगळे मार्ग','हार न मानता ध्येय गाठणे','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(2),q:'व्यावसायिकासारखा विचार करणे म्हणजे काय?',o:['फक्त पैशांचा विचार','नवीन गोष्टी करायला घाबरणे','समस्या म्हणजे सोडवायच्या गोष्टी असे पाहणे','बदल न आवडणे'],a:2,w:'समस्या = उपायाची संधी.'},
+{...QBT(3),q:'परिसरात समस्या दिसली तर कोणता उद्योजकीय गुण सर्वात उपयोगी?',o:['सगळे परिपूर्ण होईपर्यंत थांबणे','समस्या सोडवण्यासाठी कृती करणे','दुर्लक्ष करून ती आपोआप जाईल अशी आशा','इतरांना दोष देणे'],a:1,w:'पुढाकार घ्या.'},
+{...QBT(4),q:'इमली घरी साबण बनवून विकते. तिला व्यवसाय वाढवायचा आहे. तिने काय करावे?',o:['दुकानदारांशी बोलून संबंध जोडणे','काहीही न बदलता तसेच करत राहणे','वाढीची संधी येईपर्यंत थांबणे','फक्त शेजाऱ्यांना विकणे'],a:0,w:'संबंध जोडा.'},
+{...QBT(5),q:'सहकाऱ्यांना तुमची प्रोजेक्ट कल्पना पटत नाही. उद्योजकीय मानसिकतेने काय कराल?',o:['कल्पना सोडून देणे','त्याबद्दल बोलणे थांबवणे','अभिप्राय घेऊन त्यांच्या मदतीने कल्पना सुधारणे','इतरांचे न ऐकता आपल्याच कल्पनेवर अडून राहणे'],a:2,w:'अभिप्राय + सुधारणा.'}]}],
+end:'<b>लक्षात ठेवा:</b> स्वप्न, मेहनत, जोखीम, जे आहे ते वापरा, बदल, चुकांतून शिका, संबंध जोडा.<br><b>घरचा अभ्यास:</b> समाजासाठी चांगलं काम करणाऱ्या एका उद्योजकाची गोष्ट शोधून वर्गात सांगा.'};
+
+L.bplan={t:'व्यवसाय / स्वयंरोजगार आराखडा',steps:[
+{t:'पूजाचं मोबाईल दुरुस्ती दुकान',lab:'कथा',who:'priya',say:'<b>पूजा</b> ट्रेनिंग स्कूलमध्ये मोबाईल दुरुस्ती शिकली. "माझंच दुकान का नाही?" जवळ छोटी जागा शोधली, लागणारी टूल्स आणि पार्ट्सची <b>किंमतीसह यादी</b> केली, लोकांना कळवण्याचे मार्ग ठरवले. दुकान सुरू झालं आणि लवकरच ग्राहक येऊ लागले!',type:'html',html:`<div class="paper"><b>पूजाने सुरुवातीआधी काय केलं?</b> जागा · टूल्स व पार्ट्सची यादी · खर्च · लोकांना कळवण्याचे मार्ग. यालाच म्हणतात <b>व्यवसाय आराखडा (Business Plan)</b>.<p class="mut">82% व्यवसायांना मजबूत व्यवसाय आराखडा दाखवल्यानंतर कर्ज मिळालं.</p></div>`},
+{t:'आराखड्याचे 6 भाग',lab:'शिका',who:'sir',say:'पाककृतीत जसे घटक असतात, तसे <b>व्यवसाय आराखड्याचे भाग</b>. प्लंबिंग सेवेचं उदाहरण घेऊ.',type:'cards',items:[
+['1. कल्पना (Idea)','व्यवसायाचं हृदय. उदा. "साई प्लंबिंग सर्व्हिसेस": घरगुती नळ, टाकी, पाईप दुरुस्ती.'],
+['2. जागा (Location)','ग्राहक कुठे आहेत? उदा. गेवराईतील नवीन वसाहती, बाजारपेठ.'],
+['3. खर्च (Cost)','सुरुवातीला किती पैसे? उदा. टूल किट ₹15,000, पाईप डाय ₹5,000, पत्रके ₹1,000.'],
+['4. किंमत (Price)','ग्राहकांकडून किती घेणार? उदा. भेट शुल्क ₹200 + कामानुसार.'],
+['5. जाहिरात (Marketing)','लोकांना कसं कळेल? पत्रके, हार्डवेअर दुकानदार, WhatsApp, Instagram.'],
+['6. वाढ (Growth)','पुढे काय? उदा. सोलर वॉटर हीटर फिटिंग, सोसायट्यांचा वार्षिक करार, मदतनीस ठेवणे.']]},
+{t:'माझा व्यवसाय आराखडा',lab:'कृती',who:'rahul',say:'वर्कबुकमधील साचा वापरून <b>तुमचा स्वतःचा व्यवसाय आराखडा</b> लिहा. आकडे अंदाजे लिहा.',type:'write',min:20,template:`<b>1. व्यवसायाचं नाव:</b> <span class="blank"></span><br><b>2. कल्पना:</b> काय करणार / विकणार? <span class="blank"></span><br><b>3. जागा आणि का?</b> <span class="blank"></span><br><b>4. सुरुवातीचा खर्च:</b> भाडं ₹<span class="blank"></span> · साहित्य/टूल्स ₹<span class="blank"></span> · जाहिरात ₹<span class="blank"></span> · <b>एकूण ₹</b><span class="blank"></span><br><b>5. किंमत आणि का?</b> <span class="blank"></span><br><b>6. जाहिरात:</b> <span class="blank"></span><br><b>7. भविष्यातील वाढ:</b> <span class="blank"></span><br><b>8. 2 अडचणी आणि उपाय:</b> 1. <span class="blank"></span> → <span class="blank"></span> 2. <span class="blank"></span> → <span class="blank"></span>`,check:['सगळे 8 भाग भरले?','खर्चाची बेरीज केली?','अडचणींचे उपाय लिहिले?']},
+{t:'चाचणी: व्यवसाय आराखडा',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'व्यवसाय सुरू करण्याआधी आराखडा असणे का महत्त्वाचे?',o:['गुंतवणूकदार मिळवण्यासाठी व कर्जासाठी','ध्येय ठरवून वाढीची स्पष्ट दिशा मिळवण्यासाठी','संभाव्य अडचणी व धोके ओळखण्यासाठी','वरील सर्व'],a:3,w:'सर्व.'},
+{...QBT(2),q:'मोबाईल दुरुस्तीचे दुकान सुरू करत आहात. यशासाठी सर्वात महत्त्वाचे काय?',o:['गर्दीच्या भागात दुकान','जास्त दराने सेवा','परिसरात पत्रके लावणे','योग्य नाव निवडणे'],a:0,w:'योग्य जागा.'},
+{...QBT(3),q:'मेहुल व्यवसाय आराखडा बनवत आहे. खालीलपैकी काय आराखड्यात येत नाही?',o:['व्यवसाय कल्पना','सुरुवातीचा खर्च','भविष्यातील वाढीचे नियोजन','वैयक्तिक आवडी व छंद'],a:3,w:'छंद आराखड्यात नाहीत.'},
+{...QBT(4),q:'अनिता आज बँकेत कर्ज मागायला जात आहे. तिचा आराखडा मजबूत कशामुळे होईल?',o:['फक्त कल्पना आणि व्यवसायाचे नाव','तपशीलाशिवाय एकूण खर्च','व्यवसायात येऊ शकणाऱ्या अडचणी आणि त्यांचे उपाय','यापैकी नाही'],a:2,w:'अडचणी + उपाय.'},
+{...QBT(5),q:'तुम्ही बेकरी सुरू करत आहात. आराखड्यात सर्वात आधी कशावर लक्ष द्याल?',o:['आकर्षक नाव निवडणे','सुरुवातीला किती पैसे लागतील याचा हिशोब','सोशल मीडिया जाहिरातीचे नियोजन','व्यवसाय कसा वाढेल'],a:1,w:'आधी खर्चाचा हिशोब.'}]}],
+end:'<b>लक्षात ठेवा:</b> कल्पना, जागा, खर्च, किंमत, जाहिरात, वाढ, आणि अडचणींचे उपाय.<br><b>घरचा अभ्यास:</b> यशस्वी छोट्या व्यवसायाची एक गोष्ट शोधा आणि त्यांचा सुरुवातीचा प्लॅन काय होता ते लिहा.'};
+
+L.pitch={t:'व्यवसाय आराखडा सादर करणे',steps:[
+{t:'अनिलचा गेमिंग कॅफे',lab:'कथा',who:'prashant',say:'<b>अनिल</b>कडे कॅफेचा पूर्ण प्लॅन होता, पण पैसे हवे होते. त्याने गुंतवणूकदारांसमोर प्लॅन <b>नुसता वाचून दाखवला</b>, कोणालाच रस वाटला नाही. मग त्याने <b>गोष्ट सांगितली, फोटो दाखवले आणि डेमो दिला</b>. गुंतवणूकदार उत्सुक झाले आणि पैसे मिळाले!',type:'cards',items:[['गुंतवणूकदार (Investor)','व्यवसायासाठी पैसे देतात आणि त्याबदल्यात कमाईतील हिस्सा घेतात.'],['कर्ज देणारे (Lender)','पैसे उधार देतात; व्याजासह परत करावे लागतात. उदा. बँक, मुद्रा कर्ज.'],['सहकारी (Collaborator)','वेळ, कौशल्य किंवा पैशांनी मदत करतात, कधी मोफत, कधी नंतर हिस्सा घेतात.'],['तुम्हाला माहीत आहे का?','गुंतवणूकदार आराखडा पाहायला 6 मिनिटांपेक्षा कमी आणि निर्णयाला 21 मिनिटांपेक्षा कमी वेळ घेतात!']]},
+{t:'प्लॅन कसा सादर करायचा? 5 टिप्स',lab:'शिका',who:'sir',say:'मोबाईल दुरुस्ती दुकानाचं उदाहरण. प्रत्येक कार्ड उघडा.',type:'cards',items:[
+['1. स्पष्ट बोला','"मी जलद व खात्रीशीर मोबाईल दुरुस्ती देतो, विशेषतः सॉफ्टवेअर अडचणींवर." हे वाक्य आत्मविश्वासाने बोलेपर्यंत सराव करा.'],
+['2. गोष्ट सांगा','"घरात सगळे गॅजेट दुरुस्तीसाठी मलाच विचारतात. शेजाऱ्याचा फोन दुरुस्त केला तेव्हा कळलं, परिसरात मागणी आहे."'],
+['3. नुसतं सांगू नका, दाखवा','टूल्स दाखवा, छोटी दुरुस्ती करून दाखवा, आधी-नंतरचे फोटो.'],
+['4. आकडे माहीत ठेवा','"सुरुवातीला ₹20,000 (टूल्स, भाडं, जाहिरात). रोज 10 ग्राहक, रोज सुमारे ₹1,000 नफा."'],
+['5. ऐका आणि उत्तर द्या','"सॉफ्टवेअरच का?" → "स्थानिक दुकानं हार्डवेअर करतात, सॉफ्टवेअर कमी; मला ते येतं आणि मागणी आहे."'],
+['गुंतवणूकदार कसे शोधायचे?','त्यांच्याबद्दल माहिती घ्या · कार्यक्रम/कार्यशाळांत भेटा · LinkedIn · छोटा ई-मेल · मित्रांकडून ओळख · प्रामाणिक रहा.']]},
+{t:'पिच तयार करा आणि सादर करा',lab:'कृती',who:'rahul',say:'मागच्या पाठातील तुमच्या आराखड्यावरून <b>पिच</b> तयार करा. मग जोडीने: एक <b>सादरकर्ता</b>, एक <b>गुंतवणूकदार</b>. 10 मिनिटांनी भूमिका बदला.',type:'write',min:20,template:`<b>1. ओळख:</b> नाव <span class="blank"></span> · व्यवसाय <span class="blank"></span> · एका वाक्यात खासियत: <span class="blank"></span><br><b>2. गोष्ट:</b> ही कल्पना कशी सुचली? <span class="blank"></span><br><b>3. दाखवा:</b> मुख्य सेवा/उत्पादन, डेमो, फोटो: <span class="blank"></span><br><b>4. आकडे:</b> सुरुवातीचा खर्च ₹<span class="blank"></span> · रोज ग्राहक <span class="blank"></span> · रोज नफा ₹<span class="blank"></span><br><b>5. गरज:</b> किती पैसे / कोणती मदत? <span class="blank"></span> · त्यांना काय फायदा? <span class="blank"></span><br><b>6. शेवट:</b> ही चांगली संधी का? <span class="blank"></span><br><b>7. संभाव्य प्रश्न-उत्तर:</b> प्र. <span class="blank"></span> उ. <span class="blank"></span>`,check:['गोष्ट सांगितली?','आकडे स्पष्ट?','प्रश्नांना उत्तर दिलं?','आत्मविश्वास, डोळ्यांत पाहून बोललात?']},
+{t:'चाचणी: सादरीकरण',lab:'चाचणी',who:'hr',say:'आता <b>चाचणी</b>. सर्व प्रश्न DGT <b>प्रश्नपेढीतून</b> (मराठीत).',type:'quiz',qs:[
+{...QBT(1),q:'व्यवसाय आराखडा सादर करताना श्रोत्यांशी नाते जोडण्यासाठी काय करावे?',o:['आत्मविश्वास येईपर्यंत सराव','तेच तेच पुन्हा सांगणे','कल्पना ज्या अनुभवातून सुचली ती गोष्ट सांगणे','श्रोत्यांकडे न पाहणे'],a:2,w:'गोष्ट सांगा.'},
+{...QBT(2),q:'संभाव्य गुंतवणूकदारासमोर तुम्हाला _____ बद्दल स्पष्ट असले पाहिजे.',o:['सुरुवातीची गुंतवणूक व खर्चाचे तपशील','अपेक्षित ग्राहक संख्या','संभाव्य कमाई','वरील सर्व'],a:3,w:'सर्व आकडे.'},
+{...QBT(3),q:'उत्पादन/सेवा श्रोत्यांना समजावी आणि विश्वास वाटावा यासाठी काय करावे?',o:['तेच पुन्हा पुन्हा सांगणे','उत्पादन/सेवेचा डेमो देणे','एकूण व्यवसाय खर्च सांगणे','विनोद सांगणे'],a:1,w:'डेमो.'},
+{...QBT(4),q:'गुंतवणूकदारांचे प्रश्न लक्षपूर्वक ऐकून विचारपूर्वक उत्तर देणे का महत्त्वाचे?',o:['तज्ज्ञता दाखवण्यासाठी','डोळ्यांत न पाहण्यासाठी','त्यांच्या शंका समजून प्लॅनवर विश्वास वाढवण्यासाठी','यापैकी नाही'],a:2,w:'शंका समजून विश्वास.'},
+{...QBT(5),q:'मायाला छोट्या व्यवसायासाठी निधी हवा आहे. योग्य गुंतवणूकदार कसा शोधावा?',o:['ऑनलाइन दिसेल त्या प्रत्येक गुंतवणूकदाराला प्लॅन पाठवणे','नेटवर्किंग कार्यक्रमांत जाऊन योग्य गुंतवणूकदारांना भेटणे','मित्रांना प्लॅन पाठवून ओळखीच्या गुंतवणूकदारांना पाठवायला सांगणे','योग्य गुंतवणूकदार स्वतः येईपर्यंत वाट पाहणे'],a:1,w:'प्रत्यक्ष भेटा.'}]}],
+end:'<b>लक्षात ठेवा:</b> स्पष्ट बोला, गोष्ट सांगा, दाखवा, आकडे, ऐका आणि उत्तर द्या.<br><b>🎉 वर्ष 2 चा अभ्यासक्रम पूर्ण!</b> सगळ्या विद्यार्थ्यांना शुभेच्छा!'};
+
+
+render();
+}
+</script>
+</body>
+</html>

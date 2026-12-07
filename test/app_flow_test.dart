@@ -65,7 +65,7 @@ void main() {
     // Opening a module shows year 1 unlocked, year 2 locked.
     await tester.tap(find.byKey(const Key('module_documents')));
     await tester.pumpAndSettle();
-    expect(find.text('Year 1'), findsOneWidget);
+    expect(find.text('Coming in the next update'), findsOneWidget);
     expect(find.text('Locked. Tap to buy.'), findsOneWidget);
   });
 
