@@ -1,4 +1,4 @@
-package `in`.ititrades.iti_trades
+package com.ititrades.app
 
 import io.flutter.embedding.android.FlutterActivity
 
