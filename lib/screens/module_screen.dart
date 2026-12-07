@@ -5,6 +5,7 @@ import '../models/content.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import '../widgets/html_view.dart';
+import '../widgets/pdf_view.dart';
 import 'trade_screen.dart';
 
 /// Content of one module, year by year. Locked years offer a purchase.
@@ -91,7 +92,11 @@ class ContentScreen extends StatelessWidget {
         title: Text(item.title, overflow: TextOverflow.ellipsis),
         toolbarHeight: 44,
       ),
-      body: SafeArea(child: HtmlView(asset: item.asset)),
+      body: SafeArea(
+        child: item.isPdf
+            ? PdfView(asset: item.asset, title: item.title)
+            : HtmlView(asset: item.asset),
+      ),
     );
   }
 }
