@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/catalog.dart';
 import '../models/content.dart';
 import '../state/app_state.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/html_view.dart';
 import '../widgets/pdf_view.dart';
@@ -17,70 +18,78 @@ class ModuleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final t = Theme.of(context);
     final years = [for (var y = 1; y <= trade.years; y++) y];
-    return Scaffold(
-      appBar: mainBar(context, '${trade.name} · ${module.title}'),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          for (final y in years) ...[
-            if (trade.years > 1)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-                child: Text('Year $y', style: t.textTheme.titleMedium),
+    final children = <Widget>[];
+    for (final y in years) {
+      if (trade.years > 1) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
+            child: Text(
+              'Year $y',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+          ),
+        );
+      }
+      if (!app.entitlements.canOpen(trade.id, module, y)) {
+        children.add(
+          ModuleCard(
+            module: module,
+            icon: Icons.lock,
+            title: trade.years == 1 ? 'Full course' : 'Year $y',
+            subtitle: 'Locked. Tap to buy.',
+            trailing: const Icon(Icons.chevron_right, color: Brand.muted),
+            onTap: () => showBuySheet(
+              context,
+              Product.module(
+                trade.id,
+                module,
+                y == 1 ? YearScope.year1 : YearScope.year2,
               ),
-            if (!app.entitlements.canOpen(trade.id, module, y))
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.lock, size: 32),
-                  title: Text(trade.years == 1 ? 'Full course' : 'Year $y'),
-                  subtitle: const Text('Locked. Tap to buy.'),
-                  onTap: () => showBuySheet(
-                    context,
-                    Product.module(
-                      trade.id,
-                      module,
-                      y == 1 ? YearScope.year1 : YearScope.year2,
-                    ),
-                  ),
-                ),
-              )
-            else if (contentFor(trade.id, module, y).isEmpty)
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.hourglass_top, size: 32),
-                  title: Text('Coming in the next update'),
-                  subtitle: Text(
-                    'You already own this. It will appear here '
-                    'automatically.',
-                  ),
-                ),
-              )
-            else
-              for (final c in contentFor(trade.id, module, y))
-                Card(
-                  child: ListTile(
-                    leading: Icon(
-                      Icons.play_circle_fill,
-                      size: 36,
-                      color: t.colorScheme.primary,
-                    ),
-                    title: Text(c.title),
-                    subtitle: const Text('Tap to open'),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => ContentScreen(item: c)),
-                    ),
-                  ),
-                ),
-          ],
-        ],
+            ),
+          ),
+        );
+      } else if (contentFor(trade.id, module, y).isEmpty) {
+        children.add(
+          ModuleCard(
+            module: module,
+            icon: Icons.hourglass_top,
+            title: 'Coming in the next update',
+            subtitle:
+                'You already own this. It will appear here automatically.',
+            trailing: const SizedBox.shrink(),
+          ),
+        );
+      } else {
+        for (final c in contentFor(trade.id, module, y)) {
+          children.add(
+            ModuleCard(
+              module: module,
+              icon: c.isPdf ? Icons.picture_as_pdf : Icons.play_circle_fill,
+              title: c.title,
+              subtitle: c.subtitle.isEmpty ? 'Tap to open' : c.subtitle,
+              trailing: const Icon(Icons.chevron_right, color: Brand.muted),
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => ContentScreen(item: c))),
+            ),
+          );
+        }
+      }
+      children.add(const SizedBox(height: 10));
+    }
+    return Scaffold(
+      appBar: mainBar(context, module.title, subtitle: trade.name),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: children,
       ),
     );
   }
 }
 
-/// Full-screen view of one lesson page.
+/// Full-screen view of one lesson page or document.
 class ContentScreen extends StatelessWidget {
   const ContentScreen({super.key, required this.item});
   final ContentItem item;
@@ -89,8 +98,12 @@ class ContentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(item.title, overflow: TextOverflow.ellipsis),
-        toolbarHeight: 44,
+        title: Text(
+          item.title,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 16),
+        ),
+        toolbarHeight: 48,
       ),
       body: SafeArea(
         child: item.isPdf

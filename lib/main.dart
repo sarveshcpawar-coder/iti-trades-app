@@ -4,15 +4,13 @@ import 'screens/instructor_home.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/trainee_home.dart';
 import 'state/app_state.dart';
+import 'theme.dart';
 
 void main() {
   final state = AppState();
   state.load();
   runApp(ItiTradesApp(state: state));
 }
-
-const pipeBlue = Color(0xFF0D4A73);
-const copper = Color(0xFFE07B1A);
 
 class ItiTradesApp extends StatelessWidget {
   const ItiTradesApp({super.key, required this.state});
@@ -23,20 +21,9 @@ class ItiTradesApp extends StatelessWidget {
     return AppScope(
       state: state,
       child: MaterialApp(
-        title: 'ITI Trades',
+        title: Brand.name,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          fontFamily: 'Mukta',
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: pipeBlue,
-            primary: pipeBlue,
-            secondary: copper,
-          ),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: pipeBlue,
-            foregroundColor: Colors.white,
-          ),
-        ),
+        theme: Brand.theme(),
         home: const _Root(),
       ),
     );

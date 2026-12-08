@@ -47,12 +47,19 @@ void main() {
     await tester.pumpAndSettle();
     // Two-year subject: defaults to both years at ₹2,499.
     expect(find.byKey(const Key('jumboPrice')), findsOneWidget);
-    expect(find.text('₹2,499'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('jumboPrice'))).data,
+      '₹2,499',
+    );
 
     await tester.tap(find.text('1st year'));
     await tester.pumpAndSettle();
-    expect(find.text('₹1,499'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('jumboPrice'))).data,
+      '₹1,499',
+    );
 
+    await tester.ensureVisible(find.byKey(const Key('buyJumbo')));
     await tester.tap(find.byKey(const Key('buyJumbo')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirmBuy')));
@@ -63,6 +70,7 @@ void main() {
     expect(state.entitlements.openCount('employability', 2), 0);
 
     // Opening a module shows year 1 unlocked, year 2 locked.
+    await tester.ensureVisible(find.byKey(const Key('module_documents')));
     await tester.tap(find.byKey(const Key('module_documents')));
     await tester.pumpAndSettle();
     expect(find.text('Coming in the next update'), findsOneWidget);
@@ -78,6 +86,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('My practice'), findsOneWidget);
     expect(find.text('Question bank'), findsOneWidget);
+  });
+
+  testWidgets('My library lists unlocked modules; sign out works', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'user_name': 'Sarvesh Pawar',
+      'user_phone': '9876543210',
+      'user_role': 'instructor',
+      'preview_purchases': ['plumber_documents_y1'],
+    });
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    final state = AppState();
+    await state.load();
+    await tester.pumpWidget(ItiTradesApp(state: state));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sarvesh'), findsWidgets);
+    await tester.tap(find.text('My library'));
+    await tester.pumpAndSettle();
+    expect(find.text('Documents'), findsOneWidget);
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets('purchases survive a restart', (tester) async {
