@@ -61,7 +61,7 @@ def search(query, limit=12):
         "action": "query", "format": "json", "generator": "search",
         "gsrsearch": f"{query} filetype:bitmap|drawing", "gsrnamespace": 6,
         "gsrlimit": limit, "prop": "imageinfo",
-        "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 1280,
+        "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 960,  # a standard Commons thumbnail size
     }
     data = get(API + "?" + urllib.parse.urlencode(params))
     pages = sorted(data.get("query", {}).get("pages", {}).values(),
