@@ -1,7 +1,14 @@
-# Electrician – photos to download yourself
+# Electrician – photo-type pictures
+
+These 28 pictures are **AI-generated** (OpenAI `gpt-image-2`) and saved here as `<code>.jpg`.
+Check each one before use: small details (pin layouts, scale numbers, leader lines) can be wrong.
+Known to check: **Y2-D77** EV connector pin layouts are approximate; Y1-D07 SWG gauge numbering;
+Y1-D11 'Heating element' pointer. To regenerate one: `python3 tools/generate_photo_images.py
+lesson_images/electrician Y2-D77 --force` (edit its prompt first). To use a real photo instead,
+replace the file using the search links below.
 
 123 of the 151 pictures are drawn diagrams (in this folder as `<code>.jpg`).
-The 28 below need a real photograph. For each one:
+Real-photo alternatives:
 
 1. Search with the links or terms given (Wikimedia Commons photos are free to use with credit).
 2. Pick a clear, well-lit landscape photo (crop to 3:2 if needed).
