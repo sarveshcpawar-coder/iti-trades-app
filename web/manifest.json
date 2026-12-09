@@ -1,11 +1,11 @@
 {
-    "name": "iti_trades",
-    "short_name": "iti_trades",
+    "name": "Kaushalya",
+    "short_name": "Kaushalya",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF6E4",
+    "theme_color": "#0D5A42",
+    "description": "Kaushalya: ITI teaching kits and practice for instructors and trainees.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -4,181 +4,90 @@ import '../models/catalog.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 
-/// App bar for inner screens: navy, with a two-line title.
-AppBar mainBar(BuildContext context, String title, {String? subtitle}) =>
-    AppBar(
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title),
-          if (subtitle != null)
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: Colors.white.withValues(alpha: 0.75),
-              ),
-            ),
-        ],
-      ),
-    );
+IconData moduleIcon(ModuleKind m) => switch (m) {
+  ModuleKind.interactive => Icons.cast_for_education,
+  ModuleKind.lessonPlans => Icons.menu_book,
+  ModuleKind.demoPlans => Icons.co_present,
+  ModuleKind.splitUp => Icons.calendar_month,
+  ModuleKind.mockPapers => Icons.assignment,
+  ModuleKind.digitalLab => Icons.science,
+};
 
-/// Navy header for the home tabs: small logo, greeting, big title, and an
-/// optional card that overlaps the bottom edge.
-class HomeHeader extends StatelessWidget {
-  const HomeHeader({
-    super.key,
-    required this.greeting,
-    required this.title,
-    this.child,
-  });
-  final String greeting;
-  final String title;
-  final Widget? child;
+Color moduleColor(ModuleKind m) => K.moduleColors[m.id] ?? K.sun;
 
-  @override
-  Widget build(BuildContext context) {
-    final header = Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Brand.navySoft, Brand.navyDeep],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 14, 20, child == null ? 24 : 64),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Row(
-                children: [
-                  BrandLogo(size: 30),
-                  SizedBox(width: 8),
-                  Text(
-                    Brand.name,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Text(
-                greeting,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: 15,
-                ),
-              ),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  height: 1.1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (child == null) return header;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Padding(padding: const EdgeInsets.only(bottom: 48), child: header),
-        Positioned(left: 16, right: 16, bottom: 0, child: child!),
-      ],
-    );
-  }
+class NavItem {
+  const NavItem(this.icon, this.label);
+  final IconData icon;
+  final String label;
 }
 
-class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.title, this.sub, {super.key});
-  final String title;
-  final String sub;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        title,
-        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-      ),
-      Text(sub, style: const TextStyle(color: Brand.muted, fontSize: 13.5)),
-    ],
-  );
-}
-
-/// A row card for a module: coloured icon, title, subtitle, and a pill.
-class ModuleCard extends StatelessWidget {
-  const ModuleCard({
+/// The floating ink navigation bar with a sunny pill on the active tab.
+class InkNavBar extends StatelessWidget {
+  const InkNavBar({
     super.key,
-    required this.module,
-    required this.title,
-    required this.subtitle,
-    required this.trailing,
-    this.onTap,
-    this.icon,
+    required this.items,
+    required this.index,
+    required this.onTap,
   });
-  final ModuleKind module;
-  final String title;
-  final String subtitle;
-  final Widget trailing;
-  final VoidCallback? onTap;
-  final IconData? icon;
+  final List<NavItem> items;
+  final int index;
+  final ValueChanged<int> onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+      child: Container(
+        height: 66,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: K.ink,
+          borderRadius: BorderRadius.circular(26),
+        ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            IconTile(
-              icon ?? moduleIcon(module),
-              color: Brand.moduleColors[module.id] ?? Brand.navy,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.2,
-                      fontWeight: FontWeight.w800,
+            for (var i = 0; i < items.length; i++)
+              Semantics(
+                button: true,
+                selected: i == index,
+                label: items[i].label,
+                child: GestureDetector(
+                  onTap: () => onTap(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    height: 48,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: i == index ? 16 : 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: i == index ? K.sun : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          items[i].icon,
+                          color: i == index ? K.ink : Colors.white,
+                          size: 24,
+                        ),
+                        if (i == index) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            items[i].label,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                              color: K.ink,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: Brand.muted,
-                      fontSize: 13.5,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            trailing,
           ],
         ),
       ),
@@ -186,42 +95,91 @@ class ModuleCard extends StatelessWidget {
   );
 }
 
-IconData moduleIcon(ModuleKind m) => switch (m) {
-  ModuleKind.interactive => Icons.cast_for_education,
-  ModuleKind.documents => Icons.description,
-  ModuleKind.mockPapers => Icons.assignment,
-  ModuleKind.digitalLab => Icons.science,
-};
+/// Page top for a tab: small greeting, big serif title, optional trailing.
+class TabHeader extends StatelessWidget {
+  const TabHeader({super.key, this.kicker, required this.title, this.trailing});
+  final String? kicker;
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (kicker != null)
+                Text(
+                  kicker!,
+                  style: const TextStyle(
+                    color: K.muted,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              Text(title, style: K.serifStyle(32)),
+            ],
+          ),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
+}
+
+/// Round initials badge, as in the design's "SP".
+class Avatar extends StatelessWidget {
+  const Avatar(this.initials, {super.key, this.color = K.lilac});
+  final String initials;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 46,
+    height: 46,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: K.ink, width: 2),
+      boxShadow: const [BoxShadow(color: K.ink, offset: Offset(2, 2))],
+    ),
+    child: Text(
+      initials,
+      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+    ),
+  );
+}
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-    required this.icon,
+    required this.art,
     required this.title,
     required this.text,
   });
-  final IconData icon;
+  final String art;
   final String title;
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(32),
+    padding: const EdgeInsets.all(28),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconTile(icon, color: Brand.navySoft, size: 72),
-        const SizedBox(height: 16),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-        ),
+        Art(art, height: 120),
+        const SizedBox(height: 12),
+        Text(title, textAlign: TextAlign.center, style: K.serifStyle(22)),
         const SizedBox(height: 6),
         Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Brand.muted),
+          style: const TextStyle(color: K.muted),
         ),
       ],
     ),
@@ -236,52 +194,54 @@ class ProfileTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final u = app.user;
-    final initials = (u?.name ?? '?')
-        .split(' ')
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
-    Widget row(IconData i, String a, String b) => ListTile(
-      leading: Icon(i, color: Brand.navy),
-      title: Text(a, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text(b),
+    Widget row(IconData i, String a, String b) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          ModuleIcon(i, color: K.cream, size: 38),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(a, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(b, style: const TextStyle(color: K.muted, fontSize: 13)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
     return ListView(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 110),
       children: [
-        const HomeHeader(greeting: 'माझी माहिती', title: 'Profile'),
+        const TabHeader(kicker: 'माझी माहिती', title: 'Profile'),
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Card(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: InkBox(
+            padding: const EdgeInsets.all(18),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 16),
-                CircleAvatar(
-                  radius: 34,
-                  backgroundColor: Brand.saffronSoft,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      color: Brand.saffron,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Avatar(u?.initials ?? '?', color: K.sun),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(u?.name ?? '', style: K.serifStyle(22)),
+                          Text(
+                            u?.role == Role.trainee ? 'Trainee' : 'Instructor',
+                            style: const TextStyle(color: K.muted),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  u?.name ?? '',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  u?.role == Role.trainee ? 'Trainee' : 'Instructor',
-                  style: const TextStyle(color: Brand.muted),
-                ),
-                const Divider(height: 28),
+                const SizedBox(height: 10),
                 row(Icons.phone_android, 'Mobile', '+91 ${u?.phone ?? ''}'),
                 row(
                   Icons.lock_outline,
@@ -293,36 +253,122 @@ class ProfileTab extends StatelessWidget {
                   'Help',
                   'Support contact will be added before launch',
                 ),
-                const SizedBox(height: 8),
               ],
             ),
           ),
         ),
+        const SizedBox(height: 18),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
-              foregroundColor: Brand.navy,
-              side: const BorderSide(color: Brand.line),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: InkButton(
+            key: const Key('signOut'),
+            label: 'Sign out',
+            icon: Icons.logout,
+            color: K.paper,
+            textColor: K.ink,
             onPressed: () => app.signOut(),
-            icon: const Icon(Icons.logout),
-            label: const Text('Sign out'),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 28),
+          child: Text(
+            K.notGovt,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: K.muted, fontSize: 12.5),
+          ),
+        ),
+        const SizedBox(height: 6),
         const Center(
           child: Text(
-            '${Brand.name} · test version',
-            style: TextStyle(color: Brand.muted, fontSize: 12.5),
+            '${K.name} · test version',
+            style: TextStyle(color: K.muted, fontSize: 12.5),
           ),
         ),
-        const SizedBox(height: 24),
       ],
     );
   }
+}
+
+/// Faint blueprint grid, drawn over green headers.
+class GridPainter extends CustomPainter {
+  const GridPainter({this.step = 22});
+  final double step;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = K.green2.withValues(alpha: 0.6)
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
+    }
+    for (double y = 0; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// A trade's illustration on its tint, in an ink-outlined tile.
+class TradeTile extends StatelessWidget {
+  const TradeTile(this.trade, {super.key, this.size = 120, this.angle = 0});
+  final Trade trade;
+  final double size;
+  final double angle;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: angle,
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: InkBox(
+        color: Color(trade.tint),
+        radius: size * 0.17,
+        shadow: size > 100 ? 5 : 3,
+        padding: EdgeInsets.all(size * 0.08),
+        child: Center(child: Art(trade.art)),
+      ),
+    ),
+  );
+}
+
+/// How a span of years reads for [trade]: "1 year", "1st year", "1st + 2nd year".
+String scopeText(Trade trade, YearScope s) => switch (s) {
+  YearScope.year1 => trade.years == 1 ? '1-year course' : '1st year',
+  YearScope.year2 => '2nd year',
+  YearScope.both => '1st + 2nd year',
+};
+
+String productTitle(Product p) {
+  final t = tradeById(p.tradeId);
+  return p.isJumbo ? '${t.name} · Jumbo' : '${t.name} · ${p.module!.title}';
+}
+
+String productSubtitle(Product p) {
+  final t = tradeById(p.tradeId);
+  return p.isJumbo
+      ? 'All ${ModuleKind.values.length} modules · ${scopeText(t, p.scope)}'
+      : '${p.module!.subtitle} · ${scopeText(t, p.scope)}';
+}
+
+String shortDate(DateTime d) {
+  const m = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${d.day} ${m[d.month - 1]} ${d.year}';
 }

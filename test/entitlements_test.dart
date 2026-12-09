@@ -24,8 +24,8 @@ void main() {
       final e = Entitlements(const [
         Product.jumbo('employability', YearScope.year1),
       ]);
-      expect(e.canOpen('employability', ModuleKind.documents, 1), isTrue);
-      expect(e.canOpen('employability', ModuleKind.documents, 2), isFalse);
+      expect(e.canOpen('employability', ModuleKind.lessonPlans, 1), isTrue);
+      expect(e.canOpen('employability', ModuleKind.lessonPlans, 2), isFalse);
     });
 
     test('a single module opens only that module', () {
@@ -45,7 +45,11 @@ void main() {
     test('covers: Jumbo covers its singles; two halves cover both years', () {
       final e = Entitlements(const [
         Product.jumbo('employability', YearScope.year1),
-        Product.module('employability', ModuleKind.documents, YearScope.year2),
+        Product.module(
+          'employability',
+          ModuleKind.lessonPlans,
+          YearScope.year2,
+        ),
       ]);
       expect(
         e.covers(
@@ -61,7 +65,7 @@ void main() {
         e.covers(
           const Product.module(
             'employability',
-            ModuleKind.documents,
+            ModuleKind.lessonPlans,
             YearScope.both,
           ),
         ),
@@ -109,7 +113,7 @@ void main() {
       expect(prices.priceOf(const Product.jumbo('x', YearScope.year1)), 1499);
     });
 
-    test('Jumbo is cheaper than buying the four modules singly', () {
+    test('Jumbo is cheaper than buying every module singly', () {
       for (final s in YearScope.values) {
         final singles = ModuleKind.values
             .map((m) => prices.priceOf(Product.module('x', m, s)))
@@ -124,6 +128,10 @@ void main() {
       expect(rupees(15000), '₹15,000');
       expect(rupees(124999), '₹1,24,999');
     });
+  });
+
+  test('Fitter and Electrician lead the catalogue', () {
+    expect(trades.take(2).map((t) => t.id), ['fitter', 'electrician']);
   });
 
   test('every ready trade has 1 or 2 years', () {

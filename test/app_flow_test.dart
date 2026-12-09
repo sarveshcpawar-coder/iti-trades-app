@@ -1,130 +1,160 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iti_trades/main.dart';
+import 'package:iti_trades/models/catalog.dart';
 import 'package:iti_trades/state/app_state.dart';
+import 'package:iti_trades/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<AppState> startApp(WidgetTester tester) async {
+Future<AppState> startApp(
+  WidgetTester tester, [
+  Map<String, Object> prefs = const {},
+]) async {
   tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 2.6;
+  tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(prefs);
   final state = AppState();
   await state.load();
-  await tester.pumpWidget(ItiTradesApp(state: state));
+  await tester.pumpWidget(KaushalyaApp(state: state));
   await tester.pumpAndSettle();
   return state;
 }
 
+Future<void> signIn(WidgetTester tester, {bool trainee = false}) async {
+  if (trainee) await tester.tap(find.byKey(const Key('role_trainee')));
+  await tester.tap(find.byKey(const Key('continue')));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('name')), 'Sarvesh Pawar');
+  await tester.enterText(find.byKey(const Key('phone')), '9876543210');
+  await tester.tap(find.byKey(const Key('signIn')));
+  await tester.pumpAndSettle();
+}
+
+String textOf(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(Key(key))).data!;
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
+
+const signedIn = <String, Object>{
+  'user_name': 'Sarvesh Pawar',
+  'user_phone': '9876543210',
+  'user_role': 'instructor',
+};
+
 void main() {
+  testWidgets('welcome shows the name and the not-government line', (
+    tester,
+  ) async {
+    await startApp(tester);
+    expect(find.text(K.name), findsWidgets);
+    expect(find.text(K.notGovt), findsOneWidget);
+  });
+
   testWidgets('sign-in checks name and phone', (tester) async {
     await startApp(tester);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.byKey(const Key('continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('signIn')));
     await tester.pump();
     expect(find.text('Please enter your name'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('name')), 'Sarvesh');
     await tester.enterText(find.byKey(const Key('phone')), '12345');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.byKey(const Key('signIn')));
     await tester.pump();
     expect(find.text('Please enter a 10-digit mobile number'), findsOneWidget);
   });
 
-  testWidgets('instructor: catalogue → trade → buy Jumbo → unlocked', (
+  testWidgets('instructor: trades → Plumber → Jumbo → pay → library', (
     tester,
   ) async {
     final state = await startApp(tester);
-    await tester.enterText(find.byKey(const Key('name')), 'Sarvesh');
-    await tester.enterText(find.byKey(const Key('phone')), '9876543210');
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
+    await signIn(tester);
+    expect(find.text('Pick your trade'), findsOneWidget);
+    expect(find.byKey(const Key('trade_fitter')), findsOneWidget);
 
-    expect(find.text('All trades'), findsOneWidget);
-    expect(find.text('Plumber'), findsOneWidget);
-    expect(find.text('Coming soon'), findsWidgets);
+    await tapKey(tester, 'trade_plumber');
+    // One-year trade: Jumbo is ₹1,499, mock papers are not ready yet.
+    expect(textOf(tester, 'jumboPrice'), '₹1,499');
+    expect(find.textContaining('5 of 6 ready now'), findsOneWidget);
 
-    await tester.tap(find.text('Employability Skills'));
-    await tester.pumpAndSettle();
-    // Two-year subject: defaults to both years at ₹2,499.
-    expect(find.byKey(const Key('jumboPrice')), findsOneWidget);
+    await tapKey(tester, 'buyJumbo');
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(textOf(tester, 'total'), '₹1,499');
+
+    await tapKey(tester, 'pay');
+    expect(find.byKey(const Key('success')), findsOneWidget);
     expect(
-      tester.widget<Text>(find.byKey(const Key('jumboPrice'))).data,
-      '₹2,499',
+      state.entitlements.canOpen('plumber', ModuleKind.interactive, 1),
+      isTrue,
     );
 
-    await tester.tap(find.text('1st year'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<Text>(find.byKey(const Key('jumboPrice'))).data,
-      '₹1,499',
-    );
-
-    await tester.ensureVisible(find.byKey(const Key('buyJumbo')));
-    await tester.tap(find.byKey(const Key('buyJumbo')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirmBuy')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('You own this'), findsOneWidget);
-    expect(state.entitlements.openCount('employability', 1), 4);
-    expect(state.entitlements.openCount('employability', 2), 0);
-
-    // Opening a module shows year 1 unlocked, year 2 locked.
-    await tester.ensureVisible(find.byKey(const Key('module_documents')));
-    await tester.tap(find.byKey(const Key('module_documents')));
-    await tester.pumpAndSettle();
-    expect(find.text('Coming in the next update'), findsOneWidget);
-    expect(find.text('Locked. Tap to buy.'), findsOneWidget);
+    await tapKey(tester, 'openLibrary');
+    expect(find.text('My library'), findsOneWidget);
+    expect(find.text('पाठ नियोजन 1–81'), findsOneWidget);
   });
 
-  testWidgets('trainee sees the trainee home', (tester) async {
-    await startApp(tester);
-    await tester.tap(find.text('Trainee'));
-    await tester.enterText(find.byKey(const Key('name')), 'Ravi');
-    await tester.enterText(find.byKey(const Key('phone')), '9876543210');
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('My practice'), findsOneWidget);
-    expect(find.text('Question bank'), findsOneWidget);
-  });
-
-  testWidgets('My library lists unlocked modules; sign out works', (
+  testWidgets('two-year trade: year switch changes the Jumbo price', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({
-      'user_name': 'Sarvesh Pawar',
-      'user_phone': '9876543210',
-      'user_role': 'instructor',
-      'preview_purchases': ['plumber_documents_y1'],
-    });
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.6;
-    addTearDown(tester.view.reset);
-    final state = AppState();
-    await state.load();
-    await tester.pumpWidget(ItiTradesApp(state: state));
+    await startApp(tester, signedIn);
+    await tapKey(tester, 'trade_employability');
+    expect(textOf(tester, 'jumboPrice'), '₹2,499');
+    await tapKey(tester, 'scope_y1');
+    expect(textOf(tester, 'jumboPrice'), '₹1,499');
+  });
+
+  testWidgets('single modules go to the cart and check out together', (
+    tester,
+  ) async {
+    final state = await startApp(tester, signedIn);
+    await tapKey(tester, 'trade_plumber');
+    await tapKey(tester, 'module_lesson_plans');
+    await tapKey(tester, 'module_split_up');
+    expect(state.cart, hasLength(2));
+    expect(state.cartTotal, 599 + 199);
+    await tapKey(tester, 'cartBar');
+    expect(textOf(tester, 'total'), '₹798');
+    await tapKey(tester, 'pay');
+    expect(state.entitlements.openCount('plumber', 1), 2);
+  });
+
+  testWidgets('trades with no content cannot be bought yet', (tester) async {
+    await startApp(tester, signedIn);
+    await tapKey(tester, 'trade_fitter');
+    final buy = tester.widget<InkButton>(find.byKey(const Key('buyJumbo')));
+    expect(buy.onPressed, isNull);
+    expect(find.text('Content for this trade is coming soon'), findsOneWidget);
+  });
+
+  testWidgets('trainee sees the practice home', (tester) async {
+    await startApp(tester);
+    await signIn(tester, trainee: true);
+    expect(find.text('My practice'), findsOneWidget);
+  });
+
+  testWidgets('sign out goes back to welcome', (tester) async {
+    await startApp(tester, signedIn);
+    await tester.tap(find.byIcon(Icons.person_rounded));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Sarvesh'), findsWidgets);
-    await tester.tap(find.text('My library'));
-    await tester.pumpAndSettle();
-    expect(find.text('Documents'), findsOneWidget);
-    await tester.tap(find.text('Profile').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.text('Continue'), findsOneWidget);
+    await tapKey(tester, 'signOut');
+    expect(find.byKey(const Key('continue')), findsOneWidget);
   });
 
   testWidgets('purchases survive a restart', (tester) async {
     SharedPreferences.setMockInitialValues({
-      'user_name': 'Sarvesh',
-      'user_phone': '9876543210',
-      'user_role': 'instructor',
+      ...signedIn,
       'preview_purchases': ['plumber_jumbo_y1'],
     });
     final state = AppState();
     await state.load();
-    expect(state.user?.name, 'Sarvesh');
-    expect(state.entitlements.openCount('plumber', 1), 4);
+    expect(state.user?.name, 'Sarvesh Pawar');
+    expect(state.entitlements.openCount('plumber', 1), 6);
   });
 }

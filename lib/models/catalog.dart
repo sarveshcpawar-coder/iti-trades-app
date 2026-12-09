@@ -3,30 +3,41 @@
 /// include GST. Change prices here, in one place.
 library;
 
-enum ModuleKind { interactive, documents, mockPapers, digitalLab }
+enum ModuleKind {
+  interactive,
+  lessonPlans,
+  demoPlans,
+  splitUp,
+  mockPapers,
+  digitalLab,
+}
 
 extension ModuleKindInfo on ModuleKind {
   String get id => switch (this) {
     ModuleKind.interactive => 'interactive',
-    ModuleKind.documents => 'documents',
+    ModuleKind.lessonPlans => 'lesson_plans',
+    ModuleKind.demoPlans => 'demo_plans',
+    ModuleKind.splitUp => 'split_up',
     ModuleKind.mockPapers => 'mock_papers',
     ModuleKind.digitalLab => 'digital_lab',
   };
 
   String get title => switch (this) {
-    ModuleKind.interactive => 'Interactive module',
-    ModuleKind.documents => 'Documents',
+    ModuleKind.interactive => 'Interactive lessons',
+    ModuleKind.lessonPlans => 'Lesson plans',
+    ModuleKind.demoPlans => 'Demo plans',
+    ModuleKind.splitUp => 'Day-wise split-up',
     ModuleKind.mockPapers => 'Mock papers',
     ModuleKind.digitalLab => 'Digital lab',
   };
 
   String get subtitle => switch (this) {
-    ModuleKind.interactive =>
-      'Teach on projector or tablet, chapter by chapter',
-    ModuleKind.documents => 'Lesson plan, demo plan, syllabus split-up',
-    ModuleKind.mockPapers =>
-      'Chapter-wise papers with answer key, ready to print',
-    ModuleKind.digitalLab => 'Virtual practicals, assignable to trainees',
+    ModuleKind.interactive => 'Teach on projector · chapter-wise',
+    ModuleKind.lessonPlans => 'Theory · print-ready',
+    ModuleKind.demoPlans => 'Practical · step-wise',
+    ModuleKind.splitUp => 'Full year · week by week',
+    ModuleKind.mockPapers => 'Chapter-wise · with key',
+    ModuleKind.digitalLab => 'Interactive practicals',
   };
 }
 
@@ -46,6 +57,12 @@ extension YearScopeInfo on YearScope {
     YearScope.both => 'Both years',
   };
 
+  String get short => switch (this) {
+    YearScope.year1 => '1st yr',
+    YearScope.year2 => '2nd yr',
+    YearScope.both => 'Both',
+  };
+
   /// The course years this scope opens.
   Set<int> get years => switch (this) {
     YearScope.year1 => {1},
@@ -54,34 +71,42 @@ extension YearScopeInfo on YearScope {
   };
 }
 
-/// Price of one product for one year and for both years.
-class PricePair {
-  const PricePair(this.oneYear, this.bothYears);
-  final int oneYear;
-  final int bothYears;
-
-  int forScope(YearScope s) => s == YearScope.both ? bothYears : oneYear;
-}
-
-/// Default instructor prices from the plan (GST included).
+/// Default prices (GST included). Single modules are priced per year; both
+/// years cost twice the yearly price. The Jumbo has its own two prices.
 class PriceList {
   const PriceList({
-    this.jumbo = const PricePair(1499, 2499),
-    this.modules = const {
-      ModuleKind.interactive: PricePair(599, 999),
-      ModuleKind.documents: PricePair(449, 699),
-      ModuleKind.mockPapers: PricePair(299, 499),
-      ModuleKind.digitalLab: PricePair(599, 999),
+    this.jumboOneYear = 1499,
+    this.jumboBothYears = 2499,
+    this.modulePerYear = const {
+      ModuleKind.interactive: 599,
+      ModuleKind.lessonPlans: 599,
+      ModuleKind.demoPlans: 499,
+      ModuleKind.splitUp: 199,
+      ModuleKind.mockPapers: 399,
+      ModuleKind.digitalLab: 499,
     },
   });
 
-  final PricePair jumbo;
-  final Map<ModuleKind, PricePair> modules;
+  final int jumboOneYear;
+  final int jumboBothYears;
+  final Map<ModuleKind, int> modulePerYear;
 
-  int priceOf(Product p) => p.isJumbo
-      ? jumbo.forScope(p.scope)
-      : modules[p.module]!.forScope(p.scope);
+  int priceOf(Product p) {
+    if (p.isJumbo) {
+      return p.scope == YearScope.both ? jumboBothYears : jumboOneYear;
+    }
+    return modulePerYear[p.module]! * p.scope.years.length;
+  }
+
+  /// What buying every module singly would cost for [scope].
+  int singlesTotal(YearScope scope) =>
+      modulePerYear.values.reduce((a, b) => a + b) * scope.years.length;
+
+  int get cheapestModule =>
+      modulePerYear.values.reduce((a, b) => a < b ? a : b);
 }
+
+enum TradeGroup { engineering, nonEngineering, common }
 
 class Trade {
   const Trade({
@@ -89,8 +114,10 @@ class Trade {
     required this.name,
     required this.nameMr,
     required this.years,
-    required this.ready,
-    required this.icon,
+    required this.nsqf,
+    required this.group,
+    required this.art,
+    required this.tint,
   });
 
   final String id;
@@ -99,19 +126,23 @@ class Trade {
 
   /// Course length in years (1 or 2).
   final int years;
+  final String nsqf;
+  final TradeGroup group;
 
-  /// Content is ready to sell. Other trades show "coming soon".
-  final bool ready;
+  /// Illustration file under assets/art/, without .png.
+  final String art;
 
-  /// Name of the Material icon used as the trade's picture.
-  final String icon;
+  /// Background colour of the illustration, as 0xAARRGGBB.
+  final int tint;
 
   /// The year choices a buyer sees for this trade.
   List<YearScope> get scopes =>
       years == 1 ? const [YearScope.year1] : YearScope.values;
+
+  String get yearsLabel => years == 1 ? '1 yr' : '$years yrs';
 }
 
-/// Something a buyer can pay for: either the Jumbo (all four modules) or one
+/// Something a buyer can pay for: either the Jumbo (all modules) or one
 /// module, for a trade and a span of years.
 class Product {
   const Product.jumbo(this.tradeId, this.scope) : module = null;
@@ -134,6 +165,7 @@ class Product {
     final scope = YearScope.values.where((s) => s.id == parts.last).firstOrNull;
     if (scope == null) return null;
     final trade = parts.first;
+    if (!trades.any((t) => t.id == trade)) return null;
     final middle = parts.sublist(1, parts.length - 1).join('_');
     if (middle == 'jumbo') return Product.jumbo(trade, scope);
     final kind = ModuleKind.values.where((k) => k.id == middle).firstOrNull;
@@ -148,54 +180,68 @@ class Product {
   String toString() => playId;
 }
 
+/// Fitter and Electrician lead, as the biggest trades. Every trade is shown
+/// and priced the same way.
 const trades = <Trade>[
-  Trade(
-    id: 'plumber',
-    name: 'Plumber',
-    nameMr: 'प्लंबर',
-    years: 1,
-    ready: true,
-    icon: 'plumbing',
-  ),
-  Trade(
-    id: 'employability',
-    name: 'Employability Skills',
-    nameMr: 'रोजगारक्षमता कौशल्ये',
-    years: 2,
-    ready: true,
-    icon: 'work',
-  ),
   Trade(
     id: 'fitter',
     name: 'Fitter',
     nameMr: 'फिटर',
     years: 2,
-    ready: false,
-    icon: 'build',
+    nsqf: 'NSQF 5',
+    group: TradeGroup.engineering,
+    art: 'vice',
+    tint: 0xFFFFF3C4,
   ),
   Trade(
     id: 'electrician',
     name: 'Electrician',
     nameMr: 'इलेक्ट्रिशियन',
     years: 2,
-    ready: false,
-    icon: 'electrical_services',
+    nsqf: 'NSQF 5',
+    group: TradeGroup.engineering,
+    art: 'elec',
+    tint: 0xFFE3F4FF,
   ),
   Trade(
-    id: 'copa',
-    name: 'COPA',
-    nameMr: 'कोपा',
+    id: 'plumber',
+    name: 'Plumber',
+    nameMr: 'प्लंबर',
     years: 1,
-    ready: false,
-    icon: 'computer',
+    nsqf: 'NSQF 2.5',
+    group: TradeGroup.engineering,
+    art: 'pipe',
+    tint: 0xFFE2F7EE,
   ),
   Trade(
     id: 'welder',
     name: 'Welder',
     nameMr: 'वेल्डर',
     years: 1,
-    ready: false,
-    icon: 'local_fire_department',
+    nsqf: 'NSQF 3',
+    group: TradeGroup.engineering,
+    art: 'weld',
+    tint: 0xFFFFE6F0,
+  ),
+  Trade(
+    id: 'copa',
+    name: 'COPA',
+    nameMr: 'कोपा',
+    years: 1,
+    nsqf: 'NSQF 3',
+    group: TradeGroup.nonEngineering,
+    art: 'copa',
+    tint: 0xFFEEE8FF,
+  ),
+  Trade(
+    id: 'employability',
+    name: 'Employability',
+    nameMr: 'रोजगारक्षमता',
+    years: 2,
+    nsqf: 'All trades',
+    group: TradeGroup.common,
+    art: 'emp',
+    tint: 0xFFF3FAD9,
   ),
 ];
 

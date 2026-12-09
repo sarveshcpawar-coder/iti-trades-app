@@ -1,19 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/instructor_home.dart';
-import 'screens/sign_in_screen.dart';
-import 'screens/trainee_home.dart';
+import 'screens/home_shell.dart';
+import 'screens/welcome_screen.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
 
 void main() {
   final state = AppState();
   state.load();
-  runApp(ItiTradesApp(state: state));
+  runApp(KaushalyaApp(state: state));
 }
 
-class ItiTradesApp extends StatelessWidget {
-  const ItiTradesApp({super.key, required this.state});
+class KaushalyaApp extends StatelessWidget {
+  const KaushalyaApp({super.key, required this.state});
   final AppState state;
 
   @override
@@ -21,9 +20,9 @@ class ItiTradesApp extends StatelessWidget {
     return AppScope(
       state: state,
       child: MaterialApp(
-        title: Brand.name,
+        title: K.name,
         debugShowCheckedModeBanner: false,
-        theme: Brand.theme(),
+        theme: K.theme(),
         home: const _Root(),
       ),
     );
@@ -37,12 +36,12 @@ class _Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     if (!app.loaded) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: K.green)),
+      );
     }
     final user = app.user;
-    if (user == null) return const SignInScreen();
-    return user.role == Role.instructor
-        ? const InstructorHome()
-        : const TraineeHome();
+    if (user == null) return const WelcomeScreen();
+    return HomeShell(role: user.role);
   }
 }

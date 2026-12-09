@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,13 +13,23 @@ class AppUser {
   final String name;
   final String phone;
   final Role role;
+
+  String get firstName => name.trim().split(RegExp(r'\s+')).first;
+
+  String get initials => name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .take(2)
+      .map((p) => p[0].toUpperCase())
+      .join();
 }
 
-/// Where purchases come from. The preview uses [PreviewStore], which unlocks
-/// without payment. The Play Store build will use Google Play Billing.
+/// Where purchases come from. The test version uses [PreviewStore], which
+/// unlocks without payment. The Play Store build will use Google Play Billing.
 abstract class PurchaseStore {
   Future<Set<Product>> load();
-  Future<bool> buy(Product p);
+  Future<bool> buy(Iterable<Product> items);
   Future<void> clear();
 }
 
@@ -34,10 +46,13 @@ class PreviewStore implements PurchaseStore {
   }
 
   @override
-  Future<bool> buy(Product p) async {
+  Future<bool> buy(Iterable<Product> items) async {
     final prefs = await SharedPreferences.getInstance();
     final list = prefs.getStringList(_key) ?? [];
-    await prefs.setStringList(_key, {...list, p.playId}.toList());
+    await prefs.setStringList(
+      _key,
+      {...list, ...items.map((p) => p.playId)}.toList(),
+    );
     return true;
   }
 
@@ -48,7 +63,20 @@ class PreviewStore implements PurchaseStore {
   }
 }
 
-/// App-wide state: who is signed in and what they own.
+class Order {
+  const Order({
+    required this.id,
+    required this.items,
+    required this.total,
+    required this.date,
+  });
+  final String id;
+  final List<Product> items;
+  final int total;
+  final DateTime date;
+}
+
+/// App-wide state: who is signed in, what they own, and their cart.
 class AppState extends ChangeNotifier {
   AppState({PurchaseStore? store, this.prices = const PriceList()})
     : store = store ?? PreviewStore();
@@ -59,6 +87,19 @@ class AppState extends ChangeNotifier {
   AppUser? user;
   Entitlements entitlements = Entitlements(const []);
   bool loaded = false;
+
+  /// The bottom tab the home screen shows (0 = first tab).
+  int homeTab = 0;
+
+  void showTab(int i) {
+    homeTab = i;
+    notifyListeners();
+  }
+
+  /// Products waiting at checkout. Not saved between app starts.
+  final List<Product> cart = [];
+
+  int get cartTotal => cart.fold(0, (s, p) => s + prices.priceOf(p));
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -92,17 +133,49 @@ class AppState extends ChangeNotifier {
     await prefs.remove('user_role');
     await store.clear();
     user = null;
+    homeTab = 0;
+    cart.clear();
     entitlements = Entitlements(const []);
     notifyListeners();
   }
 
-  Future<bool> buy(Product p) async {
-    final ok = await store.buy(p);
-    if (ok) {
-      entitlements = Entitlements({...entitlements.owned, p});
-      notifyListeners();
+  bool inCart(Product p) => cart.contains(p);
+
+  /// Adds [p] to the cart. A Jumbo replaces that trade's single modules in
+  /// the cart, and a single module is not added if a Jumbo already covers it.
+  void addToCart(Product p) {
+    if (cart.contains(p) || entitlements.covers(p)) return;
+    if (p.isJumbo) {
+      cart.removeWhere((c) => c.tradeId == p.tradeId);
+    } else if (cart.any(
+      (c) =>
+          c.isJumbo &&
+          c.tradeId == p.tradeId &&
+          p.scope.years.every(c.scope.years.contains),
+    )) {
+      return;
     }
-    return ok;
+    cart.add(p);
+    notifyListeners();
+  }
+
+  void removeFromCart(Product p) {
+    cart.remove(p);
+    notifyListeners();
+  }
+
+  /// Pays for everything in the cart. Returns the order, or null if the
+  /// payment did not go through.
+  Future<Order?> checkout() async {
+    if (cart.isEmpty) return null;
+    final items = List<Product>.of(cart);
+    final total = cartTotal;
+    if (!await store.buy(items)) return null;
+    entitlements = Entitlements({...entitlements.owned, ...items});
+    cart.clear();
+    notifyListeners();
+    final n = Random().nextInt(90000) + 10000;
+    return Order(id: 'KY-$n', items: items, total: total, date: DateTime.now());
   }
 }
 

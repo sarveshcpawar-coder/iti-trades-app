@@ -1,240 +1,334 @@
 import 'package:material_ui/material_ui.dart';
 
-/// KaushalKit look: deep navy for trust, saffron for action, green for
-/// "unlocked". Change the name and colours here.
-class Brand {
-  static const name = 'KaushalKit';
-  static const nameMr = 'कौशल किट';
-  static const tagline = 'ITI शिक्षक व प्रशिक्षणार्थींसाठी';
-  static const taglineEn = 'Teaching kits for ITI instructors';
+/// Kaushalya's look, from the youthful v2 design: warm cream pages, ink
+/// outlines with hard shadows, deep green, saffron and sunny yellow.
+class K {
+  static const name = 'Kaushalya';
+  static const nameMr = 'कौशल्य';
+  static const tagMr = 'कौशल्य शिका, आत्मविश्वासाने शिकवा';
+  static const notGovt =
+      'Kaushalya is an independent app. It is not a government app and is '
+      'not linked to DGT, NIMI or any government body.';
 
-  static const navy = Color(0xFF0B2A5B);
-  static const navyDeep = Color(0xFF071C3F);
-  static const navySoft = Color(0xFF1C4587);
-  static const saffron = Color(0xFFF28C28);
-  static const saffronSoft = Color(0xFFFFF1E2);
-  static const green = Color(0xFF138A4B);
-  static const greenSoft = Color(0xFFE6F5EC);
-  static const page = Color(0xFFF3F5FA);
-  static const ink = Color(0xFF14213D);
-  static const muted = Color(0xFF5B6780);
-  static const line = Color(0xFFDCE2EE);
+  static const cream = Color(0xFFFFF6E4);
+  static const paper = Color(0xFFFFFDF8);
+  static const ink = Color(0xFF14251F);
+  static const muted = Color(0xFF5E6B66);
+  static const green = Color(0xFF0D5A42);
+  static const green2 = Color(0xFF16805E);
+  static const saffron = Color(0xFFFF8A00);
+  static const sun = Color(0xFFFFC93C);
+  static const sky = Color(0xFF8ED2FF);
+  static const pink = Color(0xFFFFA3C7);
+  static const lime = Color(0xFFCDF26E);
+  static const lilac = Color(0xFFC9B8FF);
+  static const mint = Color(0xFFA9E8CF);
 
-  /// One colour per trade, for its icon tile.
-  static const tradeColors = <String, Color>{
-    'plumber': Color(0xFF1565C0),
-    'employability': Color(0xFF6A1B9A),
-    'fitter': Color(0xFF455A64),
-    'electrician': Color(0xFFE65100),
-    'copa': Color(0xFF00838F),
-    'welder': Color(0xFFC62828),
-  };
+  static const serif = 'Fraunces';
+  static const sans = 'PlusJakartaSans';
+  static const mr = 'Baloo2';
+  static const hand = 'Kalam';
+  static const fallback = ['Baloo2'];
 
   static const moduleColors = <String, Color>{
-    'interactive': Color(0xFF1565C0),
-    'documents': Color(0xFF6A1B9A),
-    'mock_papers': Color(0xFFE65100),
-    'digital_lab': Color(0xFF00838F),
+    'interactive': sky,
+    'lesson_plans': sun,
+    'demo_plans': pink,
+    'split_up': mint,
+    'mock_papers': lilac,
+    'digital_lab': lime,
   };
 
+  static TextStyle serifStyle(double size, {Color color = ink}) => TextStyle(
+    fontFamily: serif,
+    fontFamilyFallback: fallback,
+    fontSize: size,
+    height: 1.04,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.4,
+    color: color,
+  );
+
+  static TextStyle mrStyle(
+    double size, {
+    Color color = muted,
+    FontWeight weight = FontWeight.w600,
+  }) => TextStyle(
+    fontFamily: mr,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+  );
+
+  static const label = TextStyle(
+    fontSize: 12.5,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 0.6,
+    color: muted,
+  );
+
   static ThemeData theme() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: navy,
-      primary: navy,
-      secondary: saffron,
-      surface: Colors.white,
-    );
     final base = ThemeData(
-      colorScheme: scheme,
-      fontFamily: 'Mukta',
-      scaffoldBackgroundColor: page,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: green,
+        primary: green,
+        secondary: saffron,
+        surface: paper,
+      ),
+      fontFamily: sans,
+      fontFamilyFallback: fallback,
+      scaffoldBackgroundColor: cream,
     );
     return base.copyWith(
-      appBarTheme: const AppBarTheme(
-        backgroundColor: navy,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
-          fontFamily: 'Mukta',
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: line),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: saffron,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
-          textStyle: const TextStyle(
-            fontFamily: 'Mukta',
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
+      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: ink,
+        behavior: SnackBarBehavior.floating,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF7F9FC),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: line),
+        fillColor: paper,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: navy, width: 2),
-        ),
+        border: _border(),
+        enabledBorder: _border(),
+        focusedBorder: _border(color: green, width: 2.5),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: saffronSoft,
-        labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(
-            fontFamily: 'Mukta',
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
     );
   }
-}
 
-/// The placeholder logo: a navy shield with a saffron gear and an open book.
-class BrandLogo extends StatelessWidget {
-  const BrandLogo({super.key, this.size = 56});
-  final double size;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _LogoPainter());
-}
-
-class _LogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width;
-    final r = RRect.fromRectAndRadius(
-      Offset.zero & s,
-      Radius.circular(w * 0.24),
-    );
-    canvas.drawRRect(
-      r,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Brand.navySoft, Brand.navyDeep],
-        ).createShader(Offset.zero & s),
-    );
-    // Gear
-    final c = Offset(w * 0.5, w * 0.42);
-    final gear = Paint()..color = Brand.saffron;
-    const teeth = 8;
-    for (var i = 0; i < teeth; i++) {
-      canvas.save();
-      canvas.translate(c.dx, c.dy);
-      canvas.rotate(i * 3.14159 * 2 / teeth);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(0, -w * 0.22),
-            width: w * 0.1,
-            height: w * 0.1,
-          ),
-          Radius.circular(w * 0.02),
-        ),
-        gear,
+  static OutlineInputBorder _border({Color color = ink, double width = 2}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: color, width: width),
       );
-      canvas.restore();
-    }
-    canvas.drawCircle(c, w * 0.2, gear);
-    canvas.drawCircle(c, w * 0.09, Paint()..color = Brand.navy);
-    // Open book
-    final book = Paint()..color = Colors.white;
-    final y = w * 0.7;
-    final left = Path()
-      ..moveTo(w * 0.5, y + w * 0.04)
-      ..quadraticBezierTo(w * 0.36, y - w * 0.04, w * 0.2, y)
-      ..lineTo(w * 0.2, y + w * 0.12)
-      ..quadraticBezierTo(w * 0.36, y + w * 0.08, w * 0.5, y + w * 0.16)
-      ..close();
-    final right = Path()
-      ..moveTo(w * 0.5, y + w * 0.04)
-      ..quadraticBezierTo(w * 0.64, y - w * 0.04, w * 0.8, y)
-      ..lineTo(w * 0.8, y + w * 0.12)
-      ..quadraticBezierTo(w * 0.64, y + w * 0.08, w * 0.5, y + w * 0.16)
-      ..close();
-    canvas.drawPath(left, book);
-    canvas.drawPath(right, book..color = const Color(0xFFE3EAF7));
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Small rounded label, e.g. "Ready", "Coming soon", "Unlocked".
-class Pill extends StatelessWidget {
-  const Pill(
-    this.text, {
+/// A box with an ink outline and a hard offset shadow: the design's card.
+class InkBox extends StatelessWidget {
+  const InkBox({
     super.key,
-    required this.color,
-    required this.bg,
-    this.icon,
+    required this.child,
+    this.color = K.paper,
+    this.radius = 22,
+    this.shadow = 4,
+    this.padding,
+    this.onTap,
   });
-  final String text;
+  final Widget child;
   final Color color;
-  final Color bg;
-  final IconData? icon;
+  final double radius;
+  final double shadow;
+  final EdgeInsetsGeometry? padding;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-    decoration: BoxDecoration(
-      color: bg,
-      borderRadius: BorderRadius.circular(99),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-        ],
-        Text(
-          text,
-          style: TextStyle(
-            color: color,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-          ),
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    Widget body = Padding(padding: padding ?? EdgeInsets.zero, child: child);
+    if (onTap != null) {
+      body = Material(
+        color: Colors.transparent,
+        child: InkWell(borderRadius: r, onTap: onTap, child: body),
+      );
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: r,
+        border: Border.all(color: K.ink, width: 2),
+        boxShadow: shadow == 0
+            ? null
+            : [BoxShadow(color: K.ink, offset: Offset(shadow, shadow))],
+      ),
+      child: ClipRRect(borderRadius: r, child: body),
+    );
+  }
+}
+
+/// The design's chunky button.
+class InkButton extends StatelessWidget {
+  const InkButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = K.saffron,
+    this.textColor = Colors.white,
+    this.icon,
+    this.height = 56,
+  });
+  final String label;
+  final VoidCallback? onPressed;
+  final Color color;
+  final Color textColor;
+  final IconData? icon;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: onPressed == null ? 0.5 : 1,
+    child: InkBox(
+      color: color,
+      radius: 18,
+      onTap: onPressed,
+      child: SizedBox(
+        height: height - 4,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: textColor, size: 20),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 }
 
-/// Rounded square with a white icon on a colour, for trades and modules.
-class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, required this.color, this.size = 48});
+/// Rounded label with an ink outline. [on] fills it with ink.
+class InkChip extends StatelessWidget {
+  const InkChip(
+    this.text, {
+    super.key,
+    this.on = false,
+    this.color = K.paper,
+    this.onTap,
+  });
+  final String text;
+  final bool on;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: on ? K.ink : color,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: K.ink, width: 2),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: on ? Colors.white : K.ink,
+        ),
+      ),
+    ),
+  );
+}
+
+/// A tilted sticker, e.g. "Best value".
+class Sticker extends StatelessWidget {
+  const Sticker(
+    this.text, {
+    super.key,
+    this.color = K.saffron,
+    this.textColor = Colors.white,
+    this.angle = -0.05,
+  });
+  final String text;
+  final Color color;
+  final Color textColor;
+  final double angle;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: angle,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: K.ink, width: 2),
+        boxShadow: const [BoxShadow(color: K.ink, offset: Offset(2, 2))],
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: textColor,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Square button with an outline, used for Back and similar.
+class SquareButton extends StatelessWidget {
+  const SquareButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.size = 42,
+  });
+  final IconData icon;
+  final VoidCallback onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => InkBox(
+    radius: 14,
+    shadow: 0,
+    onTap: onTap,
+    child: SizedBox(
+      width: size - 4,
+      height: size - 4,
+      child: Icon(icon, color: K.ink, size: 22),
+    ),
+  );
+}
+
+/// A trade or other illustration from assets/art.
+class Art extends StatelessWidget {
+  const Art(this.name, {super.key, this.height});
+  final String name;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/art/$name.png',
+    height: height,
+    fit: BoxFit.contain,
+    filterQuality: FilterQuality.medium,
+  );
+}
+
+class KaushalyaLogo extends StatelessWidget {
+  const KaushalyaLogo({super.key, this.size = 40});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/art/logo.png',
+    width: size,
+    height: size,
+    filterQuality: FilterQuality.medium,
+  );
+}
+
+/// Small rounded icon box for a module, in its colour.
+class ModuleIcon extends StatelessWidget {
+  const ModuleIcon(this.icon, {super.key, required this.color, this.size = 40});
   final IconData icon;
   final Color color;
   final double size;
@@ -244,9 +338,10 @@ class IconTile extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(size * 0.28),
+      color: color,
+      borderRadius: BorderRadius.circular(size * 0.3),
+      border: Border.all(color: K.ink, width: 2),
     ),
-    child: Icon(icon, color: color, size: size * 0.56),
+    child: Icon(icon, size: size * 0.52, color: K.ink),
   );
 }

@@ -7,11 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// Load the app's real fonts so layout tests measure text as on a phone.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final mukta = FontLoader('Mukta');
-  for (final w in ['400', '600', '800']) {
-    final bytes = File('assets/fonts/Mukta-$w.ttf').readAsBytesSync();
-    mukta.addFont(Future.value(ByteData.view(bytes.buffer)));
+  final families = <String, List<String>>{};
+  for (final f in Directory('assets/fonts').listSync()) {
+    final name = f.uri.pathSegments.last;
+    if (!name.endsWith('.ttf')) continue;
+    families.putIfAbsent(name.split('-').first, () => []).add(f.path);
   }
-  await mukta.load();
+  for (final e in families.entries) {
+    final loader = FontLoader(e.key);
+    for (final path in e.value) {
+      final bytes = File(path).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+    }
+    await loader.load();
+  }
   await testMain();
 }

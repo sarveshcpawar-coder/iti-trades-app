@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/catalog.dart';
+import '../models/content.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'instructor_home.dart' show tradeIcon;
-import 'module_screen.dart';
+import 'checkout_screen.dart';
+import 'content_screen.dart';
 
-/// One trade: pick the year, see the Jumbo and single-module price tags,
-/// buy, or open what is already unlocked.
+/// One trade: pick the year, then buy the Jumbo or single modules.
 class TradeScreen extends StatefulWidget {
   const TradeScreen({super.key, required this.trade});
   final Trade trade;
@@ -20,244 +20,347 @@ class TradeScreen extends StatefulWidget {
 class _TradeScreenState extends State<TradeScreen> {
   late YearScope _scope = widget.trade.scopes.last;
 
+  Trade get t => widget.trade;
+
+  void _checkout() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final trade = widget.trade;
-    final jumbo = Product.jumbo(trade.id, _scope);
-    final singlesTotal = ModuleKind.values
-        .map((m) => app.prices.priceOf(Product.module(trade.id, m, _scope)))
-        .reduce((a, b) => a + b);
-    final jumboPrice = app.prices.priceOf(jumbo);
-    final saving = ((singlesTotal - jumboPrice) * 100 / singlesTotal).round();
-    final color = Brand.tradeColors[trade.id] ?? Brand.navy;
-
+    final cart = app.cart;
     return Scaffold(
-      appBar: mainBar(context, trade.name, subtitle: trade.nameMr),
+      backgroundColor: K.cream,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: EdgeInsets.only(bottom: cart.isEmpty ? 30 : 120),
         children: [
-          Row(
-            children: [
-              IconTile(tradeIcon(trade.icon), color: color, size: 56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${trade.name} teaching kit',
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      'CTS · NSQF · ${trade.years == 1 ? '1-year trade' : '2-year course'}',
-                      style: const TextStyle(color: Brand.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (trade.scopes.length > 1) ...[
-            const Text(
-              'Pick year',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
+          _Header(trade: t),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                for (final s in trade.scopes)
-                  ChoiceChip(
-                    label: Text(s.title),
-                    selected: _scope == s,
-                    showCheckmark: false,
-                    selectedColor: Brand.navy,
-                    labelStyle: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: _scope == s ? Colors.white : Brand.ink,
-                    ),
-                    side: const BorderSide(color: Brand.line),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    onSelected: (_) => setState(() => _scope = s),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.name, style: K.serifStyle(36)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${t.nameMr} · ${t.nsqf} · '
+                        '${t.years == 1 ? '1 year' : '${t.years} years'}',
+                        style: K.mrStyle(16, color: K.green),
+                      ),
+                    ],
+                  ),
+                ),
+                if (t.scopes.length > 1)
+                  _ScopeSwitch(
+                    value: _scope,
+                    onChanged: (s) => setState(() => _scope = s),
                   ),
               ],
             ),
-            const SizedBox(height: 16),
-          ],
-          _JumboCard(
-            product: jumbo,
-            price: jumboPrice,
-            singlesTotal: singlesTotal,
-            saving: saving,
-            owned: app.entitlements.covers(jumbo),
           ),
           const SizedBox(height: 22),
-          const SectionTitle('Or buy single modules', 'एक-एक मॉड्यूल घ्या'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _JumboCard(
+              trade: t,
+              scope: _scope,
+              onBuy: () {
+                app.addToCart(Product.jumbo(t.id, _scope));
+                _checkout();
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text('OR BUY SINGLE MODULES', style: K.label),
+                ),
+                Text(
+                  _scope == YearScope.both ? 'both years ↓' : 'per year ↓',
+                  style: const TextStyle(
+                    fontFamily: K.hand,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: K.saffron,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 10),
-          for (final m in ModuleKind.values) ...[
-            _ModuleTile(trade: trade, module: m, scope: _scope),
-            const SizedBox(height: 10),
-          ],
-          const SizedBox(height: 8),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.lock, size: 15, color: Brand.muted),
-              SizedBox(width: 6),
-              Text(
-                'Prices include GST · Secure payment by Google Play',
-                style: TextStyle(color: Brand.muted, fontSize: 12.5),
-              ),
-            ],
+          for (final m in ModuleKind.values)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: _ModuleRow(trade: t, module: m, scope: _scope),
+            ),
+          const SizedBox(height: 6),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 28),
+            child: Text(
+              'Prices include GST. Pay once, keep it: no yearly '
+              'rebuying.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: K.muted, fontSize: 13),
+            ),
           ),
         ],
       ),
+      bottomNavigationBar: cart.isEmpty
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                child: InkButton(
+                  key: const Key('cartBar'),
+                  label:
+                      '${cart.length} in cart · ${rupees(app.cartTotal)}  ·  Checkout →',
+                  onPressed: _checkout,
+                ),
+              ),
+            ),
     );
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.trade});
+  final Trade trade;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: K.green,
+    child: Stack(
+      children: [
+        const Positioned.fill(child: CustomPaint(painter: GridPainter())),
+        SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 200,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 8,
+                  top: 36,
+                  bottom: 6,
+                  width: 190,
+                  child: Opacity(
+                    opacity: 0.95,
+                    child: Art(
+                      trade.id == 'electrician' ? 'circuit' : 'blueprint',
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 22,
+                  top: 26,
+                  child: TradeTile(trade, size: 148, angle: 0.06),
+                ),
+                Positioned(
+                  left: 16,
+                  top: 10,
+                  child: SquareButton(
+                    icon: Icons.arrow_back,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ScopeSwitch extends StatelessWidget {
+  const _ScopeSwitch({required this.value, required this.onChanged});
+  final YearScope value;
+  final ValueChanged<YearScope> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: K.paper,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: K.ink, width: 2),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final s in YearScope.values)
+          GestureDetector(
+            key: Key('scope_${s.id}'),
+            onTap: () => onChanged(s),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: s == value ? K.ink : null,
+                border: s == YearScope.values.last
+                    ? null
+                    : const Border(right: BorderSide(color: K.ink, width: 2)),
+              ),
+              child: Text(
+                s.short,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                  color: s == value ? Colors.white : K.ink,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _JumboCard extends StatelessWidget {
   const _JumboCard({
-    required this.product,
-    required this.price,
-    required this.singlesTotal,
-    required this.saving,
-    required this.owned,
+    required this.trade,
+    required this.scope,
+    required this.onBuy,
   });
-  final Product product;
-  final int price;
-  final int singlesTotal;
-  final int saving;
-  final bool owned;
+  final Trade trade;
+  final YearScope scope;
+  final VoidCallback onBuy;
 
   @override
   Widget build(BuildContext context) {
-    Widget tick(String s) => Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          const Icon(Icons.check_circle, size: 18, color: Brand.saffron),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(s, style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Brand.navySoft, Brand.navyDeep],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Brand.navy.withValues(alpha: 0.25),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Pill(
-                'BEST VALUE',
-                color: Colors.white,
-                bg: Brand.saffron,
-                icon: Icons.star,
-              ),
-              const Spacer(),
-              Text(
-                'Save $saving%',
-                style: const TextStyle(
-                  color: Brand.saffron,
-                  fontWeight: FontWeight.w800,
+    final app = AppScope.of(context);
+    final prices = app.prices;
+    final p = Product.jumbo(trade.id, scope);
+    final price = prices.priceOf(p);
+    final save = prices.singlesTotal(scope) - price;
+    final ready = ModuleKind.values
+        .where((m) => hasContent(trade.id, m, scope))
+        .length;
+    final owned = app.entitlements.covers(p);
+    final sellable = ready > 0 && !owned;
+    final other = switch (scope) {
+      YearScope.both => 'One year only: ${rupees(prices.jumboOneYear)}',
+      _ when trade.years == 2 => 'Both years: ${rupees(prices.jumboBothYears)}',
+      _ => 'Pay once · no yearly rebuying',
+    };
+    final note = owned
+        ? 'You own this pack'
+        : ready == 0
+        ? 'Content for this trade is coming soon'
+        : ready < ModuleKind.values.length
+        ? '$ready of ${ModuleKind.values.length} ready now · '
+              'the rest added free'
+        : null;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: InkBox(
+            color: K.green,
+            shadow: 6,
+            padding: const EdgeInsets.fromLTRB(18, 24, 14, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Jumbo pack',
+                            style: K.serifStyle(26, color: Colors.white),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'All ${ModuleKind.values.length} modules · '
+                            '${scopeText(trade, scope)}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            other,
+                            style: const TextStyle(
+                              color: K.lime,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          rupees(price),
+                          key: const Key('jumboPrice'),
+                          style: K.serifStyle(30, color: K.sun),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: 92,
+                          child: InkButton(
+                            key: const Key('buyJumbo'),
+                            label: owned ? 'Owned' : 'Buy',
+                            height: 46,
+                            onPressed: sellable ? onBuy : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Jumbo kit · all 4 modules',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
-            product.scope.title,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.75)),
-          ),
-          const SizedBox(height: 12),
-          tick('Interactive lessons for projector or tablet'),
-          tick('Lesson plans, demo plans and split-up'),
-          tick('Chapter-wise mock papers with answer key'),
-          tick('Digital lab practicals'),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                rupees(price),
-                key: const Key('jumboPrice'),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Text(
-                  rupees(singlesTotal),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: Colors.white.withValues(alpha: 0.6),
+                if (note != null) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Icon(
+                        owned ? Icons.verified : Icons.info_outline,
+                        size: 16,
+                        color: K.mint,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          note,
+                          style: const TextStyle(
+                            color: K.mint,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (owned)
-            const Pill(
-              'You own this',
-              color: Colors.white,
-              bg: Brand.green,
-              icon: Icons.check_circle,
-            )
-          else
-            FilledButton.icon(
-              key: const Key('buyJumbo'),
-              onPressed: () => showBuySheet(context, product),
-              icon: const Icon(Icons.shopping_bag),
-              label: Text('Buy Jumbo ${rupees(price)}'),
+                ],
+              ],
             ),
-        ],
-      ),
+          ),
+        ),
+        Positioned(
+          left: 22,
+          top: 0,
+          child: Sticker('Best value · save ${rupees(save)}'),
+        ),
+      ],
     );
   }
 }
 
-class _ModuleTile extends StatelessWidget {
-  const _ModuleTile({
+class _ModuleRow extends StatelessWidget {
+  const _ModuleRow({
     required this.trade,
     required this.module,
     required this.scope,
@@ -269,124 +372,125 @@ class _ModuleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final product = Product.module(trade.id, module, scope);
-    final open = scope.years.any(
-      (y) => app.entitlements.canOpen(trade.id, module, y),
-    );
-    final ownedAll = app.entitlements.covers(product);
-    return ModuleCard(
-      key: Key('module_${module.id}'),
-      module: module,
-      title: module.title,
-      subtitle: module.subtitle,
-      trailing: ownedAll
-          ? const Pill(
-              'Open',
-              color: Brand.green,
-              bg: Brand.greenSoft,
-              icon: Icons.lock_open,
-            )
-          : Pill(
-              rupees(app.prices.priceOf(product)),
-              color: Brand.navy,
-              bg: const Color(0xFFE8EEF8),
-              icon: Icons.lock,
+    final p = Product.module(trade.id, module, scope);
+    final ready = hasContent(trade.id, module, scope);
+    final owned = app.entitlements.covers(p);
+    final inCart =
+        app.inCart(p) ||
+        app.cart.any(
+          (c) =>
+              c.isJumbo &&
+              c.tradeId == trade.id &&
+              scope.years.every(c.scope.years.contains),
+        );
+    final Widget action;
+    if (owned) {
+      action = _SmallButton(
+        key: Key('module_${module.id}'),
+        label: 'Open',
+        color: K.mint,
+        onTap: () => openModule(context, trade.id, module, scope.years),
+      );
+    } else if (!ready) {
+      action = Container(
+        key: Key('module_${module.id}'),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: K.muted, width: 1.5),
+        ),
+        child: const Text(
+          'Soon',
+          style: TextStyle(
+            color: K.muted,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+      );
+    } else if (inCart) {
+      action = _SmallButton(
+        key: Key('module_${module.id}'),
+        label: '✓ Added',
+        color: K.paper,
+        onTap: () => app.removeFromCart(p),
+      );
+    } else {
+      action = _SmallButton(
+        key: Key('module_${module.id}'),
+        label: '+ Add',
+        color: K.sun,
+        onTap: () => app.addToCart(p),
+      );
+    }
+    return InkBox(
+      shadow: 0,
+      padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+      child: Opacity(
+        opacity: ready || owned ? 1 : 0.6,
+        child: Row(
+          children: [
+            ModuleIcon(
+              moduleIcon(module),
+              color: moduleColor(module),
+              size: 44,
             ),
-      onTap: () {
-        if (open) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => ModuleScreen(trade: trade, module: module),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    module.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  Text(
+                    ready || owned ? module.subtitle : 'Coming soon',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: K.muted, fontSize: 13),
+                  ),
+                ],
+              ),
             ),
-          );
-        } else {
-          showBuySheet(context, product);
-        }
-      },
+            if (!owned)
+              Text(rupees(app.prices.priceOf(p)), style: K.serifStyle(18)),
+            const SizedBox(width: 8),
+            action,
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Asks the user to confirm a purchase. In the test version it unlocks for
-/// free; the Play Store build will hand this to Google Play.
-Future<void> showBuySheet(BuildContext context, Product p) {
-  final app = AppScope.of(context);
-  final trade = tradeById(p.tradeId);
-  return showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.white,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-    ),
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                IconTile(
-                  p.isJumbo ? Icons.workspace_premium : moduleIcon(p.module!),
-                  color: p.isJumbo
-                      ? Brand.saffron
-                      : (Brand.moduleColors[p.module!.id] ?? Brand.navy),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${trade.name}: ${p.isJumbo ? 'Jumbo kit' : p.module!.title}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        p.scope.title,
-                        style: const TextStyle(color: Brand.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  rupees(app.prices.priceOf(p)),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: Brand.navy,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Brand.saffronSoft,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'Test version: this unlocks for free. In the Play Store '
-                'app, Google Play takes the payment by UPI or card.',
-                style: TextStyle(fontSize: 13.5),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('confirmBuy'),
-              onPressed: () async {
-                await app.buy(p);
-                if (ctx.mounted) Navigator.of(ctx).pop();
-              },
-              child: const Text('Unlock (test, no payment)'),
-            ),
-          ],
-        ),
+class _SmallButton extends StatelessWidget {
+  const _SmallButton({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: K.ink, width: 2),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
       ),
     ),
   );

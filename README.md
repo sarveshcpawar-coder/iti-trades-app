@@ -1,4 +1,4 @@
-# ITI Trades app
+# Kaushalya
 
 Flutter app for ITI instructors (teaching content, sold per trade) and trainees (practice).
 - `lib/models/catalog.dart`: trades, modules, prices (GST-inclusive), Play product ids.

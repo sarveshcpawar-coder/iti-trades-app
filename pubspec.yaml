@@ -1,5 +1,5 @@
 name: iti_trades
-description: "ITI Trades: teaching and practice app for ITI instructors and trainees."
+description: "Kaushalya: ITI teaching kits and practice for instructors and trainees."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -25,11 +25,37 @@ flutter:
   assets:
     - assets/content/
     - assets/docs/
+    - assets/art/
   fonts:
-    - family: Mukta
+    - family: Fraunces
       fonts:
-        - asset: assets/fonts/Mukta-400.ttf
-        - asset: assets/fonts/Mukta-600.ttf
-          weight: 600
-        - asset: assets/fonts/Mukta-800.ttf
+        - asset: assets/fonts/Fraunces-700.ttf
+          weight: 700
+        - asset: assets/fonts/Fraunces-800.ttf
           weight: 800
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-800.ttf
+          weight: 800
+    - family: Baloo2
+      fonts:
+        - asset: assets/fonts/Baloo2-500.ttf
+          weight: 500
+        - asset: assets/fonts/Baloo2-600.ttf
+          weight: 600
+        - asset: assets/fonts/Baloo2-700.ttf
+          weight: 700
+        - asset: assets/fonts/Baloo2-800.ttf
+          weight: 800
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/Kalam-400.ttf
+          weight: 400
+        - asset: assets/fonts/Kalam-700.ttf
+          weight: 700

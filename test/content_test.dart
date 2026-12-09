@@ -44,10 +44,12 @@ void main() {
     }
   });
 
-  test('Plumber and Employability have interactive modules', () {
+  test('Plumber and Employability have content', () {
     expect(contentFor('plumber', ModuleKind.interactive, 1), isNotEmpty);
     expect(contentFor('employability', ModuleKind.interactive, 2), isNotEmpty);
     expect(contentFor('fitter', ModuleKind.interactive, 1), isEmpty);
-    expect(contentFor('plumber', ModuleKind.documents, 1), hasLength(3));
+    expect(contentFor('plumber', ModuleKind.lessonPlans, 1), hasLength(1));
+    expect(tradeHasContent('plumber', YearScope.year1), isTrue);
+    expect(tradeHasContent('fitter', YearScope.both), isFalse);
   });
 }
