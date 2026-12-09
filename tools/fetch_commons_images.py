@@ -92,7 +92,7 @@ def cmd_search(queries_file, cand_dir, per_code=4):
     meta_path = cand / "meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     for code, qs in queries.items():
-        if code in meta:
+        if meta.get(code):  # retry codes that got no candidates
             continue
         seen, picks = set(), []
         for q in qs:
