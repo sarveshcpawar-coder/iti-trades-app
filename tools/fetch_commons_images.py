@@ -44,7 +44,9 @@ def get(url, binary=False, tries=8):
             wait = int(e.headers.get("Retry-After") or 0) or 20 * (i + 1)
             print(f"  HTTP {e.code}, waiting {wait}s", flush=True)
             time.sleep(min(wait, 180))
-        except Exception:
+        except Exception as e:
+            if "403" in str(e):  # proxy policy refusal: stop, don't hammer it
+                sys.exit(f"STOPPED: network proxy refused {url.split('/')[2]} ({e})")
             if i == tries - 1:
                 raise
             time.sleep(5 * (i + 1))
