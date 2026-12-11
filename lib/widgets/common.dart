@@ -372,3 +372,82 @@ String shortDate(DateTime d) {
   ];
   return '${d.day} ${m[d.month - 1]} ${d.year}';
 }
+
+/// Side menu used on laptops and tablets in landscape, in place of the
+/// bottom bar.
+class InkSideNav extends StatelessWidget {
+  const InkSideNav({
+    super.key,
+    required this.items,
+    required this.index,
+    required this.onTap,
+  });
+  final List<NavItem> items;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 232,
+    color: K.ink,
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+    child: SafeArea(
+      right: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const KaushalyaLogo(size: 40),
+              const SizedBox(width: 10),
+              Text(K.name, style: K.serifStyle(22, color: Colors.white)),
+            ],
+          ),
+          const SizedBox(height: 28),
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                label: items[i].label,
+                child: GestureDetector(
+                  onTap: () => onTap(i),
+                  child: Container(
+                    height: 50,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: i == index ? K.sun : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          items[i].icon,
+                          color: i == index ? K.ink : Colors.white,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          items[i].label,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            color: i == index ? K.ink : Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          const Spacer(),
+          const Text(
+            K.notGovt,
+            style: TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+        ],
+      ),
+    ),
+  );
+}

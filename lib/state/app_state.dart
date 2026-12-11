@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/catalog.dart';
 import '../models/entitlements.dart';
+import '../models/videos.dart';
 
 enum Role { instructor, trainee }
 
@@ -113,6 +115,12 @@ class AppState extends ChangeNotifier {
       );
     }
     entitlements = Entitlements(await store.load());
+    try {
+      final raw = jsonDecode(prefs.getString(_videosKey) ?? '[]');
+      videos
+        ..clear()
+        ..addAll((raw as List).map(VideoLink.fromJson).whereType<VideoLink>());
+    } catch (_) {}
     loaded = true;
     notifyListeners();
   }
@@ -131,12 +139,39 @@ class AppState extends ChangeNotifier {
     await prefs.remove('user_name');
     await prefs.remove('user_phone');
     await prefs.remove('user_role');
+    await prefs.remove(_videosKey);
+    videos.clear();
     await store.clear();
     user = null;
     homeTab = 0;
     cart.clear();
     entitlements = Entitlements(const []);
     notifyListeners();
+  }
+
+  static const _videosKey = 'my_videos';
+
+  /// YouTube videos the instructor saved to show in class.
+  final List<VideoLink> videos = [];
+
+  Future<void> _saveVideos() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _videosKey,
+      jsonEncode(videos.map((v) => v.toJson()).toList()),
+    );
+  }
+
+  Future<void> addVideo(VideoLink v) async {
+    videos.insert(0, v);
+    notifyListeners();
+    await _saveVideos();
+  }
+
+  Future<void> removeVideo(VideoLink v) async {
+    videos.remove(v);
+    notifyListeners();
+    await _saveVideos();
   }
 
   bool inCart(Product p) => cart.contains(p);

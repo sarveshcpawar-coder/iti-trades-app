@@ -35,9 +35,9 @@ String textOf(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(Key(key))).data!;
 
 Future<void> tapKey(WidgetTester tester, String key) async {
-  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.ensureVisible(find.byKey(Key(key), skipOffstage: false));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key(key)));
+  await tester.tap(find.byKey(Key(key), skipOffstage: false));
   await tester.pumpAndSettle();
 }
 

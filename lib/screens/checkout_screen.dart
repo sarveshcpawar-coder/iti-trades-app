@@ -7,6 +7,7 @@ import '../models/content.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Shows the cart, the total and what the buyer gets, then pays.
 class CheckoutScreen extends StatefulWidget {
@@ -53,148 +54,151 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Scaffold(
       backgroundColor: K.cream,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
-          children: [
-            Row(
-              children: [
-                SquareButton(
-                  icon: Icons.arrow_back,
-                  onTap: () => Navigator.of(context).pop(),
-                ),
-                const SizedBox(width: 14),
-                Text('Checkout', style: K.serifStyle(32)),
-              ],
-            ),
-            const SizedBox(height: 18),
-            if (cart.isEmpty)
-              const EmptyState(
-                art: 'vice',
-                title: 'Your cart is empty',
-                text: 'Pick a trade and add the Jumbo pack or a module.',
-              ),
-            for (final p in cart)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: _ItemCard(
-                  product: p,
-                  price: app.prices.priceOf(p),
-                  onRemove: cart.length > 1
-                      ? () => app.removeFromCart(p)
-                      : null,
-                ),
-              ),
-            if (cart.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              const Text('WHAT YOU GET', style: K.label),
-              const SizedBox(height: 8),
-              for (final line in _whatYouGet(cart))
-                _Check(line.$1, ready: line.$2),
-              const SizedBox(height: 14),
+        child: MaxWidth(
+          width: 640,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+            children: [
               Row(
                 children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('promo'),
-                      controller: _promo,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(
-                        hintText: 'Have a promo code?',
-                      ),
-                    ),
+                  SquareButton(
+                    icon: Icons.arrow_back,
+                    onTap: () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 92,
-                    child: InkButton(
-                      label: 'Apply',
-                      color: K.paper,
-                      textColor: K.ink,
-                      height: 52,
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              _promo.text.trim().isEmpty
-                                  ? 'Type a promo code first.'
-                                  : 'That promo code is not valid.',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  const SizedBox(width: 14),
+                  Text('Checkout', style: K.serifStyle(32)),
                 ],
               ),
-              const SizedBox(height: 16),
-              InkBox(
-                padding: const EdgeInsets.all(16),
-                child: Column(
+              const SizedBox(height: 18),
+              if (cart.isEmpty)
+                const EmptyState(
+                  art: 'vice',
+                  title: 'Your cart is empty',
+                  text: 'Pick a trade and add the Jumbo pack or a module.',
+                ),
+              for (final p in cart)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: _ItemCard(
+                    product: p,
+                    price: app.prices.priceOf(p),
+                    onRemove: cart.length > 1
+                        ? () => app.removeFromCart(p)
+                        : null,
+                  ),
+                ),
+              if (cart.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                const Text('WHAT YOU GET', style: K.label),
+                const SizedBox(height: 8),
+                for (final line in _whatYouGet(cart))
+                  _Check(line.$1, ready: line.$2),
+                const SizedBox(height: 14),
+                Row(
                   children: [
-                    _Line('Price', rupees(total)),
-                    const _Line('GST', 'included'),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Divider(color: K.muted, thickness: 1),
+                    Expanded(
+                      child: TextField(
+                        key: const Key('promo'),
+                        controller: _promo,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: const InputDecoration(
+                          hintText: 'Have a promo code?',
+                        ),
+                      ),
                     ),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Total',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 17,
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 92,
+                      child: InkButton(
+                        label: 'Apply',
+                        color: K.paper,
+                        textColor: K.ink,
+                        height: 52,
+                        onPressed: () {
+                          FocusScope.of(context).unfocus();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                _promo.text.trim().isEmpty
+                                    ? 'Type a promo code first.'
+                                    : 'That promo code is not valid.',
+                              ),
                             ),
-                          ),
-                        ),
-                        Text(
-                          rupees(total),
-                          key: const Key('total'),
-                          style: K.serifStyle(30),
-                        ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.lock, size: 15, color: K.saffron),
-                  SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'One-time payment · paid securely through Google Play',
-                      style: TextStyle(color: K.muted, fontSize: 13),
-                    ),
+                const SizedBox(height: 16),
+                InkBox(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      _Line('Price', rupees(total)),
+                      const _Line('GST', 'included'),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Divider(color: K.muted, thickness: 1),
+                      ),
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Total',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 17,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            rupees(total),
+                            key: const Key('total'),
+                            style: K.serifStyle(30),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: K.sun.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Text(
-                  'Test version: no money is taken. Tapping Pay unlocks '
-                  'the items straight away so you can try them.',
-                  style: TextStyle(fontSize: 13, color: K.ink),
+                const SizedBox(height: 12),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.lock, size: 15, color: K.saffron),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'One-time payment · paid securely through Google Play',
+                        style: TextStyle(color: K.muted, fontSize: 13),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 22),
-              InkButton(
-                key: const Key('pay'),
-                label: _paying ? 'Please wait…' : 'Pay ${rupees(total)} →',
-                height: 60,
-                onPressed: _paying ? null : _pay,
-              ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: K.sun.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Text(
+                    'Test version: no money is taken. Tapping Pay unlocks '
+                    'the items straight away so you can try them.',
+                    style: TextStyle(fontSize: 13, color: K.ink),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                InkButton(
+                  key: const Key('pay'),
+                  label: _paying ? 'Please wait…' : 'Pay ${rupees(total)} →',
+                  height: 60,
+                  onPressed: _paying ? null : _pay,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/layout.dart';
 
 /// First screen: what the app is, who it is for, and sign-in.
 class WelcomeScreen extends StatefulWidget {
@@ -14,84 +15,129 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   Role _role = Role.instructor;
 
+  List<Widget> _pitch(BuildContext context) => [
+    Text.rich(
+      TextSpan(
+        children: [
+          const TextSpan(text: 'Learn the trade.\n'),
+          TextSpan(
+            text: 'Teach it ',
+            style: K.serifStyle(34, color: K.saffron),
+          ),
+          const TextSpan(text: 'better.'),
+        ],
+      ),
+      style: K.serifStyle(34),
+    ),
+    const SizedBox(height: 6),
+    Text(K.tagMr, style: K.mrStyle(16, color: K.green)),
+    const SizedBox(height: 18),
+    Row(
+      children: [
+        Expanded(
+          child: _RoleCard(
+            key: const Key('role_instructor'),
+            title: "I'm an Instructor",
+            sub: 'Plans, papers, lab',
+            selected: _role == Role.instructor,
+            onTap: () => setState(() => _role = Role.instructor),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _RoleCard(
+            key: const Key('role_trainee'),
+            title: "I'm a Trainee",
+            sub: 'Mock tests, practice',
+            selected: _role == Role.trainee,
+            onTap: () => setState(() => _role = Role.trainee),
+          ),
+        ),
+      ],
+    ),
+    const SizedBox(height: 16),
+    InkButton(
+      key: const Key('continue'),
+      label: 'Continue',
+      color: K.ink,
+      icon: Icons.arrow_forward,
+      onPressed: () => showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: K.cream,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        constraints: const BoxConstraints(maxWidth: 560),
+        builder: (_) => _SignInSheet(role: _role),
+      ),
+    ),
+    const SizedBox(height: 16),
+    const Text(
+      K.notGovt,
+      textAlign: TextAlign.center,
+      style: TextStyle(color: K.muted, fontSize: 12),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final logo = Row(
+      children: [
+        const KaushalyaLogo(size: 40),
+        const SizedBox(width: 10),
+        Text(K.name, style: K.serifStyle(24)),
+      ],
+    );
+    if (isWide(context)) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1180),
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: const _HeroBoard(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 48),
+                    Expanded(
+                      flex: 4,
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          logo,
+                          const SizedBox(height: 28),
+                          ..._pitch(context),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
           children: [
-            Row(
-              children: [
-                const KaushalyaLogo(size: 40),
-                const SizedBox(width: 10),
-                Text(K.name, style: K.serifStyle(24)),
-              ],
-            ),
+            logo,
             const SizedBox(height: 16),
             const _HeroBoard(),
             const SizedBox(height: 20),
-            Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'Learn the trade.\n'),
-                  TextSpan(
-                    text: 'Teach it ',
-                    style: K.serifStyle(34, color: K.saffron),
-                  ),
-                  const TextSpan(text: 'better.'),
-                ],
-              ),
-              style: K.serifStyle(34),
-            ),
-            const SizedBox(height: 6),
-            Text(K.tagMr, style: K.mrStyle(16, color: K.green)),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: _RoleCard(
-                    key: const Key('role_instructor'),
-                    title: "I'm an Instructor",
-                    sub: 'Plans, papers, lab',
-                    selected: _role == Role.instructor,
-                    onTap: () => setState(() => _role = Role.instructor),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _RoleCard(
-                    key: const Key('role_trainee'),
-                    title: "I'm a Trainee",
-                    sub: 'Mock tests, practice',
-                    selected: _role == Role.trainee,
-                    onTap: () => setState(() => _role = Role.trainee),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            InkButton(
-              key: const Key('continue'),
-              label: 'Continue',
-              color: K.ink,
-              icon: Icons.arrow_forward,
-              onPressed: () => showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: K.cream,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                ),
-                builder: (_) => _SignInSheet(role: _role),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              K.notGovt,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: K.muted, fontSize: 12),
-            ),
+            ..._pitch(context),
           ],
         ),
       ),

@@ -5,7 +5,9 @@ import '../models/content.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 import 'content_screen.dart';
+import 'video_screen.dart';
 import 'trade_screen.dart';
 
 /// Tabs at the bottom: Trades, Library, Profile for instructors;
@@ -37,12 +39,23 @@ class _HomeShellState extends State<HomeShell> {
             NavItem(Icons.person_rounded, 'Profile'),
           ];
     final tab = app.homeTab.clamp(0, pages.length - 1);
+    final stack = IndexedStack(index: tab, children: pages);
+    if (isWide(context)) {
+      return Scaffold(
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkSideNav(items: items, index: tab, onTap: app.showTab),
+            Expanded(
+              child: SafeArea(child: MaxWidth(child: stack)),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(index: tab, children: pages),
-      ),
+      body: SafeArea(bottom: false, child: stack),
       bottomNavigationBar: InkNavBar(
         items: items,
         index: tab,
@@ -242,9 +255,9 @@ class LibraryTab extends StatefulWidget {
 }
 
 class _LibraryTabState extends State<LibraryTab> {
-  int _filter = 0; // 0 all, 1 lessons, 2 plans, 3 papers & lab
+  int _filter = 0; // 0 all, 1 lessons, 2 plans, 3 papers & lab, 4 videos
 
-  static const _filters = ['All', 'Lessons', 'Plans', 'Papers & lab'];
+  static const _filters = ['All', 'Lessons', 'Plans', 'Papers & lab', 'Videos'];
 
   bool _keep(ModuleKind m) => switch (_filter) {
     1 => m == ModuleKind.interactive,
@@ -253,6 +266,7 @@ class _LibraryTabState extends State<LibraryTab> {
           m == ModuleKind.demoPlans ||
           m == ModuleKind.splitUp,
     3 => m == ModuleKind.mockPapers || m == ModuleKind.digitalLab,
+    4 => false,
     _ => true,
   };
 
@@ -344,7 +358,8 @@ class _LibraryTabState extends State<LibraryTab> {
           ),
         ),
         const SizedBox(height: 8),
-        if (rows.isEmpty)
+        if (_filter == 0 || _filter == 4) const _VideosSection(),
+        if (rows.isEmpty && _filter != 4)
           const EmptyState(
             art: 'emp',
             title: 'Nothing unlocked yet',
@@ -480,6 +495,73 @@ class PracticeTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The instructor's saved YouTube videos, to play in class.
+class _VideosSection extends StatelessWidget {
+  const _VideosSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Text('MY VIDEOS', style: K.label)),
+              InkChip(
+                '+ Add video',
+                key: const Key('addVideo'),
+                color: K.sun,
+                onTap: () => showAddVideo(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (app.videos.isEmpty)
+            const Text(
+              'Save YouTube videos here to show them full screen in class.',
+              style: TextStyle(color: K.muted, fontSize: 13),
+            ),
+          for (final v in app.videos)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkBox(
+                radius: 16,
+                shadow: 0,
+                padding: const EdgeInsets.all(10),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => VideoScreen(video: v)),
+                ),
+                child: Row(
+                  children: [
+                    const ModuleIcon(Icons.play_arrow_rounded, color: K.pink),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        v.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove',
+                      icon: const Icon(Icons.delete_outline, color: K.muted),
+                      onPressed: () => app.removeVideo(v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/html_view.dart';
 import '../widgets/pdf_view.dart';
+import 'video_screen.dart';
 
 /// Opens one lesson, plan or lab: PDFs page by page with Print, HTML pages
 /// inside the app.
@@ -48,6 +49,7 @@ class ContentScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const FullscreenButton(),
               ],
             ),
           ),
