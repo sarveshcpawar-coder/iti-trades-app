@@ -33,7 +33,7 @@ class _RegisterTabState extends State<RegisterTab> {
     final batches = app.batches;
     final header = TabHeader(
       kicker: 'हजेरी व दैनंदिनी',
-      title: 'Register',
+      title: 'Attendance',
       trailing: InkChip(
         '+ Batch',
         key: const Key('newBatch'),
@@ -192,23 +192,47 @@ class _RegisterTabState extends State<RegisterTab> {
                           style: const TextStyle(color: K.muted, fontSize: 13),
                         ),
                       const SizedBox(height: 12),
-                      FilledButton.icon(
-                        key: const Key('markToday'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: K.green,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 14,
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            key: const Key('openSheet'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: K.green,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
+                              ),
+                            ),
+                            onPressed: () =>
+                                _open(MonthSheetScreen(batch: b, month: today)),
+                            icon: const Icon(Icons.grid_on),
+                            label: const Text('Open this month'),
                           ),
-                        ),
-                        onPressed: () =>
-                            _open(AttendanceScreen(batch: b, date: today)),
-                        icon: const Icon(Icons.fact_check_outlined),
-                        label: Text(
-                          marked
-                              ? 'Open today\'s attendance'
-                              : 'Mark today\'s attendance',
-                        ),
+                          OutlinedButton.icon(
+                            key: const Key('markToday'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: K.green,
+                              side: const BorderSide(
+                                color: K.green,
+                                width: 1.5,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
+                              ),
+                            ),
+                            onPressed: () =>
+                                _open(AttendanceScreen(batch: b, date: today)),
+                            icon: const Icon(Icons.fact_check_outlined),
+                            label: Text(
+                              marked
+                                  ? 'Open today\'s attendance'
+                                  : 'Mark today\'s attendance',
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -226,7 +250,7 @@ class _RegisterTabState extends State<RegisterTab> {
                 tool(
                   Icons.grid_on,
                   K.sky,
-                  'Monthly register',
+                  'Monthly sheet',
                   'मासिक हजेरी पत्रक · print',
                   MonthSheetScreen(batch: b, month: today),
                   const Key('openMonth'),

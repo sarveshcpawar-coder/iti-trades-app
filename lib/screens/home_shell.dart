@@ -32,7 +32,7 @@ class _HomeShellState extends State<HomeShell> {
     final items = instructor
         ? const [
             NavItem(Icons.home_rounded, 'Trades'),
-            NavItem(Icons.fact_check_rounded, 'Register'),
+            NavItem(Icons.fact_check_rounded, 'Attendance'),
             NavItem(Icons.menu_book_rounded, 'Library'),
             NavItem(Icons.person_rounded, 'Profile'),
           ]
@@ -476,11 +476,11 @@ class PracticeTab extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(20),
-          child: GridView.count(
-            crossAxisCount: 2,
+          child: GridView.extent(
+            maxCrossAxisExtent: 230,
             mainAxisSpacing: 14,
             crossAxisSpacing: 14,
-            childAspectRatio: 0.9,
+            childAspectRatio: 0.95,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: [

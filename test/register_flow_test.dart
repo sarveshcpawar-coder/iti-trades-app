@@ -69,6 +69,12 @@ void main() {
 
       await tap(tester, find.byKey(const Key('openMonth')));
       expect(find.text('RAHUL MORE'), findsOneWidget);
+      // Mark straight on the monthly sheet: tap a cell to switch P/A.
+      final cell = find.byKey(Key('cell_${day.day}_${b.trainees[0].id}'));
+      await tap(tester, cell);
+      expect(b.mark(dateOnly(day), b.trainees[0].id), 'A');
+      await tap(tester, cell);
+      expect(b.mark(dateOnly(day), b.trainees[0].id), 'P');
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 

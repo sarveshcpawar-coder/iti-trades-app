@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/catalog.dart';
 import '../../models/register.dart';
+import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/print_capture.dart';
 import '../../widgets/register_paper.dart';
@@ -23,13 +24,15 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
   final _print = GlobalKey();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => _page(context, AppScope.of(context));
+
+  Widget _page(BuildContext context, AppState _) => Scaffold(
     backgroundColor: R.paper,
     body: Column(
       children: [
         RegisterHeader(
           titleMr: 'मासिक हजेरी पत्रक',
-          title: 'Monthly register',
+          title: 'Attendance',
           lines: [widget.batch.name],
           onBack: () => Navigator.of(context).pop(),
           actions: [
@@ -69,6 +72,14 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
             ),
           ],
         ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
+          child: Text(
+            'Tap a yellow date to mark everyone present. Then tap a box to '
+            'switch P and A. Tap a done date to set a holiday or your leave.',
+            style: TextStyle(color: K.muted, fontSize: 13),
+          ),
+        ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -76,7 +87,29 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               scrollDirection: Axis.horizontal,
               child: RepaintBoundary(
                 key: _print,
-                child: MonthSheet(batch: widget.batch, month: _m),
+                child: MonthSheet(
+                  batch: widget.batch,
+                  month: _m,
+                  onTapDay: (d) {
+                    final b = widget.batch;
+                    if (b.kindOf(d) == DayKind.working && !b.isMarked(d)) {
+                      b.markAllPresent(d);
+                      AppScope.of(context).saveRegister();
+                    } else {
+                      showDaySettings(context, b, d);
+                    }
+                  },
+                  onTapCell: (d, t) {
+                    final b = widget.batch;
+                    final now = b.mark(d, t.id);
+                    if (now == null) {
+                      b.markAllPresent(d);
+                    } else {
+                      b.setAbsent(d, t.id, now == 'P');
+                    }
+                    AppScope.of(context).saveRegister();
+                  },
+                ),
               ),
             ),
           ),
@@ -90,9 +123,21 @@ const _sr = 30.0, _name = 160.0, _day = 25.0, _num = 36.0, _pc = 52.0;
 
 /// The printable sheet itself.
 class MonthSheet extends StatelessWidget {
-  const MonthSheet({super.key, required this.batch, required this.month});
+  const MonthSheet({
+    super.key,
+    required this.batch,
+    required this.month,
+    this.onTapDay,
+    this.onTapCell,
+  });
   final Batch batch;
   final DateTime month;
+
+  /// Tapping a date: mark everyone present, or change the day.
+  final void Function(DateTime day)? onTapDay;
+
+  /// Tapping a trainee's box for a day: switch P and A.
+  final void Function(DateTime day, Trainee t)? onTapCell;
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +240,21 @@ class MonthSheet extends StatelessWidget {
               cell('SR.', w: _sr, bold: true, size: 9),
               cell('NAME OF TRAINEE', w: _name, bold: true, size: 10),
               for (final d in dates)
-                cell('${d.day}', bold: true, bg: off(d) ? R.offBg : null),
+                GestureDetector(
+                  key: Key('day_${d.day}'),
+                  onTap: onTapDay == null || d.isBefore(b.start)
+                      ? null
+                      : () => onTapDay!(d),
+                  child: cell(
+                    '${d.day}',
+                    bold: true,
+                    bg: off(d)
+                        ? R.offBg
+                        : onTapDay != null && !b.isMarked(d)
+                        ? const Color(0xFFFFF3C4)
+                        : null,
+                  ),
+                ),
               cell('DAYS', w: _num, bold: true, size: 9),
               cell('P', w: _num, bold: true),
               cell('A', w: _num, bold: true),
@@ -290,15 +349,21 @@ class MonthSheet extends StatelessWidget {
                       Builder(
                         builder: (_) {
                           final mk = b.mark(d, t.id);
-                          return cell(
-                            off(d) ? '' : (mk ?? ''),
-                            bg: off(d)
-                                ? R.offBg
-                                : mk == 'A'
-                                ? R.absentBg
-                                : null,
-                            bold: true,
-                            color: mk == 'A' ? R.maroon : K.green,
+                          return GestureDetector(
+                            key: Key('cell_${d.day}_${t.id}'),
+                            onTap: onTapCell == null || off(d)
+                                ? null
+                                : () => onTapCell!(d, t),
+                            child: cell(
+                              off(d) ? '' : (mk ?? ''),
+                              bg: off(d)
+                                  ? R.offBg
+                                  : mk == 'A'
+                                  ? R.absentBg
+                                  : null,
+                              bold: true,
+                              color: mk == 'A' ? R.maroon : K.green,
+                            ),
                           );
                         },
                       ),
