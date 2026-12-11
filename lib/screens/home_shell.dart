@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
 import 'content_screen.dart';
+import 'register/register_tab.dart';
 import 'video_screen.dart';
 import 'trade_screen.dart';
 
@@ -26,11 +27,12 @@ class _HomeShellState extends State<HomeShell> {
     final app = AppScope.of(context);
     final instructor = widget.role == Role.instructor;
     final pages = instructor
-        ? const [TradesTab(), LibraryTab(), ProfileTab()]
+        ? const [TradesTab(), RegisterTab(), LibraryTab(), ProfileTab()]
         : const [PracticeTab(), ProfileTab()];
     final items = instructor
         ? const [
             NavItem(Icons.home_rounded, 'Trades'),
+            NavItem(Icons.fact_check_rounded, 'Register'),
             NavItem(Icons.menu_book_rounded, 'Library'),
             NavItem(Icons.person_rounded, 'Profile'),
           ]

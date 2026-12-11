@@ -402,7 +402,7 @@ class SuccessScreen extends StatelessWidget {
                     label: 'Open my library',
                     color: K.sun,
                     textColor: K.ink,
-                    onPressed: () => home(1),
+                    onPressed: () => home(2),
                   ),
                   const SizedBox(height: 12),
                   InkButton(

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/catalog.dart';
 import '../models/entitlements.dart';
+import '../models/register.dart';
 import '../models/videos.dart';
 
 enum Role { instructor, trainee }
@@ -121,6 +122,12 @@ class AppState extends ChangeNotifier {
         ..clear()
         ..addAll((raw as List).map(VideoLink.fromJson).whereType<VideoLink>());
     } catch (_) {}
+    try {
+      final raw = jsonDecode(prefs.getString(_registerKey) ?? '[]');
+      batches
+        ..clear()
+        ..addAll([for (final b in raw as List) Batch.fromJson(b as Map)]);
+    } catch (_) {}
     loaded = true;
     notifyListeners();
   }
@@ -147,6 +154,32 @@ class AppState extends ChangeNotifier {
     cart.clear();
     entitlements = Entitlements(const []);
     notifyListeners();
+  }
+
+  static const _registerKey = 'register_v1';
+
+  /// The instructor's batches: trainees, attendance and diary. Kept on this
+  /// device for now; the online version will sync it to trainees.
+  final List<Batch> batches = [];
+
+  /// Saves the register after any change and refreshes the screens.
+  Future<void> saveRegister() async {
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _registerKey,
+      jsonEncode([for (final b in batches) b.toJson()]),
+    );
+  }
+
+  Future<void> addBatch(Batch b) async {
+    batches.add(b);
+    await saveRegister();
+  }
+
+  Future<void> removeBatch(Batch b) async {
+    batches.remove(b);
+    await saveRegister();
   }
 
   static const _videosKey = 'my_videos';
