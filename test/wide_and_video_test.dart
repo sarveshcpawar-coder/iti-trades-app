@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iti_trades/main.dart';
 import 'package:iti_trades/models/videos.dart';
+import 'package:iti_trades/screens/video_screen.dart';
 import 'package:iti_trades/state/app_state.dart';
 import 'package:iti_trades/widgets/common.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,5 +103,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.videos.single.youtubeId, 'dofkBeAArjA');
     expect(find.text('PVC joint'), findsOneWidget);
+  });
+
+  group('timestamps', () {
+    test('reads YouTube-style chapter lines and skips the rest', () {
+      final c = parseChapters(
+        'Tools we need\n0:00 Intro\n2:15 - Cutting the pipe\n'
+        '1:02:05 Testing\n(10:30) Threading',
+      );
+      expect([for (final x in c) x.seconds], [0, 135, 630, 3725]);
+      expect(c[1].label, 'Cutting the pipe');
+      expect(c[2].label, 'Threading');
+      expect(clock(3725), '1:02:05');
+      expect(clock(75), '1:15');
+      expect(currentChapter(c, 200), 1);
+      expect(currentChapter(c, 0), 0);
+    });
+  });
+
+  testWidgets('video continues where it was left, timestamps jump', (
+    tester,
+  ) async {
+    VideoScreen.usePlayer = false;
+    addTearDown(() => VideoScreen.usePlayer = true);
+    final state = await start(tester, const Size(1366, 768), 1.5, {
+      ...signedIn,
+      'video_positions': '{"dofkBeAArjA":200}',
+    });
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const VideoScreen(
+          video: VideoLink(
+            title: 'PVC joint',
+            youtubeId: 'dofkBeAArjA',
+            chapters: '0:00 Intro\n2:15 Cutting\n5:00 Joining',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Continuing from 3:20'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('chapter_300')));
+    await tester.pumpAndSettle();
+    expect(state.positionOf('dofkBeAArjA'), 300);
+
+    await tester.tap(find.byKey(const Key('addMark')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('markLabel')), 'Leak test');
+    await tester.tap(find.byKey(const Key('saveMark')));
+    await tester.pumpAndSettle();
+    expect(state.marksOf('dofkBeAArjA').single.seconds, 300);
+    expect(find.text('Leak test'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('startOver')));
+    await tester.pumpAndSettle();
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(state.positionOf('dofkBeAArjA'), 0);
+
+    final again = AppState();
+    await again.load();
+    expect(again.marksOf('dofkBeAArjA').single.label, 'Leak test');
   });
 }

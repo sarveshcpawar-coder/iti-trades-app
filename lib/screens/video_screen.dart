@@ -1,55 +1,346 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../models/videos.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/fullscreen.dart';
-import '../widgets/video_view.dart';
 
-/// Plays one saved video on a dark stage, with a Full screen button for the
-/// projector.
-class VideoScreen extends StatelessWidget {
+/// Plays one video on a dark stage. It starts where it was left last time,
+/// lists the video's timestamps (tap to jump, the current one is lit), and
+/// lets the instructor add their own timestamp at the current moment.
+class VideoScreen extends StatefulWidget {
   const VideoScreen({super.key, required this.video});
   final VideoLink video;
 
+  /// Tests have no web view: they set this to false and get a stand-in.
+  static bool usePlayer = true;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: K.ink,
-    body: SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: Row(
-              children: [
-                SquareButton(
-                  icon: Icons.arrow_back,
-                  onTap: () => Navigator.of(context).pop(),
+  State<VideoScreen> createState() => _VideoScreenState();
+}
+
+class _VideoScreenState extends State<VideoScreen> {
+  YoutubePlayerController? _player;
+  StreamSubscription<YoutubeVideoState>? _sub;
+  late AppState _app;
+  bool _started = false;
+  int _pos = 0;
+  int _resumedFrom = 0;
+  DateTime _lastSave = DateTime.now();
+
+  String get _id => widget.video.youtubeId;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _app = AppScope.of(context);
+    if (_started) return;
+    _started = true;
+    final from = _app.positionOf(_id);
+    _resumedFrom = from > 5 ? from : 0;
+    _pos = _resumedFrom;
+    if (!VideoScreen.usePlayer) return;
+    final p = YoutubePlayerController.fromVideoId(
+      videoId: _id,
+      startSeconds: _resumedFrom.toDouble(),
+      params: const YoutubePlayerParams(
+        showFullscreenButton: true,
+        strictRelatedVideos: true,
+        playsInline: true,
+      ),
+    );
+    _player = p;
+    _sub = p.videoStateStream.listen((s) {
+      final secs = s.position.inSeconds;
+      if (secs == _pos) return;
+      if (mounted) setState(() => _pos = secs);
+      if (DateTime.now().difference(_lastSave).inSeconds >= 5) {
+        _lastSave = DateTime.now();
+        _app.savePosition(_id, secs);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _app.savePosition(_id, _pos);
+    _player?.close();
+    super.dispose();
+  }
+
+  void _seek(int seconds) {
+    setState(() => _pos = seconds);
+    _player?.seekTo(seconds: seconds.toDouble(), allowSeekAhead: true);
+    _player?.playVideo();
+    _app.savePosition(_id, seconds);
+  }
+
+  Future<void> _addMark() async {
+    final at = _pos;
+    final label = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: K.cream,
+        title: Text('Timestamp at ${clock(at)}'),
+        content: TextField(
+          key: const Key('markLabel'),
+          controller: label,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'What happens here, e.g. Threading starts',
+          ),
+          onSubmitted: (_) => Navigator.of(ctx).pop(true),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('saveMark'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final text = label.text.trim();
+    await _app.addMark(
+      _id,
+      Chapter(at, text.isEmpty ? 'My mark' : text, mine: true),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final chapters = [
+      ...parseChapters(widget.video.chapters),
+      ...app.marksOf(_id),
+    ]..sort((a, b) => a.seconds.compareTo(b.seconds));
+    final now = currentChapter(chapters, _pos);
+
+    final stage = Center(
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: _player != null
+            ? YoutubePlayer(controller: _player!, backgroundColor: K.ink)
+            : Container(
+                key: const Key('playerStandIn'),
+                color: Colors.black,
+                alignment: Alignment.center,
+                child: Text(
+                  clock(_pos),
+                  style: const TextStyle(color: Colors.white54),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    video.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: K.serifStyle(20, color: Colors.white),
+              ),
+      ),
+    );
+
+    final panel = _TimestampPanel(
+      chapters: chapters,
+      current: now,
+      position: _pos,
+      resumedFrom: _resumedFrom,
+      onSeek: _seek,
+      onAdd: _addMark,
+      onRemove: (c) => app.removeMark(_id, c),
+    );
+
+    return Scaffold(
+      backgroundColor: K.ink,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Row(
+                children: [
+                  SquareButton(
+                    icon: Icons.arrow_back,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      widget.video.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: K.serifStyle(20, color: Colors.white),
+                    ),
+                  ),
+                  const FullscreenButton(dark: true),
+                ],
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, c) => c.maxWidth >= 900
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 8, 16),
+                              child: stage,
+                            ),
+                          ),
+                          SizedBox(width: 340, child: panel),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          stage,
+                          Expanded(child: panel),
+                        ],
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TimestampPanel extends StatelessWidget {
+  const _TimestampPanel({
+    required this.chapters,
+    required this.current,
+    required this.position,
+    required this.resumedFrom,
+    required this.onSeek,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final List<Chapter> chapters;
+  final int current;
+  final int position;
+  final int resumedFrom;
+  final void Function(int seconds) onSeek;
+  final VoidCallback onAdd;
+  final void Function(Chapter c) onRemove;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    children: [
+      if (resumedFrom > 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              const Icon(Icons.history, color: K.sun, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Continuing from ${clock(resumedFrom)}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const FullscreenButton(dark: true),
-              ],
+              ),
+              TextButton(
+                key: const Key('startOver'),
+                onPressed: () => onSeek(0),
+                child: const Text('Start over', style: TextStyle(color: K.sun)),
+              ),
+            ],
+          ),
+        ),
+      Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'TIMESTAMPS',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                letterSpacing: 1.4,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: VideoView(youtubeId: video.youtubeId),
-              ),
+          TextButton.icon(
+            key: const Key('addMark'),
+            onPressed: onAdd,
+            icon: const Icon(Icons.bookmark_add_outlined, color: K.sun),
+            label: Text(
+              'Mark ${clock(position)}',
+              style: const TextStyle(color: K.sun),
             ),
           ),
         ],
       ),
-    ),
+      if (chapters.isEmpty)
+        const Padding(
+          padding: EdgeInsets.only(top: 6),
+          child: Text(
+            'No timestamps yet. Tap "Mark" while the video plays to save '
+            'the moment, so you can jump back to it in class.',
+            style: TextStyle(color: Colors.white60),
+          ),
+        ),
+      for (var i = 0; i < chapters.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Material(
+            color: i == current ? K.sun : Colors.white10,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              key: Key('chapter_${chapters[i].seconds}'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => onSeek(chapters[i].seconds),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                child: Row(
+                  children: [
+                    Text(
+                      clock(chapters[i].seconds),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: i == current ? K.ink : K.sun,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        chapters[i].label,
+                        style: TextStyle(
+                          color: i == current ? K.ink : Colors.white,
+                          fontWeight: i == current
+                              ? FontWeight.w800
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (chapters[i].mine)
+                      IconButton(
+                        tooltip: 'Remove',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => onRemove(chapters[i]),
+                        icon: Icon(
+                          Icons.close,
+                          size: 18,
+                          color: i == current ? K.ink : Colors.white54,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
   );
 }
 
@@ -92,12 +383,14 @@ class _AddVideoSheet extends StatefulWidget {
 class _AddVideoSheetState extends State<_AddVideoSheet> {
   final _title = TextEditingController();
   final _link = TextEditingController();
+  final _chapters = TextEditingController();
   String? _error;
 
   @override
   void dispose() {
     _title.dispose();
     _link.dispose();
+    _chapters.dispose();
     super.dispose();
   }
 
@@ -112,7 +405,9 @@ class _AddVideoSheetState extends State<_AddVideoSheet> {
           : null;
     });
     if (_error != null) return;
-    AppScope.of(context).addVideo(VideoLink(title: title, youtubeId: id!));
+    AppScope.of(context).addVideo(
+      VideoLink(title: title, youtubeId: id!, chapters: _chapters.text.trim()),
+    );
     Navigator.of(context).pop();
   }
 
@@ -148,6 +443,16 @@ class _AddVideoSheetState extends State<_AddVideoSheet> {
           controller: _link,
           keyboardType: TextInputType.url,
           decoration: const InputDecoration(hintText: 'YouTube link'),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          key: const Key('videoChapters'),
+          controller: _chapters,
+          minLines: 2,
+          maxLines: 5,
+          decoration: const InputDecoration(
+            hintText: 'Timestamps (optional), one per line:\n0:00 Tools\n2:15 Cutting the pipe',
+          ),
         ),
         if (_error != null) ...[
           const SizedBox(height: 8),

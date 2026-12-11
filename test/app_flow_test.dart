@@ -82,7 +82,7 @@ void main() {
     await tapKey(tester, 'trade_plumber');
     // One-year trade: Jumbo is ₹1,499, mock papers are not ready yet.
     expect(textOf(tester, 'jumboPrice'), '₹1,499');
-    expect(find.textContaining('5 of 6 ready now'), findsOneWidget);
+    expect(find.textContaining('5 of 7 ready now'), findsOneWidget);
 
     await tapKey(tester, 'buyJumbo');
     expect(find.text('Checkout'), findsOneWidget);
@@ -155,6 +155,6 @@ void main() {
     final state = AppState();
     await state.load();
     expect(state.user?.name, 'Sarvesh Pawar');
-    expect(state.entitlements.openCount('plumber', 1), 6);
+    expect(state.entitlements.openCount('plumber', 1), 7);
   });
 }

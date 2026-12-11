@@ -11,6 +11,7 @@ IconData moduleIcon(ModuleKind m) => switch (m) {
   ModuleKind.splitUp => Icons.calendar_month,
   ModuleKind.mockPapers => Icons.assignment,
   ModuleKind.digitalLab => Icons.science,
+  ModuleKind.videos => Icons.smart_display,
 };
 
 Color moduleColor(ModuleKind m) => K.moduleColors[m.id] ?? K.sun;

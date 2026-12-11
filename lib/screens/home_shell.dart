@@ -268,7 +268,7 @@ class _LibraryTabState extends State<LibraryTab> {
           m == ModuleKind.demoPlans ||
           m == ModuleKind.splitUp,
     3 => m == ModuleKind.mockPapers || m == ModuleKind.digitalLab,
-    4 => false,
+    4 => m == ModuleKind.videos,
     _ => true,
   };
 

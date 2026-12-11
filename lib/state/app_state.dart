@@ -123,6 +123,25 @@ class AppState extends ChangeNotifier {
         ..addAll((raw as List).map(VideoLink.fromJson).whereType<VideoLink>());
     } catch (_) {}
     try {
+      final raw = jsonDecode(prefs.getString(_posKey) ?? '{}') as Map;
+      videoPositions
+        ..clear()
+        ..addAll({
+          for (final e in raw.entries)
+            if (e.value is int) e.key as String: e.value as int,
+        });
+      final marks = jsonDecode(prefs.getString(_marksKey) ?? '{}') as Map;
+      videoMarks
+        ..clear()
+        ..addAll({
+          for (final e in marks.entries)
+            e.key as String: (e.value as List)
+                .map(Chapter.fromJson)
+                .whereType<Chapter>()
+                .toList(),
+        });
+    } catch (_) {}
+    try {
       final raw = jsonDecode(prefs.getString(_registerKey) ?? '[]');
       batches
         ..clear()
@@ -205,6 +224,51 @@ class AppState extends ChangeNotifier {
     videos.remove(v);
     notifyListeners();
     await _saveVideos();
+  }
+
+  static const _posKey = 'video_positions';
+  static const _marksKey = 'video_marks';
+
+  /// Where each video was left, in seconds, by YouTube id.
+  final Map<String, int> videoPositions = {};
+
+  /// Timestamps the instructor added while watching, by YouTube id.
+  final Map<String, List<Chapter>> videoMarks = {};
+
+  int positionOf(String youtubeId) => videoPositions[youtubeId] ?? 0;
+
+  /// Remembers where [youtubeId] was left. Does not refresh the screens.
+  Future<void> savePosition(String youtubeId, int seconds) async {
+    if (videoPositions[youtubeId] == seconds) return;
+    videoPositions[youtubeId] = seconds;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_posKey, jsonEncode(videoPositions));
+  }
+
+  List<Chapter> marksOf(String youtubeId) => videoMarks[youtubeId] ?? const [];
+
+  Future<void> _saveMarks() async {
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _marksKey,
+      jsonEncode({
+        for (final e in videoMarks.entries)
+          e.key: [for (final c in e.value) c.toJson()],
+      }),
+    );
+  }
+
+  Future<void> addMark(String youtubeId, Chapter c) async {
+    final list = [...marksOf(youtubeId), c]
+      ..sort((a, b) => a.seconds.compareTo(b.seconds));
+    videoMarks[youtubeId] = list;
+    await _saveMarks();
+  }
+
+  Future<void> removeMark(String youtubeId, Chapter c) async {
+    videoMarks[youtubeId] = [...marksOf(youtubeId)]..remove(c);
+    await _saveMarks();
   }
 
   bool inCart(Product p) => cart.contains(p);

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/catalog.dart';
 import '../models/content.dart';
+import '../models/videos.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/html_view.dart';
@@ -15,54 +16,65 @@ class ContentScreen extends StatelessWidget {
   final ContentItem item;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: K.cream,
-    body: SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: Row(
+  Widget build(BuildContext context) => item.isVideo
+      ? VideoScreen(
+          video: VideoLink(
+            title: item.title,
+            youtubeId: item.youtubeId,
+            chapters: item.chapters,
+          ),
+        )
+      : Scaffold(
+          backgroundColor: K.cream,
+          body: SafeArea(
+            child: Column(
               children: [
-                SquareButton(
-                  icon: Icons.arrow_back,
-                  onTap: () => Navigator.of(context).pop(),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                  child: Row(
                     children: [
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: K.serifStyle(20),
+                      SquareButton(
+                        icon: Icons.arrow_back,
+                        onTap: () => Navigator.of(context).pop(),
                       ),
-                      if (item.subtitle.isNotEmpty)
-                        Text(
-                          item.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: K.muted, fontSize: 13),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: K.serifStyle(20),
+                            ),
+                            if (item.subtitle.isNotEmpty)
+                              Text(
+                                item.subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: K.muted,
+                                  fontSize: 13,
+                                ),
+                              ),
+                          ],
                         ),
+                      ),
+                      const FullscreenButton(),
                     ],
                   ),
                 ),
-                const FullscreenButton(),
+                Container(height: 2, color: K.ink),
+                Expanded(
+                  child: item.isPdf
+                      ? PdfView(asset: item.asset, title: item.title)
+                      : HtmlView(asset: item.asset),
+                ),
               ],
             ),
           ),
-          Container(height: 2, color: K.ink),
-          Expanded(
-            child: item.isPdf
-                ? PdfView(asset: item.asset, title: item.title)
-                : HtmlView(asset: item.asset),
-          ),
-        ],
-      ),
-    ),
-  );
+        );
 }
 
 /// Opens what [module] of [tradeId] holds for the years in [scope]. With more

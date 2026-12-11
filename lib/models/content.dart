@@ -9,6 +9,7 @@ class ContentItem {
     required this.years,
     this.subtitle = '',
     this.count = 1,
+    this.chapters = '',
   });
 
   final String title;
@@ -23,10 +24,18 @@ class ContentItem {
   /// How many plans, papers or lab jobs the item holds, for the library.
   final int count;
 
+  /// For a video: its timestamps, one per line ("2:15 Cutting the pipe").
+  final String chapters;
+
   bool get isPdf => asset.endsWith('.pdf');
+
+  /// Videos are written as asset `youtube:<id>`.
+  bool get isVideo => asset.startsWith('youtube:');
+  String get youtubeId => asset.substring('youtube:'.length);
 }
 
-/// What content exists for each trade and module. A module with no entry
+/// What content exists for each trade and module. Videos go under
+/// ModuleKind.videos as `ContentItem(asset: 'youtube:<id>', chapters: ...)`. A module with no entry
 /// is sold as "coming soon" and cannot be bought yet.
 const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
   'plumber': {
