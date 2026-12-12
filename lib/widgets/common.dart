@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/catalog.dart';
 import '../state/app_state.dart';
+import '../screens/account/trade_picker.dart';
 import '../theme.dart';
 
 IconData moduleIcon(ModuleKind m) => switch (m) {
@@ -195,6 +196,7 @@ class ProfileTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final u = app.user;
+    final p = app.profile;
     Widget row(IconData i, String a, String b) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -243,7 +245,51 @@ class ProfileTab extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
+                if (p != null && p.nameMr.isNotEmpty)
+                  row(Icons.translate, 'Name in Marathi', p.nameMr),
                 row(Icons.phone_android, 'Mobile', '+91 ${u?.phone ?? ''}'),
+                if (p != null) ...[
+                  row(Icons.school_outlined, 'ITI', p.iti),
+                  row(
+                    Icons.cake_outlined,
+                    'Date of birth',
+                    '${p.dob.day.toString().padLeft(2, '0')}/'
+                        '${p.dob.month.toString().padLeft(2, '0')}/${p.dob.year}',
+                  ),
+                  if (p.email.isNotEmpty)
+                    row(Icons.mail_outline, 'Gmail', p.email),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: row(
+                          Icons.handyman_outlined,
+                          p.role == Role.trainee ? 'Trade' : 'My trades',
+                          p.trades.isEmpty
+                              ? 'Not chosen yet'
+                              : [
+                                  for (final t in trades)
+                                    if (p.trades.contains(t.id)) t.name,
+                                ].join(', '),
+                        ),
+                      ),
+                      InkChip(
+                        'Change',
+                        key: const Key('changeTrades'),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const TradePickerScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (p.code.isNotEmpty)
+                    row(
+                      Icons.qr_code_2,
+                      'Class code',
+                      '${p.code} · trainees enter this to join your class',
+                    ),
+                ],
                 row(
                   Icons.lock_outline,
                   'Payments',

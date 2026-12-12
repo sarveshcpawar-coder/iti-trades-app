@@ -5,6 +5,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/register_paper.dart';
+import '../account/join_requests.dart';
 import 'attendance_screen.dart';
 import 'batch_form.dart';
 import 'day_settings.dart';
@@ -46,6 +47,7 @@ class _RegisterTabState extends State<RegisterTab> {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           header,
+          const JoinBar(),
           const EmptyState(
             art: 'emp',
             title: 'Start your register',
@@ -110,6 +112,7 @@ class _RegisterTabState extends State<RegisterTab> {
       padding: const EdgeInsets.only(bottom: 120),
       children: [
         header,
+        const JoinBar(),
         if (batches.length > 1)
           SizedBox(
             height: 44,

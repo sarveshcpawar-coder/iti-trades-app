@@ -72,7 +72,7 @@ void main() {
       expect(find.byKey(const Key('continue')), findsOneWidget);
       await tester.tap(find.byKey(const Key('continue')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('signIn')), findsOneWidget);
+      expect(find.byKey(const Key('sendOtp')), findsOneWidget);
     });
   }
 

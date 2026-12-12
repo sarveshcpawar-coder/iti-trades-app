@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
+import 'account/join_card.dart';
 import 'content_screen.dart';
 import 'register/register_tab.dart';
 import 'video_screen.dart';
@@ -67,7 +68,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-enum _Filter { all, engineering, nonEngineering, oneYear, twoYears }
+enum _Filter { mine, all, engineering, nonEngineering, oneYear, twoYears }
 
 class TradesTab extends StatefulWidget {
   const TradesTab({super.key});
@@ -78,7 +79,8 @@ class TradesTab extends StatefulWidget {
 
 class _TradesTabState extends State<TradesTab> {
   String _q = '';
-  _Filter _f = _Filter.all;
+  _Filter? _f;
+  List<String> _mine = const [];
 
   bool _keep(Trade t) {
     final q = _q.trim().toLowerCase();
@@ -87,7 +89,8 @@ class _TradesTabState extends State<TradesTab> {
         !t.nameMr.contains(q)) {
       return false;
     }
-    return switch (_f) {
+    return switch (_f!) {
+      _Filter.mine => _mine.contains(t.id),
       _Filter.all => true,
       _Filter.engineering => t.group == TradeGroup.engineering,
       _Filter.nonEngineering => t.group != TradeGroup.engineering,
@@ -99,8 +102,12 @@ class _TradesTabState extends State<TradesTab> {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    _mine = app.profile?.trades ?? const [];
+    if (_mine.isEmpty && _f == _Filter.mine) _f = _Filter.all;
+    _f ??= _mine.isEmpty ? _Filter.all : _Filter.mine;
     final shown = trades.where(_keep).toList();
     const labels = {
+      _Filter.mine: 'My trades',
       _Filter.all: 'All',
       _Filter.engineering: 'Engineering',
       _Filter.nonEngineering: 'Non-engg',
@@ -136,14 +143,15 @@ class _TradesTabState extends State<TradesTab> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               children: [
-                for (final f in _Filter.values) ...[
-                  InkChip(
-                    labels[f]!,
-                    on: _f == f,
-                    onTap: () => setState(() => _f = f),
-                  ),
-                  const SizedBox(width: 8),
-                ],
+                for (final f in _Filter.values)
+                  if (f != _Filter.mine || _mine.isNotEmpty) ...[
+                    InkChip(
+                      labels[f]!,
+                      on: _f == f,
+                      onTap: () => setState(() => _f = f),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
               ],
             ),
           ),
@@ -442,37 +450,17 @@ class PracticeTab extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 120),
       children: [
         TabHeader(
-          kicker: 'Namaste, ${app.user?.firstName ?? ''} 👋',
+          kicker: [
+            'Namaste, ${app.user?.firstName ?? ''} 👋',
+            for (final t in trades)
+              if (app.profile?.trades.contains(t.id) ?? false) t.name,
+          ].join(' · '),
           title: 'My practice',
           trailing: Avatar(app.user?.initials ?? '', color: K.mint),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: InkBox(
-            color: K.green,
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                const ModuleIcon(Icons.qr_code_2, color: K.sun, size: 48),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Join your class',
-                        style: K.serifStyle(20, color: Colors.white),
-                      ),
-                      const Text(
-                        'Enter the class code from your instructor. Coming soon.',
-                        style: TextStyle(color: Colors.white, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: JoinCard(),
         ),
         Padding(
           padding: const EdgeInsets.all(20),

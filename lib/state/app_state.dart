@@ -4,12 +4,14 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/account.dart';
 import '../models/catalog.dart';
 import '../models/entitlements.dart';
 import '../models/register.dart';
 import '../models/videos.dart';
+import 'accounts.dart';
 
-enum Role { instructor, trainee }
+export '../models/account.dart' show Role;
 
 class AppUser {
   const AppUser({required this.name, required this.phone, required this.role});
@@ -81,10 +83,29 @@ class Order {
 
 /// App-wide state: who is signed in, what they own, and their cart.
 class AppState extends ChangeNotifier {
-  AppState({PurchaseStore? store, this.prices = const PriceList()})
-    : store = store ?? PreviewStore();
+  AppState({
+    PurchaseStore? store,
+    AccountService? accounts,
+    this.prices = const PriceList(),
+  }) : store = store ?? PreviewStore(),
+       accounts = accounts ?? PreviewAccounts();
 
   final PurchaseStore store;
+  final AccountService accounts;
+
+  /// Sign-up details of the person using the app. Null for the older test
+  /// sign-in, which only had a name and a number.
+  Profile? profile;
+
+  /// True right after the first login, until a trade is chosen.
+  bool get needsTrade => profile != null && profile!.trades.isEmpty;
+
+  /// Instructors: trainees asking to join their class.
+  List<JoinRequest> joinRequests = [];
+
+  /// Trainees: their latest join request, and the batch once linked.
+  JoinRequest? myJoin;
+  Batch? myBatch;
   final PriceList prices;
 
   AppUser? user;
@@ -108,7 +129,12 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString('user_name');
     final role = prefs.getString('user_role');
-    if (name != null && role != null) {
+    final saved = prefs.getString(_profileKey);
+    if (saved != null) {
+      try {
+        _setProfile(Profile.fromJson(jsonDecode(saved) as Map));
+      } catch (_) {}
+    } else if (name != null && role != null) {
       user = AppUser(
         name: name,
         phone: prefs.getString('user_phone') ?? '',
@@ -149,6 +175,143 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
     loaded = true;
     notifyListeners();
+    await refreshLinks();
+  }
+
+  static const _profileKey = 'profile_v1';
+
+  void _setProfile(Profile p) {
+    profile = p;
+    user = AppUser(name: p.fullName, phone: p.phone, role: p.role);
+  }
+
+  Future<void> _saveProfile(Profile p) async {
+    _setProfile(p);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_profileKey, jsonEncode(p.toJson()));
+    await accounts.save(p);
+  }
+
+  /// Logs in with an account that passed the OTP check.
+  Future<void> signInWith(Profile p) async {
+    await _saveProfile(p);
+    homeTab = 0;
+    notifyListeners();
+    await refreshLinks();
+  }
+
+  /// Creates an account. Instructors get a class code.
+  Future<void> signUp(Profile p) async {
+    var code = '';
+    if (p.role == Role.instructor) {
+      do {
+        code = newClassCode();
+      } while (await accounts.instructorByCode(code) != null);
+    }
+    await signInWith(
+      Profile(
+        role: p.role,
+        first: p.first,
+        middle: p.middle,
+        last: p.last,
+        nameMr: p.nameMr,
+        iti: p.iti,
+        dob: p.dob,
+        phone: p.phone,
+        email: p.email,
+        trades: p.trades,
+        code: code,
+      ),
+    );
+  }
+
+  Future<void> setTrades(List<String> ids) async {
+    if (profile == null) return;
+    await _saveProfile(profile!.copyWith(trades: ids));
+    notifyListeners();
+  }
+
+  /// Reloads join requests (instructor) or the trainee's link and batch.
+  Future<void> refreshLinks() async {
+    final p = profile;
+    if (p == null) return;
+    if (p.role == Role.instructor) {
+      joinRequests = await accounts.requestsFor(p.code);
+    } else {
+      myJoin = await accounts.requestBy(p.phone);
+      myBatch = myJoin == null ? null : await accounts.batchFor(myJoin!);
+    }
+    notifyListeners();
+  }
+
+  /// Trainee: asks to join the class with [code]. Returns a problem to show,
+  /// or null when the request was sent.
+  Future<String?> requestJoin(String code) async {
+    final p = profile;
+    if (p == null) return 'Please sign in again';
+    final c = code.trim().toUpperCase();
+    if (c.isEmpty) return 'Enter the class code from your instructor';
+    final teacher = await accounts.instructorByCode(c);
+    if (teacher == null) return 'No class has the code $c. Please check it.';
+    await accounts.sendJoin(
+      JoinRequest(code: c, trainee: p, sent: DateTime.now()),
+    );
+    await refreshLinks();
+    return null;
+  }
+
+  /// Instructor: links request [r] to [traineeId] of [batch], or adds the
+  /// trainee to the batch as a new name when [traineeId] is null.
+  Future<void> linkRequest(
+    JoinRequest r,
+    Batch batch, {
+    String? traineeId,
+  }) async {
+    var id = traineeId;
+    if (id == null) {
+      id = 't${DateTime.now().microsecondsSinceEpoch}';
+      batch.trainees.add(
+        Trainee(id: id, name: r.trainee.fullName.toUpperCase()),
+      );
+    }
+    final i = batch.trainees.indexWhere((t) => t.id == id);
+    // One app account per register row, and one row per account.
+    for (final b in batches) {
+      for (var k = 0; k < b.trainees.length; k++) {
+        if (b.trainees[k].phone == r.trainee.phone) {
+          b.trainees[k] = b.trainees[k].withPhone('');
+        }
+      }
+    }
+    batch.trainees[i] = batch.trainees[i].withPhone(r.trainee.phone);
+    r
+      ..status = JoinStatus.linked
+      ..batchId = batch.id
+      ..traineeId = id;
+    await saveRegister();
+    await accounts.updateRequest(r);
+    await refreshLinks();
+  }
+
+  Future<void> declineRequest(JoinRequest r) async {
+    r.status = JoinStatus.declined;
+    await accounts.updateRequest(r);
+    await refreshLinks();
+  }
+
+  /// Instructor: stops sharing [t]'s attendance with their app account.
+  Future<void> unlink(Batch batch, Trainee t) async {
+    final i = batch.trainees.indexWhere((x) => x.id == t.id);
+    if (i < 0) return;
+    batch.trainees[i] = t.withPhone('');
+    for (final r in joinRequests) {
+      if (r.trainee.phone == t.phone && r.status == JoinStatus.linked) {
+        r.status = JoinStatus.declined;
+        await accounts.updateRequest(r);
+      }
+    }
+    await saveRegister();
+    await refreshLinks();
   }
 
   Future<void> signIn(String name, String phone, Role role) async {
@@ -165,6 +328,11 @@ class AppState extends ChangeNotifier {
     await prefs.remove('user_name');
     await prefs.remove('user_phone');
     await prefs.remove('user_role');
+    await prefs.remove(_profileKey);
+    profile = null;
+    joinRequests = [];
+    myJoin = null;
+    myBatch = null;
     await prefs.remove(_videosKey);
     videos.clear();
     await store.clear();

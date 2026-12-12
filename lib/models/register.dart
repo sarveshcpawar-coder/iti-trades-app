@@ -64,13 +64,27 @@ String? defaultOffLabel(DateTime d) {
 }
 
 class Trainee {
-  const Trainee({required this.id, required this.name});
+  const Trainee({required this.id, required this.name, this.phone = ''});
   final String id;
   final String name;
 
-  Map<String, Object> toJson() => {'id': id, 'n': name};
-  static Trainee fromJson(Map j) =>
-      Trainee(id: j['id'] as String, name: j['n'] as String);
+  /// Mobile number of the trainee's app account once linked; '' if not.
+  final String phone;
+
+  bool get linked => phone.isNotEmpty;
+
+  Trainee withPhone(String p) => Trainee(id: id, name: name, phone: p);
+
+  Map<String, Object> toJson() => {
+    'id': id,
+    'n': name,
+    if (phone.isNotEmpty) 'ph': phone,
+  };
+  static Trainee fromJson(Map j) => Trainee(
+    id: j['id'] as String,
+    name: j['n'] as String,
+    phone: (j['ph'] ?? '') as String,
+  );
 }
 
 /// Everything recorded for one date.
@@ -185,7 +199,7 @@ class Batch {
     this.h1,
     this.h2,
     Map<String, DayRecord>? days,
-  }) : trainees = trainees ?? [],
+  }) : trainees = [...?trainees],
        days = days ?? {};
 
   final String id;

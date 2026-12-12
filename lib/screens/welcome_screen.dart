@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_state.dart';
+import 'account/login_sheet.dart';
 import '../theme.dart';
 import '../widgets/layout.dart';
 
@@ -61,16 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       label: 'Continue',
       color: K.ink,
       icon: Icons.arrow_forward,
-      onPressed: () => showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: K.cream,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        constraints: const BoxConstraints(maxWidth: 560),
-        builder: (_) => _SignInSheet(role: _role),
-      ),
+      onPressed: () => showLogin(context, _role),
     ),
     const SizedBox(height: 16),
     const Text(
@@ -323,101 +315,6 @@ class _RoleCard extends StatelessWidget {
           ],
         ),
         Text(sub, style: const TextStyle(fontSize: 12.5, color: K.ink)),
-      ],
-    ),
-  );
-}
-
-/// Name and mobile number. A real OTP and Google sign-in come with the
-/// server step.
-class _SignInSheet extends StatefulWidget {
-  const _SignInSheet({required this.role});
-  final Role role;
-
-  @override
-  State<_SignInSheet> createState() => _SignInSheetState();
-}
-
-class _SignInSheetState extends State<_SignInSheet> {
-  final _name = TextEditingController();
-  final _phone = TextEditingController();
-  String? _error;
-
-  Future<void> _go() async {
-    final name = _name.text.trim();
-    final phone = _phone.text.replaceAll(RegExp(r'\D'), '');
-    if (name.isEmpty) {
-      setState(() => _error = 'Please enter your name');
-      return;
-    }
-    if (phone.length != 10) {
-      setState(() => _error = 'Please enter a 10-digit mobile number');
-      return;
-    }
-    final app = AppScope.of(context);
-    Navigator.of(context).pop();
-    await app.signIn(name, phone, widget.role);
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      20,
-      22,
-      20,
-      20 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          widget.role == Role.instructor
-              ? 'Hello, instructor'
-              : 'Hello, trainee',
-          style: K.serifStyle(26),
-        ),
-        const Text('Tell us who you are', style: TextStyle(color: K.muted)),
-        const SizedBox(height: 16),
-        TextField(
-          key: const Key('name'),
-          controller: _name,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            hintText: 'Your name',
-            prefixIcon: Icon(Icons.person_outline),
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('phone'),
-          controller: _phone,
-          keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(
-            hintText: 'Mobile number',
-            prefixText: '+91 ',
-            prefixIcon: Icon(Icons.phone_android),
-          ),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            _error!,
-            style: const TextStyle(
-              color: Color(0xFFC62828),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        InkButton(key: const Key('signIn'), label: 'Start', onPressed: _go),
-        const SizedBox(height: 10),
-        const Text(
-          'Test version: no OTP is sent yet. Google sign-in comes '
-          'before launch.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: K.muted, fontSize: 12.5),
-        ),
       ],
     ),
   );
