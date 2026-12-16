@@ -9,6 +9,7 @@ import 'theme.dart';
 void main() {
   final state = AppState();
   state.load();
+  state.loadVideoManifest();
   runApp(KaushalyaApp(state: state));
 }
 

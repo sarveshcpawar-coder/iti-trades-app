@@ -16,12 +16,13 @@ class ContentScreen extends StatelessWidget {
   final ContentItem item;
 
   @override
-  Widget build(BuildContext context) => item.isVideo
+  Widget build(BuildContext context) => item.isVideo || item.isBunny
       ? VideoScreen(
           video: VideoLink(
             title: item.title,
-            youtubeId: item.youtubeId,
+            youtubeId: item.isBunny ? item.bunnyId : item.youtubeId,
             chapters: item.chapters,
+            bunny: item.isBunny,
           ),
         )
       : Scaffold(

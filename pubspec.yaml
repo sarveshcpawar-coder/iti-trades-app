@@ -28,6 +28,7 @@ flutter:
     - assets/content/
     - assets/docs/
     - assets/art/
+    - assets/videos.json
     - assets/diary/
   fonts:
     - family: Fraunces

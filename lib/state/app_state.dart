@@ -2,13 +2,16 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/account.dart';
 import '../models/catalog.dart';
 import '../models/entitlements.dart';
 import '../models/register.dart';
+import '../models/video_manifest.dart';
 import '../models/videos.dart';
+import '../services/fetch_text.dart';
 import 'accounts.dart';
 
 export '../models/account.dart' show Role;
@@ -124,6 +127,24 @@ class AppState extends ChangeNotifier {
   final List<Product> cart = [];
 
   int get cartTotal => cart.fold(0, (s, p) => s + prices.priceOf(p));
+
+  /// Loads the Bunny video list: the copy inside the app, then the last
+  /// downloaded copy, then the newest one from the internet.
+  Future<void> loadVideoManifest() async {
+    const key = 'video_manifest';
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      applyVideoManifest(await rootBundle.loadString('assets/videos.json'));
+    } catch (_) {}
+    final cached = prefs.getString(key);
+    if (cached != null) applyVideoManifest(cached);
+    notifyListeners();
+    final fresh = await fetchText(videoManifestUrl);
+    if (fresh != null && applyVideoManifest(fresh)) {
+      await prefs.setString(key, fresh);
+      notifyListeners();
+    }
+  }
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();

@@ -4,9 +4,13 @@ class VideoLink {
     required this.title,
     required this.youtubeId,
     this.chapters = '',
+    this.bunny = false,
   });
   final String title;
+
+  /// The YouTube id, or the Bunny Stream video id when [bunny] is true.
   final String youtubeId;
+  final bool bunny;
 
   /// Timestamps, one per line, like "2:15 Cutting the pipe".
   final String chapters;

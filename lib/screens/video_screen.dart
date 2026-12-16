@@ -6,6 +6,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import '../models/videos.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/bunny_player.dart';
 import '../widgets/fullscreen.dart';
 
 /// Plays one video on a dark stage. It starts where it was left last time,
@@ -24,6 +25,7 @@ class VideoScreen extends StatefulWidget {
 
 class _VideoScreenState extends State<VideoScreen> {
   YoutubePlayerController? _player;
+  BunnyController? _bunny;
   StreamSubscription<YoutubeVideoState>? _sub;
   late AppState _app;
   bool _started = false;
@@ -43,6 +45,10 @@ class _VideoScreenState extends State<VideoScreen> {
     _resumedFrom = from > 5 ? from : 0;
     _pos = _resumedFrom;
     if (!VideoScreen.usePlayer) return;
+    if (widget.video.bunny) {
+      _bunny = BunnyController();
+      return;
+    }
     final p = YoutubePlayerController.fromVideoId(
       videoId: _id,
       startSeconds: _resumedFrom.toDouble(),
@@ -53,15 +59,16 @@ class _VideoScreenState extends State<VideoScreen> {
       ),
     );
     _player = p;
-    _sub = p.videoStateStream.listen((s) {
-      final secs = s.position.inSeconds;
-      if (secs == _pos) return;
-      if (mounted) setState(() => _pos = secs);
-      if (DateTime.now().difference(_lastSave).inSeconds >= 5) {
-        _lastSave = DateTime.now();
-        _app.savePosition(_id, secs);
-      }
-    });
+    _sub = p.videoStateStream.listen((s) => _onPosition(s.position.inSeconds));
+  }
+
+  void _onPosition(int secs) {
+    if (secs == _pos) return;
+    if (mounted) setState(() => _pos = secs);
+    if (DateTime.now().difference(_lastSave).inSeconds >= 5) {
+      _lastSave = DateTime.now();
+      _app.savePosition(_id, secs);
+    }
   }
 
   @override
@@ -76,6 +83,7 @@ class _VideoScreenState extends State<VideoScreen> {
     setState(() => _pos = seconds);
     _player?.seekTo(seconds: seconds.toDouble(), allowSeekAhead: true);
     _player?.playVideo();
+    _bunny?.seek(seconds);
     _app.savePosition(_id, seconds);
   }
 
@@ -129,7 +137,14 @@ class _VideoScreenState extends State<VideoScreen> {
     final stage = Center(
       child: AspectRatio(
         aspectRatio: 16 / 9,
-        child: _player != null
+        child: _bunny != null
+            ? BunnyPlayer(
+                videoId: _id,
+                start: _resumedFrom,
+                controller: _bunny!,
+                onPosition: _onPosition,
+              )
+            : _player != null
             ? YoutubePlayer(controller: _player!, backgroundColor: K.ink)
             : Container(
                 key: const Key('playerStandIn'),
