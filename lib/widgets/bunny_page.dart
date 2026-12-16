@@ -1,0 +1,37 @@
+import '../models/video_manifest.dart';
+
+/// Lets the video screen jump the Bunny player to a moment.
+class BunnyController {
+  void Function(int seconds)? _seek;
+  void attach(void Function(int seconds) seek) => _seek = seek;
+  void seek(int seconds) => _seek?.call(seconds);
+}
+
+/// A small page holding the Bunny embed. It reports the playing second
+/// (through the KPlayer channel on phones, to the parent page on the web)
+/// and jumps on seek(s), using Bunny's player.js messages.
+String bunnyPage(String videoId, int start) {
+  final src =
+      'https://iframe.mediadelivery.net/embed/$bunnyLibrary/'
+      '${Uri.encodeComponent(videoId)}'
+      '?autoplay=false&preload=true&responsive=true${start > 0 ? '&t=$start' : ''}';
+  return '''<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
+iframe{border:0;width:100%;height:100%}</style></head><body>
+<iframe id="v" src="$src" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>
+<script>
+var f=document.getElementById('v'),start=$start;
+function send(m,v){f.contentWindow.postMessage(JSON.stringify({context:'player.js',version:'0.0.11',method:m,value:v}),'*');}
+function out(s){try{if(window.KPlayer){KPlayer.postMessage(String(s));}else{parent.postMessage({kaushalyaPos:s},'*');}}catch(e){}}
+function seek(s){send('setCurrentTime',s);send('play');}
+window.addEventListener('message',function(e){
+ var d=e.data;
+ if(d&&d.kaushalyaSeek!==undefined){seek(d.kaushalyaSeek);return;}
+ if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}
+ if(!d||d.context!=='player.js')return;
+ if(d.event==='ready'){send('addEventListener','timeupdate');if(start>0)send('setCurrentTime',start);}
+ else if(d.event==='timeupdate'&&d.value){out(Math.floor(d.value.seconds));}
+});
+</script></body></html>''';
+}

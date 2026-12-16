@@ -5,6 +5,7 @@ import '../models/content.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 import 'checkout_screen.dart';
 import 'content_screen.dart';
 
@@ -30,85 +31,110 @@ class _TradeScreenState extends State<TradeScreen> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final cart = app.cart;
+    final wide = isWide(context);
+    final Widget jumbo = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: _JumboCard(
+        trade: t,
+        scope: _scope,
+        onBuy: () {
+          app.addToCart(Product.jumbo(t.id, _scope));
+          _checkout();
+        },
+      ),
+    );
+    final modules = <Widget>[
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text('OR BUY SINGLE MODULES', style: K.label),
+            ),
+            Text(
+              _scope == YearScope.both ? 'both years ↓' : 'per year ↓',
+              style: const TextStyle(
+                fontFamily: K.hand,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: K.saffron,
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+      for (final m in ModuleKind.values)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: _ModuleRow(trade: t, module: m, scope: _scope),
+        ),
+      const SizedBox(height: 6),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 28),
+        child: Text(
+          'Prices include GST. Pay once, keep it: no yearly '
+          'rebuying.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: K.muted, fontSize: 13),
+        ),
+      ),
+    ];
     return Scaffold(
       backgroundColor: K.cream,
       body: ListView(
         padding: EdgeInsets.only(bottom: cart.isEmpty ? 30 : 120),
         children: [
           _Header(trade: t),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+          MaxWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(t.name, style: K.serifStyle(36)),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${t.nameMr} · ${t.nsqf} · '
-                        '${t.years == 1 ? '1 year' : '${t.years} years'}',
-                        style: K.mrStyle(16, color: K.green),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(t.name, style: K.serifStyle(36)),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${t.nameMr} · ${t.nsqf} · '
+                              '${t.years == 1 ? '1 year' : '${t.years} years'}',
+                              style: K.mrStyle(16, color: K.green),
+                            ),
+                          ],
+                        ),
                       ),
+                      if (t.scopes.length > 1)
+                        _ScopeSwitch(
+                          value: _scope,
+                          onChanged: (s) => setState(() => _scope = s),
+                        ),
                     ],
                   ),
                 ),
-                if (t.scopes.length > 1)
-                  _ScopeSwitch(
-                    value: _scope,
-                    onChanged: (s) => setState(() => _scope = s),
-                  ),
+                const SizedBox(height: 22),
+                if (wide)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: jumbo),
+                        Expanded(child: Column(children: modules)),
+                      ],
+                    ),
+                  )
+                else ...[
+                  jumbo,
+                  const SizedBox(height: 24),
+                  ...modules,
+                ],
               ],
-            ),
-          ),
-          const SizedBox(height: 22),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: _JumboCard(
-              trade: t,
-              scope: _scope,
-              onBuy: () {
-                app.addToCart(Product.jumbo(t.id, _scope));
-                _checkout();
-              },
-            ),
-          ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text('OR BUY SINGLE MODULES', style: K.label),
-                ),
-                Text(
-                  _scope == YearScope.both ? 'both years ↓' : 'per year ↓',
-                  style: const TextStyle(
-                    fontFamily: K.hand,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: K.saffron,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          for (final m in ModuleKind.values)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: _ModuleRow(trade: t, module: m, scope: _scope),
-            ),
-          const SizedBox(height: 6),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 28),
-            child: Text(
-              'Prices include GST. Pay once, keep it: no yearly '
-              'rebuying.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: K.muted, fontSize: 13),
             ),
           ),
         ],
@@ -118,11 +144,14 @@ class _TradeScreenState extends State<TradeScreen> {
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                child: InkButton(
-                  key: const Key('cartBar'),
-                  label:
-                      '${cart.length} in cart · ${rupees(app.cartTotal)}  ·  Checkout →',
-                  onPressed: _checkout,
+                child: MaxWidth(
+                  width: 640,
+                  child: InkButton(
+                    key: const Key('cartBar'),
+                    label:
+                        '${cart.length} in cart · ${rupees(app.cartTotal)}  ·  Checkout →',
+                    onPressed: _checkout,
+                  ),
                 ),
               ),
             ),
@@ -142,36 +171,38 @@ class _Header extends StatelessWidget {
         const Positioned.fill(child: CustomPaint(painter: GridPainter())),
         SafeArea(
           bottom: false,
-          child: SizedBox(
-            height: 200,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 8,
-                  top: 36,
-                  bottom: 6,
-                  width: 190,
-                  child: Opacity(
-                    opacity: 0.95,
-                    child: Art(
-                      trade.id == 'electrician' ? 'circuit' : 'blueprint',
+          child: MaxWidth(
+            child: SizedBox(
+              height: 200,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 8,
+                    top: 36,
+                    bottom: 6,
+                    width: 190,
+                    child: Opacity(
+                      opacity: 0.95,
+                      child: Art(
+                        trade.id == 'electrician' ? 'circuit' : 'blueprint',
+                      ),
                     ),
                   ),
-                ),
-                Positioned(
-                  right: 22,
-                  top: 26,
-                  child: TradeTile(trade, size: 148, angle: 0.06),
-                ),
-                Positioned(
-                  left: 16,
-                  top: 10,
-                  child: SquareButton(
-                    icon: Icons.arrow_back,
-                    onTap: () => Navigator.of(context).pop(),
+                  Positioned(
+                    right: 22,
+                    top: 26,
+                    child: TradeTile(trade, size: 148, angle: 0.06),
                   ),
-                ),
-              ],
+                  Positioned(
+                    left: 16,
+                    top: 10,
+                    child: SquareButton(
+                      icon: Icons.arrow_back,
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

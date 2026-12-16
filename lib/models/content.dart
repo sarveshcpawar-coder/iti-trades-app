@@ -1,4 +1,5 @@
 import 'catalog.dart';
+import 'video_manifest.dart';
 
 /// One piece of teaching content bundled with the app: an interactive HTML
 /// page or a printable PDF (later: downloaded from the server, encrypted).
@@ -9,6 +10,7 @@ class ContentItem {
     required this.years,
     this.subtitle = '',
     this.count = 1,
+    this.chapters = '',
   });
 
   final String title;
@@ -23,10 +25,22 @@ class ContentItem {
   /// How many plans, papers or lab jobs the item holds, for the library.
   final int count;
 
+  /// For a video: its timestamps, one per line ("2:15 Cutting the pipe").
+  final String chapters;
+
   bool get isPdf => asset.endsWith('.pdf');
+
+  /// Videos are written as asset `youtube:<id>`.
+  bool get isVideo => asset.startsWith('youtube:');
+  String get youtubeId => asset.substring('youtube:'.length);
+
+  /// Bunny Stream videos come from videos.json as asset `bunny:<id>`.
+  bool get isBunny => asset.startsWith('bunny:');
+  String get bunnyId => asset.substring('bunny:'.length);
 }
 
-/// What content exists for each trade and module. A module with no entry
+/// What content exists for each trade and module. Videos go under
+/// ModuleKind.videos as `ContentItem(asset: 'youtube:<id>', chapters: ...)`. A module with no entry
 /// is sold as "coming soon" and cannot be bought yet.
 const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
   'plumber': {
@@ -85,10 +99,10 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
   },
 };
 
-List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) =>
-    (contentLibrary[tradeId]?[module] ?? const [])
-        .where((c) => c.years.contains(year))
-        .toList();
+List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
+  ...?contentLibrary[tradeId]?[module],
+  if (module == ModuleKind.videos) ...?manifestVideos[tradeId],
+].where((c) => c.years.contains(year)).toList();
 
 /// True if the module has content for at least one year of [scope].
 bool hasContent(String tradeId, ModuleKind module, YearScope scope) =>

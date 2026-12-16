@@ -37,6 +37,7 @@ class K {
     'split_up': mint,
     'mock_papers': lilac,
     'digital_lab': lime,
+    'videos': pink,
   };
 
   static TextStyle serifStyle(double size, {Color color = ink}) => TextStyle(
