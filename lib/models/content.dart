@@ -1,4 +1,5 @@
 import 'catalog.dart';
+import 'mock_test.dart';
 import 'video_manifest.dart';
 
 /// One piece of teaching content bundled with the app: an interactive HTML
@@ -29,6 +30,10 @@ class ContentItem {
   final String chapters;
 
   bool get isPdf => asset.endsWith('.pdf');
+
+  /// Mock tests of a trade, written as asset `tests:<trade>`.
+  bool get isTests => asset.startsWith('tests:');
+  String get testsTrade => asset.substring('tests:'.length);
 
   /// Videos are written as asset `youtube:<id>`.
   bool get isVideo => asset.startsWith('youtube:');
@@ -102,6 +107,16 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
 List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
   ...?contentLibrary[tradeId]?[module],
   if (module == ModuleKind.videos) ...?manifestVideos[tradeId],
+  if (module == ModuleKind.mockPapers && questionBanks[tradeId] != null)
+    ContentItem(
+      title: 'Mock tests · CBT style',
+      subtitle:
+          '${questionBanks[tradeId]!.questions.length} questions · '
+          'chapter-wise and full-length',
+      asset: 'tests:$tradeId',
+      years: questionBanks[tradeId]!.years,
+      count: questionBanks[tradeId]!.questions.length,
+    ),
 ].where((c) => c.years.contains(year)).toList();
 
 /// True if the module has content for at least one year of [scope].

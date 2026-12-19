@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/account.dart';
 import '../models/catalog.dart';
 import '../models/entitlements.dart';
+import '../models/mock_test.dart';
 import '../models/register.dart';
 import '../models/video_manifest.dart';
 import '../models/videos.dart';
@@ -144,6 +145,53 @@ class AppState extends ChangeNotifier {
       await prefs.setString(key, fresh);
       notifyListeners();
     }
+  }
+
+  /// Loads each trade's question file (`tests/<trade>.json`): the copy inside
+  /// the app, then the last downloaded copy, then the newest online.
+  Future<void> loadQuestionBanks() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final t in trades) {
+      try {
+        applyQuestionFile(
+          await rootBundle.loadString('assets/tests/${t.id}.json'),
+        );
+      } catch (_) {}
+      final cached = prefs.getString('tests_${t.id}');
+      if (cached != null) applyQuestionFile(cached);
+    }
+    final best = prefs.getString(_bestKey);
+    if (best != null) {
+      try {
+        bestScores.addAll({
+          for (final e in (jsonDecode(best) as Map).entries)
+            if (e.value is int) e.key as String: e.value as int,
+        });
+      } catch (_) {}
+    }
+    notifyListeners();
+    await Future.wait([
+      for (final t in trades)
+        fetchText(testFileUrl(t.id)).then((fresh) async {
+          if (fresh != null && applyQuestionFile(fresh)) {
+            await prefs.setString('tests_${t.id}', fresh);
+          }
+        }),
+    ]);
+    notifyListeners();
+  }
+
+  static const _bestKey = 'test_best';
+
+  /// Best score (percent) by test id.
+  final Map<String, int> bestScores = {};
+
+  Future<void> saveScore(String testId, int percent) async {
+    if ((bestScores[testId] ?? -1) >= percent) return;
+    bestScores[testId] = percent;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_bestKey, jsonEncode(bestScores));
   }
 
   Future<void> load() async {

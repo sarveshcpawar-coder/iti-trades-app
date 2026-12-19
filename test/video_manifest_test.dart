@@ -15,5 +15,4 @@ void main() {
     expect(applyVideoManifest('not json'), isFalse);
     expect(contentFor('plumber', ModuleKind.videos, 1), isNotEmpty);
   });
-
 }

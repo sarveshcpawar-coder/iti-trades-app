@@ -10,6 +10,7 @@ void main() {
   final state = AppState();
   state.load();
   state.loadVideoManifest();
+  state.loadQuestionBanks();
   runApp(KaushalyaApp(state: state));
 }
 
