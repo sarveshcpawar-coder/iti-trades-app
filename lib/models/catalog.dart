@@ -10,6 +10,7 @@ enum ModuleKind {
   splitUp,
   mockPapers,
   digitalLab,
+  videos,
 }
 
 extension ModuleKindInfo on ModuleKind {
@@ -20,6 +21,7 @@ extension ModuleKindInfo on ModuleKind {
     ModuleKind.splitUp => 'split_up',
     ModuleKind.mockPapers => 'mock_papers',
     ModuleKind.digitalLab => 'digital_lab',
+    ModuleKind.videos => 'videos',
   };
 
   String get title => switch (this) {
@@ -29,6 +31,7 @@ extension ModuleKindInfo on ModuleKind {
     ModuleKind.splitUp => 'Day-wise split-up',
     ModuleKind.mockPapers => 'Mock papers',
     ModuleKind.digitalLab => 'Digital lab',
+    ModuleKind.videos => 'Videos',
   };
 
   String get subtitle => switch (this) {
@@ -38,6 +41,7 @@ extension ModuleKindInfo on ModuleKind {
     ModuleKind.splitUp => 'Full year · week by week',
     ModuleKind.mockPapers => 'Chapter-wise · with key',
     ModuleKind.digitalLab => 'Interactive practicals',
+    ModuleKind.videos => 'Resumes where you left · timestamps',
   };
 }
 
@@ -84,6 +88,7 @@ class PriceList {
       ModuleKind.splitUp: 199,
       ModuleKind.mockPapers: 399,
       ModuleKind.digitalLab: 499,
+      ModuleKind.videos: 499,
     },
   });
 

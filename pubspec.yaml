@@ -1,7 +1,7 @@
 name: iti_trades
 description: "Kaushalya: ITI teaching kits and practice for instructors and trainees."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.2
@@ -10,10 +10,12 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  pdf: ^3.13.1
   printing: ^5.15.1
   shared_preferences: ^2.5.6
   web: ^1.1.2
   webview_flutter: ^4.14.1
+  youtube_player_iframe: ^6.0.4
 
 dev_dependencies:
   flutter_test:
@@ -26,6 +28,9 @@ flutter:
     - assets/content/
     - assets/docs/
     - assets/art/
+    - assets/tests/
+    - assets/videos.json
+    - assets/diary/
   fonts:
     - family: Fraunces
       fonts:

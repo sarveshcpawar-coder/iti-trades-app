@@ -25,19 +25,32 @@ Future<void> signIn(WidgetTester tester, {bool trainee = false}) async {
   if (trainee) await tester.tap(find.byKey(const Key('role_trainee')));
   await tester.tap(find.byKey(const Key('continue')));
   await tester.pumpAndSettle();
-  await tester.enterText(find.byKey(const Key('name')), 'Sarvesh Pawar');
   await tester.enterText(find.byKey(const Key('phone')), '9876543210');
-  await tester.tap(find.byKey(const Key('signIn')));
+  await tester.tap(find.byKey(const Key('sendOtp')));
   await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('otp')), '123456');
+  await tester.tap(find.byKey(const Key('verifyOtp')));
+  await tester.pumpAndSettle();
+  // New number: the one-time sign-up form.
+  await tester.enterText(find.byKey(const Key('first')), 'sarvesh');
+  await tester.enterText(find.byKey(const Key('last')), 'pawar');
+  await tester.enterText(find.byKey(const Key('nameMr')), 'सर्वेश पवार');
+  await tester.enterText(find.byKey(const Key('iti')), 'Govt ITI');
+  await tester.enterText(find.byKey(const Key('dob')), '15/06/1988');
+  await tapKey(tester, 'createAccount');
+  // Then the trade.
+  await tapKey(tester, 'pick_plumber');
+  if (!trainee) await tapKey(tester, 'pick_fitter');
+  await tapKey(tester, 'saveTrades');
 }
 
 String textOf(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(Key(key))).data!;
 
 Future<void> tapKey(WidgetTester tester, String key) async {
-  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.ensureVisible(find.byKey(Key(key), skipOffstage: false));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key(key)));
+  await tester.tap(find.byKey(Key(key), skipOffstage: false));
   await tester.pumpAndSettle();
 }
 
@@ -56,19 +69,51 @@ void main() {
     expect(find.text(K.notGovt), findsOneWidget);
   });
 
-  testWidgets('sign-in checks name and phone', (tester) async {
+  testWidgets('login checks the number and the OTP', (tester) async {
     await startApp(tester);
     await tester.tap(find.byKey(const Key('continue')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('signIn')));
-    await tester.pump();
-    expect(find.text('Please enter your name'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const Key('name')), 'Sarvesh');
     await tester.enterText(find.byKey(const Key('phone')), '12345');
-    await tester.tap(find.byKey(const Key('signIn')));
+    await tester.tap(find.byKey(const Key('sendOtp')));
     await tester.pump();
     expect(find.text('Please enter a 10-digit mobile number'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('phone')), '+91 98765 43210');
+    await tester.tap(find.byKey(const Key('sendOtp')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('+91 9876543210'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('otp')), '111111');
+    await tester.tap(find.byKey(const Key('verifyOtp')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('That OTP is not right'), findsOneWidget);
+  });
+
+  testWidgets('sign-up asks the required details once, then OTP only', (
+    tester,
+  ) async {
+    final state = await startApp(tester);
+    await signIn(tester);
+    final p = state.profile!;
+    expect(p.fullName, 'Sarvesh Pawar');
+    expect(p.nameWithMr, 'Sarvesh Pawar (सर्वेश पवार)');
+    expect(p.trades, ['fitter', 'plumber']);
+    expect(p.code, hasLength(6));
+    expect(find.text('My trades'), findsOneWidget);
+
+    await state.signOut();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('continue')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('phone')), '9876543210');
+    await tester.tap(find.byKey(const Key('sendOtp')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('otp')), '123456');
+    await tester.tap(find.byKey(const Key('verifyOtp')));
+    await tester.pumpAndSettle();
+    // Straight in: no form, no trade picker.
+    expect(find.byKey(const Key('first')), findsNothing);
+    expect(find.text('Pick your trade'), findsOneWidget);
+    expect(state.profile!.code, p.code);
   });
 
   testWidgets('instructor: trades → Plumber → Jumbo → pay → library', (
@@ -82,7 +127,7 @@ void main() {
     await tapKey(tester, 'trade_plumber');
     // One-year trade: Jumbo is ₹1,499, mock papers are not ready yet.
     expect(textOf(tester, 'jumboPrice'), '₹1,499');
-    expect(find.textContaining('5 of 6 ready now'), findsOneWidget);
+    expect(find.textContaining('5 of 7 ready now'), findsOneWidget);
 
     await tapKey(tester, 'buyJumbo');
     expect(find.text('Checkout'), findsOneWidget);
@@ -155,6 +200,6 @@ void main() {
     final state = AppState();
     await state.load();
     expect(state.user?.name, 'Sarvesh Pawar');
-    expect(state.entitlements.openCount('plumber', 1), 6);
+    expect(state.entitlements.openCount('plumber', 1), 7);
   });
 }

@@ -5,7 +5,12 @@ import '../models/content.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
+import 'account/join_card.dart';
 import 'content_screen.dart';
+import 'register/register_tab.dart';
+import 'video_screen.dart';
+import 'mock_test/tests_screen.dart';
 import 'trade_screen.dart';
 
 /// Tabs at the bottom: Trades, Library, Profile for instructors;
@@ -24,11 +29,12 @@ class _HomeShellState extends State<HomeShell> {
     final app = AppScope.of(context);
     final instructor = widget.role == Role.instructor;
     final pages = instructor
-        ? const [TradesTab(), LibraryTab(), ProfileTab()]
+        ? const [TradesTab(), RegisterTab(), LibraryTab(), ProfileTab()]
         : const [PracticeTab(), ProfileTab()];
     final items = instructor
         ? const [
             NavItem(Icons.home_rounded, 'Trades'),
+            NavItem(Icons.fact_check_rounded, 'Attendance'),
             NavItem(Icons.menu_book_rounded, 'Library'),
             NavItem(Icons.person_rounded, 'Profile'),
           ]
@@ -37,12 +43,23 @@ class _HomeShellState extends State<HomeShell> {
             NavItem(Icons.person_rounded, 'Profile'),
           ];
     final tab = app.homeTab.clamp(0, pages.length - 1);
+    final stack = IndexedStack(index: tab, children: pages);
+    if (isWide(context)) {
+      return Scaffold(
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkSideNav(items: items, index: tab, onTap: app.showTab),
+            Expanded(
+              child: SafeArea(child: MaxWidth(child: stack)),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(index: tab, children: pages),
-      ),
+      body: SafeArea(bottom: false, child: stack),
       bottomNavigationBar: InkNavBar(
         items: items,
         index: tab,
@@ -52,7 +69,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-enum _Filter { all, engineering, nonEngineering, oneYear, twoYears }
+enum _Filter { mine, all, engineering, nonEngineering, oneYear, twoYears }
 
 class TradesTab extends StatefulWidget {
   const TradesTab({super.key});
@@ -63,7 +80,8 @@ class TradesTab extends StatefulWidget {
 
 class _TradesTabState extends State<TradesTab> {
   String _q = '';
-  _Filter _f = _Filter.all;
+  _Filter? _f;
+  List<String> _mine = const [];
 
   bool _keep(Trade t) {
     final q = _q.trim().toLowerCase();
@@ -72,7 +90,8 @@ class _TradesTabState extends State<TradesTab> {
         !t.nameMr.contains(q)) {
       return false;
     }
-    return switch (_f) {
+    return switch (_f!) {
+      _Filter.mine => _mine.contains(t.id),
       _Filter.all => true,
       _Filter.engineering => t.group == TradeGroup.engineering,
       _Filter.nonEngineering => t.group != TradeGroup.engineering,
@@ -84,8 +103,12 @@ class _TradesTabState extends State<TradesTab> {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    _mine = app.profile?.trades ?? const [];
+    if (_mine.isEmpty && _f == _Filter.mine) _f = _Filter.all;
+    _f ??= _mine.isEmpty ? _Filter.all : _Filter.mine;
     final shown = trades.where(_keep).toList();
     const labels = {
+      _Filter.mine: 'My trades',
       _Filter.all: 'All',
       _Filter.engineering: 'Engineering',
       _Filter.nonEngineering: 'Non-engg',
@@ -121,14 +144,15 @@ class _TradesTabState extends State<TradesTab> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               children: [
-                for (final f in _Filter.values) ...[
-                  InkChip(
-                    labels[f]!,
-                    on: _f == f,
-                    onTap: () => setState(() => _f = f),
-                  ),
-                  const SizedBox(width: 8),
-                ],
+                for (final f in _Filter.values)
+                  if (f != _Filter.mine || _mine.isNotEmpty) ...[
+                    InkChip(
+                      labels[f]!,
+                      on: _f == f,
+                      onTap: () => setState(() => _f = f),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
               ],
             ),
           ),
@@ -242,9 +266,9 @@ class LibraryTab extends StatefulWidget {
 }
 
 class _LibraryTabState extends State<LibraryTab> {
-  int _filter = 0; // 0 all, 1 lessons, 2 plans, 3 papers & lab
+  int _filter = 0; // 0 all, 1 lessons, 2 plans, 3 papers & lab, 4 videos
 
-  static const _filters = ['All', 'Lessons', 'Plans', 'Papers & lab'];
+  static const _filters = ['All', 'Lessons', 'Plans', 'Papers & lab', 'Videos'];
 
   bool _keep(ModuleKind m) => switch (_filter) {
     1 => m == ModuleKind.interactive,
@@ -253,6 +277,7 @@ class _LibraryTabState extends State<LibraryTab> {
           m == ModuleKind.demoPlans ||
           m == ModuleKind.splitUp,
     3 => m == ModuleKind.mockPapers || m == ModuleKind.digitalLab,
+    4 => m == ModuleKind.videos,
     _ => true,
   };
 
@@ -344,7 +369,8 @@ class _LibraryTabState extends State<LibraryTab> {
           ),
         ),
         const SizedBox(height: 8),
-        if (rows.isEmpty)
+        if (_filter == 0 || _filter == 4) const _VideosSection(),
+        if (rows.isEmpty && _filter != 4)
           const EmptyState(
             art: 'emp',
             title: 'Nothing unlocked yet',
@@ -400,15 +426,23 @@ class _LibraryTabState extends State<LibraryTab> {
   }
 }
 
-/// Trainee home. Question bank, mock tests and batch joining come next.
+/// Trainee home. Mock tests are open; question bank and lab tasks come next.
 class PracticeTab extends StatelessWidget {
   const PracticeTab({super.key});
 
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    Widget tile(IconData i, Color c, String title, String sub) => InkBox(
+    Widget tile(
+      IconData i,
+      Color c,
+      String title,
+      String sub, {
+      VoidCallback? onTap,
+    }) => InkBox(
+      key: Key('tile-$title'),
       padding: const EdgeInsets.all(14),
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -417,7 +451,10 @@ class PracticeTab extends StatelessWidget {
           Text(title, style: K.serifStyle(18)),
           Text(sub, style: const TextStyle(color: K.muted, fontSize: 12.5)),
           const SizedBox(height: 6),
-          const InkChip('Soon'),
+          InkChip(
+            onTap == null ? 'Soon' : 'Open',
+            color: onTap == null ? K.paper : K.lime,
+          ),
         ],
       ),
     );
@@ -425,50 +462,45 @@ class PracticeTab extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 120),
       children: [
         TabHeader(
-          kicker: 'Namaste, ${app.user?.firstName ?? ''} 👋',
+          kicker: [
+            'Namaste, ${app.user?.firstName ?? ''} 👋',
+            for (final t in trades)
+              if (app.profile?.trades.contains(t.id) ?? false) t.name,
+          ].join(' · '),
           title: 'My practice',
           trailing: Avatar(app.user?.initials ?? '', color: K.mint),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: InkBox(
-            color: K.green,
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                const ModuleIcon(Icons.qr_code_2, color: K.sun, size: 48),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Join your class',
-                        style: K.serifStyle(20, color: Colors.white),
-                      ),
-                      const Text(
-                        'Enter the class code from your instructor. Coming soon.',
-                        style: TextStyle(color: Colors.white, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: JoinCard(),
         ),
         Padding(
           padding: const EdgeInsets.all(20),
-          child: GridView.count(
-            crossAxisCount: 2,
+          child: GridView.extent(
+            maxCrossAxisExtent: 230,
             mainAxisSpacing: 14,
             crossAxisSpacing: 14,
-            childAspectRatio: 0.9,
+            childAspectRatio: 0.95,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: [
               tile(Icons.quiz, K.sky, 'Question bank', 'Chapter-wise MCQs'),
-              tile(Icons.timer, K.pink, 'Mock tests', 'Like the CBT exam'),
+              tile(
+                Icons.timer,
+                K.pink,
+                'Mock tests',
+                'Like the CBT exam',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => TestsScreen(
+                      tradeIds: [
+                        for (final t in trades)
+                          if (app.profile?.trades.contains(t.id) ?? true) t.id,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               tile(Icons.science, K.lime, 'Lab tasks', 'From your instructor'),
               tile(
                 Icons.insights,
@@ -480,6 +512,73 @@ class PracticeTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The instructor's saved YouTube videos, to play in class.
+class _VideosSection extends StatelessWidget {
+  const _VideosSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Text('MY VIDEOS', style: K.label)),
+              InkChip(
+                '+ Add video',
+                key: const Key('addVideo'),
+                color: K.sun,
+                onTap: () => showAddVideo(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (app.videos.isEmpty)
+            const Text(
+              'Save YouTube videos here to show them full screen in class.',
+              style: TextStyle(color: K.muted, fontSize: 13),
+            ),
+          for (final v in app.videos)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkBox(
+                radius: 16,
+                shadow: 0,
+                padding: const EdgeInsets.all(10),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => VideoScreen(video: v)),
+                ),
+                child: Row(
+                  children: [
+                    const ModuleIcon(Icons.play_arrow_rounded, color: K.pink),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        v.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove',
+                      icon: const Icon(Icons.delete_outline, color: K.muted),
+                      onPressed: () => app.removeVideo(v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

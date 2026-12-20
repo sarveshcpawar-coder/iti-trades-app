@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/catalog.dart';
 import '../state/app_state.dart';
+import '../screens/account/trade_picker.dart';
 import '../theme.dart';
 
 IconData moduleIcon(ModuleKind m) => switch (m) {
@@ -11,6 +12,7 @@ IconData moduleIcon(ModuleKind m) => switch (m) {
   ModuleKind.splitUp => Icons.calendar_month,
   ModuleKind.mockPapers => Icons.assignment,
   ModuleKind.digitalLab => Icons.science,
+  ModuleKind.videos => Icons.smart_display,
 };
 
 Color moduleColor(ModuleKind m) => K.moduleColors[m.id] ?? K.sun;
@@ -194,6 +196,7 @@ class ProfileTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final u = app.user;
+    final p = app.profile;
     Widget row(IconData i, String a, String b) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -242,16 +245,60 @@ class ProfileTab extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
+                if (p != null && p.nameMr.isNotEmpty)
+                  row(Icons.translate, 'Name in Marathi', p.nameMr),
                 row(Icons.phone_android, 'Mobile', '+91 ${u?.phone ?? ''}'),
+                if (p != null) ...[
+                  row(Icons.school_outlined, 'ITI', p.iti),
+                  row(
+                    Icons.cake_outlined,
+                    'Date of birth',
+                    '${p.dob.day.toString().padLeft(2, '0')}/'
+                        '${p.dob.month.toString().padLeft(2, '0')}/${p.dob.year}',
+                  ),
+                  if (p.email.isNotEmpty)
+                    row(Icons.mail_outline, 'Gmail', p.email),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: row(
+                          Icons.handyman_outlined,
+                          p.role == Role.trainee ? 'Trade' : 'My trades',
+                          p.trades.isEmpty
+                              ? 'Not chosen yet'
+                              : [
+                                  for (final t in trades)
+                                    if (p.trades.contains(t.id)) t.name,
+                                ].join(', '),
+                        ),
+                      ),
+                      InkChip(
+                        'Change',
+                        key: const Key('changeTrades'),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const TradePickerScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (p.code.isNotEmpty)
+                    row(
+                      Icons.qr_code_2,
+                      'Class code',
+                      '${p.code} · trainees enter this to join your class',
+                    ),
+                ],
                 row(
                   Icons.lock_outline,
                   'Payments',
-                  'All purchases go through Google Play',
+                  'Free during the testing period',
                 ),
                 row(
                   Icons.support_agent,
                   'Help',
-                  'Support contact will be added before launch',
+                  K.supportEmail,
                 ),
               ],
             ),
@@ -267,6 +314,46 @@ class ProfileTab extends StatelessWidget {
             color: K.paper,
             textColor: K.ink,
             onPressed: () => app.signOut(),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton.icon(
+            key: const Key('deleteAccount'),
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
+            label: const Text(
+              'Delete my account',
+              style: TextStyle(color: Colors.red),
+            ),
+            onPressed: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  backgroundColor: K.cream,
+                  title: const Text('Delete your account?'),
+                  content: const Text(
+                    'This removes your profile, classes, attendance, '
+                    'unlocked items and test scores from this phone. '
+                    'It cannot be undone.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      key: const Key('confirmDelete'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red,
+                      ),
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+              if (ok == true) await app.deleteAccount();
+            },
           ),
         ),
         const SizedBox(height: 22),
@@ -371,4 +458,83 @@ String shortDate(DateTime d) {
     'Dec',
   ];
   return '${d.day} ${m[d.month - 1]} ${d.year}';
+}
+
+/// Side menu used on laptops and tablets in landscape, in place of the
+/// bottom bar.
+class InkSideNav extends StatelessWidget {
+  const InkSideNav({
+    super.key,
+    required this.items,
+    required this.index,
+    required this.onTap,
+  });
+  final List<NavItem> items;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 232,
+    color: K.ink,
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+    child: SafeArea(
+      right: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const KaushalyaLogo(size: 40),
+              const SizedBox(width: 10),
+              Text(K.name, style: K.serifStyle(22, color: Colors.white)),
+            ],
+          ),
+          const SizedBox(height: 28),
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                label: items[i].label,
+                child: GestureDetector(
+                  onTap: () => onTap(i),
+                  child: Container(
+                    height: 50,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: i == index ? K.sun : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          items[i].icon,
+                          color: i == index ? K.ink : Colors.white,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          items[i].label,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            color: i == index ? K.ink : Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          const Spacer(),
+          const Text(
+            K.notGovt,
+            style: TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+        ],
+      ),
+    ),
+  );
 }

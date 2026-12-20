@@ -6,6 +6,8 @@ class K {
   static const name = 'Kaushalya';
   static const nameMr = 'कौशल्य';
   static const tagMr = 'कौशल्य शिका, आत्मविश्वासाने शिकवा';
+  static const supportEmail = 'kaushalyaskillapp@gmail.com';
+
   static const notGovt =
       'Kaushalya is an independent app. It is not a government app and is '
       'not linked to DGT, NIMI or any government body.';
@@ -37,6 +39,7 @@ class K {
     'split_up': mint,
     'mock_papers': lilac,
     'digital_lab': lime,
+    'videos': pink,
   };
 
   static TextStyle serifStyle(double size, {Color color = ink}) => TextStyle(
