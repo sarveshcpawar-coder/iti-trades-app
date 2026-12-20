@@ -170,7 +170,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'One-time payment · paid securely through Google Play',
+                        'Free while the app is being tested',
                         style: TextStyle(color: K.muted, fontSize: 13),
                       ),
                     ),
@@ -184,15 +184,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Text(
-                    'Test version: no money is taken. Tapping Pay unlocks '
-                    'the items straight away so you can try them.',
+                    'Testing period: no money is taken. Tap Unlock to open '
+                    'these items free. Prices apply after launch.',
                     style: TextStyle(fontSize: 13, color: K.ink),
                   ),
                 ),
                 const SizedBox(height: 22),
                 InkButton(
                   key: const Key('pay'),
-                  label: _paying ? 'Please wait…' : 'Pay ${rupees(total)} →',
+                  label: _paying ? 'Please wait…' : 'Unlock free →',
                   height: 60,
                   onPressed: _paying ? null : _pay,
                 ),

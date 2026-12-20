@@ -293,12 +293,12 @@ class ProfileTab extends StatelessWidget {
                 row(
                   Icons.lock_outline,
                   'Payments',
-                  'All purchases go through Google Play',
+                  'Free during the testing period',
                 ),
                 row(
                   Icons.support_agent,
                   'Help',
-                  'Support contact will be added before launch',
+                  K.supportEmail,
                 ),
               ],
             ),
@@ -314,6 +314,46 @@ class ProfileTab extends StatelessWidget {
             color: K.paper,
             textColor: K.ink,
             onPressed: () => app.signOut(),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton.icon(
+            key: const Key('deleteAccount'),
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
+            label: const Text(
+              'Delete my account',
+              style: TextStyle(color: Colors.red),
+            ),
+            onPressed: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  backgroundColor: K.cream,
+                  title: const Text('Delete your account?'),
+                  content: const Text(
+                    'This removes your profile, classes, attendance, '
+                    'unlocked items and test scores from this phone. '
+                    'It cannot be undone.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      key: const Key('confirmDelete'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red,
+                      ),
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+              if (ok == true) await app.deleteAccount();
+            },
           ),
         ),
         const SizedBox(height: 22),

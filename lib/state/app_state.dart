@@ -414,6 +414,17 @@ class AppState extends ChangeNotifier {
 
   static const _registerKey = 'register_v1';
 
+  /// Deletes the account: everything this app saved on this phone (profile,
+  /// purchases unlocked in the test version, register, videos, test scores).
+  /// Accounts are not stored online yet, so nothing is left anywhere else.
+  Future<void> deleteAccount() async {
+    await signOut();
+    batches.clear();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    notifyListeners();
+  }
+
   /// The instructor's batches: trainees, attendance and diary. Kept on this
   /// device for now; the online version will sync it to trainees.
   final List<Batch> batches = [];
