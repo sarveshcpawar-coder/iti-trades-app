@@ -38,6 +38,9 @@ bool applyVideoManifest(String text) {
               subtitle: v['subtitle'] is String ? v['subtitle'] as String : '',
               asset: 'bunny:${id.trim()}',
               years: years.isEmpty ? {1} : years,
+              folder: v['folder'] is String
+                  ? (v['folder'] as String).trim()
+                  : '',
               chapters: ch is List
                   ? ch.whereType<String>().join('\n')
                   : ch is String

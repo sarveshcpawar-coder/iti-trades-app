@@ -12,7 +12,12 @@ class ContentItem {
     this.subtitle = '',
     this.count = 1,
     this.chapters = '',
+    this.folder = '',
   });
+
+  /// The syllabus module this belongs to, e.g. "1.1 Trade introduction".
+  /// Items with a folder are grouped into that folder in the app.
+  final String folder;
 
   final String title;
   final String subtitle;
