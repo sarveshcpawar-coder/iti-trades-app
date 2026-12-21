@@ -26,7 +26,7 @@ opens. You never need to rebuild the APK for a new video.
 }
 ```
 
-- `trade`: the trade's id in the app, one of `plumber`, `fitter`, `electrician`, `welder`, `copa`, `employability`.
+- `trade`: the trade's id in the app, `all` (shows in every trade, e.g. safety videos with folder `Safety`) or one of `plumber`, `fitter`, `electrician`, `welder`, `copa`, `employability`.
 - `years`: course year(s): `[1]`, `[2]` or `[1, 2]`.
 - `folder`: the syllabus module folder it goes in (same words for every video of that module).
 - `title`: the name shown in the app.
