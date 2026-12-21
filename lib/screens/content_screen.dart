@@ -96,6 +96,15 @@ void openModule(
   void open(ContentItem c) =>
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => ContentScreen(item: c)));
+  if (items.any((c) => c.folder.isNotEmpty)) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            FolderScreen(title: module.title, module: module, items: items),
+      ),
+    );
+    return;
+  }
   if (items.length == 1) return open(items.first);
   showModalBottomSheet<void>(
     context: context,
@@ -141,4 +150,109 @@ void openModule(
       ),
     ),
   );
+}
+
+/// Content grouped into syllabus-module folders. Each folder holds its
+/// videos now, and can hold notes and tests later.
+class FolderScreen extends StatelessWidget {
+  const FolderScreen({
+    super.key,
+    required this.title,
+    required this.module,
+    required this.items,
+  });
+  final String title;
+  final ModuleKind module;
+  final List<ContentItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final folders = <String, List<ContentItem>>{};
+    for (final c in items) {
+      folders
+          .putIfAbsent(c.folder.isEmpty ? 'Other' : c.folder, () => [])
+          .add(c);
+    }
+    final names = folders.keys.toList()..sort(_byNumber);
+    return Scaffold(
+      backgroundColor: K.cream,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Row(
+                children: [
+                  SquareButton(
+                    icon: Icons.arrow_back,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(title, style: K.serifStyle(22))),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                children: [
+                  for (final f in names)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: InkBox(
+                        padding: EdgeInsets.zero,
+                        child: ExpansionTile(
+                          key: Key('folder_$f'),
+                          shape: const Border(),
+                          leading: const Icon(Icons.folder, color: K.sun),
+                          title: Text(
+                            f,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          subtitle: Text('${folders[f]!.length} item(s)'),
+                          children: [
+                            for (final c in folders[f]!)
+                              ListTile(
+                                leading: ModuleIcon(
+                                  moduleIcon(module),
+                                  color: moduleColor(module),
+                                ),
+                                title: Text(c.title),
+                                subtitle: c.subtitle.isEmpty
+                                    ? null
+                                    : Text(c.subtitle),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ContentScreen(item: c),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sorts "1.2 …" before "1.10 …".
+int _byNumber(String a, String b) {
+  List<int> n(String s) => (RegExp(r'^[\d.]+').stringMatch(s) ?? '')
+      .split('.')
+      .where((x) => x.isNotEmpty)
+      .map(int.parse)
+      .toList();
+  final x = n(a), y = n(b);
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    if (x[i] != y[i]) return x[i] - y[i];
+  }
+  return x.length != y.length ? x.length - y.length : a.compareTo(b);
 }

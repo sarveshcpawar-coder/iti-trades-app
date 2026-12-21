@@ -295,11 +295,7 @@ class ProfileTab extends StatelessWidget {
                   'Payments',
                   'Free during the testing period',
                 ),
-                row(
-                  Icons.support_agent,
-                  'Help',
-                  K.supportEmail,
-                ),
+                row(Icons.support_agent, 'Help', K.supportEmail),
               ],
             ),
           ),

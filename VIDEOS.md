@@ -19,6 +19,7 @@ opens. You never need to rebuild the APK for a new video.
 {
   "trade": "plumber",
   "years": [1],
+  "folder": "1.1 Trade introduction and bench fitting",
   "title": "PVC pipe joint",
   "id": "PASTE-BUNNY-VIDEO-ID-HERE",
   "chapters": ["0:00 Tools", "2:15 Cutting the pipe", "5:40 Joining"]
@@ -27,6 +28,7 @@ opens. You never need to rebuild the APK for a new video.
 
 - `trade`: the trade's id in the app, one of `plumber`, `fitter`, `electrician`, `welder`, `copa`, `employability`.
 - `years`: course year(s): `[1]`, `[2]` or `[1, 2]`.
+- `folder`: the syllabus module folder it goes in (same words for every video of that module).
 - `title`: the name shown in the app.
 - `id`: the Bunny video ID.
 - `chapters`: optional timestamps, written `minutes:seconds Label`.
