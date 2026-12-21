@@ -3,6 +3,7 @@ name: Test and build APK
 on:
   push:
     branches: [main]
+    paths-ignore: [videos.json, VIDEOS.md]
   pull_request:
   workflow_dispatch:
 
