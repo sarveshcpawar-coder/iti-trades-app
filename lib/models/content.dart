@@ -112,6 +112,8 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
 List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
   ...?contentLibrary[tradeId]?[module],
   if (module == ModuleKind.videos) ...?manifestVideos[tradeId],
+      // Videos for every trade, such as safety.
+      if (module == ModuleKind.videos) ...?manifestVideos['all'],
   if (module == ModuleKind.mockPapers && questionBanks[tradeId] != null)
     ContentItem(
       title: 'Mock tests · CBT style',
