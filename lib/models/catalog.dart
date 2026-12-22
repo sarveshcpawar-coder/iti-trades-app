@@ -209,6 +209,16 @@ const trades = <Trade>[
     tint: 0xFFE3F4FF,
   ),
   Trade(
+    id: 'wireman',
+    name: 'Wireman',
+    nameMr: 'वायरमन',
+    years: 2,
+    nsqf: 'NSQF 4',
+    group: TradeGroup.engineering,
+    art: 'elec',
+    tint: 0xFFFFF4D6,
+  ),
+  Trade(
     id: 'plumber',
     name: 'Plumber',
     nameMr: 'प्लंबर',
