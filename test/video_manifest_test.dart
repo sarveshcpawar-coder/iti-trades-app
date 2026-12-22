@@ -7,7 +7,7 @@ import 'package:iti_trades/models/video_manifest.dart';
 
 void main() {
   test('videos.json puts Bunny videos under the trade', () {
-    expect(applyVideoManifest(File('videos.json').readAsStringSync()), isTrue);
+    expect(applyVideoManifest(File('assets/videos.json').readAsStringSync()), isTrue);
     final v = contentFor('plumber', ModuleKind.videos, 1);
     expect(v, isNotEmpty);
     expect(v.first.isBunny, isTrue);

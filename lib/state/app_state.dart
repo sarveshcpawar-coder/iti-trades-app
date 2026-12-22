@@ -13,7 +13,6 @@ import '../models/mock_test.dart';
 import '../models/register.dart';
 import '../models/video_manifest.dart';
 import '../models/videos.dart';
-import '../services/fetch_text.dart';
 import 'accounts.dart';
 
 export '../models/account.dart' show Role;
@@ -130,22 +129,15 @@ class AppState extends ChangeNotifier {
 
   int get cartTotal => cart.fold(0, (s, p) => s + prices.priceOf(p));
 
-  /// Loads the Bunny video list: the copy inside the app, then the last
-  /// downloaded copy, then the newest one from the internet.
+  /// Loads the Bunny video list that is built into the app.
   Future<void> loadVideoManifest() async {
-    const key = 'video_manifest';
-    final prefs = await SharedPreferences.getInstance();
     try {
       applyVideoManifest(await rootBundle.loadString('assets/videos.json'));
     } catch (_) {}
-    final cached = prefs.getString(key);
-    if (cached != null) applyVideoManifest(cached);
     notifyListeners();
-    final fresh = await fetchText(videoManifestUrl);
-    if (fresh != null && applyVideoManifest(fresh)) {
-      await prefs.setString(key, fresh);
-      notifyListeners();
-    }
+    // A list downloaded by an older version, which is no longer used.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('video_manifest');
   }
 
   /// Loads each trade's question file (`assets/tests/<trade>.json`) and the

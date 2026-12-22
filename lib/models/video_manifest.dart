@@ -2,12 +2,6 @@ import 'dart:convert';
 
 import 'content.dart';
 
-/// Where the video list lives. Editing videos.json on the main branch of the
-/// GitHub repository changes the videos in every app within a few minutes,
-/// without a new APK.
-const videoManifestUrl =
-    'https://raw.githubusercontent.com/sarveshcpawar-coder/iti-trades-app/main/videos.json';
-
 /// Bunny Stream library the video ids belong to (not a secret).
 int bunnyLibrary = 844025;
 

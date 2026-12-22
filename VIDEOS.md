@@ -1,17 +1,16 @@
-# How to add a Bunny video (no new APK needed)
+# How to add a Bunny video
 
-The app reads the video list from **`videos.json`** in this repository
-(main branch). Change that file and every app picks it up the next time it
-opens. You never need to rebuild the APK for a new video.
+The app reads the video list from **`assets/videos.json`**, which is built into
+the app. The repository is private, so phones cannot read the list from GitHub:
+a new video reaches them with the next app update.
 
 ## Steps
 
 1. In Bunny, open the video and copy its **Video ID**
    (looks like `fb4051a0-c731-4d0b-8ced-ea27eb9d16ec`).
-2. On GitHub open `videos.json` on the **main** branch, press the pencil
-   (Edit), add one block like the one below, then press **Commit changes**.
-3. Close and reopen the app. (GitHub can take up to 5 minutes to serve the
-   new file.)
+2. Add one block like the one below to `assets/videos.json` on the **main**
+   branch. The app is then built again automatically.
+3. Send that build out as an app update.
 
 ## One video entry
 
@@ -34,10 +33,7 @@ opens. You never need to rebuild the APK for a new video.
 - `chapters`: optional timestamps, written `minutes:seconds Label`.
 
 Put a comma between blocks. Do not leave a comma after the last block.
-If the file is broken, apps keep the last good list, so nothing disappears.
+If the file is broken, the build's tests fail and no new app is made.
 
 Easiest way: send Claude the trade, year, title, Bunny video ID and
-timestamps, and ask it to add them to `videos.json`.
-
-`assets/videos.json` is only the copy built into the app for the very first
-start without internet; you do not need to edit it.
+timestamps, and ask it to add them to `assets/videos.json`.
