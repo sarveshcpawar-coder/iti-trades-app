@@ -109,8 +109,8 @@ void main() {
     const prices = PriceList();
 
     test('plan defaults', () {
-      expect(prices.priceOf(const Product.jumbo('x', YearScope.both)), 2499);
-      expect(prices.priceOf(const Product.jumbo('x', YearScope.year1)), 1499);
+      expect(prices.priceOf(const Product.jumbo('x', YearScope.both)), 998);
+      expect(prices.priceOf(const Product.jumbo('x', YearScope.year1)), 499);
     });
 
     test('Jumbo is cheaper than buying every module singly', () {

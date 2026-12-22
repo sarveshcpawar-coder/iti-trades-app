@@ -76,19 +76,19 @@ extension YearScopeInfo on YearScope {
 }
 
 /// Default prices (GST included). Single modules are priced per year; both
-/// years cost twice the yearly price. The Jumbo has its own two prices.
+/// years cost twice the yearly price. The Jumbo opens every module.
 class PriceList {
   const PriceList({
-    this.jumboOneYear = 1499,
-    this.jumboBothYears = 2499,
+    this.jumboOneYear = 499,
+    this.jumboBothYears = 998,
     this.modulePerYear = const {
-      ModuleKind.interactive: 599,
-      ModuleKind.lessonPlans: 599,
-      ModuleKind.demoPlans: 499,
-      ModuleKind.splitUp: 199,
-      ModuleKind.mockPapers: 399,
-      ModuleKind.digitalLab: 499,
-      ModuleKind.videos: 499,
+      ModuleKind.interactive: 99,
+      ModuleKind.lessonPlans: 99,
+      ModuleKind.demoPlans: 99,
+      ModuleKind.splitUp: 99,
+      ModuleKind.mockPapers: 99,
+      ModuleKind.digitalLab: 99,
+      ModuleKind.videos: 99,
     },
   });
 
