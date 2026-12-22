@@ -1,62 +1,50 @@
-# How to add mock test questions (no new APK needed)
+# Test questions
 
-Each trade has one question file: **`tests/<trade>.json`** on the main
-branch (for example `tests/plumber.json`, `tests/fitter.json`). The app reads
-it online, so a new or corrected question reaches every app the next time it
-opens. GitHub can take up to 5 minutes to serve the new file.
+Each trade has one question file inside the app, `assets/tests/<trade>.json`,
+and its pictures in `assets/tests/img/`. A corrected question reaches phones
+with the next app update.
 
-The app makes the tests by itself:
+The app builds the tests by itself:
 
-- **Chapter tests**: one per `chapter`, with every question of that chapter,
-  in file order. Time = questions x `minutes_per_question` (default 1.2).
-- **Full-length test**: per course year, a fresh random set of
-  `full_test.questions` (default 50) from all chapters, in
-  `full_test.minutes` (default 60). If the file has fewer questions, it uses
-  all of them and shortens the time to match.
+- **NIMI Mock Test**: module-wise. Score and right answers at the end, no
+  explanations.
+- **PYQ**: module-wise. The exam years are shown on each question and the
+  explanation opens after each answer.
+- **Full mock test**: 75 questions in 2 hours on the DGT pattern (38 trade
+  theory, 6 calculation, 6 drawing, 25 employability) from the PYQs. A trade
+  without PYQs gets 50 theory questions in 60 minutes from the NIMI bank.
+- **Question bank**: the same modules to read, with the answers shown.
 
-## File shape
+A module with up to 50 questions is one set. A bigger one is shared into equal
+sets of at most 50 (146 = 49 + 49 + 48), so every question is covered.
+
+## Question format
 
 ```json
 {
-  "trade": "plumber",
-  "full_test": { "questions": 50, "minutes": 60 },
-  "questions": [
-    {
-      "id": "pl-001",
-      "year": 1,
-      "chapter": "Safety",
-      "q": "Which fire extinguisher should be used on an electrical fire?",
-      "q_mr": "विद्युत आगीवर कोणते अग्निशामक वापरावे?",
-      "options": ["Water", "Foam", "CO2", "Soda-acid"],
-      "options_mr": ["पाणी", "फोम", "कार्बन डायऑक्साइड (CO2)", "सोडा-ॲसिड"],
-      "answer": 2,
-      "explain": "CO2 does not conduct electricity...",
-      "explain_mr": "CO2 वीज वाहून नेत नाही...",
-      "video": "BUNNY-VIDEO-ID",
-      "video_at": "2:15",
-      "image": "https://.../diagram.png",
-      "source": "CBT 2023"
-    }
-  ]
+  "id": "fin1s1r2",
+  "kind": "nimi",
+  "year": 1,
+  "sem": 1,
+  "code": "M1",
+  "chapter": "Safety",
+  "chapter_mr": "सुरक्षा",
+  "q": "Question in English?",
+  "q_mr": "प्रश्न मराठीत?",
+  "options": ["A", "B", "C", "D"],
+  "options_mr": ["अ", "ब", "क", "ड"],
+  "answer": 0
 }
 ```
 
-Required for each question: `id` (unique, never reuse), `q`, `options`
-(2 or more) and `answer`. **`answer` counts from 0**: 0 = A, 1 = B,
-2 = C, 3 = D.
+- `id` must be unique in the file. `answer` counts from 0 (A = 0).
+- `kind` is `nimi` or `pyq`. Questions with the same `sem` and `chapter` make
+  one module, in file order.
+- PYQs also have `asked` (exam years), `section` (`TT`, `WCS`, `ED`, `ES`),
+  `explain_mr`, and `old: true` for topics no longer in the syllabus, which
+  stay out of the full mock test.
+- `image` is a file name in `assets/tests/img` without `.png`.
+  `option_images` holds one per option, `""` where the option is text.
+- `video` (a Bunny video id) and `video_at` ("2:15") add an explanation video.
 
-Optional: `year` (1 or 2, default 1), `chapter` (default "General"), the
-Marathi `q_mr` / `options_mr` / `explain_mr`, `explain`, `source` (shown on
-the question, like "CBT 2023"), `image` (an https picture for a diagram),
-and `video` + `video_at` (a Bunny video ID that explains the answer, and
-where in it to start). The video uses the same Bunny library as videos.json.
-
-A question with a mistake (missing field, `answer` out of range, repeated
-`id`) is skipped; the rest still work. If the whole file is broken, apps keep
-the last good copy.
-
-Easiest way: send Claude the PYQ file for a trade (Word, Excel or PDF) and ask
-it to turn it into `tests/<trade>.json`.
-
-`assets/tests/` holds the copies built into the app for the very first start
-without internet. Keep them the same as `tests/` when you build a new APK.
+`flutter test test/mock_test_test.dart` checks every file.

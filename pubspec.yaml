@@ -29,6 +29,7 @@ flutter:
     - assets/docs/
     - assets/art/
     - assets/tests/
+    - assets/tests/img/
     - assets/videos.json
     - assets/diary/
   fonts:

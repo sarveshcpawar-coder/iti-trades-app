@@ -116,10 +116,10 @@ List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
   if (module == ModuleKind.videos) ...?manifestVideos['all'],
   if (module == ModuleKind.mockPapers && questionBanks[tradeId] != null)
     ContentItem(
-      title: 'Mock tests · CBT style',
+      title: 'NIMI Mock Test, PYQ and full mock test',
       subtitle:
           '${questionBanks[tradeId]!.questions.length} questions · '
-          'chapter-wise and full-length',
+          'module-wise and full paper',
       asset: 'tests:$tradeId',
       years: questionBanks[tradeId]!.years,
       count: questionBanks[tradeId]!.questions.length,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -148,19 +149,10 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Loads each trade's question file (`tests/<trade>.json`): the copy inside
-  /// the app, then the last downloaded copy, then the newest online.
+  /// Loads each trade's question file (`assets/tests/<trade>.json`) and the
+  /// best scores. Trades without a file simply have no tests.
   Future<void> loadQuestionBanks() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final t in trades) {
-      try {
-        applyQuestionFile(
-          await rootBundle.loadString('assets/tests/${t.id}.json'),
-        );
-      } catch (_) {}
-      final cached = prefs.getString('tests_${t.id}');
-      if (cached != null) applyQuestionFile(cached);
-    }
     final best = prefs.getString(_bestKey);
     if (best != null) {
       try {
@@ -170,15 +162,20 @@ class AppState extends ChangeNotifier {
         });
       } catch (_) {}
     }
-    notifyListeners();
-    await Future.wait([
-      for (final t in trades)
-        fetchText(testFileUrl(t.id)).then((fresh) async {
-          if (fresh != null && applyQuestionFile(fresh)) {
-            await prefs.setString('tests_${t.id}', fresh);
-          }
-        }),
-    ]);
+    for (final t in trades) {
+      // Copies downloaded by older versions, which would hide the new files.
+      await prefs.remove('tests_${t.id}');
+      try {
+        final text = await rootBundle.loadString(
+          'assets/tests/${t.id}.json',
+          cache: false,
+        );
+        // The files are large: read them off the main thread on phones.
+        final bank = await compute(QuestionBank.parse, text);
+        if (bank != null) questionBanks[bank.tradeId] = bank;
+        notifyListeners();
+      } catch (_) {}
+    }
     notifyListeners();
   }
 
