@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -12,20 +13,92 @@ import 'package:iti_trades/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  final file = File('tests/plumber.json').readAsStringSync();
+/// A made-up Fitter file: NIMI modules of 3 and 146 questions, and PYQs in
+/// every subject so the full paper can be drawn.
+String sampleFile() {
+  Map<String, Object?> q(String id, String kind, String chapter, int i) => {
+    'id': id,
+    'kind': kind,
+    'year': 1,
+    if (kind == 'nimi') 'sem': 1,
+    'chapter': chapter,
+    'q': 'Question $id?',
+    'q_mr': 'प्रश्न $id?',
+    'options': ['Right $id', 'Wrong one', 'Wrong two', 'Wrong three'],
+    'options_mr': ['बरोबर', 'चूक १', 'चूक २', 'चूक ३'],
+    'answer': 0,
+    if (kind == 'pyq') ...{
+      'explain_mr': 'कारण $id',
+      'asked': [2024, 2026],
+    },
+  };
+  return jsonEncode({
+    'trade': 'fitter',
+    'questions': [
+      for (var i = 0; i < 3; i++) q('s$i', 'nimi', 'Safety', i),
+      for (var i = 0; i < 146; i++) q('b$i', 'nimi', 'Basic Fitting', i),
+      for (final (sec, n) in [('TT', 45), ('WCS', 8), ('ED', 7), ('ES', 60)])
+        for (var i = 0; i < n; i++)
+          {...q('$sec$i', 'pyq', 'Topic $sec', i), 'section': sec},
+      {...q('old', 'pyq', 'Old topic', 0), 'old': true},
+    ],
+  });
+}
 
-  test('the plumber question file is valid and matches the app copy', () {
-    expect(File('assets/tests/plumber.json').readAsStringSync(), file);
+void main() {
+  final file = sampleFile();
+
+  test('sets are equal, never above 50, and lose no question', () {
+    expect(setSizes(146), [49, 49, 48]);
+    expect(setSizes(225), [45, 45, 45, 45, 45]);
+    expect(setSizes(50), [50]);
+    expect(setSizes(51), [26, 25]);
+    expect(setSizes(20), [20]);
+    expect(setSizes(0), isEmpty);
+    for (var n = 1; n < 400; n++) {
+      final s = setSizes(n);
+      expect(s.fold(0, (a, b) => a + b), n);
+      expect(s.reduce(max) <= 50 && s.reduce(max) - s.reduce(min) <= 1, true);
+    }
+  });
+
+  test('modules, sets and the full paper come from the file', () {
     final b = QuestionBank.parse(file)!;
-    expect(b.tradeId, 'plumber');
-    expect(b.questions.length, 10);
-    expect(b.chapters(1), ['Safety', 'Pipes and fittings', 'Plumbing tools']);
-    final tests = b.tests(1);
-    expect(tests.length, 4);
-    expect(tests.last.full, isTrue);
-    expect(tests.first.questions.length, 3);
-    expect(b.questions.first.video, isNotEmpty);
+    final nimi = b.modules(TestKind.nimi, 1);
+    expect(nimi.map((m) => (m.title, m.sets.length)), [
+      ('Safety', 1),
+      ('Basic Fitting', 3),
+    ]);
+    final set2 = nimi.last.sets[1];
+    expect((set2.from, set2.length, set2.minutes), (50, 49, 59));
+    expect(set2.title, 'Basic Fitting · Set 2');
+    expect(b.modules(TestKind.pyq, 1).length, 5);
+    final full = b.fullTest(1)!;
+    expect((full.length, full.minutes), (75, 120));
+    final paper = paperFor(full, Random(1));
+    expect(paper.map((q) => q.id).toSet().length, 75);
+    for (final e in kPaperPattern.entries) {
+      expect(paper.where((q) => q.section == e.key).length, e.value);
+    }
+    expect(paper.any((q) => q.old), isFalse);
+    final ids = b.tests(1).map((t) => t.id).toList();
+    expect(ids.toSet().length, ids.length);
+    expect(ids.length, 1 + 3 + 1 + 1 + 1 + 2 + 1 + 1);
+  });
+
+  test('a trade with only NIMI questions gets a theory paper', () {
+    final j = jsonDecode(file) as Map;
+    final b = QuestionBank.parse(
+      jsonEncode({
+        'trade': 'welder',
+        'questions': (j['questions'] as List)
+            .where((q) => q['kind'] == 'nimi')
+            .toList(),
+      }),
+    )!;
+    final full = b.fullTest(1)!;
+    expect((full.length, full.minutes), (50, 60));
+    expect(paperFor(full).length, 50);
   });
 
   test('bad questions are skipped, a bad file is refused', () {
@@ -40,19 +113,18 @@ void main() {
     expect(QuestionBank.parse('{"questions":[]}'), isNull);
   });
 
-  test('full-length test picks at most full_test.questions', () {
-    final b = QuestionBank.parse(
-      file.replaceFirst('"questions": 50', '"questions": 4'),
-    )!;
-    final full = b.tests(1).last;
-    expect(paperFor(full, b, Random(1)).length, 4);
-    expect(full.minutes, 60);
-    expect(QuestionBank.parse(file)!.tests(1).last.minutes, 12);
+  test('two options with the same text both count as right', () {
+    final q = QuestionBank.parse('''{"trade":"copa","questions":[
+      {"id":"a","q":"?","options":["N","N","M","P"],"answer":1}
+    ]}''')!.questions.single;
+    expect(
+      [for (var i = 0; i < 4; i++) q.isRight(i)],
+      [true, true, false, false],
+    );
   });
 
   test('palette states and score follow the DGT rules', () {
-    final b = QuestionBank.parse(file)!;
-    final t = b.tests(1).first;
+    final t = QuestionBank.parse(file)!.tests(1).first;
     final a = Attempt(t, t.questions);
     expect(a.state(0), QState.notAnswered);
     expect(a.state(1), QState.notVisited);
@@ -64,7 +136,7 @@ void main() {
     a.marked[1] = true;
     expect(a.state(1), QState.marked);
     a.go(2);
-    a.chosen[2] = (t.questions[2].answer + 1) % 4;
+    a.chosen[2] = 1;
     final r = a.finish();
     expect((r.right, r.wrong, r.skipped), (1, 1, 1));
     expect(r.percent, 33);
@@ -72,28 +144,76 @@ void main() {
 
   test('instructors see the tests under Mock papers', () {
     applyQuestionFile(file);
-    final items = contentFor('plumber', ModuleKind.mockPapers, 1);
+    final items = contentFor('fitter', ModuleKind.mockPapers, 1);
     expect(items.single.isTests, isTrue);
-    expect(items.single.testsTrade, 'plumber');
+    expect(items.single.testsTrade, 'fitter');
   });
 
-  Future<void> pump(WidgetTester tester, Size size) async {
+  // The real question files.
+  for (final f in Directory(
+    'assets/tests',
+  ).listSync().whereType<File>().where((f) => f.path.endsWith('.json'))) {
+    test('${f.path} is complete', () {
+      final text = f.readAsStringSync();
+      final b = QuestionBank.parse(text)!;
+      final raw = (jsonDecode(text) as Map)['questions'] as List;
+      expect(b.questions.length, raw.length, reason: 'no question is skipped');
+      expect(f.path, endsWith('${b.tradeId}.json'));
+      expect(b.years, {
+        for (var y = 1; y <= tradeById(b.tradeId).years; y++) y,
+      });
+      for (final q in b.questions) {
+        expect(q.options.length, 4, reason: q.id);
+        expect(q.kind == TestKind.pyq, q.asked.isNotEmpty, reason: q.id);
+        if (q.kind == TestKind.pyq) {
+          expect(q.explainMr, isNotEmpty, reason: q.id);
+        }
+        for (final p in [q.image, ...q.optionImages]) {
+          if (p.isNotEmpty) {
+            expect(File('assets/tests/img/$p.png').existsSync(), true);
+          }
+        }
+      }
+      for (final y in b.years) {
+        final inSets = [
+          for (final t in b.tests(y))
+            if (!t.full) ...t.questions.map((q) => q.id),
+        ];
+        expect(inSets.toSet().length, inSets.length);
+        expect(inSets.length, b.questions.where((q) => q.year == y).length);
+        expect(b.fullTest(y), isNotNull);
+      }
+    });
+  }
+
+  Future<AppState> pump(
+    WidgetTester tester,
+    Size size, {
+    bool reading = false,
+  }) async {
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
-    applyQuestionFile(file);
+    questionBanks.clear();
+    final real = File('assets/tests/fitter.json');
+    applyQuestionFile(
+      Platform.environment['SHOTS'] != null && real.existsSync()
+          ? real.readAsStringSync()
+          : file,
+    );
     final state = AppState();
     await tester.pumpWidget(
       AppScope(
         state: state,
         child: MaterialApp(
           theme: K.theme(),
-          home: const TestsScreen(tradeIds: ['plumber']),
+          home: TestsScreen(tradeIds: const ['fitter'], reading: reading),
         ),
       ),
     );
     await tester.pumpAndSettle();
+    return state;
   }
 
   // Screenshots for review: SHOTS=<flutter root> flutter test --update-goldens
@@ -107,6 +227,9 @@ void main() {
       final loader = FontLoader('MaterialIcons')
         ..addFont(Future.value(ByteData.view(f.readAsBytesSync().buffer)));
       await loader.load();
+      for (final e in find.byType(Image).evaluate()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
     });
     await tester.pump();
     await expectLater(
@@ -115,51 +238,122 @@ void main() {
     );
   }
 
-  testWidgets('take a chapter test on a phone and see the result', (
+  Future<void> tap(WidgetTester tester, String key) async {
+    final f = find.byKey(Key(key));
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(f);
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+  }
+
+  const phone = Size(390, 844);
+
+  testWidgets('NIMI: module, set, test, result without explanations', (
     tester,
   ) async {
-    await pump(tester, const Size(390, 844));
+    final state = await pump(tester, phone);
     await shot(tester, '1-tests');
-    await tester.tap(find.byKey(const Key('test-plumber-y1-c1')));
-    await tester.pumpAndSettle();
-    await shot(tester, '2-instructions');
-    await tester.ensureVisible(find.byKey(const Key('startTest')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('startTest')));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    // Q1 right, Q2 marked without an answer, Q3 wrong.
-    await tester.tap(find.byKey(const Key('option2')));
-    await tester.pump();
-    await shot(tester, '3-question');
-    await tester.tap(find.byKey(const Key('saveNext')));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.byKey(const Key('markNext')));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.byKey(const Key('option0')));
-    await tester.tap(find.byKey(const Key('saveNext')));
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    await shot(tester, '4-palette');
-    await tester.tap(find.byKey(const Key('submit')));
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('confirmSubmit')));
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(find.byKey(const Key('video1')), findsOneWidget);
-    await shot(tester, '5-result');
+    await tap(tester, 'section-nimi');
+    await shot(tester, '2-nimi-modules');
+    await tap(tester, 'module-2');
+    await shot(tester, '3-sets');
+    await tap(tester, 'set-2');
+    await shot(tester, '4-instructions');
+    await tap(tester, 'startTest');
+    await tap(tester, 'option0');
+    await shot(tester, '5-nimi-question');
+    await tap(tester, 'saveNext');
+    await tap(tester, 'markNext');
+    await tap(tester, 'option1');
+    await tap(tester, 'openPalette');
+    await shot(tester, '6-palette');
+    await tap(tester, 'submit');
+    await tap(tester, 'confirmSubmit');
+    expect(find.byKey(const Key('score')), findsOneWidget);
+    expect(find.byKey(const Key('nextSet')), findsOneWidget);
+    expect(find.text('Start Set 3'), findsOneWidget);
+    expect(find.text('ANSWERS & EXPLANATIONS'), findsNothing);
+    expect(state.bestScores.keys, ['fitter-y1-nimi-m2-s2']);
+    await shot(tester, '7-nimi-result');
+    await tap(tester, 'cell0');
+    expect(find.byKey(const Key('explanation')), findsNothing);
+    expect(find.textContaining('orrect'), findsWidgets);
+    await shot(tester, '8-nimi-answer');
   });
 
-  testWidgets('laptop shows the palette beside the question', (tester) async {
+  testWidgets('PYQ: years, check answer, explanation, clock stops', (
+    tester,
+  ) async {
+    await pump(tester, phone);
+    await tap(tester, 'section-pyq');
+    await shot(tester, '9-pyq-modules');
+    await tap(tester, 'module-1');
+    await tap(tester, 'startTest');
+    expect(find.textContaining('Asked in 20'), findsOneWidget);
+    expect(find.byKey(const Key('explanation')), findsNothing);
+    await tap(tester, 'check'); // nothing picked yet: does nothing
+    expect(find.byKey(const Key('explanation')), findsNothing);
+    await tap(tester, 'option1');
+    await shot(tester, '10-pyq-question');
+    await tap(tester, 'check');
+    expect(find.byKey(const Key('explanation')), findsOneWidget);
+    expect(find.text('Correct answer'), findsOneWidget);
+    await shot(tester, '11-pyq-explained');
+    String time() => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byKey(const Key('timer')),
+            matching: find.byType(Text),
+          ),
+        )
+        .last
+        .data!;
+    final before = time();
+    await tester.pump(const Duration(seconds: 5));
+    expect(time(), before);
+    await tap(tester, 'option0'); // the answer is fixed once checked
+    await tap(tester, 'next');
+    await tester.pump(const Duration(seconds: 5));
+    expect(time(), isNot(before));
+    await tap(tester, 'flag');
+    await tap(tester, 'num0');
+    expect(find.text('Your answer'), findsOneWidget);
+    await tap(tester, 'submitPyq');
+    await tap(tester, 'confirmSubmit');
+    expect(find.text('ANSWERS & EXPLANATIONS'), findsOneWidget);
+    expect(find.byKey(const Key('explanation')), findsWidgets);
+    await shot(tester, '12-pyq-result');
+  });
+
+  testWidgets('question bank shows answers to read', (tester) async {
+    await pump(tester, phone, reading: true);
+    expect(find.byKey(const Key('section-full')), findsNothing);
+    await shot(tester, '13-bank');
+    await tap(tester, 'section-pyq');
+    await tap(tester, 'module-1');
+    expect(find.text('Correct answer'), findsWidgets);
+    expect(find.byKey(const Key('explanation')), findsWidgets);
+    await shot(tester, '14-bank-read');
+  });
+
+  testWidgets('laptop: full paper and PYQ show the palette', (tester) async {
     await pump(tester, const Size(1280, 800));
-    await tester.tap(find.byKey(const Key('test-plumber-y1-full')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('startTest')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('startTest')));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tap(tester, 'section-full');
+    await tap(tester, 'startTest');
+    expect(find.text('Question 1 of 75'), findsOneWidget);
     expect(find.byKey(const Key('submit')), findsOneWidget);
     expect(find.byKey(const Key('openPalette')), findsNothing);
-    await shot(tester, '6-laptop');
+    await shot(tester, '15-laptop-full');
+  });
+
+  testWidgets('laptop PYQ', (tester) async {
+    await pump(tester, const Size(1280, 800));
+    await tap(tester, 'section-pyq');
+    await tap(tester, 'module-1');
+    await tap(tester, 'startTest');
+    await tap(tester, 'option0');
+    await tap(tester, 'check');
+    expect(find.byKey(const Key('explanation')), findsOneWidget);
+    await shot(tester, '16-laptop-pyq');
   });
 }

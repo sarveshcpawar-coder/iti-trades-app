@@ -8,6 +8,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/layout.dart';
+import 'parts.dart';
 import 'result_screen.dart';
 
 /// Which language the question shows in, as in the DGT CBT's language box.
@@ -53,6 +54,8 @@ class _TestScreenState extends State<TestScreen> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      // The clock stops while an explanation is open.
+      if (_a.checked[_a.current]) return;
       setState(() => _a.secondsUsed++);
       if (_a.secondsLeft <= 0) _submit(timeUp: true);
     });
@@ -61,13 +64,26 @@ class _TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _strip.dispose();
     super.dispose();
   }
 
   Question get _q => _a.questions[_a.current];
   bool get _last => _a.current == _a.questions.length - 1;
 
-  void _go(int i) => setState(() => _a.go(i));
+  bool get _pyq => widget.test.kind == TestKind.pyq;
+  final _strip = ScrollController();
+
+  void _go(int i) {
+    setState(() => _a.go(i));
+    if (_strip.hasClients) {
+      _strip.animateTo(
+        (i * 44.0 - 130).clamp(0, _strip.position.maxScrollExtent),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   void _saveNext() {
     setState(() => _a.marked[_a.current] = false);
@@ -223,11 +239,9 @@ class _TestScreenState extends State<TestScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              [
-                                trade?.name ?? '',
-                                widget.test.year == 1 ? '1st year' : '2nd year',
-                                if (!widget.test.full) widget.test.title,
-                              ].join(' · '),
+                              widget.test.full
+                                  ? '${trade?.name ?? ''} · ${widget.test.year == 1 ? '1st' : '2nd'} year'
+                                  : widget.test.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -235,11 +249,13 @@ class _TestScreenState extends State<TestScreen> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(
-                              widget.test.full
-                                  ? 'Full-length test'
-                                  : 'Mock test',
-                              style: K.serifStyle(22, color: Colors.white),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                widget.test.kind.title,
+                                style: K.serifStyle(22, color: Colors.white),
+                              ),
                             ),
                           ],
                         ),
@@ -297,6 +313,7 @@ class _TestScreenState extends State<TestScreen> {
                     ),
                   ),
                 ),
+                if (_pyq && !wide) _numberStrip(),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,6 +344,7 @@ class _TestScreenState extends State<TestScreen> {
     final mr = _lang != QLang.english;
     final en = _lang != QLang.marathi || q.qMr.isEmpty;
     return ListView(
+      key: ValueKey(_a.current),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       children: [
         MaxWidth(
@@ -346,6 +364,20 @@ class _TestScreenState extends State<TestScreen> {
                       ),
                     ),
                   ),
+                  if (_pyq)
+                    IconButton(
+                      key: const Key('flag'),
+                      tooltip: 'Flag question',
+                      color: _a.marked[_a.current] ? K.sun : Colors.white,
+                      icon: Icon(
+                        _a.marked[_a.current]
+                            ? Icons.flag
+                            : Icons.outlined_flag,
+                      ),
+                      onPressed: () => setState(
+                        () => _a.marked[_a.current] = !_a.marked[_a.current],
+                      ),
+                    ),
                   _LangSwitch(
                     value: _lang,
                     onChanged: (l) => setState(() => _lang = l),
@@ -364,64 +396,34 @@ class _TestScreenState extends State<TestScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (q.image.isNotEmpty) ...[
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: K.muted),
-                            ),
-                            child: Image.network(
-                              q.image,
-                              height: 180,
-                              errorBuilder: (_, _, _) => const SizedBox(
-                                height: 60,
-                                child: Center(
-                                  child: Text('Picture needs internet'),
-                                ),
+                        QuestionText(q, mr: mr, en: en),
+                        const SizedBox(height: 14),
+                        if (_a.checked[_a.current]) ...[
+                          ...markedOptions(q, _a.chosen[_a.current]),
+                          if (hasExplanation(q)) ExplanationBox(q),
+                        ] else
+                          for (var i = 0; i < q.options.length; i++)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 9),
+                              child: OptionTile(
+                                key: Key('option$i'),
+                                letter: String.fromCharCode(65 + i),
+                                text:
+                                    _lang == QLang.marathi &&
+                                        q.optionMr(i).isNotEmpty
+                                    ? q.optionMr(i)
+                                    : q.options[i],
+                                textMr: _lang == QLang.both
+                                    ? q.optionMr(i)
+                                    : '',
+                                image: q.optionImage(i),
+                                look: _a.chosen[_a.current] == i
+                                    ? OptionLook.picked
+                                    : OptionLook.plain,
+                                onTap: () =>
+                                    setState(() => _a.chosen[_a.current] = i),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        if (mr && q.qMr.isNotEmpty)
-                          Text(
-                            q.qMr,
-                            style: K.mrStyle(
-                              21,
-                              color: K.ink,
-                              weight: FontWeight.w800,
-                            ),
-                          ),
-                        if (en)
-                          Text(
-                            q.q,
-                            style: mr && q.qMr.isNotEmpty
-                                ? const TextStyle(color: K.muted, fontSize: 15)
-                                : const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                          ),
-                        const SizedBox(height: 16),
-                        for (var i = 0; i < q.options.length; i++)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _OptionTile(
-                              key: Key('option$i'),
-                              letter: String.fromCharCode(65 + i),
-                              text:
-                                  _lang == QLang.marathi &&
-                                      q.optionMr(i).isNotEmpty
-                                  ? q.optionMr(i)
-                                  : q.options[i],
-                              textMr: _lang == QLang.both ? q.optionMr(i) : '',
-                              selected: _a.chosen[_a.current] == i,
-                              onTap: () =>
-                                  setState(() => _a.chosen[_a.current] = i),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -430,8 +432,10 @@ class _TestScreenState extends State<TestScreen> {
                     top: -14,
                     child: Sticker(
                       [
-                        'Q${_a.current + 1}',
-                        if (q.source.isNotEmpty) q.source,
+                        if (askedIn(q).isEmpty)
+                          'Q${_a.current + 1}'
+                        else
+                          askedIn(q),
                       ].join(' · '),
                       color: K.pink,
                       textColor: K.ink,
@@ -446,7 +450,84 @@ class _TestScreenState extends State<TestScreen> {
     );
   }
 
+  Widget _numberStrip() => SizedBox(
+    height: 50,
+    child: ListView.builder(
+      controller: _strip,
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+      itemCount: _a.questions.length,
+      itemBuilder: (_, i) => Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: SizedBox(
+          width: 38,
+          child: _PaletteCell(
+            key: Key('num$i'),
+            n: i + 1,
+            state: _a.state(i),
+            current: i == _a.current,
+            onTap: () => _go(i),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _pyqActions() {
+    final checked = _a.checked[_a.current];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      color: K.ink,
+      child: MaxWidth(
+        width: 900,
+        child: Row(
+          children: [
+            _SmallAction(
+              'Previous',
+              key: const Key('prev'),
+              onTap: _a.current == 0 ? null : () => _go(_a.current - 1),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: checked
+                  ? _SmallAction(
+                      _last ? 'Finish' : 'Next question',
+                      key: const Key('next'),
+                      color: K.saffron,
+                      onTap: _last ? _submit : () => _go(_a.current + 1),
+                    )
+                  : _SmallAction(
+                      'Check answer',
+                      key: const Key('check'),
+                      color: K.lime,
+                      onTap: _a.chosen[_a.current] == null
+                          ? null
+                          : () => setState(() => _a.checked[_a.current] = true),
+                    ),
+            ),
+            const SizedBox(width: 8),
+            if (checked)
+              _SmallAction(
+                'Submit',
+                key: const Key('submitPyq'),
+                color: K.lilac,
+                onTap: _submit,
+              )
+            else
+              _SmallAction(
+                _last ? 'Submit' : 'Skip',
+                key: const Key('skip'),
+                color: K.lilac,
+                onTap: _last ? _submit : () => _go(_a.current + 1),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _actions() {
+    if (_pyq) return _pyqActions();
     final first = _a.current == 0;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
@@ -510,70 +591,6 @@ Widget _summaryRow(String label, int n, Color c) => Padding(
   ),
 );
 
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    super.key,
-    required this.letter,
-    required this.text,
-    required this.textMr,
-    required this.selected,
-    required this.onTap,
-  });
-  final String letter, text, textMr;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkBox(
-    color: selected ? K.lime : K.paper,
-    radius: 20,
-    shadow: selected ? 4 : 0,
-    onTap: onTap,
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-    child: Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? K.ink : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: K.ink, width: 2),
-          ),
-          child: selected
-              ? const Icon(Icons.check, color: K.lime, size: 20)
-              : Text(
-                  letter,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: text,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-                if (textMr.isNotEmpty && textMr != text)
-                  TextSpan(text: ' · $textMr', style: K.mrStyle(16)),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class _SmallAction extends StatelessWidget {
   const _SmallAction(
     this.label, {
@@ -602,6 +619,7 @@ class _SmallAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Text(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: textColor,
               fontWeight: FontWeight.w800,

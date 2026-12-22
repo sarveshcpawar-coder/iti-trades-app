@@ -5,13 +5,20 @@ import '../../models/mock_test.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/layout.dart';
+import 'parts.dart';
 import 'test_screen.dart';
 
-/// Chapter-wise tests and the full-length test of each trade, from the
-/// trade's question file.
+const _tints = [K.sky, K.lime, K.pink, K.lilac, K.mint, K.sun];
+
+String yearLabel(int y) => y == 1 ? '1st year' : '2nd year';
+
+/// Start of the tests: NIMI Mock Test, PYQ and Full mock test of a trade.
+/// With [reading], the same modules open as a question bank to read, with
+/// the answers shown.
 class TestsScreen extends StatefulWidget {
-  const TestsScreen({super.key, required this.tradeIds});
+  const TestsScreen({super.key, required this.tradeIds, this.reading = false});
   final List<String> tradeIds;
+  final bool reading;
 
   @override
   State<TestsScreen> createState() => _TestsScreenState();
@@ -19,142 +26,494 @@ class TestsScreen extends StatefulWidget {
 
 class _TestsScreenState extends State<TestsScreen> {
   int _year = 1;
+  String? _trade;
 
   @override
   Widget build(BuildContext context) {
-    final app = AppScope.of(context);
+    AppScope.of(context);
     final shown = [
       for (final t in trades)
-        if (widget.tradeIds.contains(t.id) && questionBanks[t.id] != null)
-          (t, questionBanks[t.id]!),
+        if (widget.tradeIds.contains(t.id) && questionBanks[t.id] != null) t,
     ];
-    final years = {for (final s in shown) ...s.$2.years}.toList()..sort();
-    if (years.isNotEmpty && !years.contains(_year)) _year = years.first;
-    return Scaffold(
-      backgroundColor: K.cream,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
-          children: [
-            MaxWidth(
-              width: 760,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      SquareButton(
-                        icon: Icons.arrow_back,
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text('Mock tests', style: K.serifStyle(26)),
-                      ),
-                      if (years.length > 1)
-                        for (final y in years)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: InkChip(
-                              y == 1 ? '1st yr' : '2nd yr',
-                              on: _year == y,
-                              onTap: () => setState(() => _year = y),
-                            ),
-                          ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Like the DGT CBT: timer, question palette, mark for '
-                    'review. Answers and explanations after you submit.',
-                    style: TextStyle(color: K.muted),
-                  ),
-                  if (shown.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(30),
-                      child: Text(
-                        'Questions for your trade are being added. '
-                        'Check again soon.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: K.muted),
-                      ),
-                    ),
-                  for (final (trade, bank) in shown) ...[
-                    const SizedBox(height: 18),
-                    Text(
-                      '${trade.name.toUpperCase()} · ${trade.nameMr}',
-                      style: K.label,
-                    ),
-                    const SizedBox(height: 10),
-                    for (final t in bank.tests(_year))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _TestRow(test: t, best: app.bestScores[t.id]),
-                      ),
-                  ],
-                ],
-              ),
+    final title = widget.reading ? 'Question bank' : 'Tests';
+    if (shown.isEmpty) {
+      return TestsPage(
+        title: title,
+        children: const [
+          Padding(
+            padding: EdgeInsets.all(30),
+            child: Text(
+              'Questions for your trade are being added. Check again soon.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: K.muted),
             ),
+          ),
+        ],
+      );
+    }
+    final trade = shown.firstWhere(
+      (t) => t.id == _trade,
+      orElse: () => shown.first,
+    );
+    final bank = questionBanks[trade.id]!;
+    final years = bank.years.toList()..sort();
+    final year = years.contains(_year) ? _year : years.first;
+    final full = widget.reading ? null : bank.fullTest(year);
+
+    Widget section(TestKind kind, Color color, String en, String mr) {
+      final mods = bank.modules(kind, year);
+      if (mods.isEmpty) return const SizedBox.shrink();
+      final n = mods.fold(0, (a, m) => a + m.questions.length);
+      final sets = mods.fold(0, (a, m) => a + m.sets.length);
+      final asked = {for (final q in bank.of(kind, year)) ...q.asked}.toList()
+        ..sort();
+      return _SectionCard(
+        key: Key('section-${kind.name}'),
+        color: color,
+        title: widget.reading && kind == TestKind.nimi
+            ? 'NIMI questions'
+            : kind.title,
+        sticker: asked.join(' · '),
+        en: en,
+        mr: mr,
+        stats: [
+          ('$n', 'questions'),
+          ('${mods.length}', 'modules'),
+          if (!widget.reading) ('$sets', 'sets'),
+        ],
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ModulesScreen(
+              tradeId: trade.id,
+              kind: kind,
+              year: year,
+              reading: widget.reading,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return TestsPage(
+      title: title,
+      sub: '${trade.name} · ${trade.nameMr}',
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (shown.length > 1)
+              for (final t in shown)
+                InkChip(
+                  t.name,
+                  key: Key('trade-${t.id}'),
+                  on: t.id == trade.id,
+                  onTap: () => setState(() => _trade = t.id),
+                ),
           ],
         ),
-      ),
+        if (years.length > 1) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final y in years)
+                InkChip(
+                  yearLabel(y),
+                  key: Key('year-$y'),
+                  on: y == year,
+                  onTap: () => setState(() => _year = y),
+                ),
+            ],
+          ),
+        ],
+        section(
+          TestKind.nimi,
+          K.sky,
+          widget.reading
+              ? 'All NIMI questions with the right answer.'
+              : 'Module-wise tests. Score at the end.',
+          widget.reading
+              ? 'सर्व प्रश्न, योग्य उत्तरासह.'
+              : 'मॉड्यूलनुसार टेस्ट, शेवटी गुण.',
+        ),
+        section(
+          TestKind.pyq,
+          K.sun,
+          widget.reading
+              ? 'Previous year questions with answer and explanation.'
+              : 'Previous year questions, with an explanation after each one.',
+          'प्रत्येक प्रश्नाचे स्पष्टीकरण.',
+        ),
+        if (full != null)
+          _SectionCard(
+            key: const Key('section-full'),
+            color: K.lilac,
+            title: TestKind.full.title,
+            en: full.pattern.length > 1
+                ? 'Like the final CBT: ${full.pattern['TT']} trade theory, '
+                      '${full.pattern['WCS']} calculation, '
+                      '${full.pattern['ED']} drawing and '
+                      '${full.pattern['ES']} employability questions. '
+                      'New questions every time.'
+                : 'Trade theory from all modules. New questions every time.',
+            mr: 'पूर्ण परीक्षेचा सराव.',
+            stats: [
+              ('${full.length}', 'questions'),
+              ('${full.minutes}', 'minutes'),
+              if (AppScope.of(context).bestScores[full.id] case final b?)
+                ('$b%', 'best'),
+            ],
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => StartTestScreen(test: full)),
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _TestRow extends StatelessWidget {
-  const _TestRow({required this.test, this.best});
-  final MockTest test;
-  final int? best;
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({
+    super.key,
+    required this.color,
+    required this.title,
+    required this.en,
+    required this.mr,
+    required this.stats,
+    required this.onTap,
+    this.sticker = '',
+  });
+  final Color color;
+  final String title, en, mr, sticker;
+  final List<(String, String)> stats;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 24),
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        InkBox(
+          color: color,
+          radius: 24,
+          onTap: onTap,
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: K.serifStyle(24)),
+              const SizedBox(height: 4),
+              Text(en, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(
+                mr,
+                style: K.mrStyle(15, color: K.ink, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (final (i, (n, label)) in stats.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: InkBox(
+                        radius: 14,
+                        shadow: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        child: Column(
+                          children: [
+                            Text(
+                              n,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 19,
+                              ),
+                            ),
+                            Text(label, style: const TextStyle(fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (sticker.isNotEmpty)
+          Positioned(
+            right: 14,
+            top: -14,
+            child: Sticker(sticker, color: K.pink, textColor: K.ink),
+          ),
+      ],
+    ),
+  );
+}
+
+/// The modules of NIMI Mock Test or PYQ, with how many sets each has.
+class ModulesScreen extends StatelessWidget {
+  const ModulesScreen({
+    super.key,
+    required this.tradeId,
+    required this.kind,
+    required this.year,
+    this.reading = false,
+  });
+  final String tradeId;
+  final TestKind kind;
+  final int year;
+  final bool reading;
 
   @override
   Widget build(BuildContext context) {
-    final bank = questionBanks[test.tradeId];
-    final n = test.full && bank != null
-        ? (test.questions.length < bank.fullQuestions
-              ? test.questions.length
-              : bank.fullQuestions)
-        : test.questions.length;
-    return InkBox(
-      key: Key('test-${test.id}'),
-      color: test.full ? K.sun : K.paper,
-      radius: 20,
-      shadow: test.full ? 4 : 2,
-      padding: const EdgeInsets.all(14),
-      onTap: () => Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => StartTestScreen(test: test))),
-      child: Row(
-        children: [
-          ModuleIcon(
-            test.full ? Icons.timer : Icons.quiz_outlined,
-            color: test.full ? K.saffron : K.sky,
+    final app = AppScope.of(context);
+    final mods = questionBanks[tradeId]?.modules(kind, year) ?? const [];
+    final rows = <Widget>[];
+    var sem = 0;
+    for (final (i, m) in mods.indexed) {
+      if (m.sem != sem) {
+        sem = m.sem;
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(top: 12, bottom: 8),
+            child: Text('SEMESTER $sem', style: K.label),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  test.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-                Text(
-                  '$n questions · ${test.minutes} min',
-                  style: const TextStyle(color: K.muted, fontSize: 13),
-                ),
-              ],
+        );
+      }
+      final done = m.sets.where((s) => app.bestScores[s.id] != null).length;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _Row(
+            key: Key('module-${i + 1}'),
+            badge: m.code,
+            badgeColor: _tints[i % _tints.length],
+            title: m.title,
+            line: [
+              if (m.titleMr.isNotEmpty) m.titleMr,
+              '${m.questions.length} questions',
+            ].join(' · '),
+            chip: reading
+                ? 'Read'
+                : m.sets.length == 1
+                ? switch (app.bestScores[m.sets.single.id]) {
+                    final b? => 'Best $b%',
+                    _ => '1 set',
+                  }
+                : done > 0
+                ? '$done/${m.sets.length} sets'
+                : '${m.sets.length} sets',
+            chipColor: !reading && done == m.sets.length ? K.lime : K.paper,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => reading
+                    ? ReadModuleScreen(module: m)
+                    : m.sets.length == 1
+                    ? StartTestScreen(test: m.sets.single)
+                    : SetsScreen(module: m),
+              ),
             ),
           ),
-          if (best != null)
-            InkChip('Best $best%', color: best! >= 40 ? K.lime : K.pink),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
+        ),
+      );
+    }
+    return TestsPage(
+      title: reading && kind == TestKind.nimi ? 'NIMI questions' : kind.title,
+      sub: '${tradeById(tradeId).name} · ${yearLabel(year)}',
+      children: rows,
     );
   }
+}
+
+/// The sets of a module with more than [kSetSize] questions.
+class SetsScreen extends StatelessWidget {
+  const SetsScreen({super.key, required this.module});
+  final TestModule module;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final n = module.questions.length;
+    final done = [
+      for (final s in module.sets)
+        if (app.bestScores[s.id] != null) s.length,
+    ].fold(0, (a, b) => a + b);
+    return TestsPage(
+      title: module.title,
+      sub: '${module.kind.title} · ${module.code}',
+      children: [
+        Text(
+          [
+            if (module.titleMr.isNotEmpty) module.titleMr,
+            '$n questions in ${module.sets.length} sets',
+          ].join(' · '),
+          style: const TextStyle(color: K.muted, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 12),
+        for (final s in module.sets)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _Row(
+              key: Key('set-${s.set}'),
+              badge: '${s.set}',
+              badgeColor: app.bestScores[s.id] == null ? K.sky : K.lime,
+              title: 'Set ${s.set}',
+              line:
+                  'Q ${s.from} to ${s.from + s.length - 1} · '
+                  '${s.minutes} min',
+              chip: switch (app.bestScores[s.id]) {
+                final b? => 'Best $b%',
+                _ => 'Start',
+              },
+              chipColor: app.bestScores[s.id] == null ? K.sun : K.lime,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => StartTestScreen(test: s)),
+              ),
+            ),
+          ),
+        const SizedBox(height: 8),
+        InkBox(
+          color: K.mint,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '$done of $n questions done',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: n == 0 ? 0 : done / n,
+                  minHeight: 12,
+                  color: K.green,
+                  backgroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.badge,
+    required this.badgeColor,
+    required this.title,
+    required this.line,
+    required this.chip,
+    required this.chipColor,
+    required this.onTap,
+  });
+  final String badge, title, line, chip;
+  final Color badgeColor, chipColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkBox(
+    radius: 18,
+    shadow: 2,
+    onTap: onTap,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    child: Row(
+      children: [
+        Container(
+          width: 46,
+          height: 40,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: badgeColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: K.ink, width: 2),
+          ),
+          child: FittedBox(
+            child: Text(
+              badge,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+              Text(line, style: const TextStyle(color: K.muted, fontSize: 13)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        IgnorePointer(child: InkChip(chip, color: chipColor)),
+      ],
+    ),
+  );
+}
+
+/// Question bank: every question of a module with its answer, to read.
+class ReadModuleScreen extends StatelessWidget {
+  const ReadModuleScreen({super.key, required this.module});
+  final TestModule module;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: K.cream,
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 792),
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+            itemCount: module.questions.length + 1,
+            itemBuilder: (context, i) => i == 0
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      children: [
+                        SquareButton(
+                          icon: Icons.arrow_back,
+                          onTap: () => Navigator.of(context).pop(),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${module.questions.length} questions '
+                                'with answers',
+                                style: const TextStyle(color: K.muted),
+                              ),
+                              Text(module.title, style: K.serifStyle(22)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: ReviewCard(n: i, q: module.questions[i - 1]),
+                  ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The instructions page shown before the test starts, as in the CBT.
@@ -164,8 +523,8 @@ class StartTestScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bank = questionBanks[test.tradeId];
-    final paper = bank == null ? test.questions : paperFor(test, bank);
+    final paper = paperFor(test);
+    final pyq = test.kind == TestKind.pyq;
     Widget legend(QState s) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -225,18 +584,25 @@ class StartTestScreen extends StatelessWidget {
                           'when the timer reaches 00:00.\n'
                           '• Each question has one right answer. No marks '
                           'are cut for a wrong answer.\n'
-                          '• Save & next keeps your answer and goes on. '
-                          'Mark for review & next flags the question to see '
-                          'again.\n'
-                          '• Tap a number in the question palette to jump to '
-                          'any question.\n'
-                          '• See every answer with its explanation after '
-                          'you submit.',
+                          '${pyq ? '• Pick an option and tap Check answer. The right '
+                                    'answer and its explanation open. The clock '
+                                    'stops while you read.\n'
+                                    '• Flag a question to see it again.\n' : '• Save & next keeps your answer and goes on. '
+                                    'Mark for review & next flags the question to '
+                                    'see again.\n'}'
+                          '• Tap a question number to jump to any question.\n'
+                          '• ${switch (test.kind) {
+                            TestKind.nimi => 'You see your score and the right answers after you submit.',
+                            TestKind.pyq => 'You see your score after you submit.',
+                            TestKind.full => 'You see your score, and the explanations where there are any, after you submit.',
+                          }}',
                           style: const TextStyle(height: 1.5),
                         ),
-                        const SizedBox(height: 12),
-                        Text('Question palette', style: K.serifStyle(16)),
-                        for (final s in QState.values) legend(s),
+                        if (!pyq) ...[
+                          const SizedBox(height: 12),
+                          Text('Question palette', style: K.serifStyle(16)),
+                          for (final s in QState.values) legend(s),
+                        ],
                       ],
                     ),
                   ),
