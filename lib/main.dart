@@ -7,6 +7,8 @@ import 'state/app_state.dart';
 import 'theme.dart';
 
 void main() {
+  // The loaders below read bundled files, which needs the binding.
+  WidgetsFlutterBinding.ensureInitialized();
   final state = AppState();
   state.load();
   state.loadVideoManifest();
