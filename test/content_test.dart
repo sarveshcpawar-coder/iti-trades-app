@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,38 @@ void main() {
     expect(contentFor('fitter', ModuleKind.interactive, 1), isEmpty);
     expect(contentFor('plumber', ModuleKind.lessonPlans, 1), hasLength(1));
     expect(tradeHasContent('plumber', YearScope.year1), isTrue);
-    expect(tradeHasContent('fitter', YearScope.both), isFalse);
+    expect(tradeHasContent('employability', YearScope.both), isTrue);
+  });
+
+  test('plans, split-up and diary for every trade, in every year', () {
+    for (final t in trades.where((t) => t.group != TradeGroup.common)) {
+      for (var y = 1; y <= t.years; y++) {
+        for (final m in [
+          ModuleKind.lessonPlans,
+          ModuleKind.demoPlans,
+          ModuleKind.splitUp,
+        ]) {
+          expect(contentFor(t.id, m, y), hasLength(1), reason: '${t.id} $m $y');
+        }
+      }
+      final days = jsonDecode(
+        File('assets/diary/${t.id}.json').readAsStringSync(),
+      ) as List;
+      expect(days, hasLength(240 * t.years), reason: t.id);
+      expect((days.first as Map)['w'], 1);
+      expect((days.last as Map)['w'], 48 * t.years);
+      expect(
+        days.every((d) => (d as Map)['p'] != '' && d['t'] != ''),
+        isTrue,
+        reason: t.id,
+      );
+    }
+  });
+
+  test('labs and Wireman notes', () {
+    for (final t in ['fitter', 'electrician', 'wireman', 'welder', 'plumber']) {
+      expect(contentFor(t, ModuleKind.digitalLab, 1), hasLength(1), reason: t);
+    }
+    expect(contentFor('wireman', ModuleKind.mockPapers, 2), hasLength(1));
   });
 }

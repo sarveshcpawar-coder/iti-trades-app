@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Electrical Trades Lab</title>
+<meta name="author" content="Government ITI Gevrai, Beed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same design system as the Pipe Fitting Lab: dark work-board, safety-yellow accent, Barlow + Noto Devanagari */
+:root{
+  --bg:#e8ecef; --panel:#fbfcfc; --ink:#1b2328; --muted:#5a6770; --line:#d2d9dd; --chip:#eef2f4;
+  --accent:#f2b705; --accent-ink:#1b2328;
+  --err:#d63a3a; --warn:#c07c00; --tip:#2f78b7; --ok:#2a9360;
+  --board:#22303a;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mr{font-family:"Noto Sans Devanagari","Barlow",sans-serif}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.home{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);text-decoration:none;font-size:18px;flex-shrink:0}
+.brand h1{margin:0;font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-weight:700;font-size:19px;line-height:1.05;white-space:nowrap}
+.brand .mr{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.brand .by{display:block;font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.hb{display:flex;gap:6px;flex-shrink:0}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:7px 11px;font-weight:600;font-size:14px;line-height:1}
+.btn small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px;line-height:1.2;margin-top:2px;opacity:.85}
+.btn.primary{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.del{color:var(--err)}
+.btn.on{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+
+#goal{padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;line-height:1.38;color:var(--muted)}
+#goal b{color:var(--ink);font-weight:700}
+#goal .mr{display:block;font-size:12.5px}
+#goal .more{border:none;background:none;padding:0 2px;text-decoration:underline;color:var(--ink);font-weight:600}
+#goal .gs{display:none}
+
+#stage{position:relative;flex:1;min-height:0;background:var(--board);overflow:hidden}
+#board{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#hint{position:absolute;left:8px;top:8px;right:60px;pointer-events:none;color:#dfe7ec;font-size:12.5px;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#hint .mr{display:block;opacity:.8;font-size:11.5px}
+#zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#zoom button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(20,28,34,.8);color:#e6edf1;font-size:19px;font-weight:600;display:grid;place-items:center;padding:0}
+#zoom button[hidden]{display:none}
+#powerB{color:#ffd23f}
+#powerB[aria-pressed="true"]{background:#f2b705;color:#1b2328;border-color:#ffe08a;box-shadow:0 0 14px rgba(242,183,5,.6)}
+#cutB{font-size:11px!important;line-height:1.05;font-weight:700}
+#cutB[aria-pressed="true"]{background:#e5484d;color:#fff}
+#pstat{position:absolute;left:8px;right:58px;max-width:440px;top:8px;z-index:3;pointer-events:none;border-radius:11px;padding:7px 10px;background:rgba(20,28,34,.93);color:#fff;border:2px solid #f2b705;font-size:13px;line-height:1.38;box-shadow:0 4px 14px rgba(0,0,0,.3);max-height:46%;overflow:hidden}
+#pstat[hidden]{display:none}
+#pstat b{font-size:14.5px}
+#pstat .mr{display:block;font-size:11.5px;color:#d9e4ec}
+#pstat.bad{border-color:#e5484d}#pstat.ok{border-color:#2fbf71}
+#pstat .wl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#pstat .wl span{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 6px;font-size:11.5px}
+#pstat .wl span.on{background:rgba(242,183,5,.3)}
+#pstat .wl span.x{background:rgba(229,72,77,.3)}
+#pstat .tr{margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.15);color:#ffe9a6}
+#selbar{position:absolute;left:8px;right:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:5}
+#selbar[hidden]{display:none}
+#selbar .si{flex:1;min-width:0;line-height:1.25}
+#selbar .si b{display:block;font-size:15px}
+#selbar .si small{display:block;color:var(--muted);font-size:12px}
+#selbar .sa{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.cdot{width:30px;height:30px;border-radius:15px;border:2px solid var(--line);padding:0}
+.cdot.cur{border-color:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+#legend{position:absolute;left:8px;right:8px;bottom:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;padding:3px 8px;border-radius:8px;background:rgba(20,28,34,.72);color:#dfe7ec;font-size:10.5px;line-height:1.3;pointer-events:none}
+#legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#legend i{display:inline-block;width:14px;height:4px;border-radius:2px}
+
+#palette{background:var(--panel);border-top:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px 8px 7px;scrollbar-width:thin}
+.pg{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.pg>span{font-size:11px;color:var(--muted);font-weight:600;padding-left:4px}
+.pg>div{display:flex;gap:4px}
+.sep{width:1px;background:var(--line);margin:14px 4px 2px;flex-shrink:0}
+.pb{width:70px;border:1.5px solid transparent;background:var(--chip);border-radius:10px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pb svg{width:40px;height:30px;display:block}
+.pb span{font-size:11px;font-weight:600;line-height:1.1;text-align:center;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+.pb span small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10px;line-height:1.25;color:var(--muted);margin-top:1px}
+.pb.on{border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 2px rgba(242,183,5,.35)}
+
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:80%;background:var(--panel);border-top-left-radius:16px;border-top-right-radius:16px;box-shadow:0 -10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;z-index:20;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);transition:transform .22s ease}
+#sheet.open{transform:none}
+@media (min-width:900px){#sheet{left:auto;top:0;width:420px;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top,0px);transform:translateX(105%)}#sheet.open{transform:none}}
+.sh{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{border:none;background:none;padding:7px 10px;border-radius:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tab small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px}
+.tab.on{background:var(--chip);color:var(--ink)}
+.sb{overflow-y:auto;padding:12px 14px 20px;-webkit-overflow-scrolling:touch}
+.score{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.score svg{width:74px;height:74px;flex-shrink:0}
+.score h2{margin:0;font-size:21px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+.score .mr{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.stats div{background:var(--chip);border-radius:9px;padding:7px 8px}
+.stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stats small{color:var(--muted);font-size:11.5px}
+.issue{display:flex;gap:10px;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:10px 2px}
+.issue .n{flex-shrink:0;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12.5px}
+.issue .t{line-height:1.35;font-size:14px}
+.issue .t .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.n.err{background:var(--err)}.n.warn{background:var(--warn)}.n.tip{background:var(--tip)}
+.good{padding:12px;border-radius:10px;background:rgba(42,147,96,.12);color:var(--ok);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.on{color:var(--ok);font-weight:700}td.off{color:var(--muted)}
+h3{font-size:15px;margin:16px 0 6px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+h3:first-child{margin-top:0}
+.task{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--chip);border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.task b{display:block;font-size:15px}
+.task small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.35}
+.task .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:2px}
+.task .meta .pass{color:var(--ok);font-weight:700}
+.task.cur{border-color:var(--accent)}
+.task:disabled{opacity:.55;cursor:default;border-style:dashed}
+.note{font-size:13px;color:var(--muted);line-height:1.45}
+.credit{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:rgba(242,183,5,.1);font-size:13.5px;line-height:1.4}
+.credit small{display:block;color:var(--muted);font-size:11.5px}
+.credit b{font-size:15px}
+.credit .mr{display:block;font-size:12.5px;margin-top:3px}
+.guide{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(242,183,5,.14);font-size:13.5px;line-height:1.45}
+.guide .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.guide ul{margin:6px 0 0;padding-left:18px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#1b2328;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;max-width:92%;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.show{opacity:1}
+
+/* board text */
+text.cl{font:700 11px "Barlow Semi Condensed","Barlow",sans-serif;fill:#1b2328}
+text.cn{font:500 9.5px "Barlow Semi Condensed","Barlow",sans-serif;fill:#4c5963}
+text.tl{font:600 9.5px "Barlow Semi Condensed","Barlow",sans-serif;fill:#3a454d;text-anchor:middle}
+text.dk{fill:#e8eef2}
+.cp.sel>rect.bd{stroke:#f2b705;stroke-width:3}
+.tm{cursor:pointer}
+.tm.pend circle.ring{stroke:#f2b705;stroke-width:4}
+@keyframes blink{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}
+.spin.rev{animation-direction:reverse}
+.blink{animation:blink .7s step-end infinite}
+@keyframes pulse{0%{stroke-width:3}50%{stroke-width:10}100%{stroke-width:3}}
+.focus{animation:pulse 1s ease 3}
+@media (prefers-reduced-motion:reduce){.blink,.focus,.spin{animation:none}#sheet{transition:none}}
+
+@media (max-width:700px){
+  header{padding:5px 8px 5px 6px;gap:6px}
+  .home{width:30px;height:30px;font-size:16px}
+  .brand h1{font-size:17px}
+  .brand .mr{font-size:10.5px}
+  .brand .by{font-size:9.5px}
+  .hb{gap:5px}
+  .hb .btn{padding:5px 8px;font-size:13px}
+  .hb .btn small{font-size:9.5px;margin-top:1px}
+  #goal{padding:5px 10px;font-size:12.5px}
+  #goal .gf{display:none}
+  #goal .gs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #goal.open .gf{display:block}
+  #goal.open .gs{display:none}
+  #palette{padding:4px 6px 5px;gap:3px}
+  .pg>span{font-size:10px}
+  .pb{width:60px;padding:3px 1px 4px;border-radius:9px}
+  .pb svg{width:34px;height:25px}
+  .pb span{font-size:10.5px}
+  .pb span small{font-size:9.5px}
+  #zoom{gap:5px;right:6px;top:6px}
+  #zoom button{width:38px;height:38px}
+  #selbar{padding:7px 8px;gap:8px}
+  #legend{font-size:10px}
+}
+@media (max-width:420px){.brand .by{display:none}.brand h1{font-size:16px}.brand>svg{display:none}}
+
+@supports (height:100dvh){body{height:100dvh}}
+
+#goal .gs .gt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goal .more{flex-shrink:0;padding:4px 6px!important;min-height:28px}
+@media (max-width:700px){#goal .gs{display:flex!important;gap:6px;align-items:center}#goal.open .gs{display:none!important}}
+#goal .less{display:none}
+@media (max-width:700px){#goal .less{display:inline}}
+.brand{min-width:0}.brand>div{min-width:0}.brand h1{overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="12" r="8" fill="#f2b705"/><rect x="11" y="19" width="8" height="6" rx="1.5" fill="#8a96a0"/><path d="M12 12l2 3 2-4 2 3" fill="none" stroke="#1b2328" stroke-width="1.6"/></svg>
+      <div><h1>Electrical Trades Lab</h1><span class="mr">विद्युत ट्रेड प्रयोगशाळा</span><span class="by">Govt ITI Gevrai, Beed</span></div>
+    </div>
+    <div class="hb">
+      <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo<small>मागे</small></button>
+      <button class="btn" id="menuBtn">Tasks<small>कार्ये</small></button>
+      <button class="btn primary" id="checkBtn">Check<small>तपासा</small></button>
+    </div>
+  </header>
+  <div id="goal"></div>
+  <main id="stage">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Wiring board">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.3" fill="rgba(255,255,255,.16)"/></pattern>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
+        <radialGradient id="heat"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".8"/><stop offset="1" stop-color="#ff3d00" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="world">
+        <rect id="bg" fill="url(#grid)" stroke="rgba(255,255,255,.18)" stroke-width="2" rx="8"/>
+        <g id="lComp"></g>
+        <g id="lWire"></g>
+        <g id="lTerm"></g>
+        <g id="lTop"></g>
+      </g>
+    </svg>
+    <div id="hint"></div>
+    <div id="zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit" aria-label="Fit to screen" style="font-size:15px">⤢</button>
+      <button id="cutB" aria-label="Mains power cut" aria-pressed="false" title="Mains cut / वीज खंडित" hidden>CUT</button>
+      <button id="powerB" aria-label="Turn power on" aria-pressed="false" title="Power ON / वीज चालू"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2L13.5 2Z" fill="currentColor"/></svg></button>
+    </div>
+    <div id="pstat" hidden></div>
+    <div id="legend"><span><i style="background:#e5383b"></i>Phase L <span class="mr">फेज</span></span><span><i style="background:#24282b;outline:1px solid #9aa7b0"></i>Neutral N <span class="mr">न्यूट्रल</span></span><span><i style="background:#2fa84f"></i>Earth E <span class="mr">अर्थ</span></span><span>□ = 20 mm</span></div>
+    <div id="selbar" hidden></div>
+  </main>
+  <nav id="palette" aria-label="Tools and parts"></nav>
+</div>
+
+<div id="sheet" aria-hidden="true">
+  <div class="sh">
+    <div class="tabs">
+      <button class="tab" data-tab="check">Result<small>निकाल</small></button>
+      <button class="tab" data-tab="tasks">Tasks &amp; guide<small>कार्ये व माहिती</small></button>
+    </div>
+    <button class="btn" id="closeSheet" aria-label="Close">Close<small>बंद</small></button>
+  </div>
+  <div class="sb" id="sheetBody"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===================== MODEL ===================== */
+const G=20;
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const WCOL={
+  r:{c:'#e5383b',n:'Red',mr:'लाल'},
+  k:{c:'#24282b',n:'Black',mr:'काळा'},
+  g:{c:'#2fa84f',n:'Green',mr:'हिरवा'},
+  y:{c:'#f2c418',n:'Yellow',mr:'पिवळा'},
+  b:{c:'#2f6fe0',n:'Blue',mr:'निळा'}
+};
+const T=(id,x,side,lab)=>({id,x,side,lab:lab===undefined?id:lab});
+const COMP={
+  supply:{n:'Mains supply 230 V',mr:'मुख्य पुरवठा 230 V',w:6,h:3,fixed:1,terms:[T('L',1,'b'),T('N',3,'b'),T('E',5,'b')],
+    info:'Single-phase AC from the service line. L = phase, N = neutral, E = earth.',infoMr:'सिंगल फेज AC पुरवठा. L फेज, N न्यूट्रल, E अर्थ.'},
+  sw1:{n:'One-way switch',mr:'वन-वे स्विच',w:4,h:3,terms:[T('a',1,'b','1'),T('b',3,'b','2')],
+    info:'Makes or breaks one line. Always fit it in the phase.',infoMr:'एक लाईन चालू/बंद करतो. नेहमी फेजमध्ये लावा.'},
+  sw2:{n:'Two-way switch',mr:'टू-वे स्विच',w:6,h:3,terms:[T('l1',1,'b','L1'),T('c',3,'b','C'),T('l2',5,'b','L2')],
+    info:'Common (C) goes to L1 or L2. Used for staircase wiring.',infoMr:'कॉमन (C) L1 किंवा L2 ला जोडतो. जिना वायरिंगसाठी.'},
+  swi:{n:'Intermediate switch',mr:'इंटरमिजिएट स्विच',w:8,h:3,terms:[T('a1',1,'b','1'),T('a2',3,'b','2'),T('b1',5,'b','3'),T('b2',7,'b','4')],
+    info:'Straight (1–3, 2–4) or crossed (1–4, 2–3). Goes between two two-way switches.',infoMr:'सरळ (1–3, 2–4) किंवा क्रॉस (1–4, 2–3). दोन टू-वे स्विचच्या मध्ये.'},
+  lamp:{n:'Lamp 60 W',mr:'दिवा 60 W',w:4,h:4,terms:[T('a',1,'t','1'),T('b',3,'t','2')],
+    info:'Lights at full brightness on 230 V.',infoMr:'230 V वर पूर्ण प्रकाश.'},
+  socket:{n:'Socket 3-pin',mr:'सॉकेट 3-पिन',w:6,h:4,terms:[T('L',1,'t'),T('N',3,'t'),T('E',5,'t')],
+    info:'A tester plug is in it. It shows OK, reversed polarity or no earth.',infoMr:'टेस्टर प्लग लावलेला. OK, उलटी पोलॅरिटी किंवा अर्थ नाही दाखवतो.'},
+  mcb:{n:'MCB single pole',mr:'MCB सिंगल पोल',w:2,h:5,terms:[T('i',1,'t',''),T('o',1,'b','')],
+    info:'Trips on overload or short circuit. Goes in the phase.',infoMr:'ओव्हरलोड/शॉर्ट सर्किटवर ट्रिप होतो. फेजमध्ये लावा.'},
+  dp:{n:'DP main switch 40 A',mr:'DP मेन स्विच 40 A',w:5,h:5,terms:[T('Li',1,'t','L'),T('Ni',4,'t','N'),T('Lo',1,'b','L'),T('No',4,'b','N')],
+    info:'Double pole: cuts phase and neutral together.',infoMr:'डबल पोल: फेज व न्यूट्रल दोन्ही एकत्र बंद करतो.'},
+  rccb:{n:'RCCB 30 mA',mr:'RCCB 30 mA',w:5,h:5,terms:[T('Li',1,'t','L'),T('Ni',4,'t','N'),T('Lo',1,'b','L'),T('No',4,'b','N')],
+    info:'Compares phase and neutral current. Trips if more than 30 mA leaks to earth.',infoMr:'फेज व न्यूट्रल करंटची तुलना. 30 mA पेक्षा जास्त गळती झाल्यास ट्रिप.'},
+  meter:{n:'Energy meter 1-phase',mr:'वीज मीटर (सिंगल फेज)',w:8,h:5,terms:[T('1',1,'b'),T('2',3,'b'),T('3',5,'b'),T('4',7,'b')],
+    info:'Terminals: 1 phase in, 2 phase out, 3 neutral in, 4 neutral out.',infoMr:'टर्मिनल: 1 फेज इन, 2 फेज आउट, 3 न्यूट्रल इन, 4 न्यूट्रल आउट.'},
+  earth:{n:'Earth electrode',mr:'अर्थिंग इलेक्ट्रोड',w:2,h:4,terms:[T('E',1,'t','E')],
+    info:'Pipe or plate earth in the ground.',infoMr:'जमिनीतील पाईप/प्लेट अर्थिंग.'},
+  app:{n:'Water heater 1 kW',mr:'वॉटर हीटर 1 kW',w:6,h:4,terms:[T('L',1,'t'),T('N',3,'t'),T('E',5,'t')],
+    info:'Metal body. Its body must be earthed.',infoMr:'धातूचे आवरण. आवरणाला अर्थ जोडणे आवश्यक.'},
+  conn:{n:'Connector',mr:'कनेक्टर',w:2,h:2,terms:[T('j',1,'c','')],
+    info:'Joins several wires at one point.',infoMr:'अनेक वायर एका ठिकाणी जोडतो.'},
+  inv:{n:'Inverter 800 VA',mr:'इन्व्हर्टर 800 VA',w:8,h:5,terms:[T('IL',1,'t','IN L'),T('IN',3,'t','IN N'),T('OL',1,'b','OUT L'),T('ON',3,'b','OUT N'),T('B+',5,'b','B+'),T('B-',7,'b','B−')],
+    info:'Mains in → output. In a power cut it runs the output from the battery. Max about 3.5 A.',infoMr:'वीज असताना मेन्स आउटपुटला. वीज गेल्यावर बॅटरीवर चालतो. कमाल सुमारे 3.5 A.'},
+  bat:{n:'Battery 12 V',mr:'बॅटरी 12 V',w:5,h:3,terms:[T('+',1,'t','+'),T('-',4,'t','−')],
+    info:'Lead-acid battery. Red + and black −.',infoMr:'लेड-ॲसिड बॅटरी. लाल + व काळा −.'},
+  pv:{n:'Solar panel',mr:'सोलर पॅनेल',w:6,h:4,terms:[T('+',2,'b','+'),T('-',4,'b','−')],
+    info:'Gives DC in sunlight. Connect only through the charge controller.',infoMr:'सूर्यप्रकाशात DC देते. फक्त चार्ज कंट्रोलरमधून जोडा.'},
+  cc:{n:'Charge controller',mr:'चार्ज कंट्रोलर',w:8,h:4,terms:[T('P+',1,'b','PV+'),T('P-',3,'b','PV−'),T('B+',5,'b','B+'),T('B-',7,'b','B−')],
+    info:'Charges the battery safely from the panel.',infoMr:'पॅनेलमधून बॅटरी सुरक्षितपणे चार्ज करतो.'}  ,
+  psu:{n:'DC power supply',mr:'DC पॉवर सप्लाय',w:6,h:4,fixed:1,terms:[T('+',2,'b','+'),T('-',4,'b','−')],
+    info:'Bench supply, 0–24 V DC, current limit 3 A.',infoMr:'बेंच सप्लाय, 0–24 V DC, कमाल 3 A.'},
+  cell:{n:'Cell 1.5 V',mr:'सेल 1.5 V',w:4,h:3,terms:[T('+',1,'b','+'),T('-',3,'b','−')],
+    info:'Dry cell 1.5 V, internal resistance 0.3 Ω.',infoMr:'ड्राय सेल 1.5 V, अंतर्गत रोध 0.3 Ω.'},
+  res:{n:'Resistor',mr:'रेझिस्टर',w:4,h:2,terms:[T('a',1,'b',''),T('b',3,'b','')],
+    info:'Fixed carbon resistor. Read its value from the colour bands.',infoMr:'कार्बन रेझिस्टर. रंगपट्ट्यांवरून किंमत वाचा.'},
+  blamp:{n:'Lamp',mr:'दिवा',w:4,h:4,terms:[T('a',1,'t','1'),T('b',3,'t','2')],
+    info:'Burns out above 125% of its rated voltage.',infoMr:'रेटेड व्होल्टेजच्या 125% पेक्षा जास्त झाल्यास जळतो.'},
+  amm:{n:'Ammeter',mr:'अ‍ॅमीटर',w:4,h:4,terms:[T('+',1,'b','+'),T('-',3,'b','−')],
+    info:'Measures current. Connect in series. Almost zero resistance.',infoMr:'करंट मोजतो. सिरीजमध्ये जोडा. रोध जवळजवळ शून्य.'},
+  vm:{n:'Voltmeter',mr:'व्होल्टमीटर',w:4,h:4,terms:[T('+',1,'b','+'),T('-',3,'b','−')],
+    info:'Measures voltage. Connect across (parallel). Very high resistance.',infoMr:'व्होल्टेज मोजतो. पॅरललमध्ये (समांतर) जोडा. रोध खूप जास्त.'},
+  wm:{n:'Wattmeter',mr:'वॅटमीटर',w:8,h:4,terms:[T('M',1,'b'),T('L',3,'b'),T('C',5,'b'),T('V',7,'b')],
+    info:'Current coil M–L in series with the load. Pressure coil C–V across the supply.',infoMr:'करंट कॉइल M–L लोडसोबत सिरीजमध्ये. प्रेशर कॉइल C–V पुरवठ्याला समांतर.'},
+  tp:{n:'3-phase supply 400/230 V',mr:'3 फेज पुरवठा 400/230 V',w:8,h:3,fixed:1,terms:[T('R',1,'b'),T('Y',3,'b'),T('B',5,'b'),T('N',7,'b')],
+    info:'400 V between lines, 230 V line to neutral. Sequence R-Y-B.',infoMr:'लाईनमध्ये 400 V, लाईन ते न्यूट्रल 230 V. क्रम R-Y-B.'},
+  tpm:{n:'TP MCB 16 A',mr:'TP MCB 16 A',w:6,h:5,terms:[T('Ri',1,'t','R'),T('Yi',3,'t','Y'),T('Bi',5,'t','B'),T('Ro',1,'b','R'),T('Yo',3,'b','Y'),T('Bo',5,'b','B')],
+    info:'Triple-pole breaker. Trips all three lines together.',infoMr:'ट्रिपल पोल ब्रेकर. तिन्ही लाईन एकत्र ट्रिप.'},
+  xf:{n:'Transformer 230/230 V',mr:'ट्रान्सफॉर्मर 230/230 V',w:5,h:6,terms:[T('P1',1,'t','P1'),T('P2',4,'t','P2'),T('S1',1,'b','S1'),T('S2',4,'b','S2')],
+    info:'Single-phase, 1:1. P1 and S1 have the same polarity (dot).',infoMr:'सिंगल फेज, 1:1. P1 व S1 ची पोलॅरिटी सारखी (डॉट).'},
+  ac:{n:'Step-down transformer 12 V AC',mr:'स्टेप-डाऊन ट्रान्सफॉर्मर 12 V AC',w:5,h:4,fixed:1,terms:[T('x1',1,'b','~'),T('x2',4,'b','~')],
+    info:'12 V RMS, 17 V peak secondary.',infoMr:'12 V RMS, 17 V पीक सेकंडरी.'},
+  diode:{n:'Diode 1N4007',mr:'डायोड 1N4007',w:4,h:2,terms:[T('A',1,'b','A'),T('K',3,'b','K')],
+    info:'Conducts from anode A to cathode K (band). Use Flip to turn it round.',infoMr:'ॲनोड A कडून कॅथोड K कडे करंट. उलटण्यासाठी Flip.'},
+  pbs:{n:'Push button, green (NO)',mr:'पुश बटण हिरवे (NO)',w:4,h:3,terms:[T('3',1,'b','3'),T('4',3,'b','4')],
+    info:'Normally open. Closes only while pressed.',infoMr:'नॉर्मली ओपन. दाबलेले असतानाच बंद.'},
+  pbx:{n:'Push button, red (NC)',mr:'पुश बटण लाल (NC)',w:4,h:3,terms:[T('1',1,'b','1'),T('2',3,'b','2')],
+    info:'Normally closed. Opens while pressed. Used as STOP.',infoMr:'नॉर्मली क्लोज्ड. दाबल्यावर उघडते. STOP साठी.'},
+  ktr:{n:'Contactor',mr:'कॉन्टॅक्टर',w:12,h:5,terms:[T('L1',1,'t'),T('L2',3,'t'),T('L3',5,'t'),T('A1',7,'t'),T('13',9,'t'),T('21',11,'t'),T('T1',1,'b'),T('T2',3,'b'),T('T3',5,'b'),T('A2',7,'b'),T('14',9,'b'),T('22',11,'b')],
+    info:'Coil A1–A2 (230 V). Main contacts L–T, auxiliary NO 13–14, NC 21–22.',infoMr:'कॉइल A1–A2 (230 V). मुख्य संपर्क L–T, सहाय्यक NO 13–14, NC 21–22.'},
+  olr:{n:'Overload relay',mr:'ओव्हरलोड रिले',w:8,h:4,terms:[T('1',1,'t'),T('3',3,'t'),T('5',5,'t'),T('95',7,'t'),T('2',1,'b'),T('4',3,'b'),T('6',5,'b'),T('96',7,'b')],
+    info:'Heaters 1-2, 3-4, 5-6 carry motor current. NC 95–96 opens on overload.',infoMr:'हीटर 1-2, 3-4, 5-6 मधून मोटर करंट. ओव्हरलोडवर NC 95–96 उघडतो.'},
+  timer:{n:'Timer (on-delay 5 s)',mr:'टायमर (ऑन-डिले 5 s)',w:6,h:5,terms:[T('A1',1,'t'),T('55',3,'t'),T('67',5,'t'),T('A2',1,'b'),T('56',3,'b'),T('68',5,'b')],
+    info:'After 5 s with coil on: NC 55–56 opens and NO 67–68 closes.',infoMr:'कॉइल चालू झाल्यावर 5 s नंतर: NC 55–56 उघडतो, NO 67–68 बंद होतो.'},
+  motor:{n:'3-phase induction motor',mr:'3 फेज इंडक्शन मोटर',w:6,h:5,terms:[T('U',1,'t'),T('V',3,'t'),T('W',5,'t')],
+    info:'Runs when U, V, W each get a different line. Swapping two lines reverses it.',infoMr:'U, V, W ला वेगवेगळ्या लाईन मिळाल्यावर चालते. दोन लाईन अदलाबदल केल्यास उलट फिरते.'},
+  motor6:{n:'3-phase motor, 6 terminals',mr:'3 फेज मोटर, 6 टर्मिनल',w:12,h:5,terms:[T('U1',1,'t'),T('V1',3,'t'),T('W1',5,'t'),T('U2',7,'t'),T('V2',9,'t'),T('W2',11,'t')],
+    info:'Windings U1–U2, V1–V2, W1–W2. Star: join U2 V2 W2. Delta: U1–W2, V1–U2, W1–V2.',infoMr:'वाईंडिंग U1–U2, V1–V2, W1–W2. स्टार: U2 V2 W2 एकत्र. डेल्टा: U1–W2, V1–U2, W1–V2.'}
+
+};
+const SWT=['sw1','sw2','swi'];
+const DCT={bat:['+','-'],pv:['+','-'],cc:['P+','P-','B+','B-'],inv:['B+','B-']};
+const EARTHT={supply:'E',earth:'E',socket:'E',app:'E'};
+const termsOf=c=>COMP[c.type].terms.filter(t=>!(c.o&&c.o.noE&&t.id==='E')).map(t=>c.o&&c.o.flip?Object.assign({},t,{x:COMP[c.type].w-t.x}):t);
+const termObj=(c,id)=>termsOf(c).find(t=>t.id===id);
+const cw=c=>c.type==='supply'&&c.o&&c.o.noE?4:COMP[c.type].w;
+const tk=(c,t)=>c+':'+t;
+function termPos(c,t){const h=COMP[c.type].h;return {x:(c.x+t.x)*G,y:(c.y+(t.side==='t'?0:t.side==='b'?h:h/2))*G,side:t.side};}
+function defState(type){return SWT.includes(type)?(type==='sw1'?{on:false}:{p:0}):['mcb','dp','rccb','tpm'].includes(type)?{on:true}:type==='app'?{fault:false}:(type==='pbs'||type==='pbx')?{pressed:false}:type==='ktr'?{en:false}:type==='timer'?{en:false,t:0,done:false}:{};}
+function tName(c,t){const tt=COMP[c.type].terms.find(x=>x.id===t);return `${c.lab} ${tt&&tt.lab?tt.lab:t}`;}
+
+/* ---------- union-find ---------- */
+function UF(){const p=new Map();const f=k=>{let r=k;while(p.has(r))r=p.get(r);let c=k;while(p.has(c)){const n=p.get(c);if(n===r)break;p.set(c,r);c=n;}return r;};return {f,u:(a,b)=>{const ra=f(a),rb=f(b);if(ra!==rb)p.set(ra,rb);}};}
+function wireUF(st){const uf=UF();st.wires.forEach(w=>{if(!w.broken)uf.u(tk(w.a.c,w.a.t),tk(w.b.c,w.b.t));});return uf;}
+
+/* ---------- circuit elements ---------- */
+const CL=0.01; // closed contact resistance
+function elems(st,mode){
+  const E=[];
+  const R=(c,a,b,r,tag)=>E.push({a:tk(c.id,a),b:tk(c.id,b),r,c:c.id,tag});
+  for(const c of st.comps){const s=c.s||{};
+    switch(c.type){
+      case 'sw1': if(s.on)R(c,'a','b',CL);break;
+      case 'sw2': R(c,'c',s.p?'l2':'l1',CL);break;
+      case 'swi': if(!s.p){R(c,'a1','b1',CL);R(c,'a2','b2',CL);}else{R(c,'a1','b2',CL);R(c,'a2','b1',CL);}break;
+      case 'mcb': if(s.on)R(c,'i','o',CL,'P');break;
+      case 'dp': case 'rccb': if(s.on){R(c,'Li','Lo',CL,'L');R(c,'Ni','No',CL,'N');}break;
+      case 'meter': R(c,'1','2',CL,'L');R(c,'3','4',CL,'N');break;
+      case 'lamp': R(c,'a','b',882,'load');break;
+      case 'socket': R(c,'L','N',5290,'load');break;
+      case 'app': R(c,'L','N',53,'load');if(s.fault)R(c,'L','E',20,'fault');break;
+      case 'earth': E.push({a:tk(c.id,'E'),b:'GND',r:10,c:c.id});break;
+      case 'supply': if(!(c.o&&c.o.noE))E.push({a:tk(c.id,'E'),b:'GND',r:0.5,c:c.id});break;
+    }
+  }
+  return E;
+}
+/* DC side is checked by rules (polarity), not by the AC solver */
+function dcState(st){
+  const uf=wireUF(st),f=(c,t)=>uf.f(tk(c.id,t));
+  const one=t=>st.comps.find(c=>c.type===t);
+  const bat=one('bat'),inv=one('inv'),cc=one('cc'),pv=one('pv');
+  const out={iss:[],invOK:false,charging:false,any:!!(bat||pv||cc)};
+  if(!out.any&&!inv)return out;
+  const pair=(A,a1,a2,B,b1,b2,en,mr)=>{
+    if(!A||!B)return 'none';
+    if(f(A,a1)===f(B,b1)&&f(A,a2)===f(B,b2))return 'ok';
+    if(f(A,a1)===f(B,b2)||f(A,a2)===f(B,b1)){out.iss.push({sev:'err',en:`Reverse polarity: ${en}. Positive must meet positive. A reversed battery blows the fuse and can damage the unit.`,mr:`उलटी पोलॅरिटी: ${mr}. + ला + जोडा. उलटे जोडल्यास फ्यूज उडतो, उपकरण खराब होते.`,f:A.id});return 'rev';}
+    out.iss.push({sev:'err',en:`${en} are not connected.`,mr:`${mr} जोडलेले नाहीत.`,f:A.id});return 'open';
+  };
+  if(bat){
+    if(f(bat,'+')===f(bat,'-'))out.iss.push({sev:'err',en:'The battery + and − are shorted together. This causes a fire.',mr:'बॅटरीचे + व − एकमेकांना जोडले आहेत. आग लागू शकते.',f:bat.id});
+    if(inv)out.invOK=pair(inv,'B+','B-',bat,'+','-','Inverter B+/B− to battery','इन्व्हर्टर B+/B− ते बॅटरी')==='ok';
+    const cb=pair(cc,'B+','B-',bat,'+','-','Charge controller B+/B− to battery','चार्ज कंट्रोलर B+/B− ते बॅटरी');
+    const cp=pair(cc,'P+','P-',pv,'+','-','Solar panel +/− to controller PV+/PV−','सोलर पॅनेल +/− ते कंट्रोलर PV+/PV−');
+    out.charging=cb==='ok'&&cp==='ok';
+    if(pv&&(f(pv,'+')===f(bat,'+')||f(pv,'-')===f(bat,'+')))out.iss.push({sev:'err',en:'The solar panel is wired straight to the battery. Always charge through the charge controller, or the battery overcharges.',mr:'सोलर पॅनेल थेट बॅटरीला जोडले आहे. चार्ज कंट्रोलरमधूनच चार्ज करा, नाहीतर बॅटरी ओव्हरचार्ज होते.',f:pv.id});
+  }
+  // DC net touching AC terminals
+  const dcKeys=new Set();st.comps.forEach(c=>(DCT[c.type]||[]).forEach(t=>dcKeys.add(tk(c.id,t))));
+  const dcNets=new Set([...dcKeys].map(k=>uf.f(k)));
+  for(const c of st.comps)for(const t of termsOf(c)){const k=tk(c.id,t.id);if(dcKeys.has(k))continue;if(dcNets.has(uf.f(k))){out.iss.push({sev:'err',en:`DC wiring touches the AC side at ${tName(c,t.id)}. Keep battery and solar wiring separate from 230 V wiring.`,mr:`DC वायरिंग AC बाजूला ${tName(c,t.id)} येथे जोडली आहे. बॅटरी/सोलर वायरिंग 230 V पासून वेगळी ठेवा.`,f:c.id});out.invOK=false;break;}}
+  if(st.noBat)out.invOK=false;
+  return out;
+}
+function sources(st,mode,E,dc){
+  const S=[];const sup=st.comps.find(c=>c.type==='supply'),inv=st.comps.find(c=>c.type==='inv');
+  if(mode==='mains'&&sup)S.push({L:tk(sup.id,'L'),N:tk(sup.id,'N'),max:63,name:'mains'});
+  if(inv){
+    if(mode==='mains'&&sup){
+      // pass-through if inverter input is fed from mains
+      const uf=wireUF(st);E.forEach(e=>{if(e.r<=CL)uf.u(e.a,e.b);});
+      const pass=uf.f(tk(inv.id,'IL'))===uf.f(tk(sup.id,'L'))&&uf.f(tk(inv.id,'IN'))===uf.f(tk(sup.id,'N'));
+      inv.s.mode=pass?'mains':(dc.invOK?'battery':'off');
+      if(pass){E.push({a:tk(inv.id,'IL'),b:tk(inv.id,'OL'),r:CL,c:inv.id});E.push({a:tk(inv.id,'IN'),b:tk(inv.id,'ON'),r:CL,c:inv.id});}
+      else if(dc.invOK)S.push({L:tk(inv.id,'OL'),N:tk(inv.id,'ON'),max:3.5,name:'inv',inv:1});
+    }else{
+      inv.s.mode=dc.invOK?'battery':'off';
+      if(dc.invOK)S.push({L:tk(inv.id,'OL'),N:tk(inv.id,'ON'),max:3.5,name:'inv',inv:1});
+    }
+  }
+  return S;
+}
+function gauss(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;if(p!==i){[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];}const d=A[i][i];if(Math.abs(d)<1e-15)continue;for(let r=i+1;r<n;r++){const m=A[r][i]/d;if(!m)continue;for(let k=i;k<n;k++)A[r][k]-=m*A[i][k];b[r]-=m*b[i];}}const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let k=i+1;k<n;k++)s-=A[i][k]*x[k];x[i]=Math.abs(A[i][i])<1e-15?0:s/A[i][i];}return x;}
+function solve(st,mode){
+  const dc=dcState(st);
+  const uf=wireUF(st);const E=elems(st,mode);const srcs=sources(st,mode,E,dc);
+  const fixed=new Map();let conflict=false;
+  const fix=(k,v)=>{const n=uf.f(k);if(fixed.has(n)&&Math.abs(fixed.get(n)-v)>1)conflict=true;fixed.set(n,v);};
+  srcs.forEach(s=>{fix(s.N,0);fix(s.L,230);});
+  if(srcs.length)fix('GND',0);
+  const zero=()=>0;
+  if(conflict)return {dead:true,why:'wire',V:zero,E:[],srcs,dc};
+  if(!srcs.length)return {nosrc:true,V:zero,E,srcs,dc};
+  const idx=new Map();
+  const nn=k=>{const n=uf.f(k);if(!fixed.has(n)&&!idx.has(n))idx.set(n,idx.size);};
+  E.forEach(e=>{e.na=uf.f(e.a);e.nb=uf.f(e.b);nn(e.a);nn(e.b);});
+  const n=idx.size,A=Array.from({length:n},()=>new Float64Array(n)),b=new Float64Array(n);
+  E.forEach(e=>{if(e.na===e.nb)return;const g=1/e.r,ia=idx.has(e.na)?idx.get(e.na):-1,ib=idx.has(e.nb)?idx.get(e.nb):-1;
+    if(ia>=0){A[ia][ia]+=g;if(ib>=0)A[ia][ib]-=g;else b[ia]+=g*fixed.get(e.nb);}
+    if(ib>=0){A[ib][ib]+=g;if(ia>=0)A[ib][ia]-=g;else b[ib]+=g*fixed.get(e.na);}});
+  for(let i=0;i<n;i++)A[i][i]+=1e-9;
+  const x=gauss(A,b);
+  const Vn=q=>fixed.has(q)?fixed.get(q):(idx.has(q)?x[idx.get(q)]:0);
+  const V=k=>Vn(uf.f(k));
+  E.forEach(e=>{e.I=(Vn(e.na)-Vn(e.nb))/e.r;});
+  srcs.forEach(s=>{const Ln=uf.f(s.L);s.I=0;E.forEach(e=>{if(e.na===Ln&&e.nb!==Ln)s.I+=e.I;else if(e.nb===Ln&&e.na!==Ln)s.I-=e.I;});});
+  return {V,E,srcs,dc,uf};
+}
+function simulate(st,mode){
+  const trips=[];
+  for(let it=0;it<10;it++){
+    const r=solve(st,mode);
+    if(r.dead||r.nosrc)return Object.assign(r,{trips,mode});
+    const cand=[];
+    for(const c of st.comps){const s=c.s;if(!['mcb','dp','rccb'].includes(c.type)||!s.on)continue;
+      const es=r.E.filter(e=>e.c===c.id&&e.tag);const Imax=Math.max(0,...es.map(e=>Math.abs(e.I)));
+      const rating=c.type==='mcb'?(c.o.rating||6):40;
+      if(Imax>rating*1.13)cand.push({c,I:Imax,why:Imax>rating*5?'short':'overload',rating});
+      if(c.type==='rccb'){const IL=es.find(e=>e.tag==='L').I,IN=es.find(e=>e.tag==='N').I,leak=Math.abs(IL+IN);if(leak>0.03)cand.push({c,I:leak,why:'leak',rating:0,force:1});}
+    }
+    if(cand.length){const forced=cand.filter(x=>x.force);const pick=forced.length?forced:[cand.sort((a,b)=>a.rating-b.rating)[0]];
+      pick.forEach(x=>{x.c.s.on=false;x.c.s.trip=x.why;trips.push({c:x.c.id,lab:x.c.lab,why:x.why,I:x.I});});continue;}
+    for(const s of r.srcs)if(Math.abs(s.I)>s.max)return Object.assign(r,{dead:true,why:s.inv?'inv':'fuse',trips,mode,V:()=>0});
+    return Object.assign(r,{trips,mode});
+  }
+  return {dead:true,why:'fuse',V:()=>0,trips,E:[],srcs:[],mode};
+}
+/* load readings from a result */
+function loadState(r,c){
+  if(!r||r.dead||r.nosrc)return {v:0,on:false};
+  const V=t=>r.V(tk(c.id,t));
+  if(c.type==='lamp'){const v=Math.abs(V('a')-V('b'));return {v,on:v>200,dim:v>60&&v<=200,live:Math.max(Math.abs(V('a')),Math.abs(V('b')))};}
+  if(c.type==='socket'||c.type==='app'){const vl=V('L'),vn=V('N'),v=Math.abs(vl-vn);return {v,on:v>200,rev:v>200&&vn>vl,body:c.type==='app'?Math.abs(V('E')):0};}
+  return {};
+}
+function earthed(st,c){const uf=wireUF(st),k=uf.f(tk(c.id,'E'));return st.comps.some(o=>(o.type==='earth'||(o.type==='supply'&&!(o.o&&o.o.noE)))&&uf.f(tk(o.id,'E'))===k);}
+
+/* ---------- analysis ---------- */
+function prep(st){const b=clone(st);b.comps.forEach(c=>{if(['mcb','dp','rccb'].includes(c.type)){c.s.on=true;delete c.s.trip;}if(c.type==='app')c.s.fault=false;});return b;}
+function cfgList(sws){let L=[[]];sws.forEach(()=>{const n=[];L.forEach(a=>{n.push([...a,0]);n.push([...a,1]);});L=n;});return L;}
+function withCfg(base,sws,cfg){const s=clone(base);sws.forEach((w,j)=>{const c=s.comps.find(x=>x.id===w.id);if(c.type==='sw1')c.s.on=!!cfg[j];else c.s.p=cfg[j];});return s;}
+const cfgTxt=(sws,cfg)=>sws.map((w,j)=>`${w.lab} ${w.type==='sw1'?(cfg[j]?'ON':'OFF'):w.type==='swi'?(cfg[j]?'X':'=') :(cfg[j]?'L2':'L1')}`).join(', ');
+
+function analyze(st,task){
+  const iss=[];const add=(sev,en,mr,f)=>{if(!iss.some(i=>i.en===en))iss.push({sev,en,mr,f});};
+  const R=task.req||{};
+  const base=prep(st);
+  const sws=base.comps.filter(c=>SWT.includes(c.type));
+  const cfgs=cfgList(sws);
+  const byLab=l=>base.comps.find(c=>c.lab===l);
+  const lamps=base.comps.filter(c=>c.type==='lamp'),socks=base.comps.filter(c=>c.type==='socket'),apps=base.comps.filter(c=>c.type==='app');
+  const loads=[...lamps,...socks,...apps];
+  // unconnected parts
+  const used=new Set();st.wires.forEach(w=>{used.add(w.a.c);used.add(w.b.c);});
+  base.comps.forEach(c=>{if(c.type!=='conn'&&!used.has(c.id))add('err',`${c.lab} (${COMP[c.type].n}) is not connected.`,`${c.lab} (${COMP[c.type].mr}) जोडलेला नाही.`,c.id);});
+  // DC rules
+  const dc=dcState(base);dc.iss.forEach(i=>add(i.sev,i.en,i.mr,i.f));
+  // run every switch combination
+  const modes=R.inverter?['mains','backup']:['mains'];
+  const res={};
+  let shortSeen=false;
+  for(const m of modes){res[m]=cfgs.map(cfg=>{const s=withCfg(base,sws,cfg);const r=simulate(s,m);r.st=s;r.cfg=cfg;return r;});}
+  const M=res.mains;
+  M.forEach(r=>{if(shortSeen)return;
+    const sh=r.trips.find(t=>t.why==='short');
+    if(r.dead&&(r.why==='wire'||r.why==='fuse')){shortSeen=true;add('err',`Short circuit when ${cfgTxt(sws,r.cfg)||'power is on'}: phase meets neutral or earth with no load between. The supply fuse blows.`,`शॉर्ट सर्किट (${cfgTxt(sws,r.cfg)||'वीज चालू'}): फेज व न्यूट्रल/अर्थ मध्ये लोड नाही. मुख्य फ्यूज उडतो.`);}
+    else if(sh){shortSeen=true;add('err',`Short circuit when ${cfgTxt(sws,r.cfg)||'power is on'}: ${sh.lab} trips. Phase meets neutral or earth with no load between.`,`शॉर्ट सर्किट (${cfgTxt(sws,r.cfg)||'वीज चालू'}): ${sh.lab} ट्रिप होतो. फेज व न्यूट्रल/अर्थ मध्ये लोड नाही.`,sh.c);}
+  });
+  const ld=(r,c)=>loadState(r,r.st.comps.find(x=>x.id===c.id));
+  // lamps
+  lamps.forEach(c=>{
+    const st_=M.map(r=>ld(r,c));
+    if(!st_.some(s=>s.on)){
+      const dim=st_.find(s=>s.dim);
+      if(dim)add('err',`${c.lab} glows dim (${Math.round(dim.v)} V). It is in series with another load. Each lamp needs the full 230 V.`,`${c.lab} मंद पेटतो (${Math.round(dim.v)} V). तो दुसऱ्या लोडसोबत सिरीजमध्ये आहे. प्रत्येक दिव्याला पूर्ण 230 V हवे.`,c.id);
+      else add('err',`${c.lab} never lights. Complete the path: phase → switch → lamp → neutral.`,`${c.lab} कधीच पेटत नाही. मार्ग पूर्ण करा: फेज → स्विच → दिवा → न्यूट्रल.`,c.id);
+      return;
+    }
+    if(R.switched&&st_.every(s=>s.on))add('err',`${c.lab} stays on in every switch position. It must be controlled by the switch.`,`${c.lab} प्रत्येक स्थितीत चालूच राहतो. तो स्विचने नियंत्रित झाला पाहिजे.`,c.id);
+    const lw=M.findIndex((r,i)=>!r.dead&&!st_[i].on&&st_[i].live>100);
+    if(lw>=0)add('err',`When ${c.lab} is OFF its holder is still live at 230 V. The switch is in the neutral. Put the switch in the phase.`,`${c.lab} बंद असतानाही होल्डरमध्ये 230 V आहे. स्विच न्यूट्रलमध्ये आहे. स्विच फेजमध्ये लावा.`,c.id);
+    if(R.multiway&&sws.length>1){
+      for(let i=0;i<cfgs.length;i++){let bad=-1;
+        for(let j=0;j<sws.length;j++){const k=cfgs.findIndex(q=>q.every((v,z)=>z===j?v!==cfgs[i][j]:v===cfgs[i][z]));if(st_[k].on===st_[i].on){bad=j;break;}}
+        if(bad>=0){add('err',`${c.lab} does not change when ${sws[bad].lab} is operated (from ${cfgTxt(sws,cfgs[i])}). Check the two traveller wires.`,`${sws[bad].lab} चालवल्यावर ${c.lab} बदलत नाही (${cfgTxt(sws,cfgs[i])}). दोन ट्रॅव्हलर वायर तपासा.`,sws[bad].id);break;}
+      }
+    }
+  });
+  // sockets & appliances
+  [...socks,...apps].forEach(c=>{
+    const st_=M.map(r=>ld(r,c));
+    const nm=c.type==='app'?'heater':'socket',nmMr=c.type==='app'?'हीटर':'सॉकेट';
+    if(!st_.some(s=>s.on))add('err',`${c.lab} ${nm} gets no supply. Connect its L to phase and N to neutral.`,`${c.lab} ${nmMr}ला पुरवठा नाही. L फेजला व N न्यूट्रलला जोडा.`,c.id);
+    else if(st_.some(s=>s.rev))add('err',`${c.lab} polarity is reversed: phase is on the N terminal. Phase must go to L.`,`${c.lab} ची पोलॅरिटी उलटी आहे: फेज N टर्मिनलवर आहे. फेज L ला जोडा.`,c.id);
+    if(!earthed(base,c))add('err',`${c.lab} earth terminal is not connected to earth. A fault on the ${nm} would give a shock.`,`${c.lab} चे अर्थ टर्मिनल अर्थला जोडलेले नाही. बिघाड झाल्यास शॉक लागेल.`,c.id);
+  });
+  // single-pole devices in neutral
+  M.forEach(r=>{if(r.dead||r.nosrc)return;r.E.forEach(e=>{const c=r.st.comps.find(x=>x.id===e.c);if(!c||(c.type!=='mcb'&&c.type!=='sw1'))return;
+    if(Math.abs(e.I)>0.02&&Math.abs(r.V(e.a))<100&&Math.abs(r.V(e.b))<100){
+      if(c.type==='mcb')add('err',`${c.lab} is in the neutral line. A single-pole MCB must be in the phase, or the circuit stays live after it trips.`,`${c.lab} न्यूट्रलमध्ये आहे. सिंगल पोल MCB फेजमध्ये लावा, नाहीतर ट्रिप झाल्यावरही सर्किटमध्ये करंट राहतो.`,c.id);
+      else add('err',`${c.lab} switches the neutral. Switches must break the phase.`,`${c.lab} न्यूट्रल बंद करतो. स्विचने फेज तोडला पाहिजे.`,c.id);}});});
+  // protection
+  const onIdx=c=>M.findIndex(r=>ld(r,c).on);
+  const openTest=(dev,c,mode)=>{const L=res[mode||'mains'];const i=L.findIndex(r=>ld(r,c).on);if(i<0)return null;const s=withCfg(base,sws,cfgs[i]);if(R.inverter)s.noBat=true;const d=s.comps.find(x=>x.id===dev.id);d.s.on=false;const r=simulate(s,mode||'mains');r.st=s;return ld(r,c).on;};
+  if(R.needMCB){loads.forEach(c=>{if(onIdx(c)<0)return;const guards=base.comps.filter(d=>d.type==='mcb'&&openTest(d,c)===false);if(!guards.length)add('err',`${c.lab} is not protected by an MCB. Feed it through the MCB.`,`${c.lab} ला MCB संरक्षण नाही. MCB मधून पुरवठा द्या.`,c.id);});}
+  if(R.circuits){R.circuits.forEach(ci=>{const d=byLab(ci.mcb);if(!d)return;
+    ci.loads.forEach(l=>{const c=byLab(l);if(!c||onIdx(c)<0)return;if(openTest(d,c)!==false)add('err',`${l} must be on circuit ${ci.mcb} (${ci.name}). Switching ${ci.mcb} OFF does not cut it.`,`${l} सर्किट ${ci.mcb} (${ci.nameMr}) वर हवा. ${ci.mcb} बंद केल्यावर तो बंद होत नाही.`,c.id);});
+    (ci.not||[]).forEach(l=>{const c=byLab(l);if(!c||onIdx(c)<0)return;if(openTest(d,c)===false)add('err',`${l} should not be on ${ci.mcb}. Give each circuit its own MCB.`,`${l} ${ci.mcb} वर नसावा. प्रत्येक सर्किटला वेगळा MCB द्या.`,c.id);});});}
+  if(R.dpAll){const d=base.comps.find(c=>c.type==='dp');if(d)loads.forEach(c=>{if(onIdx(c)<0)return;if(openTest(d,c)!==false)add('err',`${c.lab} is not fed through the DP main switch. All circuits must start after the main switch.`,`${c.lab} DP मेन स्विचमधून नाही. सर्व सर्किट मेन स्विचनंतर सुरू व्हावेत.`,c.id);});}
+  if(R.meter){const uf=wireUF(base),sup=base.comps.find(c=>c.type==='supply'),mt=base.comps.find(c=>c.type==='meter'),dp=base.comps.find(c=>c.type==='dp');
+    const f=(c,t)=>uf.f(tk(c.id,t));
+    if(f(sup,'L')===f(mt,'3')||f(sup,'N')===f(mt,'1'))add('err','Phase and neutral are swapped at the meter. Supply phase → terminal 1, neutral → terminal 3.','मीटरवर फेज व न्यूट्रल अदलाबदल झाले. फेज → टर्मिनल 1, न्यूट्रल → टर्मिनल 3.',mt.id);
+    else{if(f(sup,'L')!==f(mt,'1'))add('err','Supply phase must go straight to meter terminal 1 (phase in).','पुरवठ्याचा फेज थेट मीटर टर्मिनल 1 (फेज इन) ला जोडा.',mt.id);
+      if(f(sup,'N')!==f(mt,'3'))add('err','Supply neutral must go straight to meter terminal 3 (neutral in).','पुरवठ्याचा न्यूट्रल थेट मीटर टर्मिनल 3 (न्यूट्रल इन) ला जोडा.',mt.id);}
+    if(dp){if(f(mt,'2')!==f(dp,'Li')||f(mt,'4')!==f(dp,'Ni'))add('err','Meter outputs (2 phase, 4 neutral) must go to the DP main switch input.','मीटर आउटपुट (2 फेज, 4 न्यूट्रल) DP मेन स्विचच्या इनपुटला जोडा.',dp.id);}
+    // bypass: is any load terminal reachable from supply L without the meter?
+    const u2=wireUF(base);elems(base,'mains').forEach(e=>{if(e.r<=CL&&e.c!==mt.id)u2.u(e.a,e.b);});
+    if(loads.some(c=>['a','b','L','N'].some(t=>COMP[c.type].terms.some(x=>x.id===t)&&u2.f(tk(c.id,t))===u2.f(tk(sup.id,'L')))))add('err','A load is connected before the meter. All supply must pass through the meter.','मीटरच्या आधी लोड जोडला आहे. सर्व पुरवठा मीटरमधूनच जावा.',mt.id);
+  }
+  if(R.rccbTest){const app=apps[0],rc=base.comps.find(c=>c.type==='rccb');
+    const nuis=M.some(r=>r.trips.some(t=>t.why==='leak'));
+    if(app&&rc&&nuis)add('err','The RCCB trips even with no fault. Both phase and neutral of the circuit must pass through the RCCB.','बिघाड नसतानाही RCCB ट्रिप होतो. सर्किटचे फेज व न्यूट्रल दोन्ही RCCB मधून न्या.',rc.id);
+    else if(app&&rc&&onIdx(app)>=0){
+      const r0=M[onIdx(app)];
+      if(r0.trips.some(t=>t.why==='leak'))add('err','The RCCB trips even with no fault. Both phase and neutral of the circuit must pass through the RCCB.','बिघाड नसतानाही RCCB ट्रिप होतो. सर्किटचे फेज व न्यूट्रल दोन्ही RCCB मधून न्या.',rc.id);
+      else if(openTest(rc,app)!==false)add('err',`${app.lab} is not fed through the RCCB.`,`${app.lab} RCCB मधून जोडलेला नाही.`,rc.id);
+      else{
+        const s=withCfg(base,sws,cfgs[onIdx(app)]);s.comps.find(x=>x.id===app.id).s.fault=true;
+        const pre=solve(clone(s),'mains');const bodyV=Math.abs(pre.V(tk(app.id,'E')));
+        const r=simulate(s,'mains');
+        if(!r.trips.some(t=>t.why==='leak')){
+          if(!earthed(base,app))add('err',`Body-fault test: the heater body goes to ${Math.round(bodyV)} V and the RCCB cannot sense it, because the body is not earthed.`,`बॉडी फॉल्ट चाचणी: हीटरच्या आवरणावर ${Math.round(bodyV)} V येतात व RCCB ला समजत नाही, कारण आवरण अर्थ केलेले नाही.`,app.id);
+          else add('err','Body-fault test failed: the RCCB did not trip.','बॉडी फॉल्ट चाचणी: RCCB ट्रिप झाला नाही.',rc.id);
+        }
+      }
+    }
+  }
+  if(R.inverter){const B=res.backup;
+    (R.inverter.backup||[]).forEach(l=>{const c=byLab(l);if(!c)return;if(!B.some(r=>ld(r,c).on))add('err',`${l} does not work during a power cut. Feed it from the inverter output (OUT L and OUT N).`,`वीज गेल्यावर ${l} चालत नाही. इन्व्हर्टर आउटपुट (OUT L व OUT N) मधून जोडा.`,c.id);});
+    (R.inverter.mainsOnly||[]).forEach(l=>{const c=byLab(l);if(!c)return;if(B.some(r=>ld(r,c).on)||B.some(r=>r.why==='inv'))add('err',`${l} is on the inverter. A 1 kW heater overloads an 800 VA inverter and drains the battery. Keep it on mains only.`,`${l} इन्व्हर्टरवर आहे. 1 kW हीटरमुळे 800 VA इन्व्हर्टर ओव्हरलोड होतो व बॅटरी संपते. तो फक्त मेन्सवर ठेवा.`,c.id);});
+    const inv=base.comps.find(c=>c.type==='inv');
+    if(inv&&!M.some(r=>{const c=r.st.comps.find(x=>x.id===inv.id);return c.s.mode==='mains';}))add('err','Inverter input (IN L, IN N) is not fed from the mains. It cannot charge the battery or pass mains to the house.','इन्व्हर्टर इनपुट (IN L, IN N) मेन्सला जोडलेले नाही. बॅटरी चार्ज होणार नाही.',inv.id);
+    if(!dc.charging&&base.comps.some(c=>c.type==='pv'))add('warn','The solar panel is not charging the battery yet. Wire panel → controller PV, controller BAT → battery.','सोलर पॅनेल अजून बॅटरी चार्ज करत नाही. पॅनेल → कंट्रोलर PV, कंट्रोलर BAT → बॅटरी.');
+  }
+  // wire colours
+  const uf=wireUF(base);
+  const earthNets=new Set();base.comps.forEach(c=>{const t=EARTHT[c.type];if(t&&termsOf(c).some(x=>x.id===t))earthNets.add(uf.f(tk(c.id,t)));});
+  const allRes=[],cb=clone(base);cb.wires.forEach(w=>delete w.broken);modes.forEach(m=>cfgs.forEach(cfg=>{const r=solve(withCfg(cb,sws,cfg),m);if(!r.dead&&!r.nosrc)allRes.push(r);}));
+  const bad={r:0,k:0,g:0};const badW={};
+  st.wires.forEach(w=>{if(w.broken)return;
+    const ka=tk(w.a.c,w.a.t),kb=tk(w.b.c,w.b.t);let exp;
+    const dcT=[w.a,w.b].map(e=>{const c=base.comps.find(x=>x.id===e.c);return c&&(DCT[c.type]||[]).includes(e.t)?e.t:null;}).find(Boolean);
+    if(dcT)exp=dcT.includes('+')?'r':'k';
+    else if(earthNets.has(uf.f(ka)))exp='g';
+    else if(allRes.some(r=>Math.abs(r.V(ka))>100||Math.abs(r.V(kb))>100))exp='r';
+    else exp='k';
+    if(w.col!==exp){bad[exp]++;badW[exp]=badW[exp]||w.id;}
+  });
+  if(bad.r)add('warn',`${bad.r} phase wire${bad.r>1?'s are':' is'} not red. Use red for phase (and DC +).`,`${bad.r} फेज वायर लाल नाही. फेज (व DC +) साठी लाल वायर वापरा.`,badW.r);
+  if(bad.k)add('warn',`${bad.k} neutral wire${bad.k>1?'s are':' is'} not black. Use black for neutral (and DC −).`,`${bad.k} न्यूट्रल वायर काळी नाही. न्यूट्रल (व DC −) साठी काळी वायर वापरा.`,badW.k);
+  if(bad.g)add('err',`${bad.g} earth wire${bad.g>1?'s are':' is'} not green, or a green wire carries current. Green is only for earth.`,`${bad.g} अर्थ वायर हिरवी नाही, किंवा हिरव्या वायरमधून करंट जातो. हिरवी फक्त अर्थसाठी.`,badW.g);
+  if(R.minWires&&st.wires.length>R.minWires+1)add('tip',`You used ${st.wires.length} wires. This job can be done with ${R.minWires}. Fewer joints mean fewer faults.`,`तुम्ही ${st.wires.length} वायर वापरल्या. हे काम ${R.minWires} वायरमध्ये होते. कमी जोड, कमी बिघाड.`);
+  if(st.wires.some(w=>w.broken))add('err','One wire looks fine but is broken inside (no continuity). Use the tester to find where the phase stops, then replace that wire.','एक वायर बाहेरून ठीक दिसते पण आतून तुटलेली आहे. टेस्टरने फेज कुठे थांबतो ते शोधा व ती वायर बदला.');
+  const nErr=iss.filter(i=>i.sev==='err').length,nWarn=iss.filter(i=>i.sev==='warn').length,nTip=iss.filter(i=>i.sev==='tip').length;
+  const score=Math.max(0,100-20*nErr-7*nWarn-3*nTip);
+  iss.sort((a,b)=>'ewt'.indexOf(a.sev[0])-'ewt'.indexOf(b.sev[0]));
+  // truth table
+  let truth=null;
+  if(sws.length&&lamps.length&&sws.length<=4)truth={sws:sws.map(s=>s.lab),rows:cfgs.map((cfg,i)=>({cfg:cfg.map((v,j)=>sws[j].type==='sw1'?(v?'ON':'OFF'):sws[j].type==='swi'?(v?'Cross':'Straight'):(v?'L2':'L1')),lamps:lamps.map(l=>ld(M[i],l).on)})),lampLabs:lamps.map(l=>l.lab)};
+  return {iss,score,nErr,nWarn,nTip,truth,wires:st.wires.length};
+}
+
+
+/* ===================== BENCH ENGINE: complex AC / DC, diodes, transformers, contactors ===================== */
+const cpx=(m,d)=>[m*Math.cos(d*Math.PI/180),m*Math.sin(d*Math.PI/180)];
+const csub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cmag=a=>Math.hypot(a[0],a[1]);
+const carg=(a,b)=>{const re=a[0]*b[0]+a[1]*b[1],im=a[1]*b[0]-a[0]*b[1];return Math.atan2(im,re)*180/Math.PI;};
+const RES_COL=['#111','#8b4513','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#9e9e9e','#f5f5f5'];
+const RES_NM=['black','brown','red','orange','yellow','green','blue','violet','grey','white'];
+const RES_MR=['काळा','तपकिरी','लाल','नारिंगी','पिवळा','हिरवा','निळा','जांभळा','राखाडी','पांढरा'];
+const RVALS=[10,22,47,100,220,330,470,1000,2200,4700,10000];
+function bands(r){const e=Math.floor(Math.log10(r))-1;const d=Math.round(r/Math.pow(10,e));return [Math.floor(d/10),d%10,e];}
+const bandTxt=r=>bands(r).map(i=>RES_NM[i]).join('-');
+const bandMr=r=>bands(r).map(i=>RES_MR[i]).join('-');
+const fmtR=r=>r>=1000?(r/1000)+' kΩ':r+' Ω';
+const blR=c=>(c.o.v*c.o.v)/c.o.w;
+const COILON=170;
+const fmtA=i=>Math.abs(i)<1?(i*1000).toFixed(1)+' mA':i.toFixed(2)+' A';
+const fmtV=v=>Math.abs(v)<10?v.toFixed(2)+' V':v.toFixed(1)+' V';
+
+function elemsB(st,ctx){
+  const E=[];const add=(c,a,b,r,e,tag)=>E.push({a:tk(c.id,a),b:tk(c.id,b),r,e:e||[0,0],c:c.id,tag});
+  const gnd=(c,a,r)=>E.push({a:tk(c.id,a),b:'GND',r,e:[0,0],c:c.id});
+  for(const c of st.comps){const s=c.s||{},o=c.o||{};
+    switch(c.type){
+      case 'supply':add(c,'L','N',0.02,[230,0],'src');gnd(c,'N',0.01);if(!o.noE)gnd(c,'E',0.5);break;
+      case 'tp':['R','Y','B'].forEach((p,i)=>add(c,p,'*',0.02,cpx(230,[0,-120,120][i]),'src'));gnd(c,'*',0.01);if(!ctx.breakN)add(c,'*','N',0.01);break;
+      case 'psu':add(c,'+','-',0.05,[o.v??12,0],'src');break;
+      case 'cell':add(c,'+','-',0.3,[1.5,0],'cell');break;
+      case 'ac':add(c,'x1','x2',0.5,[ctx.half?-17:17,0],'src');break;
+      case 'res':add(c,'a','b',s.fault==='open'?1e9:s.fault==='short'?0.01:o.r,0,'res');break;
+      case 'blamp':if(!s.burnt)add(c,'a','b',blR(c),0,'load');break;
+      case 'lamp':add(c,'a','b',882,0,'load');break;
+      case 'app':add(c,'L','N',53,0,'load');if(s.fault)add(c,'L','E',20,0,'fault');break;
+      case 'socket':add(c,'L','N',5290,0,'load');break;
+      case 'earth':gnd(c,'E',10);break;
+      case 'amm':add(c,'+','-',0.01,0,'amm');break;
+      case 'vm':add(c,'+','-',1e6,0,'vm');break;
+      case 'wm':add(c,'M','L',0.01,0,'wcc');add(c,'C','V',1e5,0,'wpc');break;
+      case 'sw1':if(s.on)add(c,'a','b',CL);break;
+      case 'mcb':if(s.on)add(c,'i','o',CL,0,'P');break;
+      case 'tpm':if(s.on)['R','Y','B'].forEach(p=>add(c,p+'i',p+'o',CL,0,'P'));break;
+      case 'diode':add(c,'A','K',s.don?0.5:1e8,s.don?[0.7,0]:0,'d');break;
+      case 'xf':add(c,'P1','P2',1200,0,'xp');add(c,'S1','S2',0.5,(ctx.xfV&&ctx.xfV[c.id])||[0,0],'xs');break;
+      case 'pbs':if(s.pressed)add(c,'3','4',CL);break;
+      case 'pbx':if(!s.pressed)add(c,'1','2',CL);break;
+      case 'ktr':add(c,'A1','A2',5290,0,'coil');if(s.en){add(c,'L1','T1',CL,0,'kc');add(c,'L2','T2',CL,0,'kc');add(c,'L3','T3',CL,0,'kc');add(c,'13','14',CL);}else add(c,'21','22',CL);break;
+      case 'olr':add(c,'1','2',0.05,0,'oh');add(c,'3','4',0.05,0,'oh');add(c,'5','6',0.05,0,'oh');if(!s.trip)add(c,'95','96',CL);break;
+      case 'timer':add(c,'A1','A2',5290,0,'coil');if(s.done)add(c,'67','68',CL);else add(c,'55','56',CL);break;
+      case 'motor':['U','V','W'].forEach(p=>add(c,p,'*',50,0,'mw'));break;
+      case 'motor6':[['U1','U2'],['V1','V2'],['W1','W2']].forEach(([a,b])=>add(c,a,b,90,0,'mw'));break;
+    }
+  }
+  return E;
+}
+function solveB(st,ctx){
+  const uf=wireUF(st),E=elemsB(st,ctx);
+  const idx=new Map();let ref=null;
+  if(E.some(e=>e.b==='GND'))ref=uf.f('GND');else{const s=E.find(e=>e.tag==='src'||e.tag==='cell');if(s)ref=uf.f(s.b);}
+  E.forEach(e=>{e.na=uf.f(e.a);e.nb=uf.f(e.b);[e.na,e.nb].forEach(n=>{if(n!==ref&&!idx.has(n))idx.set(n,idx.size);});});
+  const n=idx.size,A=Array.from({length:n},()=>new Float64Array(n)),br=new Float64Array(n),bi=new Float64Array(n);
+  E.forEach(e=>{if(e.na===e.nb)return;const g=1/e.r,ia=idx.has(e.na)?idx.get(e.na):-1,ib=idx.has(e.nb)?idx.get(e.nb):-1;
+    if(ia>=0){A[ia][ia]+=g;if(ib>=0)A[ia][ib]-=g;br[ia]+=g*e.e[0];bi[ia]+=g*e.e[1];}
+    if(ib>=0){A[ib][ib]+=g;if(ia>=0)A[ib][ia]-=g;br[ib]-=g*e.e[0];bi[ib]-=g*e.e[1];}});
+  for(let i=0;i<n;i++)A[i][i]+=1e-9;
+  const A2=A.map(r=>Float64Array.from(r));
+  const xr=gauss(A,br),xi=gauss(A2,bi);
+  const Vn=q=>idx.has(q)?[xr[idx.get(q)],xi[idx.get(q)]]:[0,0];
+  const V=k=>Vn(uf.f(k));
+  E.forEach(e=>{const d=csub(Vn(e.na),Vn(e.nb));e.I=[(d[0]-e.e[0])/e.r,(d[1]-e.e[1])/e.r];});
+  return {V,E,uf};
+}
+function solveFull(st,ctx){
+  let r;const ds=st.comps.filter(c=>c.type==='diode'),xs=st.comps.filter(c=>c.type==='xf');ctx.xfV={};
+  for(let it=0;it<40;it++){
+    r=solveB(st,ctx);let ch=false;
+    for(const c of ds){const e=r.E.find(x=>x.c===c.id&&x.tag==='d');const vd=r.V(tk(c.id,'A'))[0]-r.V(tk(c.id,'K'))[0];
+      if(!c.s.don&&vd>0.75){c.s.don=true;ch=true;break;}if(c.s.don&&e.I[0]<-1e-6){c.s.don=false;ch=true;break;}}
+    xs.forEach(c=>{const vp=csub(r.V(tk(c.id,'P1')),r.V(tk(c.id,'P2')));const old=ctx.xfV[c.id]||[0,0];if(cmag(csub(vp,old))>0.5){ctx.xfV[c.id]=vp;ch=true;}});
+    if(!ch)break;
+  }
+  return r;
+}
+function settleB(st,ctx){
+  const trips=[];let r;
+  for(let it=0;it<24;it++){
+    r=solveFull(st,ctx);
+    let tripped=false;
+    for(const c of st.comps){if(!['mcb','tpm'].includes(c.type)||!c.s.on)continue;
+      const I=Math.max(0,...r.E.filter(e=>e.c===c.id&&e.tag==='P').map(e=>cmag(e.I)));const rt=c.type==='mcb'?(c.o.rating||6):16;
+      if(I>rt*1.13){c.s.on=false;c.s.trip=I>rt*5?'short':'overload';trips.push({c:c.id,lab:c.lab,why:c.s.trip,I});tripped=true;break;}}
+    if(tripped)continue;
+    const big=r.E.find(e=>{if(e.tag!=='src')return false;const t=st.comps.find(x=>x.id===e.c).type;return cmag(e.I)>(t==='psu'?3:t==='ac'?5:100);});
+    if(big){const t=st.comps.find(x=>x.id===big.c).type;r.dead=true;r.why=t==='psu'?'limit':'fuse';r.V=()=>[0,0];r.E.forEach(e=>e.I=[0,0]);break;}
+    let ch=false;
+    for(const c of st.comps){if(c.type!=='ktr'&&c.type!=='timer')continue;
+      const en=cmag(csub(r.V(tk(c.id,'A1')),r.V(tk(c.id,'A2'))))>COILON;
+      if(en!==!!c.s.en){c.s.en=en;if(c.type==='timer'&&!en){c.s.t=0;c.s.done=false;}ch=true;break;}}
+    if(!ch)break;
+  }
+  r.trips=trips;return r;
+}
+function motorState(r,c){
+  const W=c.type==='motor'?[['U','*'],['V','*'],['W','*']]:[['U1','U2'],['V1','V2'],['W1','W2']];
+  const p=W.map(([a,b])=>csub(r.V(tk(c.id,a)),r.V(tk(c.id,b))));const m=p.map(cmag);
+  if(r.dead||m.every(x=>x<30))return {run:false,m};
+  if(m.some(x=>x<150))return {run:false,single:true,m};
+  const avg=(m[0]+m[1]+m[2])/3;
+  return {run:true,dir:carg(p[0],p[1])>0?'fwd':'rev',mode:c.type==='motor6'?(avg>320?'delta':'star'):'',m};
+}
+const elI=(r,c,tag)=>{const e=r.E.find(x=>x.c===c.id&&(!tag||x.tag===tag));return e?e.I:[0,0];};
+const vAcross=(r,c,a,b)=>csub(r.V(tk(c.id,a)),r.V(tk(c.id,b)));
+function benchBase(st){const s=clone(st);s.comps.forEach(c=>{const z=c.s;
+  if(['mcb','tpm','dp'].includes(c.type)){z.on=true;delete z.trip;}
+  if(c.type==='olr')delete z.trip;if(c.type==='ktr')z.en=false;if(c.type==='timer'){z.en=false;z.t=0;z.done=false;}
+  if(c.type==='pbs'||c.type==='pbx')z.pressed=false;if(c.type==='blamp')delete z.burnt;if(c.type==='res')delete z.fault;if(c.type==='diode')z.don=false;});return s;}
+function runner(st,ctx0){
+  const s=benchBase(st),ctx=Object.assign({},ctx0||{});let r=settleB(s,ctx);
+  const L=l=>s.comps.find(c=>c.lab===l);
+  const R={s,L,get r(){return r;},
+    settle(){r=settleB(s,ctx);return r;},
+    press(l){const c=L(l);c.s.pressed=true;r=settleB(s,ctx);const during=R.obs();c.s.pressed=false;r=settleB(s,ctx);return during;},
+    wait(sec){for(let k=0;k<6;k++){s.comps.forEach(c=>{if(c.type==='timer'&&c.s.en){c.s.t=(c.s.t||0)+sec/6;if(c.s.t>=(c.o.d||5))c.s.done=true;}});r=settleB(s,ctx);R.trace.push(R.obs());}},
+    trace:[],
+    obs(){const m=s.comps.find(c=>c.type==='motor'||c.type==='motor6');const en={};s.comps.forEach(c=>{if(c.type==='ktr'||c.type==='timer')en[c.lab]=!!c.s.en;});
+      return {m:m?motorState(r,m):{run:false},en,dead:!!r.dead,trips:s.comps.filter(c=>c.s.trip).map(c=>c.lab)};}
+  };return R;}
+function IS(){const iss=[];return {iss,add:(sev,en,mr,f)=>{if(!iss.some(i=>i.en===en))iss.push({sev,en,mr,f});}};}
+function fin(iss,o){const nErr=iss.filter(i=>i.sev==='err').length,nWarn=iss.filter(i=>i.sev==='warn').length,nTip=iss.filter(i=>i.sev==='tip').length;
+  iss.sort((a,b)=>'ewt'.indexOf(a.sev[0])-'ewt'.indexOf(b.sev[0]));
+  return Object.assign({iss,nErr,nWarn,nTip,score:Math.max(0,100-20*nErr-7*nWarn-3*nTip),wires:state?state.wires.length:0},o||{});}
+const near=(a,b,tol)=>Math.abs(a-b)<=tol*Math.max(Math.abs(a),Math.abs(b),1e-9)+1e-6;
+function unconnected(st,add,skip){const used=new Set();st.wires.forEach(w=>{used.add(w.a.c);used.add(w.b.c);});
+  st.comps.forEach(c=>{if(c.type==='conn'||(skip&&skip(c)))return;if(!used.has(c.id))add('err',`${c.lab} (${COMP[c.type].n}) is not connected.`,`${c.lab} (${COMP[c.type].mr}) जोडलेला नाही.`,c.id);});}
+const tbl=(head,rows)=>`<div style="overflow-x:auto"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function meterChk(add,r,m,expect,whatEn,whatMr,dc){
+  if(!m)return;
+  if(m.type==='amm'){const I=elI(r,m,'amm');const v=dc?I[0]:cmag(I);
+    if(cmag(I)>2.5&&expect<1){add('err',`${m.lab} carries ${fmtA(cmag(I))}: it is connected across the supply. An ammeter in parallel acts like a short circuit.`,`${m.lab} मधून ${fmtA(cmag(I))}: तो पुरवठ्याला समांतर जोडला आहे. पॅरलल अ‍ॅमीटर शॉर्ट सर्किटसारखा.`,m.id);return;}
+    if(!near(Math.abs(v),expect,0.04))add('err',`${m.lab} does not measure ${whatEn}. Connect the ammeter in series in that path.`,`${m.lab} ${whatMr} मोजत नाही. अ‍ॅमीटर त्या मार्गात सिरीजमध्ये जोडा.`,m.id);
+    else if(dc&&v<0)add('warn',`${m.lab} reads negative. Current must enter its + terminal.`,`${m.lab} उणे वाचतो. करंट + टर्मिनलमधून आत गेला पाहिजे.`,m.id);
+  }else{const d=vAcross(r,m,'+','-');const v=dc?d[0]:cmag(d);
+    if(!near(Math.abs(v),expect,0.03))add('err',`${m.lab} does not measure ${whatEn}. Connect the voltmeter across it (in parallel).`,`${m.lab} ${whatMr} मोजत नाही. व्होल्टमीटर समांतर जोडा.`,m.id);
+    else if(dc&&v<0)add('warn',`${m.lab} reads negative. Its + goes to the higher-potential side.`,`${m.lab} उणे वाचतो. + जास्त पोटेन्शियल बाजूला जोडा.`,m.id);
+  }
+}
+
+/* ---------- task checks ---------- */
+const CHK={};
+CHK.b1=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st);const L=R.L;
+  const sw=L('SW1');if(sw)sw.s.on=true;let r=R.settle();
+  const R1=L('R1'),R2=L('R2'),A1=L('A1'),V1=L('V1');let table='';
+  if(r.dead){add('err','The supply goes into current limit (short circuit). An ammeter connected across the supply acts like a short.','सप्लाय करंट लिमिटमध्ये जातो (शॉर्ट). पुरवठ्याला समांतर अ‍ॅमीटर शॉर्टसारखा.');return fin(iss);}
+  const i1=Math.abs(elI(r,R1,'res')[0]),i2=Math.abs(elI(r,R2,'res')[0]),v1=Math.abs(vAcross(r,R1,'a','b')[0]);
+  if(i1<1e-4||i2<1e-4){
+    const vm=V1&&cmag(elI(r,V1,'vm'))>1e-6&&Math.abs(vAcross(r,V1,'+','-')[0])>11;
+    add('err',vm?'V1 is in series: its very high resistance stops the current. A voltmeter goes across a part, not in the path.':'R1 and R2 do not both carry current. Complete the loop: + → A1 → SW1 → R1 → R2 → −.',vm?'V1 सिरीजमध्ये आहे; त्याचा जास्त रोध करंट थांबवतो. व्होल्टमीटर समांतर जोडा.':'R1 व R2 दोघांतून करंट नाही. मार्ग पूर्ण करा: + → A1 → SW1 → R1 → R2 → −.',vm?V1.id:R1.id);
+  }else{
+    if(!near(i1,i2,0.03))add('err','R1 and R2 are not in series: a different current flows in each. In series the same current flows through both.','R1 व R2 सिरीजमध्ये नाहीत: दोघांतून वेगळा करंट. सिरीजमध्ये करंट सारखाच असतो.',R2.id);
+    meterChk(add,r,A1,i1,'the circuit current','सर्किट करंट',1);
+    meterChk(add,r,V1,v1,'the voltage across R1','R1 वरील व्होल्टेज',1);
+    const ia=Math.abs(elI(r,A1,'amm')[0]),vv=Math.abs(vAcross(r,V1,'+','-')[0]);
+    table=`<h3>Ohm's law readings</h3>`+tbl(['A1','V1','V1 ÷ A1','R1'],[[fmtA(ia),fmtV(vv),ia>1e-5?Math.round(vv/ia)+' Ω':'—',fmtR(R1.o.r)]])+`<p class="note">V = I × R: ${fmtV(vv)} ÷ ${fmtA(ia)} ≈ ${fmtR(R1.o.r)}. Total resistance in series = R1 + R2 = ${R1.o.r+R2.o.r} Ω.</p>`;
+  }
+  if(sw){sw.s.on=false;r=R.settle();if(Math.abs(elI(r,R1,'res')[0])>1e-4)add('err','SW1 does not switch the circuit off. Put SW1 in series in the loop.','SW1 सर्किट बंद करत नाही. SW1 लूपमध्ये सिरीजमध्ये लावा.',sw.id);}
+  return fin(iss,{table});};
+CHK.b2=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),L=R.L,r=R.r;
+  const [R1,R2,R3,A1,A2,A3,V1,V2]=['R1','R2','R3','A1','A2','A3','V1','V2'].map(L);let table='';
+  if(r.dead){add('err','The supply goes into current limit (short circuit). Check that no ammeter is across the supply.','सप्लाय करंट लिमिटमध्ये (शॉर्ट). कोणताही अ‍ॅमीटर पुरवठ्याला समांतर नाही ना ते तपासा.');return fin(iss);}
+  const I=c=>Math.abs(elI(r,c,'res')[0]),Vr=c=>Math.abs(vAcross(r,c,'a','b')[0]);
+  const i1=I(R1),i2=I(R2),i3=I(R3);
+  if(i1<1e-4||i2<1e-4||i3<1e-4){add('err','Not every resistor carries current. Build: + → A1 → R1 → (R2 with A2 in parallel with R3 with A3) → −.','प्रत्येक रेझिस्टरमधून करंट नाही. जोडा: + → A1 → R1 → (R2+A2 ∥ R3+A3) → −.');return fin(iss);}
+  if(!near(Vr(R2),Vr(R3),0.03))add('err','R2 and R3 are not in parallel: they have different voltages. Join both their ends together.','R2 व R3 पॅरललमध्ये नाहीत: व्होल्टेज वेगळे. दोघांची दोन्ही टोके एकत्र जोडा.',R3.id);
+  if(!near(i1,i2+i3,0.03))add('err','R1 does not carry the total current. R1 must be in series with the R2–R3 group.','R1 मधून एकूण करंट जात नाही. R1 हा R2–R3 गटासोबत सिरीजमध्ये हवा.',R1.id);
+  meterChk(add,r,A1,i1,'the total current','एकूण करंट',1);meterChk(add,r,A2,i2,'the current in R2','R2 मधील करंट',1);meterChk(add,r,A3,i3,'the current in R3','R3 मधील करंट',1);
+  meterChk(add,r,V1,Vr(R1),'the voltage across R1','R1 वरील व्होल्टेज',1);meterChk(add,r,V2,Vr(R2),'the voltage across R2 and R3','R2–R3 वरील व्होल्टेज',1);
+  const a=[A1,A2,A3].map(m=>Math.abs(elI(r,m,'amm')[0])),v=[V1,V2].map(m=>Math.abs(vAcross(r,m,'+','-')[0]));
+  table=`<h3>Kirchhoff's current law (KCL)</h3>`+tbl(['A1','A2','A3','A2 + A3'],[[fmtA(a[0]),fmtA(a[1]),fmtA(a[2]),fmtA(a[1]+a[2])]])+`<h3>Kirchhoff's voltage law (KVL)</h3>`+tbl(['V1','V2','V1 + V2','Supply'],[[fmtV(v[0]),fmtV(v[1]),fmtV(v[0]+v[1]),fmtV(L('PSU').o.v)]])+`<p class="note">Current into a junction = current out (A1 = A2 + A3). Voltage drops round a loop add up to the supply (V1 + V2 = E).</p>`;
+  return fin(iss,{table});};
+CHK.b4=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),L=R.L,r=R.r;const cells=R.s.comps.filter(c=>c.type==='cell'),lamp=L('L1');
+  const dis=c=>-elI(r,c,'cell')[0];const lv=Math.abs(vAcross(r,lamp,'a','b')[0]);let table='';
+  cells.forEach(c=>{const d=dis(c);if(d>2.5)add('err',`${c.lab} is short-circuited (${d.toFixed(1)} A). A wire joins its + and − directly or through another cell.`,`${c.lab} शॉर्ट सर्किट आहे (${d.toFixed(1)} A).`,c.id);else if(d<-0.05)add('err',`${c.lab} is reversed: the other cells are pushing current back into it. Check + to − in each series pair.`,`${c.lab} उलटा जोडला आहे: इतर सेल त्यात उलटा करंट ढकलतात. प्रत्येक जोडीत + ते − तपासा.`,c.id);});
+  if(lv>3.6)add('err',`L1 gets ${fmtV(lv)} and burns. A 3 V lamp needs only two cells in series.`,`L1 ला ${fmtV(lv)} मिळतात व तो जळतो. 3 V दिव्याला फक्त दोन सेल सिरीजमध्ये.`,lamp.id);
+  else if(lv<2.4)add('err',`L1 gets only ${fmtV(lv)}. It needs about 3 V: two cells in series.`,`L1 ला फक्त ${fmtV(lv)}. सुमारे 3 V हवे: दोन सेल सिरीजमध्ये.`,lamp.id);
+  else{const used=cells.filter(c=>dis(c)>0.05);
+    if(used.length<cells.length)add('err','Use all four cells: two series pairs joined in parallel. The voltage stays 3 V, but the current capacity doubles.','चारही सेल वापरा: दोन सिरीज जोड्या पॅरललमध्ये. व्होल्टेज 3 V राहते, करंट क्षमता दुप्पट.');
+    else{const d=used.map(dis);if(Math.max(...d)/Math.min(...d)>1.3)add('warn','The cells share the load unequally. Make both strings the same: two cells each.','सेलवर भार असमान. दोन्ही स्ट्रिंगमध्ये प्रत्येकी दोन सेल ठेवा.');}}
+  table=`<h3>Readings</h3>`+tbl(['Lamp voltage','Lamp current',...cells.map(c=>c.lab)],[[fmtV(lv),fmtA(Math.abs(elI(r,lamp,'load')[0])),...cells.map(c=>fmtA(dis(c)))]])+`<p class="note">Series: voltages add (1.5 + 1.5 = 3 V). Parallel: currents add, voltage stays the same. Solar cells group the same way (0.5 V each).</p>`;
+  return fin(iss,{table});};
+CHK.b14=function(st){const {iss,add}=IS();unconnected(st,add,c=>c.type==='res');const s0=benchBase(st);
+  const halves=[0,1].map(h=>{const s=clone(s0);const r=settleB(s,{half:h});r.s=s;return r;});
+  const load=s0.comps.find(c=>c.type==='res'&&c.o.r===1000),V1=s0.comps.find(c=>c.lab==='V1');let table='';
+  if(halves.some(r=>r.dead||r.E.some(e=>e.tag==='d'&&e.I[0]>1))){add('err','Short circuit on one half-cycle: a diode faces the wrong way and shorts the transformer. Flip it.','एका अर्ध्या सायकलला शॉर्ट: एक डायोड उलटा आहे व ट्रान्सफॉर्मर शॉर्ट करतो. Flip करा.');return fin(iss);}
+  const vl=halves.map(r=>vAcross(r,load,'a','b')[0]);
+  s0.comps.filter(c=>c.type==='res'&&c!==load).forEach(c=>{if(halves.some(r=>Math.abs(elI(r,c,'res')[0])>1e-3))add('err',`Wrong load: ${c.lab} is ${fmtR(c.o.r)} (${bandTxt(c.o.r)}). The 1 kΩ resistor is brown-black-red.`,`चुकीचा लोड: ${c.lab} = ${fmtR(c.o.r)} (${bandMr(c.o.r)}). 1 kΩ = तपकिरी-काळा-लाल.`,c.id);});
+  if(Math.abs(vl[0])<5&&Math.abs(vl[1])<5)add('err','No output across the 1 kΩ load. Connect the load between the two diode junctions (cathodes together = +, anodes together = −).','1 kΩ लोडवर आउटपुट नाही. लोड दोन डायोड जंक्शनमध्ये जोडा (कॅथोड एकत्र = +, ॲनोड एकत्र = −).',load.id);
+  else if(Math.abs(vl[0])<5||Math.abs(vl[1])<5)add('err','Half-wave only: the load gets output on one half-cycle. A bridge needs four diodes so both halves flow the same way.','फक्त हाफ-वेव्ह: एकाच अर्ध्या सायकलला आउटपुट. दोन्ही अर्धे एकाच दिशेने येण्यासाठी चार डायोड हवेत.');
+  else if(Math.sign(vl[0])!==Math.sign(vl[1]))add('err','The load still gets AC: its polarity reverses every half-cycle. Check the bridge: AC goes to the two mixed junctions (anode–cathode).','लोडला अजून AC मिळतो: पोलॅरिटी बदलते. ब्रिज तपासा: AC दोन मिश्र जंक्शनना (ॲनोड–कॅथोड) जोडा.');
+  else if(V1){const vm=halves.map(r=>vAcross(r,V1,'+','-')[0]);if(!near(Math.abs(vm[0]),Math.abs(vl[0]),0.03))add('err','V1 is not across the load.','V1 लोडला समांतर नाही.',V1.id);else if(vm[0]<0)add('warn','V1 reads negative: connect V1 + to the cathode junction (+ output).','V1 उणे वाचतो: V1 + कॅथोड जंक्शनला (+ आउटपुट) जोडा.',V1.id);}
+  const pk=(Math.abs(vl[0])+Math.abs(vl[1]))/2;
+  table=`<h3>Output</h3>`+tbl(['Half-cycle 1','Half-cycle 2','DC average','Ripple'],[[fmtV(vl[0]),fmtV(vl[1]),fmtV(0.637*pk*(Math.sign(vl[0])===Math.sign(vl[1])?1:0)),'100 Hz']])+
+    `<h3>Colour code</h3>`+tbl(['Resistor','Bands','Value'],s0.comps.filter(c=>c.type==='res').map(c=>[c.lab,bandTxt(c.o.r),fmtR(c.o.r)]))+`<p class="note">Band 1 and 2 are digits, band 3 is the number of zeros. Black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white 9.</p>`;
+  return fin(iss,{table});};
+CHK.b3=function(st){const {iss,add}=IS();unconnected(st,add);const lamps=st.comps.filter(c=>c.type==='blamp');
+  const R=runner(st),r=R.r;let table='';
+  if(r.dead){add('err','Short circuit between lines: the supply fuse blows.','लाईनमध्ये शॉर्ट सर्किट: फ्यूज उडतो.');return fin(iss);}
+  const V=c=>cmag(vAcross(r,c,'a','b'));
+  lamps.forEach(c=>{const v=V(c);if(v>260)add('err',`${c.lab} gets ${Math.round(v)} V (line voltage) and burns. In star each lamp goes from one line to the star point.`,`${c.lab} ला ${Math.round(v)} V (लाईन व्होल्टेज) मिळतात व तो जळतो. स्टारमध्ये प्रत्येक दिवा एका लाईनपासून स्टार पॉइंटपर्यंत.`,c.id);
+    else if(v<200)add('err',`${c.lab} gets only ${Math.round(v)} V. Each lamp needs 230 V: line to neutral.`,`${c.lab} ला फक्त ${Math.round(v)} V. प्रत्येक दिव्याला 230 V (लाईन ते न्यूट्रल) हवे.`,c.id);});
+  const uf=wireUF(st),tp=st.comps.find(c=>c.type==='tp');const ph=c=>['R','Y','B'].find(p=>['a','b'].some(t=>uf.f(tk(c.id,t))===uf.f(tk(tp.id,p))));
+  const used=lamps.map(ph);if(new Set(used.filter(Boolean)).size<3&&!iss.some(i=>i.sev==='err'))add('err','Put each lamp on a different line (R, Y and B) to load all three phases.','प्रत्येक दिवा वेगळ्या लाईनवर (R, Y, B) लावा, म्हणजे तिन्ही फेजवर भार येईल.');
+  const nOK=lamps.every(c=>['a','b'].some(t=>uf.f(tk(c.id,t))===uf.f(tk(tp.id,'N'))));
+  if(!nOK&&!iss.some(i=>i.sev==='err'))add('err','The star point is not connected to neutral. With unequal lamps the voltages become unequal.','स्टार पॉइंट न्यूट्रलला जोडलेला नाही. असमान दिव्यांमुळे व्होल्टेज असमान होतात.');
+  const rb=runner(st,{breakN:true}).r;
+  table=`<h3>Lamp voltages</h3>`+tbl(['Lamp','Watts','With neutral','Neutral broken'],lamps.map(c=>{const vb=cmag(vAcross(rb,c,'a','b'));return [c.lab,c.o.w+' W',Math.round(V(c))+' V',`<span style="color:${vb>260?'var(--err)':vb<190?'var(--warn)':'inherit'};font-weight:700">${Math.round(vb)} V${vb>260?' burns':vb<190?' dim':''}</span>`];}))+
+    `<p class="note">With a broken neutral the star point floats. The smallest lamp (highest resistance) gets the highest voltage and burns. This is why the neutral must never be fused or switched alone. In delta each lamp would get 400 V.</p>`;
+  return fin(iss,{table});};
+CHK.b10=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),L=R.L,r=R.r;const H=L('H1'),A1=L('A1'),V1=L('V1'),WM=L('WM');let table='';
+  const tr=R.s.comps.find(c=>c.s.trip);
+  if(r.dead||tr){add('err',`${tr?tr.lab+' trips':'Supply fuse blows'}: short circuit. An ammeter or a wattmeter current coil across the supply acts like a short.`,`${tr?tr.lab+' ट्रिप':'फ्यूज उडतो'}: शॉर्ट सर्किट. पुरवठ्याला समांतर अ‍ॅमीटर/वॅटमीटर करंट कॉइल शॉर्टसारखी.`,tr&&tr.id);return fin(iss);}
+  const vh=cmag(vAcross(r,H,'L','N')),ih=cmag(elI(r,H,'load'));
+  if(vh<200){add('err',`The heater gets only ${Math.round(vh)} V. Feed it: phase → C1 → A1 → wattmeter M–L → heater → neutral.`,`हीटरला फक्त ${Math.round(vh)} V. पुरवठा: फेज → C1 → A1 → वॅटमीटर M–L → हीटर → न्यूट्रल.`,H.id);return fin(iss);}
+  meterChk(add,r,A1,ih,'the heater current','हीटर करंट',0);meterChk(add,r,V1,vh,'the heater voltage','हीटर व्होल्टेज',0);
+  const icc=elI(r,WM,'wcc'),vpc=vAcross(r,WM,'C','V');const P=vpc[0]*icc[0]+vpc[1]*icc[1];
+  if(!near(cmag(icc),ih,0.04))add('err','Wattmeter current coil (M–L) is not in series with the heater.','वॅटमीटर करंट कॉइल (M–L) हीटरसोबत सिरीजमध्ये नाही.',WM.id);
+  else if(cmag(vpc)<200)add('err','Wattmeter pressure coil (C–V) is not across the supply. Join C to M and V to neutral.','वॅटमीटर प्रेशर कॉइल (C–V) पुरवठ्याला समांतर नाही. C ला M व V ला न्यूट्रल जोडा.',WM.id);
+  else if(P<0)add('warn','The wattmeter reads backwards. Swap M and L (supply must enter M).','वॅटमीटर उलटा वाचतो. M व L अदलाबदल करा (पुरवठा M मधून).',WM.id);
+  if(!earthed(st,H))add('err','Heater body is not earthed.','हीटरचे आवरण अर्थ केलेले नाही.',H.id);
+  const ia=cmag(elI(r,A1,'amm')),vv=cmag(vAcross(r,V1,'+','-'));
+  table=`<h3>Readings</h3>`+tbl(['V1','A1','Wattmeter','V × I','Power factor'],[[Math.round(vv)+' V',ia.toFixed(2)+' A',Math.round(Math.abs(P))+' W',Math.round(vv*ia)+' VA',(vv*ia>1?Math.abs(P)/(vv*ia):0).toFixed(2)]])+`<p class="note">For a heater (pure resistance) W = V × I and power factor = 1. For motors and tube lights the wattmeter reads less than V × I.</p>`;
+  return fin(iss,{table});};
+CHK.b11=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),r=R.r;const xs=R.s.comps.filter(c=>c.type==='xf');const V1=R.L('V1');let table='';
+  if(r.dead){add('err','Short circuit: the supply fuse blows.','शॉर्ट सर्किट: फ्यूज उडतो.');return fin(iss);}
+  const vp=xs.map(c=>vAcross(r,c,'P1','P2'));
+  xs.forEach((c,i)=>{const v=cmag(vp[i]);if(v>260)add('err',`${c.lab} primary gets ${Math.round(v)} V. Its 230 V winding must go from a line to neutral (star).`,`${c.lab} प्रायमरीला ${Math.round(v)} V. 230 V वाईंडिंग लाईन ते न्यूट्रल (स्टार) जोडा.`,c.id);else if(v<200)add('err',`${c.lab} primary gets only ${Math.round(v)} V.`,`${c.lab} प्रायमरीला फक्त ${Math.round(v)} V.`,c.id);});
+  if(vp.every(v=>cmag(v)>200)){for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(cmag(csub(vp[i],vp[j]))<100)add('err',`${xs[i].lab} and ${xs[j].lab} are on the same phase. Use R, Y and B — one line each.`,`${xs[i].lab} व ${xs[j].lab} एकाच फेजवर. R, Y, B — प्रत्येकी एक लाईन वापरा.`,xs[j].id);}
+  const circ=xs.find(c=>cmag(elI(r,c,'xs'))>2);
+  if(circ)add('err',`Heavy circulating current in the delta (${cmag(elI(r,circ,'xs')).toFixed(0)} A): one secondary is reversed. Join S2 of one to S1 of the next, all the same way round.`,`डेल्टामध्ये मोठा फिरता करंट: एक सेकंडरी उलटी आहे. एकाचा S2 पुढच्याच्या S1 ला, सर्व एकाच दिशेने जोडा.`,circ.id);
+  const uf=wireUF(st),keys=[];xs.forEach(c=>['S1','S2'].forEach(t=>keys.push({c,t,n:uf.f(tk(c.id,t))})));
+  const groups={};keys.forEach(k=>{(groups[k.n]=groups[k.n]||[]).push(k);});const G=Object.values(groups);
+  const delta=G.length===3&&G.every(g=>g.length===2&&g[0].c!==g[1].c);
+  const star=G.some(g=>g.length>=3);
+  if(!delta)add('err',star?'The secondary is in star. This job needs delta: S2 of T1 → S1 of T2, S2 of T2 → S1 of T3, S2 of T3 → S1 of T1.':'The secondary delta is not complete. Join the three secondaries in a closed ring: S2 → next S1.',star?'सेकंडरी स्टारमध्ये आहे. डेल्टा हवा: T1 S2 → T2 S1, T2 S2 → T3 S1, T3 S2 → T1 S1.':'सेकंडरी डेल्टा पूर्ण नाही. तिन्ही सेकंडरी रिंगमध्ये जोडा: S2 → पुढचा S1.');
+  if(V1){const v=cmag(vAcross(r,V1,'+','-'));if(delta&&!circ&&(v<200||v>260))add('err','Place V1 across two secondary lines (two corners of the delta).','V1 सेकंडरीच्या दोन लाईनमध्ये (डेल्टाचे दोन कोपरे) जोडा.',V1.id);}
+  table=`<h3>Voltages</h3>`+tbl(['','T1','T2','T3'],[['Primary',...vp.map(v=>Math.round(cmag(v))+' V')],['Secondary',...xs.map(c=>Math.round(cmag(vAcross(r,c,'S1','S2')))+' V')]])+(V1?`<p class="note">V1 reads ${Math.round(cmag(vAcross(r,V1,'+','-')))} V. Star/delta: 400 V line in, 230 V line out (ratio √3 : 1 with 1:1 windings).</p>`:'');
+  return fin(iss,{table});};
+function seqTable(rows){return `<h3>Sequence test</h3>`+tbl(['Step','Result'],rows);}
+const mTxt=m=>m.run?(m.dir==='fwd'?'runs forward':'runs reverse')+(m.mode?` (${m.mode})`:''):m.single?'hums: single phasing':'stopped';
+function startDiag(add,o,K,start){
+  if(o.dead||o.trips.length){add('err',`Short circuit when ${start} is pressed: ${o.trips.join(', ')||'supply fuse'} trips.`,`${start} दाबल्यावर शॉर्ट सर्किट: ${o.trips.join(', ')||'फ्यूज'} ट्रिप.`);return;}
+  if(!o.en[K])add('err',`${K} does not pull in when ${start} is pressed. Control path: C1 → OLR 95–96 → STOP 1–2 → ${start} 3–4 → ${K} A1; ${K} A2 → N.`,`${start} दाबल्यावर ${K} ओढला जात नाही. कंट्रोल मार्ग: C1 → OLR 95–96 → STOP 1–2 → ${start} 3–4 → ${K} A1; A2 → N.`);
+  else if(o.m.single)add('err','The motor gets only two phases (single phasing). Check all three lines through the contactor and OLR.','मोटरला फक्त दोन फेज (सिंगल फेजिंग). कॉन्टॅक्टर व OLR मधून तिन्ही लाईन तपासा.');
+  else if(!o.m.run)add('err',`${K} pulls in but the motor gets no supply. Power: MCB → ${K} L1–L3, ${K} T1–T3 → OLR 1-3-5, OLR 2-4-6 → motor.`,`${K} ओढला जातो पण मोटरला पुरवठा नाही. पॉवर: MCB → ${K} L1–L3, T1–T3 → OLR 1-3-5, OLR 2-4-6 → मोटर.`);
+}
+function olrTest(add,R,start,rows){
+  R.press('S0');R.press(start);const before=R.obs();if(!before.m.run)return;
+  const olr=R.s.comps.find(c=>c.type==='olr');if(!olr)return;
+  const fed=R.r.E.filter(e=>e.c===olr.id&&e.tag==='oh').every(e=>cmag(e.I)>0.5);
+  if(!fed)add('err','The motor is not fed through the overload relay heaters (OLR 1-3-5 in, 2-4-6 out to motor).','मोटर ओव्हरलोड रिलेच्या हीटरमधून जोडलेली नाही (OLR 1-3-5 इन, 2-4-6 आउट).',olr.id);
+  olr.s.trip='test';R.settle();const o=R.obs();rows.push(['OLR trip test',mTxt(o.m)]);
+  if(o.m.run)add('err','When the OLR trips the motor keeps running. Put OLR 95–96 (NC) in series in the control circuit.','OLR ट्रिप झाल्यावरही मोटर चालू राहते. OLR 95–96 (NC) कंट्रोल सर्किटमध्ये सिरीजमध्ये लावा.',olr.id);
+  delete olr.s.trip;R.settle();R.press('S0');
+}
+CHK.b12a=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),rows=[];
+  const o0=R.obs();rows.push(['Power on',mTxt(o0.m)]);if(o0.m.run)add('err','The motor starts without pressing START.','START न दाबता मोटर चालू होते.');
+  if(o0.dead||o0.trips.length){add('err','Short circuit at power on.','वीज चालू करताच शॉर्ट सर्किट.');return fin(iss,{table:seqTable(rows)});}
+  const p=R.press('S1'),o1=R.obs();rows.push(['Press START',mTxt(p.m)],['Release START',mTxt(o1.m)]);
+  if(!p.m.run)startDiag(add,p,'K1','START');
+  else if(!o1.m.run)add('err','The motor stops when START is released. Add the hold-on contact: K1 13–14 across START 3–4.','START सोडल्यावर मोटर बंद होते. होल्ड-ऑन संपर्क जोडा: K1 13–14 हा START 3–4 ला समांतर.');
+  if(o1.m.run){R.press('S0');const o2=R.obs();rows.push(['Press STOP',mTxt(o2.m)]);if(o2.m.run)add('err','STOP does not stop the motor. STOP (NC 1–2) must be in series with the K1 coil.','STOP ने मोटर थांबत नाही. STOP (NC 1–2) K1 कॉइलसोबत सिरीजमध्ये हवा.');olrTest(add,R,'S1',rows);}
+  return fin(iss,{table:seqTable(rows)});};
+CHK.b12b=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),rows=[];
+  const both=o=>o.en.KS&&o.en.KD;
+  const o0=R.obs();rows.push(['Power on',mTxt(o0.m)]);if(o0.m.run)add('err','The motor starts without pressing START.','START न दाबता मोटर चालू होते.');
+  if(o0.dead||o0.trips.length){add('err','Short circuit at power on.','वीज चालू करताच शॉर्ट सर्किट.');return fin(iss,{table:seqTable(rows)});}
+  const p=R.press('S1'),o1=R.obs();rows.push(['Press START',mTxt(p.m)],['Release START',mTxt(o1.m)+` · KM ${o1.en.KM?'ON':'off'}, KS ${o1.en.KS?'ON':'off'}, KD ${o1.en.KD?'ON':'off'}`]);
+  if(!p.m.run&&!p.en.KM)startDiag(add,p,'KM','START');
+  else if(p.dead||p.trips.length)add('err','Short circuit on start.','स्टार्ट करताना शॉर्ट सर्किट.');
+  else if(!o1.en.KM)add('err','KM drops out when START is released. Add KM 13–14 across START.','START सोडल्यावर KM सुटतो. KM 13–14 हा START ला समांतर जोडा.');
+  else{
+    if(!o1.en.KS)add('err','KS (star) does not pull in at start. Feed KS coil through timer NC 55–56 and KD NC 21–22.','सुरुवातीला KS (स्टार) ओढला जात नाही. KS कॉइल टायमर NC 55–56 व KD NC 21–22 मधून द्या.');
+    if(o1.en.KD)add('err','KD (delta) is ON at start. The motor must start in star.','सुरुवातीला KD (डेल्टा) चालू आहे. मोटर स्टारमध्ये सुरू व्हावी.');
+    if(o1.m.run&&o1.m.mode!=='star')add('err','The motor does not start in star. KS must join U2, V2, W2 together.','मोटर स्टारमध्ये सुरू होत नाही. KS ने U2, V2, W2 एकत्र जोडावे.');
+    if(!o1.en.KT)add('err','The timer coil is not energised at start. Connect KT A1 after the START/hold point and A2 to N.','सुरुवातीला टायमर कॉइल चालू नाही. KT A1 START/होल्ड बिंदूनंतर व A2 N ला जोडा.');
+    R.trace=[];R.wait(6);const o2=R.obs();rows.push(['After 5 s timer',mTxt(o2.m)+` · KM ${o2.en.KM?'ON':'off'}, KS ${o2.en.KS?'ON':'off'}, KD ${o2.en.KD?'ON':'off'}`]);
+    if(R.trace.some(both)||both(o1))add('err','KS and KD are ON together: a dead short across the windings. Interlock: KD NC 21–22 in the KS coil, KS NC 21–22 in the KD coil.','KS व KD एकत्र चालू: वाईंडिंगवर शॉर्ट. इंटरलॉक: KS कॉइलमध्ये KD NC 21–22, KD कॉइलमध्ये KS NC 21–22.');
+    if(o2.dead||o2.trips.length)add('err',`Short circuit at changeover: ${o2.trips.join(', ')||'fuse'} trips. KS and KD closed together. Interlock them: KD NC 21–22 in the KS coil, KS NC 21–22 in the KD coil.`,`बदलताना शॉर्ट: ${o2.trips.join(', ')||'फ्यूज'} ट्रिप. KS व KD एकत्र लागले. इंटरलॉक: KS कॉइलमध्ये KD NC 21–22, KD कॉइलमध्ये KS NC 21–22.`);
+    else{
+      if(o2.en.KS)add('err','KS stays ON after the timer. Its coil must go through timer NC 55–56.','टायमरनंतरही KS चालू. त्याची कॉइल टायमर NC 55–56 मधून हवी.');
+      if(!o2.en.KD)add('err','KD does not pull in after the timer. Feed its coil through timer NO 67–68.','टायमरनंतर KD ओढला जात नाही. कॉइल टायमर NO 67–68 मधून द्या.');
+      if(o2.m.run&&o2.m.mode!=='delta')add('err','The motor is not in delta after changeover. KD must join U1–W2, V1–U2, W1–V2.','बदलानंतर मोटर डेल्टामध्ये नाही. KD ने U1–W2, V1–U2, W1–V2 जोडावे.');
+      if(o2.m.run&&o1.m.run&&o2.m.dir!==o1.m.dir)add('err','The motor reverses at changeover. Use the delta order U1–W2, V1–U2, W1–V2.','बदलताना मोटर उलटी फिरते. डेल्टा क्रम U1–W2, V1–U2, W1–V2 वापरा.');
+      if(!o2.en.KM)add('err','KM drops out after changeover.','बदलानंतर KM सुटतो.');
+    }
+    R.press('S0');const o3=R.obs();rows.push(['Press STOP',mTxt(o3.m)]);if(o3.m.run)add('err','STOP does not stop the motor.','STOP ने मोटर थांबत नाही.');
+    olrTest(add,R,'S1',rows);
+  }
+  return fin(iss,{table:seqTable(rows)});};
+CHK.b13=function(st){const {iss,add}=IS();unconnected(st,add);const R=runner(st),rows=[];
+  const o0=R.obs();rows.push(['Power on',mTxt(o0.m)]);if(o0.m.run)add('err','The motor starts without pressing a button.','बटण न दाबता मोटर चालू होते.');
+  if(o0.dead||o0.trips.length){add('err','Short circuit at power on.','वीज चालू करताच शॉर्ट सर्किट.');return fin(iss,{table:seqTable(rows)});}
+  const p=R.press('SF'),o1=R.obs();rows.push(['Press FWD',mTxt(p.m)],['Release FWD',mTxt(o1.m)]);
+  if(!p.m.run)startDiag(add,p,'K1','FWD');else if(!o1.m.run)add('err','The motor stops when FWD is released. Add K1 13–14 across FWD.','FWD सोडल्यावर मोटर थांबते. K1 13–14 हा FWD ला समांतर जोडा.');
+  if(o1.m.run){
+    const d1=o1.m.dir;const p2=R.press('SR'),o2=R.obs();rows.push(['Press REV while running FWD',p2.dead||p2.trips.length?'short circuit, '+(p2.trips.join(', ')||'fuse')+' trips':mTxt(o2.m)]);
+    if(p2.dead||p2.trips.length||p2.en.K2)add('err','Pressing REV while running forward energises K2 too: a phase-to-phase short. Interlock: K2 NC 21–22 in the K1 coil and K1 NC 21–22 in the K2 coil.','फॉरवर्ड चालू असताना REV दाबल्यास K2 पण चालू होतो: फेज-फेज शॉर्ट. इंटरलॉक: K1 कॉइलमध्ये K2 NC 21–22, K2 कॉइलमध्ये K1 NC 21–22.');
+    const s=R.s.comps;s.forEach(c=>{if(['mcb','tpm'].includes(c.type)){c.s.on=true;delete c.s.trip;}});R.press('S0');const o3=R.obs();rows.push(['Press STOP',mTxt(o3.m)]);
+    if(o3.m.run)add('err','STOP does not stop the motor. STOP NC must feed both contactor circuits.','STOP ने मोटर थांबत नाही. STOP NC दोन्ही कॉन्टॅक्टर सर्किटना पुरवठा द्यावा.');
+    else{const p4=R.press('SR'),o4=R.obs();rows.push(['Press REV',mTxt(p4.m)],['Release REV',mTxt(o4.m)]);
+      if(!p4.m.run)startDiag(add,p4,'K2','REV');
+      else{if(p4.m.dir===d1)add('err','REV runs the motor the same way. K2 must swap two lines, e.g. R and B.','REV ने मोटर त्याच दिशेने फिरते. K2 ने दोन लाईन (उदा. R व B) अदलाबदल कराव्यात.');
+        if(!o4.m.run)add('err','The motor stops when REV is released. Add K2 13–14 across REV.','REV सोडल्यावर मोटर थांबते. K2 13–14 हा REV ला समांतर जोडा.');}
+      R.press('S0');}
+    olrTest(add,R,'SF',rows);
+  }
+  return fin(iss,{table:seqTable(rows)});};
+
+/* ---------- live bench simulation ---------- */
+let liveRead={};
+function liveBench(){
+  const T=task();liveRead={};
+  let rs;
+  if(T.key==='b14'){rs=[0,1].map(h=>{const r=settleB(state,{half:h});return r;});live=rs[0];live.halves=rs;}
+  else{live=settleB(state,{breakN:mainsCut});rs=[live];
+    let burnt=false;state.comps.forEach(c=>{if(c.type==='blamp'&&!c.s.burnt&&cmag(vAcross(live,c,'a','b'))>1.13*c.o.v){c.s.burnt=true;burnt=true;}});
+    if(burnt){live=settleB(state,{breakN:mainsCut});rs=[live];}}
+  const r=live,dc=T.dc;
+  state.comps.forEach(c=>{
+    if(c.type==='amm'){const I=elI(r,c,'amm');liveRead[c.id]=r.dead?'0':dc?fmtA(I[0]):fmtA(cmag(I));}
+    if(c.type==='vm'){let v;if(T.key==='b14'){const a=rs.map(x=>vAcross(x,c,'+','-')[0]);v=Math.sign(a[0])===Math.sign(a[1])?0.637*(a[0]+a[1])/2:0;liveRead[c.id]=fmtV(v)+' DC';}else{const d=vAcross(r,c,'+','-');liveRead[c.id]=dc?fmtV(d[0]):Math.round(cmag(d))+' V';}}
+    if(c.type==='wm'){const i=elI(r,c,'wcc'),v=vAcross(r,c,'C','V');liveRead[c.id]=Math.round(v[0]*i[0]+v[1]*i[1])+' W';}
+    if(c.type==='blamp'){const v=cmag(vAcross(r,c,'a','b'));liveRead[c.id]={v,b:c.s.burnt?0:Math.min(1.3,v*v/blR(c)/c.o.w)};}
+    if(c.type==='res'&&T.key==='b14'){const a=rs.map(x=>vAcross(x,c,'a','b')[0]);liveRead[c.id]={on:Math.abs(a[0])>5||Math.abs(a[1])>5};}
+    if(c.type==='motor'||c.type==='motor6')liveRead[c.id]=motorState(r,c);
+    if(['lamp','app','socket'].includes(c.type)){const v=cmag(vAcross(r,c,c.type==='lamp'?'a':'L',c.type==='lamp'?'b':'N'));liveRead[c.id]={v,on:v>200};}
+  });
+  const ps=$('#pstat');let h='',cls='ok';
+  if(r.dead){cls='bad';h=r.why==='limit'?'<b>Supply in current limit</b><span class="mr">सप्लाय करंट लिमिटमध्ये</span>Short circuit across the supply. Fix the wiring.':'<b>Supply fuse blown</b><span class="mr">फ्यूज उडाला</span>Dead short between lines. Fix the wiring, then switch power off and on.';}
+  else{
+    const items=[];
+    state.comps.forEach(c=>{const x=liveRead[c.id];if(x===undefined)return;
+      if(typeof x==='string')items.push(`<span class="on">${c.lab}: ${x}</span>`);
+      else if(c.type==='blamp')items.push(`<span class="${c.s.burnt?'x':x.b>.5?'on':''}">${c.lab}: ${c.s.burnt?'burnt':Math.round(x.v*10)/10+' V'}</span>`);
+      else if(c.type==='motor'||c.type==='motor6')items.push(`<span class="${x.run?'on':x.single?'x':''}">${c.lab}: ${mTxt(x)}</span>`);
+      else if(x.on!==undefined&&c.type!=='res')items.push(`<span class="${x.on?'on':''}">${c.lab}: ${x.on?'ON':'off'}</span>`);});
+    state.comps.forEach(c=>{if(c.s.trip)items.push(`<span class="x">${c.lab} tripped${c.s.trip==='test'?' (test)':''}</span>`);if(c.s.burnt)cls='bad';});
+    if(state.comps.some(c=>c.s.trip))cls='bad';
+    h=`<b>Power ON${mainsCut&&T.cut?' — neutral broken':''}</b><span class="mr">वीज चालू${mainsCut&&T.cut?' — न्यूट्रल तुटलेला':''}</span><div class="wl">${items.join('')}</div>`;
+  }
+  if(reading&&reading.txtLong)h+=`<div class="tr">${reading.txtLong}</div>`;
+  ps.className=cls;ps.innerHTML=h;ps.hidden=false;
+}
+
+/* ===================== TASKS ===================== */
+const K=(type,x,y,lab,o,s)=>({id:uid(),type,x,y,lab,o:o||{},s:Object.assign(defState(type),s||{})});
+const Wr=(a,ta,b,tb,col,x)=>Object.assign({id:uid(),a:{c:a.id,t:ta},b:{c:b.id,t:tb},col},x||{});
+const BT={
+ 1:{n:1,key:'b1',engine:'b',dc:1,ready:1,title:"Ohm's law, series and parallel",mr:'ओहमचा नियम, सिरीज व पॅरलल',tag:'Circuit bench',W:28,H:18,
+  goal:'Connect R1 and R2 in series across the 12 V supply through SW1. A1 measures the circuit current, V1 the voltage across R1. Then use Open/Short on a resistor to see the effect.',
+  goalMr:'SW1 मधून 12 V पुरवठ्याला R1 व R2 सिरीजमध्ये जोडा. A1 सर्किट करंट, V1 R1 वरील व्होल्टेज मोजेल. नंतर रेझिस्टरवर Open/Short करून परिणाम पहा.',
+  guide:['Ammeter in series (in the path of current), voltmeter across (in parallel).','+ of each meter towards the supply +.','Ohm\'s law: V = I × R. Check: V1 ÷ A1 = R1.','Select a resistor with power ON and try Open and Short.'],
+  guideMr:'अ‍ॅमीटर सिरीजमध्ये, व्होल्टमीटर समांतर. मीटरचा + सप्लाय + कडे. V = I × R. पॉवर चालू असताना रेझिस्टर निवडून Open/Short करून पहा.',
+  parts:['res','amm','vm','sw1','conn'],cols:['r','k'],minWires:7,
+  build(){const p=K('psu',2,1,'PSU',{v:12}),a=K('amm',11,1,'A1'),sw=K('sw1',19,2,'SW1'),r1=K('res',4,11,'R1',{r:100}),r2=K('res',13,11,'R2',{r:220}),v=K('vm',20,10,'V1');return {comps:[p,a,sw,r1,r2,v],wires:[]};}},
+ 2:{n:2,key:'b2',engine:'b',dc:1,ready:1,title:"Kirchhoff's laws",mr:'किर्चॉफचे नियम',tag:'Circuit bench',W:32,H:21,
+  goal:'R1 in series with R2 ∥ R3 across 12 V. A1 total current, A2 in the R2 branch, A3 in the R3 branch. V1 across R1, V2 across R2. Verify A1 = A2 + A3 and V1 + V2 = 12 V.',
+  goalMr:'12 V वर R1 सिरीजमध्ये व R2 ∥ R3. A1 एकूण करंट, A2 R2 शाखेत, A3 R3 शाखेत. V1 R1 वर, V2 R2 वर. A1 = A2 + A3 व V1 + V2 = 12 V तपासा.',
+  guide:['KCL: current into a junction = current out.','KVL: around a closed loop the voltage drops add up to the supply.','Each branch ammeter goes in series with its own resistor.'],
+  guideMr:'KCL: जंक्शनमध्ये येणारा करंट = जाणारा करंट. KVL: बंद लूपमध्ये व्होल्टेज ड्रॉपची बेरीज = पुरवठा. प्रत्येक शाखेचा अ‍ॅमीटर त्या रेझिस्टरसोबत सिरीजमध्ये.',
+  parts:['res','amm','vm','conn'],cols:['r','k'],minWires:12,
+  build(){const p=K('psu',1,1,'PSU',{v:12}),a1=K('amm',9,1,'A1'),r1=K('res',16,2,'R1',{r:100}),v1=K('vm',23,1,'V1'),r2=K('res',2,11,'R2',{r:220}),a2=K('amm',8,10,'A2'),r3=K('res',16,11,'R3',{r:330}),a3=K('amm',22,10,'A3'),v2=K('vm',10,16,'V2');
+    return {comps:[p,a1,r1,v1,r2,a2,r3,a3,v2],wires:[]};}},
+ 3:{n:3,key:'b3',engine:'b',ready:1,title:'Star/delta lamp load, broken neutral',mr:'स्टार/डेल्टा लॅम्प लोड, तुटलेला न्यूट्रल',tag:'Three-phase',W:28,H:21,cut:'N✕',
+  goal:'Connect the 100 W, 60 W and 40 W lamps in star: one end of each to R, Y and B, other ends joined at the star point J1, and J1 to neutral. Then press N✕ to break the neutral and watch the voltages.',
+  goalMr:'100 W, 60 W व 40 W दिवे स्टारमध्ये जोडा: प्रत्येकाचे एक टोक R, Y, B ला, दुसरी टोके J1 स्टार पॉइंटवर, J1 न्यूट्रलला. नंतर N✕ दाबून न्यूट्रल तोडा व व्होल्टेज पहा.',
+  guide:['Star: lamp between line and neutral, 230 V each.','Delta: lamp between two lines, 400 V each (needs 400 V lamps).','Broken neutral with unequal loads: the smallest lamp gets over-voltage.','Colours: R red, Y yellow, B blue, N black.'],
+  guideMr:'स्टार: लाईन ते न्यूट्रल, प्रत्येकी 230 V. डेल्टा: दोन लाईनमध्ये 400 V. न्यूट्रल तुटल्यास लहान दिव्याला जास्त व्होल्टेज. रंग: R लाल, Y पिवळा, B निळा, N काळा.',
+  parts:['conn'],cols:['r','y','b','k'],minWires:7,
+  build(){const t=K('tp',2,1,'Supply'),l1=K('blamp',3,11,'L1',{v:230,w:100}),l2=K('blamp',11,11,'L2',{v:230,w:60}),l3=K('blamp',19,11,'L3',{v:230,w:40}),j=K('conn',12,17,'J1');return {comps:[t,l1,l2,l3,j],wires:[]};}},
+ 4:{n:4,key:'b4',engine:'b',dc:1,ready:1,title:'Cell and solar cell grouping',mr:'सेल व सोलर सेल ग्रुपिंग',tag:'Circuit bench',W:26,H:18,
+  goal:'Lamp L1 needs 3 V with double the current capacity of one cell. Use all four 1.5 V cells: two series pairs joined in parallel.',
+  goalMr:'दिवा L1 ला 3 V व एका सेलपेक्षा दुप्पट करंट क्षमता हवी. चारही 1.5 V सेल वापरा: दोन सिरीज जोड्या पॅरललमध्ये.',
+  guide:['Series (+ to −): voltage adds, current capacity stays the same.','Parallel (+ to +, − to −): voltage stays, current capacity adds.','Never parallel strings of different voltage.','Solar cells (0.5 V each) are grouped the same way in a panel.'],
+  guideMr:'सिरीज (+ ते −): व्होल्टेज वाढते. पॅरलल (+ ते +, − ते −): करंट क्षमता वाढते. वेगवेगळ्या व्होल्टेजच्या स्ट्रिंग पॅरलल करू नका. सोलर सेल (0.5 V) पॅनेलमध्ये याच प्रकारे जोडतात.',
+  parts:['amm','vm','conn'],cols:['r','k'],minWires:6,
+  build(){const c=[1,7,13,19].map((x,i)=>K('cell',x,2,'B'+(i+1)));return {comps:[...c,K('blamp',11,11,'L1',{v:3,w:1.5})],wires:[]};}},
+ 10:{n:10,key:'b10',engine:'b',ready:1,title:'Multimeter and wattmeter measurement',mr:'मल्टिमीटर व वॅटमीटर मापन',tag:'Measurement',W:30,H:21,
+  goal:'Measure the 1 kW heater: A1 in series, V1 across the heater, wattmeter current coil M–L in series and pressure coil C–V across the supply. Compare W with V × I.',
+  goalMr:'1 kW हीटर मोजा: A1 सिरीजमध्ये, V1 हीटरला समांतर, वॅटमीटर करंट कॉइल M–L सिरीजमध्ये व प्रेशर कॉइल C–V पुरवठ्याला समांतर. W ची V × I शी तुलना करा.',
+  guide:['Supply → C1 → A1 + → A1 − → wattmeter M → L → heater L.','Wattmeter C to M (supply side), V to neutral.','Earth the heater body.','A wrong ammeter or current coil across the supply is a short circuit.'],
+  guideMr:'पुरवठा → C1 → A1 → वॅटमीटर M → L → हीटर. वॅटमीटर C ला M व V ला न्यूट्रल. हीटर अर्थ करा. पुरवठ्याला समांतर अ‍ॅमीटर म्हणजे शॉर्ट सर्किट.',
+  parts:['amm','vm','conn'],cols:['r','k','g'],minWires:10,
+  build(){const s=K('supply',2,1,'Supply'),c1=K('mcb',11,5,'C1',{rating:16}),a=K('amm',16,4,'A1'),w=K('wm',15,13,'WM'),v=K('vm',3,13,'V1'),h=K('app',22,4,'H1');return {comps:[s,c1,a,w,v,h],wires:[]};}},
+ 11:{n:11,key:'b11',engine:'b',ready:1,title:'Three-phase transformer connections',mr:'तीन फेज ट्रान्सफॉर्मर जोडणी',tag:'Transformer',W:32,H:26,
+  goal:'Join three 230/230 V transformers as a star–delta bank. Primaries in star (P1 to R, Y, B; all P2 to N). Secondaries in delta (S2 of each to S1 of the next). V1 across two secondary lines.',
+  goalMr:'तीन 230/230 V ट्रान्सफॉर्मर स्टार–डेल्टा बँक म्हणून जोडा. प्रायमरी स्टार (P1 ते R, Y, B; सर्व P2 ते N). सेकंडरी डेल्टा (प्रत्येकाचा S2 पुढच्याच्या S1 ला). V1 दोन सेकंडरी लाईनमध्ये.',
+  guide:['Star primary: 230 V per winding on a 400 V supply.','Delta secondary: line voltage = winding voltage = 230 V.','Before closing a delta, check that the open corner reads 0 V. A reversed winding gives 460 V and a huge circulating current.'],
+  guideMr:'स्टार प्रायमरी: 400 V पुरवठ्यावर प्रत्येक वाईंडिंगला 230 V. डेल्टा सेकंडरी: लाईन व्होल्टेज = 230 V. डेल्टा बंद करण्यापूर्वी उघड्या कोपऱ्यावर 0 V आहे ना ते तपासा. उलटी वाईंडिंग = 460 V व मोठा करंट.',
+  parts:['vm','conn'],cols:['r','y','b','k'],minWires:12,
+  build(){const t=K('tp',2,1,'Supply'),a=K('xf',3,8,'T1'),b=K('xf',13,8,'T2'),c=K('xf',23,8,'T3'),v=K('vm',13,19,'V1');return {comps:[t,a,b,c,v],wires:[]};}},
+ '12A':{n:'12A',key:'b12a',engine:'b',ready:1,title:'DOL starter',mr:'DOL स्टार्टर',tag:'Motor control',W:34,H:30,
+  goal:'Wire a direct-on-line starter. Power: TP MCB → K1 → overload relay → motor. Control: C1 → OLR 95–96 → STOP → START → K1 coil, with K1 13–14 as the hold-on contact.',
+  goalMr:'DOL स्टार्टर जोडा. पॉवर: TP MCB → K1 → ओव्हरलोड रिले → मोटर. कंट्रोल: C1 → OLR 95–96 → STOP → START → K1 कॉइल, K1 13–14 होल्ड-ऑन संपर्क.',
+  guide:['Control supply: C1 fed from one line after the TP MCB, coil A2 to N.','Hold-on: K1 13–14 in parallel with START 3–4.','STOP (NC) and OLR 95–96 (NC) in series.','Tap START/STOP with power ON to test. Check runs the full sequence.'],
+  guideMr:'कंट्रोल पुरवठा: TP MCB नंतर एका लाईनवरून C1, कॉइल A2 ते N. होल्ड-ऑन: K1 13–14 हा START 3–4 ला समांतर. STOP (NC) व OLR 95–96 सिरीजमध्ये.',
+  parts:['conn'],cols:['r','y','b','k'],minWires:21,
+  build(){const t=K('tp',1,1,'Supply'),q=K('tpm',1,7,'Q1'),c1=K('mcb',11,7,'C1',{rating:6}),k=K('ktr',1,15,'K1'),f=K('olr',1,23,'F1'),m=K('motor',22,23,'M1'),s0=K('pbx',17,15,'S0'),s1=K('pbs',24,15,'S1');
+    return {comps:[t,q,c1,k,f,m,s0,s1],wires:[]};}},
+ '12B':{n:'12B',key:'b12b',engine:'b',ready:1,title:'Star-delta starter',mr:'स्टार-डेल्टा स्टार्टर',tag:'Motor control',W:46,H:36,
+  goal:'Automatic star-delta starter: KM main, KS star, KD delta, timer KT (5 s). START → KM + KS + KT (star). After 5 s: KS off, KD on (delta). KS and KD must be interlocked.',
+  goalMr:'ऑटोमॅटिक स्टार-डेल्टा स्टार्टर: KM मेन, KS स्टार, KD डेल्टा, टायमर KT (5 s). START → KM + KS + KT (स्टार). 5 s नंतर: KS बंद, KD चालू (डेल्टा). KS व KD इंटरलॉक हवे.',
+  guide:['KM: OLR 2-4-6 → U1, V1, W1.','KS: L1-L3 to U2, V2, W2; join T1, T2, T3 (star point).','KD: L1-L3 from U1, V1, W1 lines; T1 → W2, T2 → U2, T3 → V2.','KS coil via KT 55–56 (NC) and KD 21–22; KD coil via KT 67–68 (NO) and KS 21–22.'],
+  guideMr:'KM: OLR 2-4-6 → U1, V1, W1. KS: U2, V2, W2 ला; T1, T2, T3 एकत्र (स्टार). KD: T1 → W2, T2 → U2, T3 → V2. KS कॉइल KT 55–56 व KD 21–22 मधून; KD कॉइल KT 67–68 व KS 21–22 मधून.',
+  parts:['conn'],cols:['r','y','b','k'],minWires:40,
+  build(){const t=K('tp',1,1,'Supply'),q=K('tpm',1,7,'Q1'),c1=K('mcb',11,7,'C1',{rating:6}),km=K('ktr',1,15,'KM'),f=K('olr',1,23,'F1'),m=K('motor6',1,30,'M1'),kd=K('ktr',16,23,'KD'),ks=K('ktr',31,23,'KS'),kt=K('timer',31,8,'KT',{d:5}),s0=K('pbx',16,8,'S0'),s1=K('pbs',22,8,'S1');
+    return {comps:[t,q,c1,km,f,m,kd,ks,kt,s0,s1],wires:[]};}},
+ 13:{n:13,key:'b13',engine:'b',ready:1,title:'Forward/reverse control panel',mr:'फॉरवर्ड/रिव्हर्स कंट्रोल पॅनेल',tag:'Motor control',W:44,H:37,
+  goal:'Forward/reverse starter with electrical interlock. FWD → K1 (R-Y-B), REV → K2 (two lines swapped). Pressing REV while running forward must do nothing. STOP stops both.',
+  goalMr:'इलेक्ट्रिकल इंटरलॉकसह फॉरवर्ड/रिव्हर्स स्टार्टर. FWD → K1 (R-Y-B), REV → K2 (दोन लाईन अदलाबदल). फॉरवर्ड चालू असताना REV दाबल्यास काही होऊ नये. STOP दोन्ही थांबवतो.',
+  guide:['K2 power: swap two lines, e.g. K2 T1 → OLR 5 and K2 T3 → OLR 1.','Interlock: K2 21–22 (NC) before the K1 coil, K1 21–22 before the K2 coil.','Each contactor has its own hold-on 13–14 across its button.'],
+  guideMr:'K2 पॉवर: दोन लाईन अदलाबदल, उदा. K2 T1 → OLR 5, T3 → OLR 1. इंटरलॉक: K1 कॉइलपूर्वी K2 21–22 (NC), K2 कॉइलपूर्वी K1 21–22. प्रत्येकाचा होल्ड-ऑन 13–14 त्याच्या बटणाला समांतर.',
+  parts:['conn'],cols:['r','y','b','k'],minWires:30,
+  build(){const t=K('tp',1,1,'Supply'),q=K('tpm',1,7,'Q1'),c1=K('mcb',11,7,'C1',{rating:6}),k1=K('ktr',1,15,'K1'),k2=K('ktr',16,15,'K2'),f=K('olr',1,24,'F1'),m=K('motor',12,31,'M1'),s0=K('pbx',31,7,'S0'),sf=K('pbs',30,24,'SF'),sr=K('pbs',37,24,'SR');
+    return {comps:[t,q,c1,k1,k2,f,m,s0,sf,sr],wires:[]};}},
+ 14:{n:14,key:'b14',engine:'b',ready:1,title:'Bridge rectifier and colour code',mr:'ब्रिज रेक्टिफायर व कलर कोड',tag:'Electronics',W:32,H:21,
+  goal:'Build a full-wave bridge rectifier from four diodes on the 12 V AC transformer. Use the 1 kΩ resistor as the load: find it by its colour bands. V1 across the load, + on the positive output.',
+  goalMr:'12 V AC ट्रान्सफॉर्मरवर चार डायोडचा फुल-वेव्ह ब्रिज रेक्टिफायर बनवा. 1 kΩ रेझिस्टर लोड म्हणून वापरा: रंगपट्ट्यांवरून ओळखा. V1 लोडला समांतर, + पॉझिटिव्ह आउटपुटला.',
+  guide:['Cathodes (K, band side) joined = + output. Anodes joined = − output.','The two AC wires go to the mixed junctions (anode of one, cathode of the other).','Select a diode and press Flip to turn it round.','Colour code: brown 1, black 0, red 2 → 10 × 100 = 1 kΩ.'],
+  guideMr:'कॅथोड (K, पट्टी) एकत्र = + आउटपुट. ॲनोड एकत्र = − आउटपुट. AC च्या दोन वायर मिश्र जंक्शनना. डायोड निवडून Flip दाबा. कलर कोड: तपकिरी 1, काळा 0, लाल 2 → 1 kΩ.',
+  parts:['diode','vm','conn'],cols:['r','k'],minWires:10,hideR:1,
+  build(){const vals=[470,1000,10000].sort(()=>Math.random()-.5);const a=K('ac',1,1,'TR'),d=[[10,1],[17,1],[10,6],[17,6]].map(([x,y],i)=>K('diode',x,y,'D'+(i+1))),r=['Ra','Rb','Rc'].map((l,i)=>K('res',3+i*8,14,l,{r:vals[i]})),v=K('vm',25,8,'V1');
+    return {comps:[a,...d,...r,v],wires:[]};}}
+};
+const TASKS=[
+ BT['1'],
+ BT['2'],
+ BT['3'],
+ BT['4'],
+ {n:5,key:'t5',title:'One lamp from two places',mr:'दोन ठिकाणांहून एक दिवा',tag:'Staircase wiring',ready:1,W:30,H:21,
+  goal:'Wire the lamp so that either two-way switch can turn it on or off. Feed it through the MCB, and keep the switches in the phase.',
+  goalMr:'कोणत्याही टू-वे स्विचने दिवा चालू/बंद झाला पाहिजे. MCB मधून पुरवठा द्या व स्विच फेजमध्ये ठेवा.',
+  guide:['Phase → MCB → common (C) of SW1.','SW1 L1 → SW2 L1 and SW1 L2 → SW2 L2 (the two travellers).','Common (C) of SW2 → lamp → neutral.'],
+  guideMr:'फेज → MCB → SW1 कॉमन. SW1 L1 → SW2 L1, L2 → L2 (ट्रॅव्हलर). SW2 कॉमन → दिवा → न्यूट्रल.',
+  req:{switched:1,multiway:1,needMCB:1,minWires:6},parts:['sw2','lamp','conn'],
+  build(){const sup=K('supply',2,1,'Supply'),c1=K('mcb',11,6,'C1',{rating:6}),s1=K('sw2',2,14,'SW1'),s2=K('sw2',16,14,'SW2'),l1=K('lamp',22,6,'L1');return {comps:[sup,c1,s1,s2,l1],wires:[]};}},
+ {n:6,key:'t6',title:'One lamp from three places',mr:'तीन ठिकाणांहून एक दिवा',tag:'Intermediate switch',ready:1,W:36,H:21,
+  goal:'Control one lamp from three places: two-way switch, intermediate switch, two-way switch. Any switch must change the lamp.',
+  goalMr:'तीन ठिकाणांहून एक दिवा: टू-वे, इंटरमिजिएट, टू-वे. कोणताही स्विच दिव्याची स्थिती बदलला पाहिजे.',
+  guide:['Phase → MCB → SW1 common.','SW1 L1 → SW2 terminal 1, SW1 L2 → SW2 terminal 2.','SW2 terminal 3 → SW3 L1, SW2 terminal 4 → SW3 L2.','SW3 common → lamp → neutral.'],
+  guideMr:'फेज → MCB → SW1 कॉमन. SW1 L1/L2 → इंटरमिजिएट 1/2. इंटरमिजिएट 3/4 → SW3 L1/L2. SW3 कॉमन → दिवा → न्यूट्रल.',
+  req:{switched:1,multiway:1,needMCB:1,minWires:8},parts:['sw2','swi','lamp','conn'],
+  build(){const sup=K('supply',2,1,'Supply'),c1=K('mcb',11,6,'C1',{rating:6}),s1=K('sw2',1,14,'SW1'),s2=K('swi',11,14,'SW2'),s3=K('sw2',23,14,'SW3'),l1=K('lamp',29,6,'L1');return {comps:[sup,c1,s1,s2,s3,l1],wires:[]};}},
+ {n:7,key:'t7',title:'Energy meter board and main board',mr:'एनर्जी मीटर बोर्ड व मेन बोर्ड',tag:'Distribution',ready:1,W:34,H:30,
+  goal:'Supply → energy meter → DP main switch → two circuits: C1 (6 A) for the lamp and its switch, C2 (16 A) for the socket. Earth the socket to the earth electrode.',
+  goalMr:'पुरवठा → मीटर → DP मेन स्विच → दोन सर्किट: C1 (6 A) दिवा व स्विच, C2 (16 A) सॉकेट. सॉकेटचा अर्थ इलेक्ट्रोडला जोडा.',
+  guide:['Meter: 1 phase in, 2 phase out, 3 neutral in, 4 neutral out.','DP outputs feed both MCBs (phase) and the neutral of both circuits.','Lighting circuit 6 A, power socket 16 A.'],
+  guideMr:'मीटर: 1 फेज इन, 2 फेज आउट, 3 न्यूट्रल इन, 4 न्यूट्रल आउट. DP आउटपुटवरून दोन्ही MCB व न्यूट्रल. लाईट 6 A, पॉवर सॉकेट 16 A.',
+  req:{switched:1,meter:1,dpAll:1,needMCB:1,minWires:12,circuits:[{mcb:'C1',name:'lighting',nameMr:'लाईट',loads:['L1'],not:['S1']},{mcb:'C2',name:'power',nameMr:'पॉवर',loads:['S1'],not:['L1']}]},parts:['conn'],
+  build(){const sup=K('supply',1,1,'Supply',{noE:1}),mt=K('meter',9,1,'Meter'),dp=K('dp',3,9,'Main'),c1=K('mcb',12,16,'C1',{rating:6}),c2=K('mcb',17,16,'C2',{rating:16}),
+    sw=K('sw1',1,25,'SW1'),l1=K('lamp',8,24,'L1'),s1=K('socket',15,24,'S1'),ea=K('earth',26,24,'Earth');return {comps:[sup,mt,dp,c1,c2,sw,l1,s1,ea],wires:[]};}},
+ {n:8,key:'t8',title:'Fault finding in domestic wiring',mr:'घरगुती वायरिंगमधील दोष शोधणे',tag:'Fault finding',ready:1,W:30,H:21,faulty:1,
+  goal:'This board is already wired but has three faults. Use the tester and meter with power ON to find them, then fix the wiring. Tap "New faults" in Tasks for a fresh board.',
+  goalMr:'हा बोर्ड वायर केलेला आहे पण त्यात तीन दोष आहेत. वीज चालू करून टेस्टर व मीटरने ते शोधा व दुरुस्त करा.',
+  guide:['Neon tester glows only on phase.','Lamp OFF but holder live → switch is in neutral.','Socket tester shows reversed polarity or no earth.','Phase present at one end of a wire but not the other → wire broken inside.'],
+  guideMr:'निऑन टेस्टर फक्त फेजवर पेटतो. दिवा बंद पण होल्डरमध्ये करंट → स्विच न्यूट्रलमध्ये. सॉकेट टेस्टर उलटी पोलॅरिटी/अर्थ नाही दाखवतो. वायरच्या एका टोकाला फेज, दुसऱ्याला नाही → वायर आतून तुटलेली.',
+  req:{switched:1,needMCB:1},parts:['conn'],
+  build(){const sup=K('supply',2,1,'Supply'),c1=K('mcb',11,6,'C1',{rating:6}),sw=K('sw1',3,14,'SW1'),l1=K('lamp',12,13,'L1'),s1=K('socket',20,13,'S1');
+    const pool=['brk','neu','rev','noe'];const F=new Set();while(F.size<3)F.add(pool[Math.floor(Math.random()*pool.length)]);
+    const w=[Wr(sup,'L',c1,'i','r')];
+    if(F.has('neu')){w.push(Wr(c1,'o',l1,'a','r',F.has('brk')?{broken:1}:null),Wr(l1,'b',sw,'a','k'),Wr(sw,'b',sup,'N','k'));}
+    else{w.push(Wr(c1,'o',sw,'a','r',F.has('brk')?{broken:1}:null),Wr(sw,'b',l1,'a','r'),Wr(l1,'b',sup,'N','k'));}
+    if(F.has('rev')){w.push(Wr(c1,'o',s1,'N','r'),Wr(s1,'L',sup,'N','k'));}else{w.push(Wr(c1,'o',s1,'L','r'),Wr(s1,'N',sup,'N','k'));}
+    if(!F.has('noe'))w.push(Wr(s1,'E',sup,'E','g'));
+    return {comps:[sup,c1,sw,l1,s1],wires:w};}},
+ {n:9,key:'t9',title:'Earthing and RCCB test',mr:'अर्थिंग व RCCB चाचणी',tag:'Safety',ready:1,W:22,H:33,
+  goal:'Feed the water heater through DP switch → RCCB → MCB 16 A, and earth its metal body to the earth electrode. Check runs a body-fault test: the RCCB must trip.',
+  goalMr:'वॉटर हीटरला DP स्विच → RCCB → MCB 16 A मधून पुरवठा द्या व धातूचे आवरण अर्थ इलेक्ट्रोडला जोडा. तपासणीत बॉडी फॉल्ट चाचणी होते: RCCB ट्रिप झाला पाहिजे.',
+  guide:['Both phase and neutral pass through the RCCB.','Earth wire (green) from heater E to the earth electrode.','Select the heater with power ON and tap "Body fault" to test it yourself.'],
+  guideMr:'फेज व न्यूट्रल दोन्ही RCCB मधून. हीटर E पासून अर्थ इलेक्ट्रोडपर्यंत हिरवी वायर. वीज चालू असताना हीटर निवडा व "बॉडी फॉल्ट" दाबा.',
+  req:{needMCB:1,dpAll:1,rccbTest:1,minWires:8},parts:['conn'],
+  build(){const sup=K('supply',2,1,'Supply',{noE:1}),dp=K('dp',2,6,'Main'),rc=K('rccb',2,13,'RCCB'),c1=K('mcb',2,20,'C1',{rating:16}),h=K('app',7,28,'H1'),ea=K('earth',17,26,'Earth');return {comps:[sup,dp,rc,c1,h,ea],wires:[]};}},
+ BT['10'],
+ BT['11'],
+ BT['12A'],BT['12B'],
+ BT['13'],
+ BT['14'],
+ {n:15,key:'t15',title:'Inverter and solar in house wiring',mr:'घरगुती वायरिंगमध्ये इन्व्हर्टर व सोलर',tag:'Backup power',ready:1,W:38,H:31,
+  goal:'Lamp L1 (with SW1) and socket S1 must keep working in a power cut through the inverter. Heater H1 stays on mains only. Charge the battery from the solar panel through the controller.',
+  goalMr:'वीज गेल्यावर दिवा L1 (SW1 सह) व सॉकेट S1 इन्व्हर्टरवर चालू राहावेत. हीटर H1 फक्त मेन्सवर. सोलर पॅनेलमधून कंट्रोलरद्वारे बॅटरी चार्ज करा.',
+  guide:['Mains → DP → C1 → inverter IN L, DP neutral → IN N.','Inverter OUT L/OUT N feed SW1–L1 and S1.','C2 → heater (mains only).','Panel → controller PV, controller BAT → battery, battery → inverter B+/B−. Red +, black −.','Use the CUT button to test a power cut.'],
+  guideMr:'मेन्स → DP → C1 → इन्व्हर्टर IN L, DP न्यूट्रल → IN N. OUT L/N → SW1–L1 व S1. C2 → हीटर. पॅनेल → कंट्रोलर → बॅटरी → इन्व्हर्टर. लाल +, काळा −. CUT बटणाने वीज खंडित करून पहा.',
+  req:{switched:1,needMCB:1,dpAll:1,inverter:{backup:['L1','S1'],mainsOnly:['H1']},circuits:[{mcb:'C2',name:'heater',nameMr:'हीटर',loads:['H1'],not:['L1','S1']}],minWires:21},parts:['conn'],
+  build(){const sup=K('supply',1,1,'Supply'),dp=K('dp',1,7,'Main'),c1=K('mcb',1,15,'C1',{rating:6}),c2=K('mcb',5,15,'C2',{rating:16}),inv=K('inv',11,13,'Inverter'),
+    cc=K('cc',24,12,'Controller'),pv=K('pv',25,3,'Panel'),bat=K('bat',22,22,'Battery'),sw=K('sw1',1,26,'SW1'),l1=K('lamp',6,25,'L1'),s1=K('socket',12,26,'S1'),h1=K('app',30,26,'H1');
+    return {comps:[sup,dp,c1,c2,inv,cc,pv,bat,sw,l1,s1,h1],wires:[]};}}
+];
+/* Kaushalya app: number the tasks 1 to 16, as the app lists them. */
+TASKS.forEach((t,i)=>{t.n=i+1;});
+const TBYKEY=Object.fromEntries(TASKS.filter(t=>t.key).map(t=>[t.key,t]));
+
+/* ===================== VIEW STATE ===================== */
+let taskKey='t5',state=null,tool='select',wcol='r',sel=null,pending=null,power=false,mainsCut=false,live=null,an=null,hist=[],probe=null,reading=null,placeType=null,sheetTab='tasks';
+const view={x:0,y:0,s:1};
+const svg=$('#board'),world=$('#world');
+function task(){return TBYKEY[taskKey];}
+function save(){try{localStorage.setItem('etl-v1',JSON.stringify({state,taskKey}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('etl-v1')||'null');if(d&&d.state&&TBYKEY[d.taskKey]&&Array.isArray(d.state.comps)){state=d.state;taskKey=d.taskKey;return true;}}catch(e){}return false;}
+function getBest(){try{return JSON.parse(localStorage.getItem('etl-best')||'{}')||{};}catch(e){return {};}}
+function recordBest(){if(!an||an.nErr)return;const b=getBest();if(an.score>(b[taskKey]??-1)){b[taskKey]=an.score;try{localStorage.setItem('etl-best',JSON.stringify(b));}catch(e){}}}
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);}
+const getC=id=>state.comps.find(c=>c.id===id);
+const getW=id=>state.wires.find(w=>w.id===id);
+
+/* ===================== RENDER ===================== */
+function applyView(){world.setAttribute('transform',`translate(${view.x.toFixed(1)} ${view.y.toFixed(1)}) scale(${view.s.toFixed(3)})`);}
+function route(w,k){
+  const A=getC(w.a.c),B=getC(w.b.c);if(!A||!B)return null;
+  const ta=termObj(A,w.a.t),tb=termObj(B,w.b.t);if(!ta||!tb)return null;
+  let a=termPos(A,ta),b=termPos(B,tb),CA=A,CB=B;
+  const s=G*.7,off=(k%4)*5+(w.dy||0);
+  const stub=p=>p.side==='t'?p.y-s:p.side==='b'?p.y+s:p.y;
+  if(a.side==='t'&&b.side==='b'){[a,b]=[b,a];[CA,CB]=[CB,CA];}
+  const ay=stub(a),by=stub(b);
+  let ym;
+  if(a.side==='b'&&b.side==='t'){
+    if(by-ay>G*.8)ym=Math.max(ay+4,by-G*.6-off);
+    else{ // upward run: go round the side
+      const xm=Math.max((CA.x+cw(CA))*G,(CB.x+cw(CB))*G)+G*.6+off;
+      return [[a.x,a.y],[a.x,ay],[xm,ay],[xm,by],[b.x,by],[b.x,b.y]];
+    }
+  }
+  else if(a.side==='b'&&b.side==='b')ym=Math.max(ay,by)+off;
+  else if(a.side==='t'&&b.side==='t')ym=Math.min(ay,by)-off;
+  else ym=(ay+by)/2+off;
+  return [[a.x,a.y],[a.x,ay],[a.x,ym],[b.x,ym],[b.x,by],[b.x,b.y]];
+}
+function pts2(p){return p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');}
+function renderWires(){
+  let h='';
+  state.wires.forEach((w,k)=>{const p=route(w,k);if(!p)return;const P=pts2(p),c=WCOL[w.col].c,isSel=sel&&sel.t==='w'&&sel.id===w.id;
+    h+=`<g data-k="w" data-w="${w.id}"><polyline points="${P}" fill="none" stroke="transparent" stroke-width="16" stroke-linejoin="round"/>`+
+      `<polyline points="${P}" fill="none" stroke="${w.col==='k'?'#a7b3bc':'#0d1418'}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`+
+      `<polyline points="${P}" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`+
+      (isSel?`<polyline points="${P}" fill="none" stroke="#f2b705" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>`:'')+`</g>`;});
+  $('#lWire').innerHTML=h;
+}
+function lever(x,y,w,h,on,trip){const c=trip?'#e5484d':on?'#2a9360':'#5d6a73';return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#2b343a"/><rect x="${x+2}" y="${on?y+2:y+h/2}" width="${w-4}" height="${h/2-2}" rx="2" fill="${c}"/>`;}
+function compSVG(c){
+  const d=COMP[c.type],w=cw(c)*G,h=d.h*G,s=c.s||{},L=live&&power?live:null,ls=L?(task().engine==='b'?(liveRead[c.id]&&typeof liveRead[c.id]==='object'?liveRead[c.id]:{}):loadState(L,c)):{};
+  const isSel=sel&&sel.t==='c'&&sel.id===c.id;
+  let fill='#eef1f3',body='',dark=false;
+  const lab=(t,x=6,y=13,cls='cl')=>`<text class="${cls}${dark?' dk':''}" x="${x}" y="${y}">${t}</text>`;
+  const contact=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#1b2328"/>`;
+  const stem=(x,y)=>`<line x1="${x}" y1="${h}" x2="${x}" y2="${y}" stroke="#1b2328" stroke-width="1.6"/>`;
+  switch(c.type){
+    case 'supply':fill='#2b3a45';dark=true;const lit=power&&!mainsCut;
+      body=lab(c.lab)+`<text class="cn dk" x="6" y="27">230 V ~ 50 Hz</text><circle cx="${w-12}" cy="11" r="5" fill="${lit?(L&&L.dead&&L.why!=='inv'?'#e5484d':'#ffd23f'):'#55636d'}"/>`;break;
+    case 'sw1':{const y=h-20;body=lab(c.lab)+stem(G,y)+stem(3*G,y)+contact(G,y)+contact(3*G,y)+
+      (s.on?`<line x1="${G}" y1="${y}" x2="${3*G}" y2="${y}" stroke="#1b2328" stroke-width="2.6"/>`:`<line x1="${G}" y1="${y}" x2="${3*G-6}" y2="${y-16}" stroke="#1b2328" stroke-width="2.6"/>`)+
+      `<text class="cn" x="${w-6}" y="13" text-anchor="end" style="fill:${s.on?'#2a9360':'#7a8790'};font-weight:700">${s.on?'ON':'OFF'}</text>`;break;}
+    case 'sw2':{const yc=h-14,yt=h-34;body=lab(c.lab)+stem(G,yt)+stem(3*G,yc)+stem(5*G,yt)+contact(G,yt)+contact(5*G,yt)+contact(3*G,yc)+
+      `<line x1="${3*G}" y1="${yc}" x2="${s.p?5*G:G}" y2="${yt}" stroke="#1b2328" stroke-width="2.6"/>`;break;}
+    case 'swi':{const y1=h-38,y2=h-22;body=lab(c.lab)+stem(G,y1)+stem(3*G,y2)+stem(5*G,y1)+stem(7*G,y2)+[G,5*G].map(x=>contact(x,y1)).join('')+[3*G,7*G].map(x=>contact(x,y2)).join('')+
+      (s.p?`<line x1="${G}" y1="${y1}" x2="${7*G}" y2="${y2}" stroke="#1b2328" stroke-width="2.4"/><line x1="${3*G}" y1="${y2}" x2="${5*G}" y2="${y1}" stroke="#1b2328" stroke-width="2.4"/>`
+           :`<line x1="${G}" y1="${y1}" x2="${5*G}" y2="${y1}" stroke="#1b2328" stroke-width="2.4"/><line x1="${3*G}" y1="${y2}" x2="${7*G}" y2="${y2}" stroke="#1b2328" stroke-width="2.4"/>`)+
+      `<text class="cn" x="${w-6}" y="13" text-anchor="end">${s.p?'crossed':'straight'}</text>`;break;}
+    case 'lamp':{const cx=w/2,cy=h/2+8,br=ls.on?1:ls.dim?Math.min(.8,ls.v/230):0;
+      body=(br?`<circle cx="${cx}" cy="${cy}" r="${26+12*br}" fill="url(#glow)" opacity="${br}"/>`:'')+lab(c.lab)+
+        `<line x1="${G}" y1="0" x2="${cx-5}" y2="${cy-4}" stroke="#1b2328" stroke-width="1.4"/><line x1="${3*G}" y1="0" x2="${cx+5}" y2="${cy-4}" stroke="#1b2328" stroke-width="1.4"/>`+
+        `<circle cx="${cx}" cy="${cy}" r="13" fill="${br?'#fff3a8':'#fbfcfc'}" stroke="#1b2328" stroke-width="1.6"/><path d="M${cx-9} ${cy-9}L${cx+9} ${cy+9}M${cx+9} ${cy-9}L${cx-9} ${cy+9}" stroke="#1b2328" stroke-width="1.4"/>`;break;}
+    case 'socket':{let st='',col='#7a8790';if(L){if(ls.on&&ls.rev){st='REVERSED';col='#d63a3a';}else if(ls.on&&!earthed(state,c)){st='NO EARTH';col='#c07c00';}else if(ls.on){st='OK';col='#2a9360';}else st='no supply';}
+      body=lab(c.lab)+`<circle cx="${w/2}" cy="${h/2-2}" r="5" fill="#1b2328"/><rect x="${w/2-17}" y="${h/2+8}" width="7" height="10" rx="2" fill="#1b2328"/><rect x="${w/2+10}" y="${h/2+8}" width="7" height="10" rx="2" fill="#1b2328"/>`+
+        (st?`<text class="cn" x="${w/2}" y="${h-5}" text-anchor="middle" style="fill:${col};font-weight:700">${st}</text>`:'');break;}
+    case 'mcb':body=`<text class="cl" x="${w/2}" y="13" text-anchor="middle">${c.lab}</text>`+lever(w/2-8,26,16,34,s.on,!!s.trip)+`<text class="cn" x="${w/2}" y="${h-12}" text-anchor="middle">C${c.o.rating||6}</text>`+(s.trip?`<text class="cn blink" x="${w/2}" y="74" text-anchor="middle" style="fill:#d63a3a;font-weight:700">TRIP</text>`:'');break;
+    case 'dp':case 'rccb':body=`<text class="cl" x="${w/2}" y="13" text-anchor="middle">${c.lab}</text>`+lever(w/2-9,24,18,38,s.on,!!s.trip)+`<text class="cn" x="${w/2}" y="${h-26}" text-anchor="middle">${c.type==='dp'?'DP 40 A':'30 mA'}</text>`+
+      (c.type==='rccb'?`<circle cx="${w-12}" cy="34" r="6" fill="#f2b705" stroke="#8a6a00"/><text class="cn" x="${w-12}" y="37" text-anchor="middle" style="font-size:8px;font-weight:700">T</text>`:'')+
+      (s.trip?`<text class="cn blink" x="${w/2}" y="76" text-anchor="middle" style="fill:#d63a3a;font-weight:700">TRIP${s.trip==='leak'?' (leak)':''}</text>`:'');break;
+    case 'meter':{let kw='0.000';if(L&&!L.dead){const e=L.E.find(e=>e.c===c.id&&e.tag==='L');if(e)kw=(Math.abs(e.I)*230/1000).toFixed(3);}
+      body=lab(c.lab)+`<rect x="22" y="22" width="${w-44}" height="24" rx="3" fill="#2a3a2c"/><text x="${w/2}" y="40" text-anchor="middle" style="font:700 14px 'Barlow Semi Condensed',monospace;fill:#9cf09c">${kw} kW</text><text class="cn" x="${w/2}" y="62" text-anchor="middle">kWh · 1-phase</text>`;break;}
+    case 'earth':body=`<text class="cl" x="${w/2}" y="${h-8}" text-anchor="middle">⏚</text><line x1="${G}" y1="0" x2="${G}" y2="${h-34}" stroke="#7a5a2b" stroke-width="4"/><path d="M${G-14} ${h-32}h28M${G-9} ${h-26}h18M${G-4} ${h-20}h8" stroke="#1b2328" stroke-width="2"/>`;fill='#d9cdb4';break;
+    case 'app':{const on=ls.on,danger=L&&ls.body>50;body=(on?`<ellipse cx="${w/2}" cy="${h/2+6}" rx="${w/2}" ry="${h/2}" fill="url(#heat)"/>`:'')+lab(c.lab)+
+      `<path d="M14 ${h/2+8}l8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10" fill="none" stroke="${on?'#e24a12':'#5d6a73'}" stroke-width="2"/>`+
+      (s.fault?`<text class="cn" x="6" y="${h-6}" style="fill:#c07c00;font-weight:700">FAULT</text>`:'')+
+      (danger?`<text class="blink" x="${w-14}" y="${h-8}" style="font:700 16px sans-serif;fill:#e5484d">⚡</text><text class="cn" x="${w-28}" y="${h-10}" text-anchor="end" style="fill:#d63a3a;font-weight:700">BODY ${Math.round(ls.body)} V</text>`:'');fill='#dfe3e6';break;}
+    case 'conn':fill='#c9a64a';body='';break;
+    case 'inv':{const m=power?(s.mode||'off'):'';fill='#2b3a45';dark=true;body=`<text class="cl dk" x="${w/2}" y="${h/2-6}" text-anchor="middle">${c.lab}</text><text class="cn dk" x="${w/2}" y="${h/2+12}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${m==='battery'?'#ffd23f':m==='mains'?'#9cf09c':'#a7b3bc'}">${m==='battery'?'BACKUP':m==='mains'?'MAINS':power?'OFF':''}</text>`;break;}
+    case 'bat':{const dc=power?dcState(state):null;fill='#3a4249';dark=true;body=lab(c.lab)+`<text class="cn dk" x="${w/2}" y="${h-10}" text-anchor="middle">${dc&&dc.charging&&!mainsCut?'charging ☀':'12 V'}</text>`;break;}
+    case 'pv':{fill='#1d3f73';dark=true;let g='';for(let i=0;i<4;i++)for(let j=0;j<2;j++)g+=`<rect x="${8+i*27}" y="${20+j*24}" width="23" height="20" fill="#2f5fa8" stroke="#8fb4ea" stroke-width=".8"/>`;body=g+lab(c.lab);break;}
+    case 'psu':fill='#2b3a45';dark=true;body=lab(c.lab)+`<rect x="10" y="20" width="${w-20}" height="24" rx="3" fill="#2a3a2c"/><text x="${w/2}" y="38" text-anchor="middle" style="font:700 15px 'Barlow Semi Condensed',monospace;fill:#9cf09c">${(c.o.v??12).toFixed(1)} V</text><circle cx="${w-12}" cy="11" r="4.5" fill="${power?(L&&L.dead?'#e5484d':'#ffd23f'):'#55636d'}"/>`;break;
+    case 'ac':fill='#2b3a45';dark=true;body=lab(c.lab)+`<text class="cn dk" x="6" y="30">230 V / 12 V AC</text><path d="M${w/2-18} 48q9-14 18 0t18 0" fill="none" stroke="#ffd23f" stroke-width="2"/>`;break;
+    case 'tp':fill='#2b3a45';dark=true;body=lab(c.lab)+`<text class="cn dk" x="6" y="27">3~ 400 / 230 V 50 Hz</text>`+['#e5383b','#f2c418','#2f6fe0','#9aa7b0'].map((k,i)=>`<circle cx="${(1+2*i)*G}" cy="44" r="4" fill="${k}"/>`).join('')+`<circle cx="${w-12}" cy="11" r="5" fill="${power?(L&&L.dead?'#e5484d':'#ffd23f'):'#55636d'}"/>`;break;
+    case 'cell':body=lab(c.lab)+`<rect x="14" y="18" width="${w-34}" height="18" rx="4" fill="#2f5fa8"/><rect x="${w-20}" y="22" width="6" height="10" rx="1.5" fill="#9aa7b0"/><text x="${w/2-4}" y="31" text-anchor="middle" style="font:700 9.5px sans-serif;fill:#fff">1.5 V</text>`;break;
+    case 'res':{const T=task(),bd=bands(c.o.r),flt=s.fault;body=lab(c.lab,4,11)+(T.hideR?'':`<text class="cn" x="${w-4}" y="11" text-anchor="end">${fmtR(c.o.r)}</text>`)+
+      `<line x1="${G}" y1="${h}" x2="${G}" y2="24" stroke="#555" stroke-width="2"/><line x1="${3*G}" y1="${h}" x2="${3*G}" y2="24" stroke="#555" stroke-width="2"/><rect x="16" y="15" width="${w-32}" height="13" rx="5" fill="#dcc08f" stroke="#8a6a3a"/>`+
+      bd.map((b,i)=>`<rect x="${24+i*7}" y="15" width="4" height="13" fill="${RES_COL[b]}"/>`).join('')+`<rect x="${w-27}" y="15" width="4" height="13" fill="#c9a227"/>`+
+      (flt?`<text class="cn" x="${w/2}" y="${h-2}" text-anchor="middle" style="fill:#d63a3a;font-weight:700">${flt.toUpperCase()}</text>`:'');break;}
+    case 'blamp':{const x=liveRead[c.id],br=power&&x&&!s.burnt?Math.min(1,x.b):0,cx=w/2,cy=h/2+8;
+      body=(br>.05?`<circle cx="${cx}" cy="${cy}" r="${20+16*br}" fill="url(#glow)" opacity="${br}"/>`:'')+lab(c.lab)+
+        `<line x1="${G}" y1="0" x2="${cx-5}" y2="${cy-4}" stroke="#1b2328" stroke-width="1.4"/><line x1="${3*G}" y1="0" x2="${cx+5}" y2="${cy-4}" stroke="#1b2328" stroke-width="1.4"/>`+
+        `<circle cx="${cx}" cy="${cy}" r="13" fill="${s.burnt?'#5d6a73':br>.05?'#fff3a8':'#fbfcfc'}" stroke="#1b2328" stroke-width="1.6"/><path d="M${cx-9} ${cy-9}L${cx+9} ${cy+9}M${cx+9} ${cy-9}L${cx-9} ${cy+9}" stroke="#1b2328" stroke-width="1.4"/>`+
+        (s.burnt?`<text class="cn" x="${cx}" y="${h-3}" text-anchor="middle" style="fill:#d63a3a;font-weight:700">BURNT</text>`:`<text class="cn" x="${cx}" y="${h-3}" text-anchor="middle">${c.o.v} V · ${c.o.w} W</text>`);break;}
+    case 'amm':case 'vm':{const rd=power&&liveRead[c.id]!==undefined?liveRead[c.id]:'—';body=lab(c.lab)+`<circle cx="${w/2}" cy="30" r="14" fill="#fbfcfc" stroke="#1b2328" stroke-width="1.6"/><text x="${w/2}" y="35" text-anchor="middle" style="font:700 14px 'Barlow Semi Condensed',sans-serif;fill:#1b2328">${c.type==='amm'?'A':'V'}</text><rect x="4" y="48" width="${w-8}" height="16" rx="3" fill="#2a3a2c"/><text x="${w/2}" y="60" text-anchor="middle" style="font:700 10.5px 'Barlow Semi Condensed',monospace;fill:#9cf09c">${rd}</text>`;fill='#f2d675';break;}
+    case 'wm':{const rd=power&&liveRead[c.id]!==undefined?liveRead[c.id]:'—';fill='#f2d675';body=lab(c.lab)+`<rect x="${w/2-40}" y="16" width="80" height="22" rx="3" fill="#2a3a2c"/><text x="${w/2}" y="32" text-anchor="middle" style="font:700 13px 'Barlow Semi Condensed',monospace;fill:#9cf09c">${rd}</text><text class="cn" x="${2*G}" y="${h-20}" text-anchor="middle">current</text><text class="cn" x="${6*G}" y="${h-20}" text-anchor="middle">pressure</text>`;break;}
+    case 'tpm':body=`<text class="cl" x="${w/2}" y="13" text-anchor="middle">${c.lab}</text>`+lever(w/2-9,26,18,38,s.on,!!s.trip)+`<text class="cn" x="${w/2}" y="${h-24}" text-anchor="middle">TP 16 A</text>`+(s.trip?`<text class="cn blink" x="${w/2}" y="78" text-anchor="middle" style="fill:#d63a3a;font-weight:700">TRIP</text>`:'');break;
+    case 'xf':body=lab(c.lab)+`<path d="M${G} 22q10 6 0 12t0 12t0 12" fill="none" stroke="#b5651d" stroke-width="2.4"/><path d="M${4*G} 22q-10 6 0 12t0 12t0 12" fill="none" stroke="#b5651d" stroke-width="2.4"/><line x1="${w/2-3}" y1="20" x2="${w/2-3}" y2="${h-22}" stroke="#555" stroke-width="2"/><line x1="${w/2+3}" y1="20" x2="${w/2+3}" y2="${h-22}" stroke="#555" stroke-width="2"/><circle cx="${G+12}" cy="24" r="3" fill="#1b2328"/><circle cx="${G+12}" cy="${h-22}" r="3" fill="#1b2328"/><text class="cn" x="${w/2}" y="${h-24}" text-anchor="middle">1:1</text>`;break;
+    case 'diode':{const f=c.o.flip,ax=f?3*G:G,kx=f?G:3*G,d=kx>ax?1:-1,m=w/2;body=lab(c.lab,4,11)+`<line x1="${ax}" y1="${h}" x2="${ax}" y2="24" stroke="#1b2328" stroke-width="1.6"/><line x1="${kx}" y1="${h}" x2="${kx}" y2="24" stroke="#1b2328" stroke-width="1.6"/><line x1="${ax}" y1="24" x2="${kx}" y2="24" stroke="#1b2328" stroke-width="1.6"/><path d="M${m-8*d} 16L${m+6*d} 24L${m-8*d} 32Z" fill="#1b2328"/><line x1="${m+6*d}" y1="15" x2="${m+6*d}" y2="33" stroke="#1b2328" stroke-width="2.4"/>`;break;}
+    case 'pbs':case 'pbx':{const col=c.type==='pbs'?'#2a9360':'#d63a3a';body=lab(c.lab)+`<circle cx="${w/2}" cy="27" r="${s.pressed?11:13}" fill="${col}" stroke="#1b2328" stroke-width="${s.pressed?3:1.5}"/><text class="cn" x="${w-4}" y="13" text-anchor="end">${c.type==='pbs'?'NO':'NC'}</text>`;break;}
+    case 'ktr':{const on=!!s.en;body=lab(c.lab)+`<rect x="${8*G-15}" y="26" width="30" height="36" rx="4" fill="${on?'#2a9360':'#5d6a73'}"/><text x="${8*G}" y="48" text-anchor="middle" style="font:700 11px 'Barlow Semi Condensed',sans-serif;fill:#fff">${on?'ON':'off'}</text>`+
+      [1,3,5].map(x=>`<line x1="${x*G}" y1="26" x2="${x*G}" y2="${on?74:66}" stroke="#1b2328" stroke-width="2"/><line x1="${x*G}" y1="74" x2="${x*G}" y2="${h-8}" stroke="#1b2328" stroke-width="2"/>`).join('')+
+      `<text class="cn" x="${10*G}" y="48" text-anchor="middle">NO</text><text class="cn" x="${11.5*G}" y="48" text-anchor="middle">NC</text>`;break;}
+    case 'olr':body=lab(c.lab)+`<path d="M${G} 24v10l6 6-6 6v10M${3*G} 24v10l6 6-6 6v10M${5*G} 24v10l6 6-6 6v10" fill="none" stroke="#b5651d" stroke-width="2"/><text class="cn" x="${7*G}" y="44" text-anchor="middle">NC</text>`+(s.trip?`<text class="cn blink" x="${w-6}" y="13" text-anchor="end" style="fill:#d63a3a;font-weight:700">TRIPPED</text>`:'');break;
+    case 'timer':{const d=c.o.d||5,t=Math.min(d,s.t||0);body=lab(c.lab)+`<rect x="10" y="${h/2-8}" width="${w-20}" height="10" rx="5" fill="#d2d9dd"/><rect x="10" y="${h/2-8}" width="${(w-20)*t/d}" height="10" rx="5" fill="${s.done?'#2a9360':'#f2b705'}"/><text class="cn" x="${w/2}" y="${h/2+18}" text-anchor="middle">${s.en?(s.done?'timed out':t.toFixed(1)+' / '+d+' s'):d+' s delay'}</text>`;break;}
+    case 'motor':case 'motor6':{const x=power&&liveRead[c.id]||{},cx=c.type==='motor'?w/2:w/2,cy=h/2+10;body=lab(c.lab)+
+      `<circle cx="${cx}" cy="${cy}" r="24" fill="#c3ccd2" stroke="#1b2328" stroke-width="1.6"/><text x="${cx}" y="${cy+5}" text-anchor="middle" style="font:700 13px 'Barlow Semi Condensed',sans-serif;fill:#1b2328">M 3~</text>`+
+      (x.run?`<g class="spin${x.dir==='rev'?' rev':''}"><circle cx="${cx}" cy="${cy}" r="31" fill="none"/><path d="M${cx+30} ${cy}a30 30 0 0 1-30 30" fill="none" stroke="#2a9360" stroke-width="3.5"/><path d="M${cx} ${cy+30}l7-5v10z" fill="#2a9360"/></g><text class="cn" x="4" y="${h-5}" style="fill:#2a9360;font-weight:700">${x.dir==='fwd'?'FWD':'REV'}${x.mode?' · '+x.mode.toUpperCase():''}</text>`:x.single?`<text class="cn blink" x="4" y="${h-5}" style="fill:#d63a3a;font-weight:700">HUM</text>`:'');break;}
+    case 'cc':{fill='#2b3a45';dark=true;const dc=power?dcState(state):null;body=lab(c.lab)+`<circle cx="${w-12}" cy="11" r="4.5" fill="${dc&&dc.charging?'#2fbf71':'#55636d'}"/><text class="cn dk" x="6" y="30">PWM 12 V</text>`;break;}
+  }
+  return `<g data-k="c" data-c="${c.id}" class="cp${isSel?' sel':''}" transform="translate(${c.x*G} ${c.y*G})"><rect class="bd" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#53606a" stroke-width="1.5"/>${body}</g>`;
+}
+function renderTerms(){
+  let h='';
+  state.comps.forEach(c=>termsOf(c).forEach(t=>{const p=termPos(c,t),isP=pending&&pending.c===c.id&&pending.t===t.id,isProbe=probe&&probe.c===c.id&&probe.t===t.id;
+    const lx=p.x+9,ly=t.side==='t'?p.y+17:p.y-6;
+    const dark=['supply','inv','bat','pv','cc','psu','tp','ac'].includes(c.type);
+    h+=`<g class="tm${isP?' pend':''}" data-k="t" data-c="${c.id}" data-t="${t.id}"><circle cx="${p.x}" cy="${p.y}" r="13" fill="transparent"/>`+
+      `<circle class="ring" cx="${p.x}" cy="${p.y}" r="6.5" fill="#d9b65a" stroke="${isProbe?'#e5383b':'#6b5520'}" stroke-width="${isProbe?4:1.6}"/><circle cx="${p.x}" cy="${p.y}" r="2" fill="#6b5520"/>`+
+      (t.lab?`<text class="tl" x="${lx}" y="${ly}" style="text-anchor:start;${dark?'fill:#dfe7ec':''}">${t.lab}</text>`:'')+`</g>`;}));
+  $('#lTerm').innerHTML=h;
+}
+function render(){
+  const T=task();$('#bg').setAttribute('width',T.W*G);$('#bg').setAttribute('height',T.H*G);
+  $('#lComp').innerHTML=state.comps.map(compSVG).join('');
+  renderWires();renderTerms();renderTop();
+}
+function renderTop(){
+  let h='';
+  if(reading&&reading.at){const p=reading.at;h+=`<g transform="translate(${p.x} ${p.y-26})"><rect x="-34" y="-13" width="68" height="20" rx="5" fill="${reading.glow?'#ff7a1a':'#1b2328'}" stroke="#fff" stroke-width="1"/><text x="0" y="1" text-anchor="middle" style="font:700 11.5px 'Barlow Semi Condensed',sans-serif;fill:#fff">${reading.txt}</text></g>`;}
+  if(rubber)h+=`<line x1="${rubber.x1}" y1="${rubber.y1}" x2="${rubber.x2}" y2="${rubber.y2}" stroke="${WCOL[wcol].c}" stroke-width="3" stroke-dasharray="6 4"/>`;
+  if(placeType&&ghost){const d=COMP[placeType];h+=`<rect x="${ghost.x*G}" y="${ghost.y*G}" width="${d.w*G}" height="${d.h*G}" rx="6" fill="rgba(242,183,5,.18)" stroke="#f2b705" stroke-dasharray="5 4"/>`;}
+  $('#lTop').innerHTML=h;
+}
+let rubber=null,ghost=null;
+
+/* ---------- goal, hint, palette, selbar ---------- */
+function renderGoal(){const T=task();const g=$('#goal');
+  g.innerHTML=`<div class="gs"><span class="gt"><b>Task ${T.n}:</b> ${T.title}</span><button class="more" id="gMore">More</button></div><div class="gf"><b>Task ${T.n}: ${T.title}.</b> ${T.goal}<span class="mr">${T.goalMr}</span><button class="more less" id="gLess">Less</button></div>`;
+  $('#gMore').onclick=()=>{g.classList.add('open');fit();};$('#gLess').onclick=()=>{g.classList.remove('open');fit();};g.classList.remove('open');}
+const HINTS={
+  select:['Drag parts to move. Tap a switch or MCB to operate it. Drag the board to pan.','भाग ओढून हलवा. स्विच/MCB वर टॅप करून चालवा.'],
+  wire:['Tap a terminal, then another terminal. Pick the wire colour below.','एका टर्मिनलवर, मग दुसऱ्या टर्मिनलवर टॅप करा. खाली वायरचा रंग निवडा.'],
+  tester:['Power ON, then tap a terminal. The neon tester glows on phase.','वीज चालू करा, मग टर्मिनलवर टॅप करा. फेजवर टेस्टर पेटतो.'],
+  meter:['Power ON. Tap the first probe point, then the second. Shows AC volts between them.','वीज चालू करा. पहिल्या व दुसऱ्या बिंदूवर टॅप करा. दोन्हींमधील व्होल्ट दिसतील.']
+};
+function updateHint(){const h=$('#hint');if(power&&!$('#pstat').hidden){h.innerHTML='';return;}
+  if(placeType){h.innerHTML=`Tap the board to place a ${COMP[placeType].n}.<span class="mr">${COMP[placeType].mr} ठेवण्यासाठी बोर्डवर टॅप करा.</span>`;return;}
+  if(tool==='wire'&&pending){const c=getC(pending.c);h.innerHTML=`From ${tName(c,pending.t)}: tap the other end.<span class="mr">${tName(c,pending.t)} पासून: दुसऱ्या टोकावर टॅप करा.</span>`;return;}
+  if(tool==='meter'&&probe){h.innerHTML='Now tap the second probe point.<span class="mr">आता दुसऱ्या बिंदूवर टॅप करा.</span>';return;}
+  const x=HINTS[tool];h.innerHTML=`${x[0]}<span class="mr">${x[1]}</span>`;}
+const ICON={
+  select:'<path d="M12 4l14 9-6 1.6 4 7.2-3 1.6-4-7.4-5 4Z" fill="currentColor"/>',
+  wire:'<path d="M5 22c6 0 6-14 12-14s6 10 12 10" fill="none" stroke="#e5383b" stroke-width="3" stroke-linecap="round"/><circle cx="5" cy="22" r="3" fill="#d9b65a"/><circle cx="29" cy="18" r="3" fill="#d9b65a"/>',
+  tester:'<path d="M8 25 26 7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M8 25l-3 3" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="13" r="2.8" fill="#ff7a1a"/>',
+  meter:'<rect x="9" y="3" width="18" height="24" rx="3" fill="#f2b705"/><rect x="12" y="6" width="12" height="7" fill="#2a3a2c"/><circle cx="18" cy="20" r="4" fill="#1b2328"/>',
+  sw2:'<rect x="7" y="4" width="22" height="22" rx="3" fill="#fbfcfc" stroke="currentColor" stroke-width="1.5"/><path d="M18 22l-6-11M12 11v-1M24 11v-1" stroke="currentColor" stroke-width="2"/>',
+  sw1:'<rect x="7" y="4" width="22" height="22" rx="3" fill="#fbfcfc" stroke="currentColor" stroke-width="1.5"/><path d="M12 16l12-5" stroke="currentColor" stroke-width="2"/>',
+  swi:'<rect x="5" y="6" width="26" height="18" rx="3" fill="#fbfcfc" stroke="currentColor" stroke-width="1.5"/><path d="M10 11l16 8M10 19l16-8" stroke="currentColor" stroke-width="2"/>',
+  lamp:'<circle cx="18" cy="14" r="9" fill="#ffd23f" stroke="currentColor" stroke-width="1.5"/><path d="M12 8l12 12M24 8 12 20" stroke="currentColor" stroke-width="1.3"/>',
+  res:'<path d="M3 15h7M26 15h7" stroke="currentColor" stroke-width="2"/><rect x="10" y="10" width="16" height="10" rx="4" fill="#dcc08f" stroke="currentColor"/><path d="M14 10v10M18 10v10" stroke="#e53935" stroke-width="2"/>',
+  amm:'<circle cx="18" cy="15" r="11" fill="#f2d675" stroke="currentColor" stroke-width="1.5"/><text x="18" y="20" text-anchor="middle" style="font:700 13px sans-serif;fill:#1b2328">A</text>',
+  vm:'<circle cx="18" cy="15" r="11" fill="#f2d675" stroke="currentColor" stroke-width="1.5"/><text x="18" y="20" text-anchor="middle" style="font:700 13px sans-serif;fill:#1b2328">V</text>',
+  diode:'<path d="M3 15h30" stroke="currentColor" stroke-width="2"/><path d="M12 8l11 7-11 7z" fill="currentColor"/><path d="M23 7v16" stroke="currentColor" stroke-width="2.6"/>',
+  conn:'<rect x="11" y="9" width="14" height="12" rx="2" fill="#c9a64a" stroke="currentColor"/><circle cx="18" cy="15" r="3" fill="#6b5520"/>'
+};
+function buildPalette(){
+  const T=task();
+  const tb=(k,n,mr)=>`<button class="pb${tool===k&&!placeType?' on':''}" data-tool="${k}"><svg viewBox="0 0 36 30">${ICON[k]}</svg><span>${n}<small>${mr}</small></span></button>`;
+  const cb=k=>`<button class="pb${tool==='wire'&&wcol===k?' on':''}" data-col="${k}"><svg viewBox="0 0 36 30"><path d="M4 15h28" stroke="${k==='k'?'#a7b3bc':'#0d1418'}" stroke-width="9" stroke-linecap="round"/><path d="M4 15h28" stroke="${WCOL[k].c}" stroke-width="6" stroke-linecap="round"/></svg><span>${WCOL[k].n}<small>${WCOL[k].mr}</small></span></button>`;
+  const pb=k=>`<button class="pb${placeType===k?' on':''}" data-place="${k}"><svg viewBox="0 0 36 30">${ICON[k]||''}</svg><span>${COMP[k].n.split(' ')[0]==='Connector'?'Connector':COMP[k].n.replace(/ \d.*$/,'')}<small>${COMP[k].mr.replace(/ \d.*$/,'')}</small></span></button>`;
+  $('#palette').innerHTML=`<div class="pg"><span>Tools · साधने</span><div>${tb('select','Select','निवडा')}${tb('wire','Wire','वायर')}${tb('tester','Tester','टेस्टर')}${tb('meter','Voltmeter','व्होल्टमीटर')}</div></div><div class="sep"></div>`+
+   `<div class="pg"><span>Wire colour · वायर रंग</span><div>${(T.cols||['r','k','g']).map(cb).join('')}</div></div><div class="sep"></div>`+
+   `<div class="pg"><span>Add part · भाग जोडा</span><div>${T.parts.map(pb).join('')}</div></div>`;
+}
+$('#palette').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tool){setTool(b.dataset.tool);}
+  else if(b.dataset.col){wcol=b.dataset.col;if(sel&&sel.t==='w'){pushHist();getW(sel.id).col=wcol;changed();}setTool('wire');}
+  else if(b.dataset.place){placeType=placeType===b.dataset.place?null:b.dataset.place;pending=null;buildPalette();updateHint();}
+});
+function setTool(t){tool=t;placeType=null;pending=null;probe=null;if(t!=='tester'&&t!=='meter'){reading=null;}buildPalette();updateHint();renderTerms();renderTop();if((t==='tester'||t==='meter')&&!power)toast('Turn power ON (⚡) to test.<br><span class="mr">तपासण्यासाठी वीज चालू करा (⚡).</span>');}
+function updateSelbar(){
+  const b=$('#selbar');if(!sel){b.hidden=true;$('#legend').hidden=false;return;}
+  $('#legend').hidden=true;b.hidden=false;
+  if(sel.t==='w'){const w=getW(sel.id);if(!w){sel=null;return updateSelbar();}const A=getC(w.a.c),B=getC(w.b.c);
+    b.innerHTML=`<div class="si"><b>Wire ${WCOL[w.col].n}</b><small>${tName(A,w.a.t)} → ${tName(B,w.b.t)} · drag to move</small></div><div class="sa">${(task().cols||['r','k','g']).map(k=>`<button class="cdot${w.col===k?' cur':''}" data-wc="${k}" style="background:${WCOL[k].c}" aria-label="${WCOL[k].n}"></button>`).join('')}<button class="btn del" id="delB">Delete<small>काढा</small></button></div>`;}
+  else{const c=getC(sel.id);if(!c){sel=null;return updateSelbar();}const d=COMP[c.type],s=c.s;let act='';
+    if(SWT.includes(c.type))act+=`<button class="btn" id="opB">Operate<small>चालवा</small></button>`;
+    if(['mcb','dp','rccb'].includes(c.type))act+=`<button class="btn${s.on?' on':''}" id="opB">${s.trip?'Reset':s.on?'ON':'OFF'}<small>${s.trip?'रीसेट':s.on?'चालू':'बंद'}</small></button>`;
+    if(c.type==='app')act+=`<button class="btn${s.fault?' on':''}" id="fltB">Body fault<small>बॉडी फॉल्ट</small></button>`;
+    if(['tpm'].includes(c.type))act+=`<button class="btn${s.on?' on':''}" id="opB">${s.trip?'Reset':s.on?'ON':'OFF'}<small>${s.trip?'रीसेट':s.on?'चालू':'बंद'}</small></button>`;
+    if(c.type==='pbs'||c.type==='pbx')act+=`<button class="btn" id="opB">Press<small>दाबा</small></button>`;
+    if(c.type==='olr')act+=`<button class="btn${s.trip?' on':''}" id="opB">${s.trip?'Reset':'Trip test'}<small>${s.trip?'रीसेट':'ट्रिप चाचणी'}</small></button>`;
+    if(c.type==='res'){act+=`<button class="btn${s.fault==='open'?' on':''}" data-rf="open">Open<small>उघडा</small></button><button class="btn${s.fault==='short'?' on':''}" data-rf="short">Short<small>शॉर्ट</small></button>`;if(!task().hideR&&!d.fixed)act+=`<button class="btn" data-rv="1">Value<small>किंमत</small></button>`;}
+    if(c.type==='psu')act+=`<button class="btn" data-pv="-1">−1 V</button><button class="btn" data-pv="1">+1 V</button>`;
+    if(c.type==='diode')act+=`<button class="btn" id="flipB">Flip<small>उलटा</small></button>`;
+    if(c.type==='blamp'&&s.burnt)act+=`<button class="btn" id="replB">Replace<small>बदला</small></button>`;
+    if(!d.fixed)act+=`<button class="btn del" id="delB">Delete<small>काढा</small></button>`;
+    let stTxt=s.trip?` · tripped: ${s.trip==='leak'?'earth leakage':s.trip}`:'';if(c.type==='res')stTxt=task().hideR?` · bands: ${bandTxt(c.o.r)}`:` · ${fmtR(c.o.r)} (${bandTxt(c.o.r)})`;if(c.type==='blamp')stTxt=` · ${c.o.v} V ${c.o.w} W`;
+    b.innerHTML=`<div class="si"><b>${c.lab} · ${d.n}${c.type==='mcb'?' '+(c.o.rating||6)+' A':''}</b><small>${d.info}${stTxt}</small><small class="mr">${d.mr}: ${d.infoMr}</small></div><div class="sa">${act}</div>`;}
+}
+$('#selbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;
+  if(b.dataset.wc){pushHist();getW(sel.id).col=b.dataset.wc;wcol=b.dataset.wc;changed();return;}
+  if(b.id==='delB'){pushHist();if(sel.t==='w')state.wires=state.wires.filter(w=>w.id!==sel.id);else{state.comps=state.comps.filter(c=>c.id!==sel.id);state.wires=state.wires.filter(w=>w.a.c!==sel.id&&w.b.c!==sel.id);}sel=null;changed();return;}
+  if(b.id==='opB'){operate(getC(sel.id));return;}
+  if(b.dataset.rf){const c=getC(sel.id);c.s.fault=c.s.fault===b.dataset.rf?undefined:b.dataset.rf;changed(true);return;}
+  if(b.dataset.rv){const c=getC(sel.id);pushHist();c.o.r=RVALS[(RVALS.indexOf(c.o.r)+1)%RVALS.length];changed();return;}
+  if(b.dataset.pv){const c=getC(sel.id);c.o.v=Math.max(0,Math.min(24,(c.o.v??12)+(+b.dataset.pv)));changed();return;}
+  if(b.id==='flipB'){const c=getC(sel.id);pushHist();c.o.flip=!c.o.flip;changed();return;}
+  if(b.id==='replB'){const c=getC(sel.id);delete c.s.burnt;changed(true);return;}
+  if(b.id==='fltB'){const c=getC(sel.id);c.s.fault=!c.s.fault;if(c.s.fault&&!power)toast('Fault set. Turn power ON to see what happens.<br><span class="mr">फॉल्ट लावला. वीज चालू करून पहा.</span>');changed(true);}
+});
+function operate(c){
+  if(c.type==='sw1')c.s.on=!c.s.on;else if(c.type==='sw2'||c.type==='swi')c.s.p=c.s.p?0:1;
+  else if(['mcb','dp','rccb','tpm'].includes(c.type)){if(c.s.trip){c.s.on=true;delete c.s.trip;}else c.s.on=!c.s.on;}
+  else if(c.type==='pbs'||c.type==='pbx'){c.s.pressed=true;changed(true);setTimeout(()=>{c.s.pressed=false;changed(true);},650);return;}
+  else if(c.type==='olr'){if(c.s.trip)delete c.s.trip;else c.s.trip='test';}
+  else return;
+  changed(true);
+}
+
+/* ---------- power & live status ---------- */
+function runLive(){
+  if(!power){live=null;$('#pstat').hidden=true;return;}
+  if(task().engine==='b'){liveBench();return;}
+  const before=state.comps.filter(c=>c.s.trip).length;
+  live=simulate(state,mainsCut?'backup':'mains');
+  const T=task(),ps=$('#pstat');let h='',cls='ok';
+  if(live.dead){cls='bad';h=live.why==='inv'?`<b>Inverter overload — output cut</b><span class="mr">इन्व्हर्टर ओव्हरलोड — आउटपुट बंद</span>Too much load on the inverter, or a short on its output.`:`<b>Supply fuse blown</b><span class="mr">मुख्य फ्यूज उडाला</span>Dead short: phase touches neutral or earth with no protection. Fix the wiring, then turn power off and on.`;}
+  else if(live.nosrc){cls='';h=`<b>No supply</b><span class="mr">पुरवठा नाही</span>${mainsCut?'Power cut and the inverter has no battery connection.':'Nothing is feeding the circuit.'}`;}
+  else{
+    const ld=state.comps.filter(c=>['lamp','socket','app'].includes(c.type)).map(c=>{const s=loadState(live,c);let t=s.on?'ON':'off',x='';
+      if(c.type==='socket'&&s.on){t=s.rev?'reversed':earthed(state,c)?'OK':'no earth';x=s.rev||!earthed(state,c)?'x':'on';}
+      else if(c.type==='app'&&s.body>50){t=`body ${Math.round(s.body)} V!`;x='x';}
+      else if(c.type==='lamp'&&s.dim){t='dim';x='x';}
+      else x=s.on?'on':'';
+      return `<span class="${x}">${c.lab}: ${t}</span>`;}).join('');
+    const tr=state.comps.filter(c=>c.s.trip).map(c=>`<span class="x">${c.lab} tripped: ${c.s.trip==='leak'?'earth leakage':c.s.trip}</span>`).join('');
+    if(tr)cls='bad';
+    const danger=state.comps.some(c=>c.type==='app'&&loadState(live,c).body>50);if(danger)cls='bad';
+    h=`<b>Power ON${mainsCut?' — power cut, on inverter':''}</b><span class="mr">वीज चालू${mainsCut?' — वीज खंडित, इन्व्हर्टरवर':''}</span><div class="wl">${ld}${tr}</div>`;
+    if(state.comps.some(c=>c.s.trip))h+=`<div class="tr">Tap a tripped breaker to reset it. <span class="mr" style="display:inline">ट्रिप झालेला ब्रेकर रीसेट करण्यासाठी टॅप करा.</span></div>`;
+  }
+  if(reading&&reading.txtLong)h+=`<div class="tr">${reading.txtLong}</div>`;
+  ps.className=cls;ps.innerHTML=h;ps.hidden=false;
+  if(state.comps.filter(c=>c.s.trip).length>before){const t=live.trips[live.trips.length-1];if(t)toast(`${t.lab} tripped: ${t.why==='leak'?'earth leakage (RCCB)':t.why==='short'?'short circuit':'overload'}`);}
+}
+function setPower(on){power=on;if(!on)state.comps.forEach(c=>{if(c.type==='ktr')c.s.en=false;if(c.type==='timer'){c.s.en=false;c.s.t=0;c.s.done=false;}if(c.type==='diode')c.s.don=false;});$('#powerB').setAttribute('aria-pressed',on);$('#powerB').setAttribute('aria-label',on?'Turn power off':'Turn power on');reading=null;probe=null;runLive();render();updateHint();updateSelbar();
+  if(on)toast('Power ON. Operate switches to test.<br><span class="mr">वीज चालू. स्विच चालवून तपासा.</span>');}
+function changed(keepCheck){if(!keepCheck)an=null;save();if(power)runLive();render();updateSelbar();updateHint();}
+
+/* ---------- probes ---------- */
+function probeTerm(c,t){
+  if(!power){toast('Turn power ON (⚡) first.<br><span class="mr">आधी वीज चालू करा (⚡).</span>');return;}
+  const comp=getC(c),p=termPos(comp,termObj(comp,t)),isB=task().engine==='b',VV=k=>{if(!live||live.dead)return 0;const x=live.V(k);return isB?(task().dc?x[0]:cmag(x)):x;},v=VV(tk(c,t));
+  if(tool==='tester'){const dcT=(DCT[comp.type]||[]).includes(t)||!!task().dc;const glow=!dcT&&Math.abs(v)>90;
+    reading={at:p,glow,txt:dcT?'DC — use meter':glow?'GLOWS':'no glow',txtLong:`Tester at ${tName(comp,t)}: ${dcT?'DC terminal, the neon tester does not work on 12 V DC.':glow?'glows — phase present.':'no glow — no phase here.'}`};}
+  else{
+    if(!probe){probe={c,t};reading={at:p,txt:'probe 1',txtLong:`Probe 1 on ${tName(comp,t)}. Tap the second point.`};}
+    else{const A=getC(probe.c);let va=VV(tk(probe.c,probe.t)),vb=v,dc=false;if(isB){const z=live&&!live.dead?csub(live.V(tk(probe.c,probe.t)),live.V(tk(c,t))):[0,0];va=task().dc?z[0]:cmag(z);vb=0;dc=!!task().dc;}
+      const dcA=(DCT[A.type]||[]).includes(probe.t),dcB=(DCT[comp.type]||[]).includes(t);
+      if(dcA&&dcB){dc=true;const sgn=x=>x.includes('+')?1:0;const uf=wireUF(state);const bat=state.comps.find(x=>x.type==='bat');
+        const vv=(C,T)=>{if(!bat)return 0;const n=uf.f(tk(C,T));return n===uf.f(tk(bat.id,'+'))?12.6:n===uf.f(tk(bat.id,'-'))?0:NaN;};va=vv(probe.c,probe.t);vb=vv(c,t);}
+      const d=Math.abs(va-vb);const txt=isNaN(d)?'open':dc?`${(va-vb).toFixed(2)} V DC`:`${Math.round(d)} V AC`;
+      reading={at:p,txt,txtLong:`Voltmeter ${tName(A,probe.t)} → ${tName(comp,t)}: ${isNaN(d)?'no reading (open circuit)':txt}.`};probe=null;}
+  }
+  runLive();renderTerms();renderTop();updateHint();
+}
+
+/* ===================== INPUT ===================== */
+function toWorld(cx,cy){const r=svg.getBoundingClientRect();return {x:(cx-r.left-view.x)/view.s,y:(cy-r.top-view.y)/view.s};}
+const ptrs=new Map();let drag=null;
+function hitAt(cx,cy){const el=document.elementFromPoint(cx,cy);return el?el.closest('[data-k]'):null;}
+svg.addEventListener('pointerdown',e=>{
+  svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={kind:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),s0:view.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:view.x,vy:view.y};rubber=null;return;}
+  const h=e.target.closest('[data-k]');const w=toWorld(e.clientX,e.clientY);
+  drag={kind:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false};
+  if(placeType)return;
+  if(h&&h.dataset.k==='t'&&(tool==='wire'||tool==='tester'||tool==='meter')){drag={kind:'term',c:h.dataset.c,t:h.dataset.t,sx:e.clientX,sy:e.clientY,moved:false};return;}
+  if(h&&(h.dataset.k==='c'||h.dataset.k==='t')&&tool==='select'){const c=getC(h.dataset.c);drag={kind:'comp',id:c.id,ox:w.x-c.x*G,oy:w.y-c.y*G,x0:c.x,y0:c.y,sx:e.clientX,sy:e.clientY,moved:false,snap:JSON.stringify(state)};return;}
+  if(h&&h.dataset.k==='w'&&tool==='select'){const wr=getW(h.dataset.w);sel={t:'w',id:wr.id};updateSelbar();renderWires();drag={kind:'lane',id:wr.id,y0:w.y,dy0:wr.dy||0,sx:e.clientX,sy:e.clientY,moved:false,snap:JSON.stringify(state)};return;}
+});
+svg.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const w=toWorld(e.clientX,e.clientY);
+  if(placeType&&!drag){const d=COMP[placeType];ghost={x:Math.round(w.x/G-d.w/2),y:Math.round(w.y/G-d.h/2)};renderTop();}
+  if(!drag)return;
+  if(drag.kind==='pinch'){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const s=Math.max(.3,Math.min(3,drag.s0*d/drag.d0));const r=svg.getBoundingClientRect();const wx=(drag.mx-r.left-drag.vx)/drag.s0,wy=(drag.my-r.top-drag.vy)/drag.s0;view.s=s;view.x=(a.x+b.x)/2-r.left-wx*s;view.y=(a.y+b.y)/2-r.top-wy*s;applyView();return;}
+  if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;
+  if(!drag.moved)return;
+  if(drag.kind==='pan'){view.x=drag.vx+e.clientX-drag.sx;view.y=drag.vy+e.clientY-drag.sy;applyView();}
+  else if(drag.kind==='comp'){const c=getC(drag.id),T=task(),d=COMP[c.type];c.x=Math.max(0,Math.min(T.W-cw(c),Math.round((w.x-drag.ox)/G)));c.y=Math.max(0,Math.min(T.H-d.h,Math.round((w.y-drag.oy)/G)));render();}
+  else if(drag.kind==='lane'){const wr=getW(drag.id);wr.dy=Math.round((drag.dy0+w.y-drag.y0)/5)*5;renderWires();}
+  else if(drag.kind==='term'&&tool==='wire'){const c=getC(drag.c),p=termPos(c,termObj(c,drag.t));rubber={x1:p.x,y1:p.y,x2:w.x,y2:w.y};renderTop();}
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);
+  if(!drag)return;
+  if(drag.kind==='pinch'){if(ptrs.size===0)drag=null;return;}
+  const d=drag;drag=null;rubber=null;
+  if(d.kind==='pan'){
+    if(!d.moved){
+      if(placeType){const w=toWorld(e.clientX,e.clientY),T=task(),df=COMP[placeType];pushHist();
+        const pre={sw1:'SW',sw2:'SW',swi:'SW',lamp:'L',conn:'J',socket:'S',app:'H',mcb:'C'}[placeType]||'X';
+        const nums=state.comps.map(c=>c.lab||'').filter(l=>l.replace(/\d+$/,'')===pre).map(l=>+l.slice(pre.length)||0);
+        const c=K(placeType,Math.max(0,Math.min(T.W-df.w,Math.round(w.x/G-df.w/2))),Math.max(0,Math.min(T.H-df.h,Math.round(w.y/G-df.h/2))),pre+(Math.max(0,...nums)+1));
+        state.comps.push(c);placeType=null;ghost=null;sel={t:'c',id:c.id};buildPalette();changed();return;}
+      sel=null;pending=null;probe=null;render();updateSelbar();updateHint();
+    }
+    return;
+  }
+  if(d.kind==='comp'){
+    if(d.moved){const c=getC(d.id);if(c.x!==d.x0||c.y!==d.y0){hist.push(d.snap);$('#undoBtn').disabled=false;changed(true);}return;}
+    const c=getC(d.id);sel={t:'c',id:c.id};
+    if(SWT.includes(c.type)||['mcb','dp','rccb','tpm','pbs','pbx'].includes(c.type))operate(c);else{render();updateSelbar();}
+    return;
+  }
+  if(d.kind==='lane'){if(d.moved){hist.push(d.snap);$('#undoBtn').disabled=false;save();}return;}
+  if(d.kind==='term'){
+    if(tool==='tester'||tool==='meter'){if(!d.moved)probeTerm(d.c,d.t);return;}
+    const end=d.moved?hitAt(e.clientX,e.clientY):null;
+    if(d.moved){if(end&&end.dataset.k==='t'&&!(end.dataset.c===d.c&&end.dataset.t===d.t))addWire({c:d.c,t:d.t},{c:end.dataset.c,t:end.dataset.t});else renderTop();return;}
+    if(pending&&!(pending.c===d.c&&pending.t===d.t)){addWire(pending,{c:d.c,t:d.t});return;}
+    pending=pending?null:{c:d.c,t:d.t};renderTerms();updateHint();
+  }
+}
+svg.addEventListener('pointerup',e=>endPtr(e));
+svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;rubber=null;renderTop();});
+svg.addEventListener('pointerleave',()=>{if(ghost){ghost=null;renderTop();}});
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12);},{passive:false});
+function addWire(a,b){
+  if(a.c===b.c&&a.t===b.t)return;
+  if(state.wires.some(w=>(w.a.c===a.c&&w.a.t===a.t&&w.b.c===b.c&&w.b.t===b.t)||(w.a.c===b.c&&w.a.t===b.t&&w.b.c===a.c&&w.b.t===a.t))){toast('These two terminals are already joined.<br><span class="mr">हे दोन टर्मिनल आधीच जोडले आहेत.</span>');pending=null;renderTerms();return;}
+  pushHist();const w={id:uid(),a,b,col:wcol};state.wires.push(w);pending=null;sel={t:'w',id:w.id};changed();
+}
+function pushHist(){hist.push(JSON.stringify(state));if(hist.length>80)hist.shift();$('#undoBtn').disabled=false;}
+function undo(){if(!hist.length)return;state=JSON.parse(hist.pop());sel=null;pending=null;changed();$('#undoBtn').disabled=!hist.length;}
+function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect(),s=Math.max(.3,Math.min(3,view.s*f)),wx=(cx-r.left-view.x)/view.s,wy=(cy-r.top-view.y)/view.s;view.s=s;view.x=cx-r.left-wx*s;view.y=cy-r.top-wy*s;applyView();}
+function zoomCenter(f){const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f);}
+function fit(){const r=svg.getBoundingClientRect(),T=task(),bw=T.W*G,bh=T.H*G,pad=16,top=power?70:44;
+  const s=Math.max(.3,Math.min(2,(r.width-pad*2-48)/bw,(r.height-top-34)/bh));view.s=s;view.x=(r.width-48-bw*s)/2;view.y=top+Math.max(0,(r.height-top-34-bh*s)/2);applyView();}
+window.addEventListener('resize',()=>fit());
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();}if(e.key==='Escape'){pending=null;probe=null;placeType=null;sel=null;buildPalette();updateSelbar();renderTerms();updateHint();}
+  if((e.key==='Delete'||e.key==='Backspace')&&sel&&document.activeElement===document.body){const b=$('#delB');if(b)b.click();}});
+
+/* ===================== SHEET ===================== */
+function openSheet(tab){sheetTab=tab;$('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');renderSheet();}
+function closeSheet(){$('#sheet').classList.remove('open');$('#sheet').setAttribute('aria-hidden','true');}
+function renderSheet(){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===sheetTab));$('#sheetBody').innerHTML=sheetTab==='check'?checkHTML():tasksHTML();$('#sheetBody').scrollTop=0;}
+function ring(score,col){const c=2*Math.PI*30;return `<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*score/100} ${c}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" style="font:700 19px Barlow,sans-serif;fill:var(--ink)">${score}</text></svg>`;}
+function checkHTML(){
+  if(!an)return '<p class="note">Tap Check to test your wiring.</p>';
+  const pass=an.score>=90&&!an.nErr,col=pass?'var(--ok)':an.nErr?'var(--err)':'var(--warn)';
+  let h=`<div class="score">${ring(an.score,col)}<div><h2>${pass?'Passed':an.nErr?'Not safe yet':'Almost there'}</h2><div class="mr">${pass?'उत्तीर्ण':an.nErr?'अजून सुरक्षित नाही':'जवळजवळ झाले'}</div><div class="note">${task().title}</div></div></div>`+
+    `<div class="stats"><div><b style="color:var(--err)">${an.nErr}</b><small>Mistakes · चुका</small></div><div><b style="color:var(--warn)">${an.nWarn}</b><small>Warnings · सूचना</small></div><div><b>${an.wires}</b><small>Wires · वायर</small></div></div>`;
+  if(!an.iss.length)h+=`<div class="good">Safe and correct. Every check passed.<span class="mr" style="display:block;font-weight:400">सुरक्षित व बरोबर. सर्व तपासण्या पूर्ण.</span></div>`;
+  an.iss.forEach((i,k)=>{h+=`<button class="issue" data-f="${i.f||''}"><span class="n ${i.sev}">${k+1}</span><span class="t">${i.en}<span class="mr">${i.mr}</span></span></button>`;});
+  if(an.table)h+=an.table;
+  if(an.truth){const t=an.truth;h+=`<h3>Switch test table <span class="mr" style="font-weight:400;color:var(--muted);display:inline">स्विच तक्ता</span></h3><div style="overflow-x:auto"><table><tr>${t.sws.map(s=>`<th>${s}</th>`).join('')}${t.lampLabs.map(l=>`<th>${l}</th>`).join('')}</tr>${t.rows.map(r=>`<tr>${r.cfg.map(v=>`<td>${v}</td>`).join('')}${r.lamps.map(o=>`<td class="${o?'on':'off'}">${o?'ON':'off'}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+  return h;
+}
+function tasksHTML(){
+  const T=task(),best=getBest(),ready=TASKS.filter(t=>t.ready),done=ready.filter(t=>best[t.key]>=90).length;
+  let h=`<div class="credit"><small>Developed at</small><b>Government ITI Gevrai, Beed</b><span class="mr">निर्मिती: शासकीय औद्योगिक प्रशिक्षण संस्था, गेवराई, जि. बीड</span></div>`;
+  h+=`<div class="guide"><b>Task ${T.n} guide</b><ul>${T.guide.map(g=>`<li>${g}</li>`).join('')}</ul><span class="mr">${T.guideMr}</span>${T.faulty?`<button class="btn" id="newF" style="margin-top:8px">New faults<small>नवीन दोष</small></button>`:''}</div>`;
+  h+=`<h3>Practice tasks <span class="mr" style="font-weight:400;color:var(--muted);display:inline">सराव</span></h3><p class="note" style="margin:0 0 8px">For Electrician and Wireman trades. ${done} of ${ready.length} passed. A task passes at 90 or more with no red mistakes.</p>`;
+  TASKS.forEach(t=>{const b=t.key?best[t.key]:null;
+    h+=`<button class="task${t.key===taskKey?' cur':''}" ${t.ready?`data-k="${t.key}"`:'disabled'}><span class="meta"><span>${t.tag}</span>${!t.ready?'<span>Coming next</span>':b!=null?`<span class="${b>=90?'pass':''}">${b>=90?'✓ Passed':'Best'} ${b}</span>`:''}</span><b>Task ${t.n}: ${t.title}</b><small class="mr">कार्य ${t.n}: ${t.mr}</small></button>`;});
+  h+=`<h3>How to use</h3><p class="note">Wire with the Wire tool, then press ⚡ to switch the power on. Operate switches and watch the lamps. With power on, the Tester shows where phase is present and the Voltmeter reads between two points. Press Check for a full safety check.</p><p class="note mr">वायर टूलने जोडणी करा, ⚡ दाबून वीज चालू करा. स्विच चालवा. टेस्टर फेज दाखवतो, व्होल्टमीटर दोन बिंदूंमधील व्होल्ट दाखवतो. संपूर्ण तपासणीसाठी Check दाबा.</p>`;
+  return h;
+}
+$('#sheetBody').addEventListener('click',e=>{
+  const t=e.target.closest('.task[data-k]');if(t){loadTask(t.dataset.k);closeSheet();return;}
+  if(e.target.closest('#newF')){loadTask(taskKey);closeSheet();toast('New faults set. Find them.<br><span class="mr">नवीन दोष तयार. शोधा.</span>');return;}
+  const i=e.target.closest('.issue');if(i&&i.dataset.f){closeSheet();const id=i.dataset.f;const c=getC(id);if(c){sel={t:'c',id};render();updateSelbar();focusOn((c.x+cw(c)/2)*G,(c.y+COMP[c.type].h/2)*G);}else if(getW(id)){sel={t:'w',id};renderWires();updateSelbar();}}
+});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{sheetTab=t.dataset.tab;renderSheet();});
+function focusOn(x,y){const r=svg.getBoundingClientRect();if(view.s<.8)view.s=1;view.x=(r.width-48)/2-x*view.s;view.y=r.height/2-y*view.s;applyView();
+  const g=document.querySelector('.cp.sel>rect.bd');if(g){g.classList.add('focus');}}
+
+function loadTask(k){taskKey=k;const T=task();state=T.build();hist=[];$('#undoBtn').disabled=true;sel=null;pending=null;probe=null;reading=null;an=null;mainsCut=false;
+  $('#cutB').hidden=!((T.req||{}).inverter||T.cut);$('#cutB').textContent=T.cut||'CUT';$('#cutB').setAttribute('aria-pressed','false');
+  renderGoal();buildPalette();changed();fit();}
+
+/* ===================== WIRING ===================== */
+$('#undoBtn').onclick=undo;
+$('#menuBtn').onclick=()=>openSheet('tasks');
+$('#closeSheet').onclick=closeSheet;
+$('#checkBtn').onclick=()=>{const T=task();an=T.engine==='b'?CHK[T.key](state):analyze(state,T);recordBest();openSheet('check');tellApp();};
+/* Kaushalya app: the trainee side opens one task and gets each Check back. */
+function tellApp(){
+  const m=JSON.stringify({task:taskKey,score:an.score,issues:an.iss.slice(0,8).map(i=>({sev:i.sev,en:i.en,mr:i.mr}))});
+  try{if(window.KLab)KLab.postMessage(m);else if(parent!==window)parent.postMessage({kaushalyaLab:m},'*');}catch(e){}
+}
+function startTask(k){if(TBYKEY[k]&&taskKey!==k)loadTask(k);closeSheet();}
+$('#zin').onclick=()=>zoomCenter(1.2);$('#zout').onclick=()=>zoomCenter(1/1.2);$('#zfit').onclick=fit;
+$('#powerB').onclick=()=>setPower(!power);
+$('#cutB').onclick=()=>{mainsCut=!mainsCut;$('#cutB').setAttribute('aria-pressed',mainsCut);if(!power)setPower(true);else{runLive();render();}toast(task().cut?(mainsCut?'Neutral broken. Watch the lamp voltages.<br><span class="mr">न्यूट्रल तुटला. दिव्यांचे व्होल्टेज पहा.</span>':'Neutral restored.<br><span class="mr">न्यूट्रल जोडला.</span>'):mainsCut?'Mains cut. Only the inverter supply is left.<br><span class="mr">वीज खंडित. फक्त इन्व्हर्टर पुरवठा.</span>':'Mains restored.<br><span class="mr">वीज परत आली.</span>');};
+
+setInterval(()=>{if(!power||task().engine!=='b')return;const ts=state.comps.filter(c=>c.type==='timer'&&c.s.en&&!c.s.done);if(!ts.length)return;ts.forEach(c=>{c.s.t=(c.s.t||0)+0.25;if(c.s.t>=(c.o.d||5))c.s.done=true;});runLive();render();},250);
+if(!load())state=TBYKEY[taskKey].build();
+$('#cutB').hidden=!((task().req||{}).inverter||task().cut);$('#cutB').textContent=task().cut||'CUT';
+renderGoal();buildPalette();render();updateHint();
+startTask(location.hash.slice(1));
+requestAnimationFrame(fit);
+</script>
+</body>
+</html>

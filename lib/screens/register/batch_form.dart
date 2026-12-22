@@ -165,7 +165,8 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Split-up day: which day of the split-up you teach on the '
-                  'first working day (1 for a new batch).',
+                  'first working day: 1 for a new batch, 241 for a batch '
+                  'starting its 2nd year.',
                   style: TextStyle(color: K.muted, fontSize: 12.5),
                 ),
                 const SizedBox(height: 16),

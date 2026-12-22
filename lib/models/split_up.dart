@@ -6,7 +6,8 @@ import 'register.dart';
 
 final _cache = <String, List<SplitDay>>{};
 
-/// The day-wise split-up of a trade (240 days for Plumber), for the diary.
+/// The day-wise split-up of a trade, for the diary: 240 days a year. In a
+/// 2-year trade the 2nd year follows on, from day 241.
 /// Trades without one yet get an empty list.
 Future<List<SplitDay>> loadSplitUp(String tradeId) async {
   if (_cache[tradeId] case final c?) return c;
