@@ -41,6 +41,7 @@ class _VideoScreenState extends State<VideoScreen> {
     _app = AppScope.of(context);
     if (_started) return;
     _started = true;
+    _app.lastVideo = _id;
     final from = _app.positionOf(_id);
     _resumedFrom = from > 5 ? from : 0;
     _pos = _resumedFrom;
@@ -59,10 +60,13 @@ class _VideoScreenState extends State<VideoScreen> {
       ),
     );
     _player = p;
-    _sub = p.videoStateStream.listen((s) => _onPosition(s.position.inSeconds));
+    _sub = p.videoStateStream.listen(
+      (s) => _onPosition(s.position.inSeconds, p.metadata.duration.inSeconds),
+    );
   }
 
-  void _onPosition(int secs) {
+  void _onPosition(int secs, int duration) {
+    _app.watched(_id, secs, duration);
     if (secs == _pos) return;
     if (mounted) setState(() => _pos = secs);
     if (DateTime.now().difference(_lastSave).inSeconds >= 5) {

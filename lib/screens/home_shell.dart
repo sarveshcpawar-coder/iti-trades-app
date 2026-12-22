@@ -6,11 +6,13 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
-import 'account/join_card.dart';
+import 'trainee/home_tab.dart';
+import 'trainee/lab_tab.dart';
+import 'trainee/progress_tab.dart';
+import 'trainee/videos_tab.dart';
 import 'content_screen.dart';
 import 'register/register_tab.dart';
 import 'video_screen.dart';
-import 'mock_test/tests_screen.dart';
 import 'trade_screen.dart';
 
 /// Tabs at the bottom: Trades, Library, Profile for instructors;
@@ -30,7 +32,13 @@ class _HomeShellState extends State<HomeShell> {
     final instructor = widget.role == Role.instructor;
     final pages = instructor
         ? const [TradesTab(), RegisterTab(), LibraryTab(), ProfileTab()]
-        : const [PracticeTab(), ProfileTab()];
+        : const [
+            TraineeHomeTab(),
+            TraineeVideosTab(),
+            TraineeLabTab(),
+            TraineeProgressTab(),
+            ProfileTab(),
+          ];
     final items = instructor
         ? const [
             NavItem(Icons.home_rounded, 'Trades'),
@@ -39,7 +47,10 @@ class _HomeShellState extends State<HomeShell> {
             NavItem(Icons.person_rounded, 'Profile'),
           ]
         : const [
-            NavItem(Icons.task_alt_rounded, 'Practice'),
+            NavItem(Icons.home_rounded, 'Home'),
+            NavItem(Icons.play_circle_outline_rounded, 'Videos'),
+            NavItem(Icons.science_outlined, 'Lab'),
+            NavItem(Icons.bar_chart_rounded, 'Progress'),
             NavItem(Icons.person_rounded, 'Profile'),
           ];
     final tab = app.homeTab.clamp(0, pages.length - 1);
@@ -421,96 +432,6 @@ class _LibraryTabState extends State<LibraryTab> {
               ),
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// Trainee home. Mock tests are open; question bank and lab tasks come next.
-class PracticeTab extends StatelessWidget {
-  const PracticeTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final app = AppScope.of(context);
-    Widget tile(
-      IconData i,
-      Color c,
-      String title,
-      String sub, {
-      VoidCallback? onTap,
-    }) => InkBox(
-      key: Key('tile-$title'),
-      padding: const EdgeInsets.all(14),
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ModuleIcon(i, color: c, size: 44),
-          const Spacer(),
-          Text(title, style: K.serifStyle(18)),
-          Text(sub, style: const TextStyle(color: K.muted, fontSize: 12.5)),
-          const SizedBox(height: 6),
-          InkChip(
-            onTap == null ? 'Soon' : 'Open',
-            color: onTap == null ? K.paper : K.lime,
-          ),
-        ],
-      ),
-    );
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 120),
-      children: [
-        TabHeader(
-          kicker: [
-            'Namaste, ${app.user?.firstName ?? ''} 👋',
-            for (final t in trades)
-              if (app.profile?.trades.contains(t.id) ?? false) t.name,
-          ].join(' · '),
-          title: 'My practice',
-          trailing: Avatar(app.user?.initials ?? '', color: K.mint),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          child: JoinCard(),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: GridView.extent(
-            maxCrossAxisExtent: 230,
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            childAspectRatio: 0.95,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              tile(Icons.quiz, K.sky, 'Question bank', 'Chapter-wise MCQs'),
-              tile(
-                Icons.timer,
-                K.pink,
-                'Mock tests',
-                'Like the CBT exam',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => TestsScreen(
-                      tradeIds: [
-                        for (final t in trades)
-                          if (app.profile?.trades.contains(t.id) ?? true) t.id,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              tile(Icons.science, K.lime, 'Lab tasks', 'From your instructor'),
-              tile(
-                Icons.insights,
-                K.sun,
-                'My progress',
-                'Scores, weak chapters',
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

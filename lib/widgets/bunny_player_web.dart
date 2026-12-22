@@ -20,7 +20,7 @@ class BunnyPlayer extends StatefulWidget {
   final String videoId;
   final int start;
   final BunnyController controller;
-  final void Function(int seconds) onPosition;
+  final void Function(int seconds, int duration) onPosition;
 
   @override
   State<BunnyPlayer> createState() => _BunnyPlayerState();
@@ -35,7 +35,11 @@ class _BunnyPlayerState extends State<BunnyPlayer> {
   void _onMessage(web.MessageEvent e) {
     final d = e.data.dartify();
     if (d is Map && d['kaushalyaPos'] is num) {
-      widget.onPosition((d['kaushalyaPos'] as num).toInt());
+      final dur = d['kaushalyaDur'];
+      widget.onPosition(
+        (d['kaushalyaPos'] as num).toInt(),
+        dur is num ? dur.toInt() : 0,
+      );
     }
   }
 

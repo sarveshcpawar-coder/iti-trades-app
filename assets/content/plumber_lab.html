@@ -1110,7 +1110,14 @@ function loadPreset(k){
   tool='move';buildMats();buildPalette();changed();updateHint();closeSheet();fit();
   if(t.bad)toast('Press Check to find the mistakes.');
 }
-$('#checkBtn').onclick=()=>{an=analyze(state,curTask());checked=true;focusIdx=-1;recordBest();renderTop();openSheet('check');};
+$('#checkBtn').onclick=()=>{an=analyze(state,curTask());checked=true;focusIdx=-1;recordBest();renderTop();openSheet('check');tellApp();};
+/* Kaushalya app: the trainee side opens one task and gets each Check back. */
+function tellApp(){
+  if(!taskKey||!taskKey.startsWith('task'))return;
+  const m=JSON.stringify({task:taskKey,score:an.score,issues:an.issues.slice(0,8).map(i=>({sev:i.sev,en:i.en,mr:i.mr}))});
+  try{if(window.KLab)KLab.postMessage(m);else if(parent!==window)parent.postMessage({kaushalyaLab:m},'*');}catch(e){}
+}
+function startTask(k){if(PRESETS[k]&&taskKey!==k)loadPreset(k);else closeSheet();}
 $('#menuBtn').onclick=()=>openSheet('tasks');
 $('#closeSheet').onclick=closeSheet;
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.tab!=='tasks'&&!an){an=analyze(state,curTask());checked=true;renderTop();}sheetTab=t.dataset.tab;renderSheet();});
@@ -1131,6 +1138,7 @@ $('#zin').onclick=()=>zoomCenter(1.2);$('#zout').onclick=()=>zoomCenter(1/1.2);$
   if(!MATS[cur.mat]){cur={mat:'CPVC',size:20};}
   $('#undoBtn').disabled=true;
   buildMats();buildPalette();updateHint();render();
+  const want=location.hash.slice(1);if(/^task\d+$/.test(want))startTask(want);
   requestAnimationFrame(()=>fit());
   window.addEventListener('resize',()=>renderTop());
 })();

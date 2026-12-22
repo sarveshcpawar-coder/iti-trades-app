@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/account.dart';
 import '../models/catalog.dart';
 import '../models/entitlements.dart';
+import '../models/labs.dart';
 import '../models/mock_test.dart';
 import '../models/register.dart';
 import '../models/video_manifest.dart';
@@ -194,8 +195,53 @@ class AppState extends ChangeNotifier {
     await prefs.setString(_bestKey, jsonEncode(bestScores));
   }
 
+  static const _labKey = 'lab_best';
+
+  /// Best score (percent) of each lab task, by [Lab.scoreKey].
+  final Map<String, int> labScores = {};
+
+  Future<void> saveLabScore(String key, int score) async {
+    if ((labScores[key] ?? -1) >= score) return;
+    labScores[key] = score;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_labKey, jsonEncode(labScores));
+  }
+
+  int labTasksDone(Lab lab) => lab.tasks
+      .where((t) => (labScores[lab.scoreKey(t)] ?? 0) >= labPass)
+      .length;
+
+  static const _yearKey = 'course_year';
+
+  /// The course year a trainee is looking at, for two-year trades.
+  int courseYear = 1;
+
+  Future<void> setCourseYear(int y) async {
+    courseYear = y;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_yearKey, y);
+  }
+
+  static Map<String, int> _readInts(String? raw) {
+    if (raw == null) return {};
+    try {
+      return {
+        for (final e in (jsonDecode(raw) as Map).entries)
+          if (e.value is int) e.key as String: e.value as int,
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
+    courseYear = prefs.getInt(_yearKey) ?? 1;
+    _lastVideo = prefs.getString(_lastVideoKey) ?? '';
+    labScores.addAll(_readInts(prefs.getString(_labKey)));
+    videoPercents.addAll(_readInts(prefs.getString(_percentKey)));
     final name = prefs.getString('user_name');
     final role = prefs.getString('user_role');
     final saved = prefs.getString(_profileKey);
@@ -420,6 +466,13 @@ class AppState extends ChangeNotifier {
   Future<void> deleteAccount() async {
     await signOut();
     batches.clear();
+    bestScores.clear();
+    labScores.clear();
+    videoPercents.clear();
+    videoPositions.clear();
+    videoMarks.clear();
+    _lastVideo = '';
+    courseYear = 1;
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     notifyListeners();
@@ -473,6 +526,41 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _saveVideos();
   }
+
+  static const _percentKey = 'video_percent';
+  static const _lastVideoKey = 'video_last';
+
+  /// How far each video has been watched, 0 to 100, by video id. It never
+  /// goes down, so watching again does not lose a finished video.
+  final Map<String, int> videoPercents = {};
+
+  int watchedPercent(String id) => videoPercents[id] ?? 0;
+  bool isWatched(String id) => watchedPercent(id) == 100;
+
+  /// The video opened most recently, to continue from the home screen.
+  String get lastVideo => _lastVideo;
+  String _lastVideo = '';
+  set lastVideo(String id) {
+    if (id == _lastVideo) return;
+    _lastVideo = id;
+    SharedPreferences.getInstance().then((p) => p.setString(_lastVideoKey, id));
+  }
+
+  /// Called while a video plays. The last few percent (end titles) count as
+  /// finished. Does not refresh the screens; see [refresh].
+  void watched(String id, int seconds, int duration) {
+    if (duration <= 0) return;
+    var p = (seconds * 100 / duration).floor().clamp(0, 100);
+    if (p >= 95) p = 100;
+    if (p <= watchedPercent(id)) return;
+    videoPercents[id] = p;
+    SharedPreferences.getInstance().then(
+      (s) => s.setString(_percentKey, jsonEncode(videoPercents)),
+    );
+  }
+
+  /// Redraws the screens, after coming back from a video.
+  void refresh() => notifyListeners();
 
   static const _posKey = 'video_positions';
   static const _marksKey = 'video_marks';

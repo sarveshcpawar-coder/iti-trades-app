@@ -173,7 +173,7 @@ class FolderScreen extends StatelessWidget {
           .putIfAbsent(c.folder.isEmpty ? 'Other' : c.folder, () => [])
           .add(c);
     }
-    final names = folders.keys.toList()..sort(_byNumber);
+    final names = folders.keys.toList()..sort(byModuleNumber);
     return Scaffold(
       backgroundColor: K.cream,
       body: SafeArea(
@@ -244,7 +244,7 @@ class FolderScreen extends StatelessWidget {
 }
 
 /// Sorts "1.2 …" before "1.10 …".
-int _byNumber(String a, String b) {
+int byModuleNumber(String a, String b) {
   List<int> n(String s) => (RegExp(r'^[\d.]+').stringMatch(s) ?? '')
       .split('.')
       .where((x) => x.isNotEmpty)
