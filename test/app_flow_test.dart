@@ -146,13 +146,13 @@ void main() {
     expect(find.byKey(const Key('trade_fitter')), findsOneWidget);
 
     await tapKey(tester, 'trade_plumber');
-    // One-year trade: Jumbo is ₹1,499, mock papers are not ready yet.
-    expect(textOf(tester, 'jumboPrice'), '₹1,499');
+    // One-year trade: Jumbo is ₹499, mock papers are not ready yet.
+    expect(textOf(tester, 'jumboPrice'), '₹499');
     expect(find.textContaining('5 of 7 ready now'), findsOneWidget);
 
     await tapKey(tester, 'buyJumbo');
     expect(find.text('Checkout'), findsOneWidget);
-    expect(textOf(tester, 'total'), '₹1,499');
+    expect(textOf(tester, 'total'), '₹499');
 
     await tapKey(tester, 'pay');
     expect(find.byKey(const Key('success')), findsOneWidget);
@@ -171,9 +171,9 @@ void main() {
   ) async {
     await startApp(tester, signedIn);
     await tapKey(tester, 'trade_employability');
-    expect(textOf(tester, 'jumboPrice'), '₹2,499');
+    expect(textOf(tester, 'jumboPrice'), '₹998');
     await tapKey(tester, 'scope_y1');
-    expect(textOf(tester, 'jumboPrice'), '₹1,499');
+    expect(textOf(tester, 'jumboPrice'), '₹499');
   });
 
   testWidgets('single modules go to the cart and check out together', (
@@ -184,9 +184,9 @@ void main() {
     await tapKey(tester, 'module_lesson_plans');
     await tapKey(tester, 'module_split_up');
     expect(state.cart, hasLength(2));
-    expect(state.cartTotal, 599 + 199);
+    expect(state.cartTotal, 99 + 99);
     await tapKey(tester, 'cartBar');
-    expect(textOf(tester, 'total'), '₹798');
+    expect(textOf(tester, 'total'), '₹198');
     await tapKey(tester, 'pay');
     expect(state.entitlements.openCount('plumber', 1), 2);
   });
