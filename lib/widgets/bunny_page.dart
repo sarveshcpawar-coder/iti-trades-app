@@ -7,8 +7,8 @@ class BunnyController {
   void seek(int seconds) => _seek?.call(seconds);
 }
 
-/// A small page holding the Bunny embed. It reports the playing second
-/// (through the KPlayer channel on phones, to the parent page on the web)
+/// A small page holding the Bunny embed. It reports the playing second and
+/// the video's length (through the KPlayer channel on phones, to the parent page on the web)
 /// and jumps on seek(s), using Bunny's player.js messages.
 String bunnyPage(String videoId, int start) {
   final src =
@@ -23,7 +23,7 @@ iframe{border:0;width:100%;height:100%}</style></head><body>
 <script>
 var f=document.getElementById('v'),start=$start;
 function send(m,v){f.contentWindow.postMessage(JSON.stringify({context:'player.js',version:'0.0.11',method:m,value:v}),'*');}
-function out(s){try{if(window.KPlayer){KPlayer.postMessage(String(s));}else{parent.postMessage({kaushalyaPos:s},'*');}}catch(e){}}
+function out(s,d){try{if(window.KPlayer){KPlayer.postMessage(s+'/'+d);}else{parent.postMessage({kaushalyaPos:s,kaushalyaDur:d},'*');}}catch(e){}}
 function seek(s){send('setCurrentTime',s);send('play');}
 window.addEventListener('message',function(e){
  var d=e.data;
@@ -31,7 +31,7 @@ window.addEventListener('message',function(e){
  if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}
  if(!d||d.context!=='player.js')return;
  if(d.event==='ready'){send('addEventListener','timeupdate');if(start>0)send('setCurrentTime',start);}
- else if(d.event==='timeupdate'&&d.value){out(Math.floor(d.value.seconds));}
+ else if(d.event==='timeupdate'&&d.value){out(Math.floor(d.value.seconds),Math.floor(d.value.duration||0));}
 });
 </script></body></html>''';
 }

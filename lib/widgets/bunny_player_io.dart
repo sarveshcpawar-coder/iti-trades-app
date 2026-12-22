@@ -17,7 +17,7 @@ class BunnyPlayer extends StatefulWidget {
   final String videoId;
   final int start;
   final BunnyController controller;
-  final void Function(int seconds) onPosition;
+  final void Function(int seconds, int duration) onPosition;
 
   @override
   State<BunnyPlayer> createState() => _BunnyPlayerState();
@@ -30,8 +30,8 @@ class _BunnyPlayerState extends State<BunnyPlayer> {
     ..addJavaScriptChannel(
       'KPlayer',
       onMessageReceived: (m) {
-        final s = int.tryParse(m.message);
-        if (s != null) widget.onPosition(s);
+        final p = m.message.split('/').map(int.tryParse).toList();
+        if (p.length == 2 && p[0] != null) widget.onPosition(p[0]!, p[1] ?? 0);
       },
     )
     // The base address is what Bunny sees as the website (for "Allowed

@@ -50,6 +50,7 @@ class InkNavBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
+            // Five tabs sit closer together so they fit a small phone.
             for (var i = 0; i < items.length; i++)
               Semantics(
                 button: true,
@@ -61,7 +62,9 @@ class InkNavBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 180),
                     height: 48,
                     padding: EdgeInsets.symmetric(
-                      horizontal: i == index ? 16 : 12,
+                      horizontal: items.length > 4
+                          ? (i == index ? 12 : 6)
+                          : (i == index ? 16 : 12),
                     ),
                     decoration: BoxDecoration(
                       color: i == index ? K.sun : Colors.transparent,
