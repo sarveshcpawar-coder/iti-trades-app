@@ -6,9 +6,10 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import 'sign_up_screen.dart';
 
-/// Login: mobile number, then the OTP. A number that has no account yet goes
-/// on to the sign-up form.
-Future<void> showLogin(BuildContext context, Role role) =>
+/// Mobile number, then the OTP. With [create], a new number goes on to the
+/// sign-up form; at login it is told that it has no account yet. A number
+/// that already has an account is logged in either way.
+Future<void> showLogin(BuildContext context, {bool create = false}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -17,12 +18,12 @@ Future<void> showLogin(BuildContext context, Role role) =>
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       constraints: const BoxConstraints(maxWidth: 560),
-      builder: (_) => _LoginSheet(role: role, outer: context),
+      builder: (_) => _LoginSheet(create: create, outer: context),
     );
 
 class _LoginSheet extends StatefulWidget {
-  const _LoginSheet({required this.role, required this.outer});
-  final Role role;
+  const _LoginSheet({required this.create, required this.outer});
+  final bool create;
 
   /// The welcome screen's context, to open sign-up after the sheet closes.
   final BuildContext outer;
@@ -37,6 +38,9 @@ class _LoginSheetState extends State<_LoginSheet> {
   String? _sentTo;
   String? _error;
   bool _busy = false;
+
+  /// Logged in with a correct OTP, but this number has not signed up.
+  bool _noAccount = false;
 
   @override
   void dispose() {
@@ -76,19 +80,35 @@ class _LoginSheetState extends State<_LoginSheet> {
     }
     final existing = await app.accounts.find(phone);
     if (!mounted) return;
+    if (existing != null) {
+      Navigator.of(context).pop();
+      await app.signInWith(existing);
+    } else if (widget.create) {
+      _openSignUp();
+    } else {
+      setState(() {
+        _busy = false;
+        _error = null;
+        _noAccount = true;
+      });
+    }
+  }
+
+  void _openSignUp() {
     if (!widget.outer.mounted) return;
     final nav = Navigator.of(widget.outer);
     Navigator.of(context).pop();
-    if (existing != null) {
-      await app.signInWith(existing);
-    } else {
-      nav.push(
-        MaterialPageRoute<void>(
-          builder: (_) => SignUpScreen(role: widget.role, phone: phone),
-        ),
-      );
-    }
+    nav.push(
+      MaterialPageRoute<void>(builder: (_) => SignUpScreen(phone: _sentTo!)),
+    );
   }
+
+  void _changeNumber() => setState(() {
+    _sentTo = null;
+    _otp.clear();
+    _error = null;
+    _noAccount = false;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +125,22 @@ class _LoginSheetState extends State<_LoginSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            sent ? 'Enter the OTP' : 'Log in or sign up',
+            _noAccount
+                ? 'No account yet'
+                : sent
+                ? 'Enter the OTP'
+                : widget.create
+                ? 'Create account'
+                : 'Login',
             style: K.serifStyle(26),
           ),
           Text(
-            sent
+            _noAccount
+                ? '+91 $_sentTo has not signed up. Create an account with '
+                      'this number, or go back and use another one.'
+                : sent
                 ? 'We sent a 6-digit code by SMS to +91 $_sentTo'
-                : 'Your mobile number is your login. We will send an OTP.',
+                : 'Enter your mobile number. We will send an OTP.',
             style: const TextStyle(color: K.muted),
           ),
           const SizedBox(height: 16),
@@ -130,7 +159,7 @@ class _LoginSheetState extends State<_LoginSheet> {
               ),
               onSubmitted: (_) => _send(),
             )
-          else
+          else if (!_noAccount)
             TextField(
               key: const Key('otp'),
               controller: _otp,
@@ -161,18 +190,30 @@ class _LoginSheetState extends State<_LoginSheet> {
           ],
           const SizedBox(height: 16),
           InkButton(
-            key: Key(sent ? 'verifyOtp' : 'sendOtp'),
-            label: sent ? 'Verify and continue' : 'Send OTP',
-            onPressed: _busy ? null : (sent ? _verify : _send),
+            key: Key(
+              _noAccount
+                  ? 'signUpNow'
+                  : sent
+                  ? 'verifyOtp'
+                  : 'sendOtp',
+            ),
+            label: _noAccount
+                ? 'Create account'
+                : sent
+                ? (widget.create ? 'Verify and continue' : 'Login')
+                : 'Send OTP',
+            onPressed: _busy
+                ? null
+                : _noAccount
+                ? _openSignUp
+                : sent
+                ? _verify
+                : _send,
           ),
           if (sent)
             TextButton(
               key: const Key('changeNumber'),
-              onPressed: () => setState(() {
-                _sentTo = null;
-                _otp.clear();
-                _error = null;
-              }),
+              onPressed: _changeNumber,
               child: const Text('Change number'),
             ),
           if (AppScope.of(context).accounts is PreviewAccounts) ...[

@@ -21,8 +21,7 @@ String dobText(DateTime d) =>
 
 /// The one-time sign-up form, after the OTP check of a new number.
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key, required this.role, required this.phone});
-  final Role role;
+  const SignUpScreen({super.key, required this.phone});
   final String phone;
 
   @override
@@ -30,11 +29,10 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  late Role _role = widget.role;
+  Role? _role;
   final _first = TextEditingController();
   final _middle = TextEditingController();
   final _last = TextEditingController();
-  final _mr = TextEditingController();
   final _iti = TextEditingController();
   final _dob = TextEditingController();
   final _email = TextEditingController();
@@ -43,7 +41,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   void dispose() {
-    for (final c in [_first, _middle, _last, _mr, _iti, _dob, _email]) {
+    for (final c in [_first, _middle, _last, _iti, _dob, _email]) {
       c.dispose();
     }
     super.dispose();
@@ -69,24 +67,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
         .map((w) => w[0].toUpperCase() + w.substring(1))
         .join(' ');
     final dob = parseDob(_dob.text);
-    final problem = checkSignUp(
-      first: _first.text,
-      last: _last.text,
-      iti: _iti.text,
-      dob: dob,
-      phone: widget.phone,
-      email: _email.text,
-    );
+    final role = _role;
+    final problem = role == null
+        ? 'Please choose Instructor or Trainee'
+        : checkSignUp(
+            first: _first.text,
+            last: _last.text,
+            iti: _iti.text,
+            dob: dob,
+            phone: widget.phone,
+            email: _email.text,
+          );
     setState(() => _error = problem);
-    if (problem != null) return;
+    if (role == null || problem != null) return;
     setState(() => _busy = true);
     final app = AppScope.of(context);
     final p = Profile(
-      role: _role,
+      role: role,
       first: cap(_first.text),
       middle: cap(_middle.text),
       last: cap(_last.text),
-      nameMr: _mr.text.trim(),
       iti: _iti.text.trim(),
       dob: dob!,
       phone: widget.phone,
@@ -153,6 +153,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: const TextStyle(color: K.muted),
               ),
               const SizedBox(height: 14),
+              const Text('I AM AN ITI *', style: K.label),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   for (final r in Role.values) ...[
@@ -167,20 +169,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('NAME (ENGLISH)', style: K.label),
+              const Text('NAME', style: K.label),
               const SizedBox(height: 8),
               row([
                 _field('first', _first, 'First name *'),
                 _field('middle', _middle, 'Middle name'),
                 _field('last', _last, 'Last name *'),
               ]),
-              _field(
-                'nameMr',
-                _mr,
-                'Full name in Marathi',
-                hint: 'उदा. राहुल सुरेश मोरे',
-                words: false,
-              ),
               const SizedBox(height: 4),
               const Text('DETAILS', style: K.label),
               const SizedBox(height: 8),

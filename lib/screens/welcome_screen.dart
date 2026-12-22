@@ -1,20 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../state/app_state.dart';
 import 'account/login_sheet.dart';
 import '../theme.dart';
 import '../widgets/layout.dart';
 
-/// First screen: what the app is, who it is for, and sign-in.
-class WelcomeScreen extends StatefulWidget {
+/// First screen: what the app is, then Login or Create account.
+class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
-
-  @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
-}
-
-class _WelcomeScreenState extends State<WelcomeScreen> {
-  Role _role = Role.instructor;
 
   List<Widget> _pitch(BuildContext context) => [
     Text.rich(
@@ -33,36 +25,27 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     const SizedBox(height: 6),
     Text(K.tagMr, style: K.mrStyle(16, color: K.green)),
     const SizedBox(height: 18),
-    Row(
-      children: [
-        Expanded(
-          child: _RoleCard(
-            key: const Key('role_instructor'),
-            title: "I'm an Instructor",
-            sub: 'Plans, papers, lab',
-            selected: _role == Role.instructor,
-            onTap: () => setState(() => _role = Role.instructor),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _RoleCard(
-            key: const Key('role_trainee'),
-            title: "I'm a Trainee",
-            sub: 'Mock tests, practice',
-            selected: _role == Role.trainee,
-            onTap: () => setState(() => _role = Role.trainee),
-          ),
-        ),
-      ],
-    ),
-    const SizedBox(height: 16),
     InkButton(
-      key: const Key('continue'),
-      label: 'Continue',
-      color: K.ink,
-      icon: Icons.arrow_forward,
-      onPressed: () => showLogin(context, _role),
+      key: const Key('login'),
+      label: 'Login',
+      color: K.green,
+      icon: Icons.login,
+      onPressed: () => showLogin(context),
+    ),
+    const SizedBox(height: 12),
+    InkButton(
+      key: const Key('newAccount'),
+      label: 'Create account',
+      color: K.sun,
+      textColor: K.ink,
+      icon: Icons.person_add_alt_1,
+      onPressed: () => showLogin(context, create: true),
+    ),
+    const SizedBox(height: 10),
+    const Text(
+      'For ITI instructors and trainees',
+      textAlign: TextAlign.center,
+      style: TextStyle(fontWeight: FontWeight.w600),
     ),
     const SizedBox(height: 16),
     const Text(
@@ -275,47 +258,4 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
-    super.key,
-    required this.title,
-    required this.sub,
-    required this.selected,
-    required this.onTap,
-  });
-  final String title;
-  final String sub;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkBox(
-    color: selected ? K.sun : K.paper,
-    radius: 18,
-    shadow: selected ? 4 : 2,
-    onTap: onTap,
-    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            if (selected) const Icon(Icons.check_circle, size: 18),
-          ],
-        ),
-        Text(sub, style: const TextStyle(fontSize: 12.5, color: K.ink)),
-      ],
-    ),
-  );
 }
