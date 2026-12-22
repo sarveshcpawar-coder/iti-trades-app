@@ -1,0 +1,2090 @@
+{
+ "Fitter": {
+  "Y1-D01": {
+   "mr": "संस्थेतील विभाग भेट, PPE वापर, सुरक्षा चिन्हे व धोके ओळखणे",
+   "en": "Workshop safety – PPE items & safety signs"
+  },
+  "Y1-D02": {
+   "mr": "प्रथमोपचार, विद्युत अपघात व अग्निशामकाचा वापर",
+   "en": "CPR hand position + fire extinguisher PASS"
+  },
+  "Y1-D03": {
+   "mr": "टाकाऊ पदार्थांची विल्हेवाट, हाऊसकीपिंग व 5S",
+   "en": "5S steps + waste bins"
+  },
+  "Y1-D04": {
+   "mr": "टूल्स व उपकरणे ओळखणे, साहित्य निवड व कच्च्या मालाची तपासणी",
+   "en": "Fitter hand tools identification chart"
+  },
+  "Y1-D05": {
+   "mr": "मार्किंग, व्हाईसमध्ये पकडणे व मापानुसार हॅकसॉइंग",
+   "en": "Hacksaw stance & blade direction"
+  },
+  "Y1-D06": {
+   "mr": "विविध धातू व सेक्शन कापणे – सरळ, वक्र, जाड सेक्शन, अँगल व पाईप",
+   "en": "Sawing angle & pipe – correct method"
+  },
+  "Y1-D07": {
+   "mr": "फायलिंग – चॅनेल, समांतर, सपाट व चौकोनी (रफ फिनिश)",
+   "en": "Filing stance, grip & cross filing"
+  },
+  "Y1-D08": {
+   "mr": "पृष्ठभाग फायलिंग व ऑड-लेग कॅ लिपर्स, डिव्हायडरने मार्किंग (वर्तुळ, कं स, समांतर रेषा)",
+   "en": "Odd leg caliper & divider marking"
+  },
+  "Y1-D09": {
+   "mr": "स्क्राइबिंग ब्लॉक व डिव्हायडरने सरळ रेषा व कं स मार्किंग",
+   "en": "Scribing block on surface plate"
+  },
+  "Y1-D10": {
+   "mr": "मार्क के लेल्या रेषेवर सपाट पृष्ठभाग चिपिंग",
+   "en": "Chisel & hammer grip and chipping angle"
+  },
+  "Y1-D11": {
+   "mr": "मार्किंग, फायलिंग व ट्राय स्क्वेअरने चौकोनीपणा तपासणे",
+   "en": "Checking squareness with try square"
+  },
+  "Y1-D12": {
+   "mr": "ब्लूप्रिंटनुसार मार्किंग व ‘V’ ब्लॉकने गोल बारचे कें द्र शोधणे",
+   "en": "Finding centre of round bar on V-block"
+  },
+  "Y1-D13": {
+   "mr": "सरळ रेषा कं साला जोडणे",
+   "en": "Straight line tangent to arc"
+  },
+  "Y1-D14": {
+   "mr": "चिपिंग, चॅम्फरिंग, चिप स्लॉट व ऑईल ग्रूव्ह (सरळ)",
+   "en": "Chipping oil grooves with half round chisel"
+  },
+  "Y1-D15": {
+   "mr": "सपाट, चौकोनी व समांतर फायलिंग – अचूकता 0.5 mm; पातळ धातू फायलिंग",
+   "en": "Filing thin sheet supported in vice"
+  },
+  "Y1-D16": {
+   "mr": "रेषेवर वक्र चिपिंग; कीवे मार्क करून कापणे",
+   "en": "Keyway marking and chipping"
+  },
+  "Y1-D17": {
+   "mr": "चिझेलला धार लावणे (ग्राइंडिंग)",
+   "en": "Chisel grinding angle on bench grinder"
+  },
+  "Y1-D18": {
+   "mr": "पायऱ्या फाईल करून स्मूथ फिनिश – ± 0.25 mm",
+   "en": "Step filing job drawing"
+  },
+  "Y1-D19": {
+   "mr": "MS चौकोनी बार व पाईपवर फायलिंग व सॉइंग",
+   "en": "Holding pipe in vice for sawing"
+  },
+  "Y1-D20": {
+   "mr": "मार्क के लेल्या रेषेवर बहिर्वक्र व अंतर्वक्र त्रिज्या फाईल करणे व जुळवणे",
+   "en": "Convex & concave radius filing with radius gauge"
+  },
+  "Y1-D21": {
+   "mr": "शीट मेटल शिअरिंग व पायरी चिपिंग-फायलिंग",
+   "en": "Hand lever shear cutting sheet"
+  },
+  "Y1-D22": {
+   "mr": "मार्क करून आरपार छिद्र ड्रिल करणे; डी-बरिंग व चॅम्फरिंग",
+   "en": "Drilling on pillar drill with machine vice"
+  },
+  "Y1-D23": {
+   "mr": "MS फ्लॅटवर ड्रिल व टॅपिंग",
+   "en": "Tapping sequence – taper, intermediate, plug"
+  },
+  "Y1-D24": {
+   "mr": "लेटर व नंबर पंचिंग; विविध पंचांचा वापर",
+   "en": "Letter & number punch set use"
+  },
+  "Y1-D25": {
+   "mr": "सरळ रेषा, वर्तुळ, प्रोफाईल व भौमितिक आकार मार्क करून स्निपने कापणे",
+   "en": "Cutting sheet with straight & curved snips"
+  },
+  "Y1-D26": {
+   "mr": "साधे डेव्हलपमेंट मार्क करणे व सोल्डरिंग/स्वेटिंगसाठी फ्लॅप ठे वणे",
+   "en": "Development of square tray with flaps"
+  },
+  "Y1-D27": {
+   "mr": "विविध जोड – वायरिंग, हेमिंग, ग्रूव्हड, नॉक्ड-अप व फॉर्म-लॉक्ड",
+   "en": "Sheet metal seams – grooved, knocked-up, hem, wired edge"
+  },
+  "Y1-D28": {
+   "mr": "होलो व सॉलिड पंचने छिद्रे; लॅप व बट जोड",
+   "en": "Hollow punch on wooden block"
+  },
+  "Y1-D29": {
+   "mr": "शीट वक्र आकारात वाकवणे, स्टेक्सवर फोल्डिंग व वायर्ड कडा",
+   "en": "Forming cylinder on blowhorn stake"
+  },
+  "Y1-D30": {
+   "mr": "वायर्ड कडा असलेला साधा चौकोनी कं टेनर व हँडल बसवणे",
+   "en": "Square container with wired edge & handle"
+  },
+  "Y1-D31": {
+   "mr": "सोल्डर्ड कोपरे असलेला चौकोनी ट्रे",
+   "en": "Square tray with soldered corners"
+  },
+  "Y1-D32": {
+   "mr": "सॉफ्ट सोल्डरिंग व सिल्व्हर सोल्डरिंग/ब्रेझिंग सराव",
+   "en": "Brazing with torch & borax flux"
+  },
+  "Y1-D33": {
+   "mr": "रिव्हेटसाठी ड्रिलिंग; रिव्हेटेड लॅप व बट जोड",
+   "en": "Riveted lap & butt joints with pitch & margin"
+  },
+  "Y1-D34": {
+   "mr": "डेव्हलपमेंटनुसार फनेल बनवून सोल्डर करणे",
+   "en": "Funnel development (radial line)"
+  },
+  "Y1-D35": {
+   "mr": "विविध रिव्हेट, काउंटरसंक रिव्हेट व हक बोल्टिंग",
+   "en": "Countersunk, pop rivet & huck bolt"
+  },
+  "Y1-D36": {
+   "mr": "आर्क सुरू करणे, टिकवणे व सरळ बीड टाकणे",
+   "en": "Arc welding – electrode angle & arc length"
+  },
+  "Y1-D37": {
+   "mr": "गॅस ज्योत सेट करणे व फिलर रॉडसह व रॉडशिवाय फ्यूजन रन",
+   "en": "Oxy-acetylene flames – neutral, carburising, oxidising"
+  },
+  "Y1-D38": {
+   "mr": "गॅस व आर्क ने बट जोड",
+   "en": "Butt joint – gas and arc with tack welds"
+  },
+  "Y1-D39": {
+   "mr": "आर्क वेल्डिंगमध्ये बट, कॉर्नर व फिलेट जोड",
+   "en": "Fillet & corner weld – electrode angles"
+  },
+  "Y1-D40": {
+   "mr": "MS प्लेटचे गॅस कटिंग (ऑक्सि-ॲसिटिलीन/LPG/ऑक्सि-हायड्रोजन)",
+   "en": "Gas cutting torch & cutting action"
+  },
+  "Y1-D41": {
+   "mr": "MS फ्लॅटवर मार्क करून आरपार छिद्रे ड्रिल करणे",
+   "en": "Drilling job drawing with hole positions"
+  },
+  "Y1-D42": {
+   "mr": "योग्य गेजनुसार त्रिज्या व प्रोफाईल फायलिंग",
+   "en": "Profile filing checked with radius gauge"
+  },
+  "Y1-D43": {
+   "mr": "ड्रिलला धार लावणे",
+   "en": "Drill point angle 118° & lip clearance"
+  },
+  "Y1-D44": {
+   "mr": "कोनीय मापन उपकरणांचा सराव",
+   "en": "Vernier bevel protractor reading"
+  },
+  "Y1-D45": {
+   "mr": "काउंटरसिंक, काउंटरबोअर व रीम – स्प्लिट फिट (तीन भाग)",
+   "en": "Countersink, counterbore & reamed hole sections"
+  },
+  "Y1-D46": {
+   "mr": "आरपार व ब्लाईंड छिद्रे; टॅपने अंतर्गत थ्रेड",
+   "en": "Through & blind hole tapping"
+  },
+  "Y1-D47": {
+   "mr": "स्टड व बोल्ट तयार करणे; डायने बाह्य थ्रेड; नट तयार करून जुळवणे",
+   "en": "Die stock threading & hexagonal nut"
+  },
+  "Y1-D48": {
+   "mr": "स्टेप फिट व अँग्युलर फिट (बेव्हल गेज 1°)",
+   "en": "Step fit & angular fit drawing"
+  },
+  "Y1-D49": {
+   "mr": "साधे ओपन व स्लायडिंग फिट",
+   "en": "Open & sliding fit"
+  },
+  "Y1-D50": {
+   "mr": "छिद्र मोठे करणे, गोल पृष्ठभाग फायलिंग व वक्र प्रोफाईलचा ओपन फिट",
+   "en": "Curved profile open fit"
+  },
+  "Y1-D51": {
+   "mr": "आधीच्या छिद्राने ड्रिल स्थिती दुरुस्ती; आतील चौकोनी फिट",
+   "en": "Inside square fit with chain drilling"
+  },
+  "Y1-D52": {
+   "mr": "स्लायडिंग ‘T’ फिट",
+   "en": "Sliding T fit drawing"
+  },
+  "Y1-D53": {
+   "mr": "कॉम्बाइंड फाईल फिट – ओपन अँग्युलर व स्लायडिंग बाजू",
+   "en": "Combined angular & sliding fit"
+  },
+  "Y1-D54": {
+   "mr": "अंतर्गत कोन फायलिंग – 30 मिनिटे अचूकता, ओपन अँग्युलर फिट",
+   "en": "Internal angle with relief hole"
+  },
+  "Y1-D55": {
+   "mr": "90° व्यतिरिक्त कोनांचा स्लायडिंग फिट",
+   "en": "Angular sliding fit (60°)"
+  },
+  "Y1-D56": {
+   "mr": "सपाट, वक्र व समांतर पृष्ठभाग स्क्रॅ पिंग; ब्लू मॅचिंग (व्हिटवर्थ पद्धत)",
+   "en": "Scraping & blue spots on surface plate"
+  },
+  "Y1-D57": {
+   "mr": "कॉम्बाइंड त्रिज्या व अँग्युलर फिट",
+   "en": "Radius & angular combined fit"
+  },
+  "Y1-D58": {
+   "mr": "स्टड फिटसाठी अचूक छिद्रे; स्क्रू , बोल्ट व कॉलरने उपभाग जोडणे",
+   "en": "Stud & bolt assembly of two plates"
+  },
+  "Y1-D59": {
+   "mr": "समांतर व कोनीय जुळणाऱ्या पृष्ठभागांचा स्लायडिंग फिट असेंब्ली (± 0.04 mm)",
+   "en": "Sliding fit assembly – parallel & angular"
+  },
+  "Y1-D60": {
+   "mr": "लेथ ओळख व चालवणे; 4 जॉ चकमध्ये नाइफ टूलने जॉब ट्रू करणे",
+   "en": "Truing job in 4-jaw chuck with DTI"
+  },
+  "Y1-D61": {
+   "mr": "दोन्ही टोके फे स करणे, सेंटर ड्रिलिंग, सेंटरमध्ये पॅरलल टर्निंग (± 0.1) व व्यास मापन",
+   "en": "Turning between centres with catch plate & carrier"
+  },
+  "Y1-D62": {
+   "mr": "3 जॉ चकमध्ये फे सिंग, प्लेन व स्टेप टर्निंग, पार्टिंग, डीबर, चॅम्फर व फॉर्म टूल",
+   "en": "Step turning & parting on lathe"
+  },
+  "Y1-D63": {
+   "mr": "शोल्डर टर्निंग – चौकोनी, फिलेट, बेव्हल व अंडरकट",
+   "en": "Square, filleted, beveled & undercut shoulders"
+  },
+  "Y1-D64": {
+   "mr": "सिंगल पॉईंट टूलला धार लावणे",
+   "en": "Single point tool angles"
+  },
+  "Y1-D65": {
+   "mr": "ग्रूव्ह कापणे (चौकोनी, गोल, V) व नर्लिंग",
+   "en": "Grooves & diamond knurling"
+  },
+  "Y1-D66": {
+   "mr": "छिद्र बोअर करणे – स्पॉट फे स, पायलट ड्रिल व बोअरिंग टूलने मोठे करणे",
+   "en": "Boring operation on lathe"
+  },
+  "Y1-D67": {
+   "mr": "टेपर टर्निंग (बाह्य व अंतर्गत), टेपर पिन व मानक टेपर गेजनुसार",
+   "en": "Taper turning by compound rest swivel"
+  },
+  "Y1-D68": {
+   "mr": "लेथवर हाताने टॅप-डाय थ्रेडिंग; बाह्य ‘V’ थ्रेड कटिंग व नट जुळवणे",
+   "en": "Thread cutting – tool setting with centre gauge"
+  },
+  "Y1-D69": {
+   "mr": "ब्लूप्रिंटवरून मशीन भागांची साधी असेंब्ली व असेंब्ली दोष दुरुस्त करणे",
+   "en": "Bench vice assembly drawing"
+  },
+  "Y1-D70": {
+   "mr": "तपासणी यादीनुसार नियमित देखभाल; प्रेशर, तापमान व तेल पातळी वाचणे",
+   "en": "Machine maintenance checklist & gauges"
+  },
+  "Y1-D71": {
+   "mr": "न्यूमॅटिक प्रणालीत दाब सेट करणे",
+   "en": "FRL unit pressure setting"
+  },
+  "Y1-D72": {
+   "mr": "डॉवेल पिन व टॉर्क रेंचने टॅप स्क्रू असेंब्ली",
+   "en": "Dowel pin & cap screw assembly"
+  },
+  "Y2-D01": {
+   "mr": "‘H’ फिटिंग",
+   "en": "H-fitting drawing"
+  },
+  "Y2-D02": {
+   "mr": "पॉवर टूल्सने फास्टनिंग, निर्धारित टॉर्क ने घट्ट करणे व योग्य टूल निवड",
+   "en": "Torque wrench & tightening sequence"
+  },
+  "Y2-D03": {
+   "mr": "की, डॉवेल पिन व स्क्रू ने स्लायडिंग असेंब्ली (± 0.02 mm) व चाचणी",
+   "en": "Sliding assembly with key, dowel & screw"
+  },
+  "Y2-D04": {
+   "mr": "कोनीय जुळणारा पृष्ठभाग (± 0.02 mm, 10′)",
+   "en": "Checking angle with sine bar & DTI"
+  },
+  "Y2-D05": {
+   "mr": "ड्रिलिंग मशीनच्या स्विव्हेल टेबलने कोनात आरपार व ब्लाईंड छिद्र",
+   "en": "Angular drilling with swivel table"
+  },
+  "Y2-D06": {
+   "mr": "अचूक ड्रिलिंग, रीमिंग व टॅपिंग – चाचणी जॉब",
+   "en": "Precision hole pattern drawing"
+  },
+  "Y2-D07": {
+   "mr": "डोव्हटेल फिटिंग व रेडियस फिटिंग",
+   "en": "Dovetail fit measured with rollers"
+  },
+  "Y2-D08": {
+   "mr": "सरळ व कोनी पृष्ठभाग कॉम्बाइंड फिट (± 0.02 mm) व गुणवत्ता तपासणी",
+   "en": "Combined fit inspection report"
+  },
+  "Y2-D09": {
+   "mr": "लहान व्यासाची छिद्रे अचूक ड्रिल-रीम; V ब्लॉक व क्लॅम्पने ड्रिलिंग",
+   "en": "Drilling round bar in V-block"
+  },
+  "Y2-D10": {
+   "mr": "नर-मादी फिटिंग; 12.7 mm पेक्षा मोठी छिद्रे ड्रिल-रीम",
+   "en": "Male-female fit with reamed holes"
+  },
+  "Y2-D11": {
+   "mr": "स्लायडिंग डायमंड फिटिंग",
+   "en": "Sliding diamond fit"
+  },
+  "Y2-D12": {
+   "mr": "लॅपिंग प्लेटने सपाट पृष्ठभाग लॅपिंग",
+   "en": "Lapping on plate – figure-8 motion"
+  },
+  "Y2-D13": {
+   "mr": "पायरीचा कीड फिट व चाचणी",
+   "en": "Stepped keyed fitting"
+  },
+  "Y2-D14": {
+   "mr": "छिद्र व गोल पृष्ठभाग लॅपिंग; होनिंगचे प्रात्यक्षिक",
+   "en": "Ring lap & adjustable hole lap"
+  },
+  "Y2-D15": {
+   "mr": "डोव्हटेल व डॉवेल पिन असेंब्ली",
+   "en": "Dovetail with dowel pins"
+  },
+  "Y2-D16": {
+   "mr": "दंडगोल बोअर स्क्रॅ पिंग व फिट करणे",
+   "en": "Scraping cylindrical bore with half round scraper"
+  },
+  "Y2-D17": {
+   "mr": "दंडगोल टेपर बोअर स्क्रॅ पिंग व साईन बारने टेपर कोन तपासणे",
+   "en": "Taper bore with sine bar check"
+  },
+  "Y2-D18": {
+   "mr": "कॉटर जिब असेंब्ली",
+   "en": "Cotter & gib joint"
+  },
+  "Y2-D19": {
+   "mr": "हँड रीम करून टेपर पिन बसवणे; डॉवेल, स्टड व बोल्ट बसवणे",
+   "en": "Taper pin & reamer"
+  },
+  "Y2-D20": {
+   "mr": "10 ± 0.02 mm व्यास तपासण्यासाठी स्नॅप गेज",
+   "en": "Snap gauge GO/NO-GO drawing"
+  },
+  "Y2-D21": {
+   "mr": "बाह्य कोनी जुळणारा पृष्ठभाग स्क्रॅ प करून साईन बारने तपासणे",
+   "en": "Scraped angular surface on sine bar"
+  },
+  "Y2-D22": {
+   "mr": "अंतर्गत पृष्ठभाग स्क्रॅ पिंग व तपासणी",
+   "en": "Hook/bent scraper on internal surface"
+  },
+  "Y2-D23": {
+   "mr": "डोव्हटेल फिटिंग असेंब्ली व डॉवेल पिन-कॅ प स्क्रू असेंब्ली",
+   "en": "Dovetail assembly with dowels & cap screws"
+  },
+  "Y2-D24": {
+   "mr": "औद्योगिक भेट",
+   "en": "Industrial visit report format"
+  },
+  "Y2-D25": {
+   "mr": "गॅप गेज तयार करणे व हँड लॅपिंग",
+   "en": "Gap gauge drawing"
+  },
+  "Y2-D26": {
+   "mr": "ड्रिल गेज तयार करणे",
+   "en": "Drill gauge plate layout"
+  },
+  "Y2-D27": {
+   "mr": "सरळ व कोनी पृष्ठभाग अंतर्गत फाईल करून फिट",
+   "en": "Internal straight & angular fit"
+  },
+  "Y2-D28": {
+   "mr": "स्पार्क चाचणीने फे रस धातू ओळखणे",
+   "en": "Spark test patterns of MS, HCS, HSS, CI"
+  },
+  "Y2-D29": {
+   "mr": "पाईप फ्लेअरिंग व पाईप जोड",
+   "en": "Flaring tool & flared joint"
+  },
+  "Y2-D30": {
+   "mr": "पाईप कापणे व थ्रेडिंग",
+   "en": "Pipe threading with ratchet die stock"
+  },
+  "Y2-D31": {
+   "mr": "स्के चनुसार पाईप फिटिंग",
+   "en": "Pipe line sketch with fittings"
+  },
+  "Y2-D32": {
+   "mr": "पाईप बेंडिंग – थंड व गरम",
+   "en": "Pipe bending – cold with bender & hot with sand"
+  },
+  "Y2-D33": {
+   "mr": "ग्लोब, स्लुईस, स्टॉप कॉक, सीट व नॉन-रिटर्न व्हॉल्व्ह खोलणे व जोडणे",
+   "en": "Globe, gate & non-return valve sections"
+  },
+  "Y2-D34": {
+   "mr": "पाईप-व्हॉल्व्ह जोडून गळती चाचणी; दृश्य तपासणी व कं ट्रोल चार्ट नोंद",
+   "en": "Hydro test setup for pipeline"
+  },
+  "Y2-D35": {
+   "mr": "साधा ड्रिलिंग जिग तयार करणे",
+   "en": "Simple plate drill jig with bushes"
+  },
+  "Y2-D36": {
+   "mr": "साधे जिग व फिक्स्चर वापरून ड्रिलिंग",
+   "en": "Drilling with jig – locating & clamping"
+  },
+  "Y2-D37": {
+   "mr": "कोनी इन्सर्ट फायलिंग व फिटिंग",
+   "en": "Angular insert fitting drawing"
+  },
+  "Y2-D38": {
+   "mr": "तयार साहित्यावर अचूक फिटिंग व्यायाम",
+   "en": "Aluminium job held in soft jaws"
+  },
+  "Y2-D39": {
+   "mr": "ॲडजस्टेबल स्पॅनर तयार करणे",
+   "en": "Adjustable spanner parts drawing"
+  },
+  "Y2-D40": {
+   "mr": "पुली काढणे व बसवणे",
+   "en": "Pulley removal with puller"
+  },
+  "Y2-D41": {
+   "mr": "की तयार करणे व बदलणे",
+   "en": "Sunk, feather & gib-head keys"
+  },
+  "Y2-D42": {
+   "mr": "गिअर दुरुस्ती व बसवणे",
+   "en": "Backlash check with lead wire"
+  },
+  "Y2-D43": {
+   "mr": "बेल्ट दुरुस्ती व बदल",
+   "en": "V-belt tension & alignment check"
+  },
+  "Y2-D44": {
+   "mr": "इनव्हॉल्युट गिअर दात टेम्पलेट तयार करणे",
+   "en": "Involute curve construction & template"
+  },
+  "Y2-D45": {
+   "mr": "स्टड व डोव्हटेल पद्धतीने गिअर दात दुरुस्ती",
+   "en": "Gear tooth repair – stud & dovetail methods"
+  },
+  "Y2-D46": {
+   "mr": "षटकोनी स्लाईड फिट",
+   "en": "Hexagonal slide fit drawing"
+  },
+  "Y2-D47": {
+   "mr": "कामाचे दस्तऐवजीकरण – नोंद व अहवाल",
+   "en": "Maintenance work record format"
+  },
+  "Y2-D48": {
+   "mr": "3/4 दातांचा स्प्लाईन तयार करणे",
+   "en": "Spline shaft & hub with 4 teeth"
+  },
+  "Y2-D49": {
+   "mr": "न्यूमॅटिक घटक ओळख व सुरक्षा",
+   "en": "Pneumatic trainer components with symbols"
+  },
+  "Y2-D50": {
+   "mr": "FRL युनिट खोलणे व जोडणे",
+   "en": "FRL unit exploded view"
+  },
+  "Y2-D51": {
+   "mr": "न्यूमॅटिक सिलिंडरचे भाग; खोलणे व जोडणे",
+   "en": "Pneumatic cylinder sectional view"
+  },
+  "Y2-D52": {
+   "mr": "सिंगल ॲक्टिंग सिलिंडरची दिशा व वेग नियंत्रण",
+   "en": "Single acting cylinder circuit with 3/2 valve"
+  },
+  "Y2-D53": {
+   "mr": "मोमेंटरी सिग्नलने डबल ॲक्टिंग सिलिंडर नियंत्रण",
+   "en": "Double acting cylinder with 5/2 pilot valve"
+  },
+  "Y2-D54": {
+   "mr": "सिंगल व डबल सोलेनॉईड व्हॉल्व्हने इलेक्ट्रो-न्यूमॅटिक नियंत्रण",
+   "en": "Electro-pneumatic circuit with solenoid valve"
+  },
+  "Y2-D55": {
+   "mr": "सोलेनॉईड व्हॉल्व्ह खोलणे व जोडणे",
+   "en": "Solenoid valve exploded view"
+  },
+  "Y2-D56": {
+   "mr": "हायड्रॉलिक सुरक्षा व घटक ओळख",
+   "en": "Hydraulic power pack with labelled parts"
+  },
+  "Y2-D57": {
+   "mr": "तेल पातळी, रिझर्व्हॉयर, फिल्टर व होज तपासणी",
+   "en": "Hydraulic reservoir parts & filter"
+  },
+  "Y2-D58": {
+   "mr": "सिलिंडर, पंप व मोटरचे अंतर्गत भाग ओळखणे",
+   "en": "Gear pump & hydraulic cylinder cutaway"
+  },
+  "Y2-D59": {
+   "mr": "3/2, 4/2 व 4/3 व्हॉल्व्हने हायड्रॉलिक सर्किट",
+   "en": "Hydraulic circuit with 4/3 valve"
+  },
+  "Y2-D60": {
+   "mr": "हायड्रॉलिक प्रणाली देखभाल व दोष निवारण",
+   "en": "Hydraulic troubleshooting chart"
+  },
+  "Y2-D61": {
+   "mr": "लेथ क्रॉस स्लाईड व कॅ रेज ओव्हरहॉल",
+   "en": "Lathe cross slide exploded view"
+  },
+  "Y2-D62": {
+   "mr": "गॅस्के ट व वॉशर तयार करणे व बसवणे",
+   "en": "Gasket making from flange impression"
+  },
+  "Y2-D63": {
+   "mr": "की, सर्क्लिप, लॉक नट व स्प्लिट पिन बसवणे-काढणे",
+   "en": "Circlips, castle nut & split pin"
+  },
+  "Y2-D64": {
+   "mr": "दुरुस्ती टूल्सचा वापर – पंच, एक्स्ट्रॅक्टर, ड्रिफ्ट",
+   "en": "Screw extractor use steps"
+  },
+  "Y2-D65": {
+   "mr": "बेअरिंग खोलणे व जोडणे",
+   "en": "Bearing removal & fitting"
+  },
+  "Y2-D66": {
+   "mr": "नियमित तपासणी, लुब्रिके शन व नोंद",
+   "en": "Lathe lubrication chart"
+  },
+  "Y2-D67": {
+   "mr": "संरेखन व लेव्हलिंग तपासणी",
+   "en": "Levelling lathe bed with precision level"
+  },
+  "Y2-D68": {
+   "mr": "भूमितीय अचूकता चाचणी",
+   "en": "Spindle run-out test with DTI & mandrel"
+  },
+  "Y2-D69": {
+   "mr": "गाठी, स्लिंग व सुरक्षित भार हलवणे",
+   "en": "Knots & sling angles"
+  },
+  "Y2-D70": {
+   "mr": "साध्या मशीनची उभारणी",
+   "en": "Machine erection on foundation with anchor bolts"
+  }
+ },
+ "Wireman": {
+  "Y1-D01": {
+   "mr": "संस्थेतील विभागांना भेट; सुरक्षा चिन्हे, धोके व PPE ओळख",
+   "en": "Safety signs – prohibition, mandatory, warning, safe condition"
+  },
+  "Y1-D02": {
+   "mr": "धक्का बसलेल्या व्यक्तीची सुटका, प्रथमोपचार व कृ त्रिम श्वसन (CPR)",
+   "en": "Rescue from electric shock & CPR steps"
+  },
+  "Y1-D03": {
+   "mr": "विद्युत आग विझवणे; कचरा विल्हेवाट; ट्रेड टूल्स ओळख",
+   "en": "Fire extinguisher PASS method & wireman tools"
+  },
+  "Y1-D04": {
+   "mr": "लाकडी ठोकळ्यावर फायलिंग, हॅकसॉइंग व T, सरळ, डोव्हटेल जोड",
+   "en": "Wooden T, straight & dovetail joints"
+  },
+  "Y1-D05": {
+   "mr": "लाकडी स्विच बोर्ड तयार करणे",
+   "en": "Wooden switchboard drawing"
+  },
+  "Y1-D06": {
+   "mr": "शीट मेटल मार्किंग-कटिंग, रिव्हेटिंग व बंद कॅ बिनेट",
+   "en": "Sheet metal cabinet development & rivets"
+  },
+  "Y1-D07": {
+   "mr": "ड्रिलिंग, चिपिंग व अंतर्गत-बाह्य थ्रेडिंग",
+   "en": "Tapping & dieing steps"
+  },
+  "Y1-D08": {
+   "mr": "घरगुती, व्यावसायिक व औद्योगिक के बल ओळख",
+   "en": "Cable types – single, multi-strand, flexible, armoured"
+  },
+  "Y1-D09": {
+   "mr": "के बल स्ट्रिपिंग व स्किनिंग; SWG व मायक्रोमीटरने जाडी मोजणे",
+   "en": "Wire stripping & SWG gauge"
+  },
+  "Y1-D10": {
+   "mr": "रॅट टेल, ट्विस्ट व फिक्स्चर जोड",
+   "en": "Rat tail, twist & fixture joints"
+  },
+  "Y1-D11": {
+   "mr": "ब्रिटानिया सरळ व टी जोड",
+   "en": "Britannia straight & tee joints"
+  },
+  "Y1-D12": {
+   "mr": "वेस्टर्न युनियन, डुप्लेक्स क्रॉस, नॉटेड टॅप व स्प्लिट बोल्ट जोड",
+   "en": "Western union, duplex cross & knotted joints"
+  },
+  "Y1-D13": {
+   "mr": "वायर जोडांचे सोल्डरिंग",
+   "en": "Soldering iron tinning & soldered joint"
+  },
+  "Y1-D14": {
+   "mr": "ब्रेझिंग सराव",
+   "en": "Brazing setup"
+  },
+  "Y1-D15": {
+   "mr": "थिंबल व लग क्रिम्पिंग; कोॲक्सियल प्लग-सॉके ट",
+   "en": "Crimping lugs & coaxial plug"
+  },
+  "Y1-D16": {
+   "mr": "व्होल्टेज ड्रॉप पद्धतीने रेझिस्टन्स मोजणे",
+   "en": "Voltmeter-ammeter method circuit"
+  },
+  "Y1-D17": {
+   "mr": "व्हीटस्टोन ब्रिजने रेझिस्टन्स मोजणे",
+   "en": "Wheatstone bridge circuit"
+  },
+  "Y1-D18": {
+   "mr": "विद्युत प्रवाहाचा औष्णिक परिणाम व तापमानाने रेझिस्टन्स बदल",
+   "en": "Hot & cold resistance of lamp"
+  },
+  "Y1-D19": {
+   "mr": "ओहमचा नियम पडताळणे",
+   "en": "Ohm's law circuit & V-I graph"
+  },
+  "Y1-D20": {
+   "mr": "किरचॉफचे नियम व सिरीज-पॅरलल संयोजन पडताळणे",
+   "en": "Series-parallel circuit for KCL & KVL"
+  },
+  "Y1-D21": {
+   "mr": "चुंबकाचे ध्रुव व क्षेत्र; सोलेनॉईड व चुंबकीय परिणाम",
+   "en": "Magnetic field lines & solenoid"
+  },
+  "Y1-D22": {
+   "mr": "परस्पर प्रेरित EMF निर्मिती",
+   "en": "Mutual induction setup"
+  },
+  "Y1-D23": {
+   "mr": "कॅ पॅसिटर ओळख, चार्जिंग-डिस्चार्जिंग, चाचणी व गटबंधन",
+   "en": "Capacitor types & grouping"
+  },
+  "Y1-D24": {
+   "mr": "ॲनालॉग व डिजिटल मल्टीमीटर वापर",
+   "en": "Analog & digital multimeter front panel"
+  },
+  "Y1-D25": {
+   "mr": "3-फे ज स्टार व डेल्टा – लाईन व फे ज मूल्ये; संतुलित-असंतुलित लोडची पॉवर",
+   "en": "Star & delta lamp load with two wattmeters"
+  },
+  "Y1-D26": {
+   "mr": "3-फे ज 4-वायर प्रणालीतील वायर ओळख, फे ज सिक्वेन्स व तुटलेल्या न्यूट्रलचा परिणाम",
+   "en": "Phase sequence meter & broken neutral effect"
+  },
+  "Y1-D27": {
+   "mr": "वॅटमीटर, एनर्जी मीटर, फ्रिक्वेन्सी मीटर व टाँग टेस्टर वापर",
+   "en": "Wattmeter & energy meter connection"
+  },
+  "Y1-D28": {
+   "mr": "3-फे ज सर्किटमध्ये कॅ पॅसिटरने PF सुधारणा",
+   "en": "PF improvement with capacitor bank"
+  },
+  "Y1-D29": {
+   "mr": "RL, RC व RLC सिरीज-पॅरलल सर्किट – करंट, व्होल्टेज व PF",
+   "en": "RLC series circuit with phasor"
+  },
+  "Y1-D30": {
+   "mr": "एनर्जी मीटर बसवणे व सीलिंग; MRI ने मीटर रीडिंग",
+   "en": "Energy meter sealing & MRI optical port"
+  },
+  "Y1-D31": {
+   "mr": "औष्णिक, अणु व नवीकरणीय वीज कें द्रांचे दृक्श्राव्य प्रात्यक्षिक",
+   "en": "Thermal power plant block diagram"
+  },
+  "Y1-D32": {
+   "mr": "पारेषण व वितरण प्रणाली; इन्सुलेटरचे प्रकार",
+   "en": "Types of line insulators"
+  },
+  "Y1-D33": {
+   "mr": "वितरण सबस्टेशनला भेट",
+   "en": "33/11 kV substation single line diagram"
+  },
+  "Y1-D34": {
+   "mr": "ACB, VCB, SF6, OCB व सबस्टेशनचे प्रकार – दृक्श्राव्य",
+   "en": "ACB, VCB, SF6 breaker cut views"
+  },
+  "Y1-D35": {
+   "mr": "संस्थेच्या वीज पुरवठा प्रणालीची लाईन आकृ ती",
+   "en": "ITI single line diagram"
+  },
+  "Y1-D36": {
+   "mr": "अर्थिंग स्थापनेचे घटक ओळखणे",
+   "en": "Earthing components"
+  },
+  "Y1-D37": {
+   "mr": "पाईप अर्थिंग तयार करून अर्थ रेझिस्टन्स मोजणे",
+   "en": "Pipe earthing as per IS 3043"
+  },
+  "Y1-D38": {
+   "mr": "प्लेट अर्थिंग तयार करून अर्थ रेझिस्टन्स मोजणे",
+   "en": "Plate earthing as per IS 3043"
+  },
+  "Y1-D39": {
+   "mr": "के मिकल अर्थिंग तयार करणे",
+   "en": "Chemical earthing rod & backfill"
+  },
+  "Y1-D40": {
+   "mr": "अर्थ टेस्टरने तीन-पॉईंट पद्धतीने मापन व मेगरने इन्सुलेशन चाचणी",
+   "en": "3-point earth resistance test"
+  },
+  "Y1-D41": {
+   "mr": "ग्रिड/मेश अर्थिंग प्रात्यक्षिक",
+   "en": "Substation earth grid layout"
+  },
+  "Y1-D42": {
+   "mr": "उपकरण व प्रणालीचे ग्राउंडिंग",
+   "en": "Double earthing of motor"
+  },
+  "Y1-D43": {
+   "mr": "ELCB/RCCB व अर्थ फॉल्ट रिलेने अर्थ लीके ज चाचणी",
+   "en": "RCCB connection & test"
+  },
+  "Y1-D44": {
+   "mr": "DC मशीनचे भाग व टर्मिनल ओळखणे",
+   "en": "DC machine parts & terminal markings"
+  },
+  "Y1-D45": {
+   "mr": "DC मोटर व जनरेटरचे वायरिंग",
+   "en": "DC shunt, series, compound connections"
+  },
+  "Y1-D46": {
+   "mr": "3 व 4 पॉईंट स्टार्टर खोलणे, दुरुस्ती व जोडणे",
+   "en": "3-point & 4-point starter"
+  },
+  "Y1-D47": {
+   "mr": "कार्बन ब्रश, ब्रश होल्डर, कम्युटेटर व स्लिप रिंग देखभाल",
+   "en": "Brush bedding & commutator undercutting"
+  },
+  "Y1-D48": {
+   "mr": "DC मोटर वेग नियंत्रण – फिल्ड व आर्मेचर पद्धत",
+   "en": "DC shunt motor speed control circuit"
+  },
+  "Y1-D49": {
+   "mr": "DC मशीन ओव्हरहॉलिंग व नियमित देखभाल",
+   "en": "DC machine dismantled view"
+  },
+  "Y1-D50": {
+   "mr": "1-फे ज व 3-फे ज ट्रान्सफॉर्मरचे टर्मिनल, भाग ओळख व वायरिंग",
+   "en": "Transformer nameplate & terminals"
+  },
+  "Y1-D51": {
+   "mr": "ट्रान्सफॉर्मर – पोलॅरिटी, IR, OC, SC चाचणी व व्होल्टेज रेग्युलेशन",
+   "en": "Transformer OC & SC test circuits"
+  },
+  "Y1-D52": {
+   "mr": "3-फे ज AC मोटरचे भाग, टर्मिनल, कं टिन्युइटी व IR चाचणी",
+   "en": "3-phase motor terminal box star & delta links"
+  },
+  "Y1-D53": {
+   "mr": "सिंगल फे ज AC मोटरचे भाग व टर्मिनल ओळखणे",
+   "en": "Capacitor start motor terminals"
+  },
+  "Y1-D54": {
+   "mr": "MG सेटचे भाग, जोडणी व ऊर्जा रूपांतर",
+   "en": "Motor-generator set"
+  },
+  "Y1-D55": {
+   "mr": "DOL, स्टार-डेल्टा, ऑटो-ट्रान्सफॉर्मर व रोटर रेझिस्टन्स स्टार्टर – देखभाल व दोष निवारण",
+   "en": "DOL & star-delta starter power circuit"
+  },
+  "Y1-D56": {
+   "mr": "विद्युत चिन्हे ओळखणे व काढणे",
+   "en": "Electrical symbols chart IS 2032"
+  },
+  "Y1-D57": {
+   "mr": "पॅनल वायरिंग ड्रॉईंगचे कं ट्रोल व पॉवर सर्किट वाचणे",
+   "en": "Panel wiring drawing"
+  },
+  "Y1-D58": {
+   "mr": "दिवे, ट्यूब लाईट, पंखे व सिंगल फे ज मोटर नियंत्रणाची सर्किट काढणे",
+   "en": "Lamp, tube light & fan circuits"
+  },
+  "Y1-D59": {
+   "mr": "टायमर, रिले, सेन्सर व मोटरचे क्रमिक नियंत्रण सर्किट काढणे",
+   "en": "Sequential control of two motors with timer"
+  },
+  "Y1-D60": {
+   "mr": "पूर्ण स्वयंचलित स्टार-डेल्टा स्टार्टरचे सर्किट काढणे",
+   "en": "Automatic star-delta starter power & control"
+  },
+  "Y1-D61": {
+   "mr": "दिवे नियंत्रणाची सोपी सर्किट; पोलपासून मेन बोर्डपर्यंत पुरवठा; जोडलेला लोड",
+   "en": "Service connection from pole to main board"
+  },
+  "Y1-D62": {
+   "mr": "ॲक्सेसरीज ओळख व किंमत; ऊर्जा वापर यादी; MCB-RCCB सह टेस्ट/एक्स्टेन्शन बोर्ड",
+   "en": "Extension board with MCB & RCCB"
+  },
+  "Y1-D63": {
+   "mr": "कॅ सिंग-कॅ पिंग वायरिंग (20 m) व पायऱ्यांची (2-वे) वायरिंग",
+   "en": "Staircase wiring with two 2-way switches"
+  },
+  "Y1-D64": {
+   "mr": "PVC कं ड्युइट वायरिंग (20 m) व तीन ठिकाणांहून दिवा नियंत्रण",
+   "en": "Lamp control from three places"
+  },
+  "Y1-D65": {
+   "mr": "कन्सील्ड कं ड्युइट प्रक्रिया; मुख्य वितरण बोर्ड, एनर्जी मीटर बोर्ड व ICDP",
+   "en": "Domestic DB with ICDP & MCBs"
+  },
+  "Y1-D66": {
+   "mr": "पोलॅरिटी, अर्थ कं टिन्युइटी व लूप इम्पिडन्स चाचणी; दोष शोध",
+   "en": "Installation tests – polarity, continuity, IR"
+  },
+  "Y1-D67": {
+   "mr": "बाजारातील वायरिंग ॲक्सेसरीज व फिटिंग्ज – व्हिडिओ प्रात्यक्षिक",
+   "en": "Modular wiring accessories"
+  },
+  "Y1-D68": {
+   "mr": "कं ट्रोल पॅनल घटक ओळख – DIN रेल, ट्रंकिंग, टर्मिनल, फ्यूज, स्विच, लॅम्प",
+   "en": "Control panel components"
+  },
+  "Y1-D69": {
+   "mr": "रिले व कॉन्टॅक्टरचे घटक, स्पेसिफिके शन, बसवणे व लेबलिंग",
+   "en": "Contactor parts & contact numbering"
+  },
+  "Y1-D70": {
+   "mr": "के बल फॉर्मिंग – टेम्पलेट, बाइंडिंग, लेसिंग, लूप टाय, लॉक स्टिच, ब्रेकआउट, ट्विस्टेड पेअर",
+   "en": "Cable lacing – continuous lacing & lock stitch"
+  },
+  "Y1-D71": {
+   "mr": "स्लीव्ह, बूटलेस फे रुल, टर्मिनल ब्लॉक जोडणी व के बल राउटिंग",
+   "en": "Bootlace ferrules in terminal blocks"
+  },
+  "Y1-D72": {
+   "mr": "स्ट्रेन रिलीफ प्लेटमधून के बल नेणे व के बल टाय/क्लॅम्पने बांधणे",
+   "en": "Cable strain relief plate"
+  },
+  "Y1-D73": {
+   "mr": "सर्किट ब्रेकर, रिले, कॉन्टॅक्टर, मीटर, सेन्सर व टायमर बसवणे",
+   "en": "Control panel layout"
+  },
+  "Y1-D74": {
+   "mr": "कॅ बिनेट अर्थिंग, स्क्रीनिंग व EMI/EMC प्रात्यक्षिक",
+   "en": "Cabinet earthing & cable screen clamp"
+  },
+  "Y1-D75": {
+   "mr": "मोटर नियंत्रणासाठी कं ट्रोल पॅनल वायरिंग व चाचणी",
+   "en": "Motor control panel – DOL & forward-reverse"
+  },
+  "Y1-D76": {
+   "mr": "विविध सेलचा वापर व विशिष्ट व्होल्टेज/करंटसाठी गटबंधन",
+   "en": "Cells in series & parallel"
+  },
+  "Y1-D77": {
+   "mr": "बॅटरी चार्जिंग तयारी व सराव",
+   "en": "Battery charging connection"
+  },
+  "Y1-D78": {
+   "mr": "बॅटरीची नियमित काळजी, देखभाल व चाचणी",
+   "en": "Battery maintenance – terminals & electrolyte level"
+  },
+  "Y1-D79": {
+   "mr": "लेड ॲसिड सेल चार्जिंग, इलेक्ट्रोलाईट भरणे व चार्ज स्थिती तपासणी",
+   "en": "Hydrometer reading of battery"
+  },
+  "Y1-D80": {
+   "mr": "सोलर सेलचे प्रकार – a-Si, CdTe, c-Si, CIGS, CPV, HCPV",
+   "en": "Mono, poly & thin-film solar panels"
+  },
+  "Y1-D81": {
+   "mr": "दिलेल्या पॉवरसाठी सोलर सेल सिरीज/पॅरलल संख्या ठरवणे",
+   "en": "Solar panels in series-parallel array"
+  },
+  "Y2-D01": {
+   "mr": "UTP, STP, कोॲक्सियल व ऑप्टिकल फायबरने कम्युनिके शन व नेटवर्क वायरिंग",
+   "en": "RJ45 T568B colour sequence"
+  },
+  "Y2-D02": {
+   "mr": "मोशन डिटेक्टरने प्रकाश नियंत्रण",
+   "en": "PIR sensor wiring"
+  },
+  "Y2-D03": {
+   "mr": "वायरलेस रिमोटने दिवे व पंखे नियंत्रण पॅनल",
+   "en": "Wireless remote switch module"
+  },
+  "Y2-D04": {
+   "mr": "फायर अलार्म प्रणाली – घटक, सायरन, नियंत्रण व सिग्नलिंग",
+   "en": "Conventional fire alarm zone wiring"
+  },
+  "Y2-D05": {
+   "mr": "1-फे ज व 3-फे ज ऑनलाईन/ऑफलाईन UPS स्थापना व चाचणी",
+   "en": "Online UPS installation with bypass"
+  },
+  "Y2-D06": {
+   "mr": "CCTV कॅ मेरा बसवणे व वायरिंग",
+   "en": "CCTV system with DVR"
+  },
+  "Y2-D07": {
+   "mr": "इन्व्हर्टर बसवणे व वायरिंग",
+   "en": "Inverter wiring with selected circuits"
+  },
+  "Y2-D08": {
+   "mr": "बाथरूम क्षेत्राचे वायरिंग, फिटिंग्ज, सॉके ट व सेन्सर",
+   "en": "Bathroom zones 0, 1, 2"
+  },
+  "Y2-D09": {
+   "mr": "बहुमजली इमारत वायरिंग प्रात्यक्षिक",
+   "en": "Multi-storey rising mains"
+  },
+  "Y2-D10": {
+   "mr": "बांधकाम स्थळासाठी तात्पुरते LV पॅनल व प्रकाश व्यवस्था बसवणे",
+   "en": "Construction site temporary panel"
+  },
+  "Y2-D11": {
+   "mr": "औद्योगिक वायरिंग ॲक्सेसरीज, स्विचबोर्ड, स्विचगिअर व कं ट्रोल पॅनल ओळख",
+   "en": "Industrial switchgear & panels"
+  },
+  "Y2-D12": {
+   "mr": "के बल ट्रे, रेसवे, हँगर, ऑक्झिलियरी गटर, के बल बस व ट्रेंच",
+   "en": "Ladder & perforated cable tray"
+  },
+  "Y2-D13": {
+   "mr": "सतत व अनियमित लोडसाठी किमान ॲम्पॅसिटी व कं डक्टर आकार ठरवणे",
+   "en": "Cable sizing worksheet"
+  },
+  "Y2-D14": {
+   "mr": "IE नियमांनुसार कं ड्युइटमध्ये के बल टाकणे; मेटल कं ड्युइट कापणे, थ्रेड व बेंड",
+   "en": "GI conduit threading & bending"
+  },
+  "Y2-D15": {
+   "mr": "बस-बार ओळख, जोडणी व ओव्हरहेड बस-बार प्रणाली",
+   "en": "Bus bar joint & clearances"
+  },
+  "Y2-D16": {
+   "mr": "संस्था/कार्यशाळेच्या वायरिंगसाठी BOM, नियोजन व वायरिंग",
+   "en": "Workshop wiring layout"
+  },
+  "Y2-D17": {
+   "mr": "हॉस्पिटल, बोगदा व गोदाम वायरिंग – दृक्श्राव्य",
+   "en": "Tunnel lighting wiring"
+  },
+  "Y2-D18": {
+   "mr": "औद्योगिक वायरिंग स्थापनेची चाचणी, दोष शोध व दुरुस्ती",
+   "en": "Industrial installation test sheet"
+  },
+  "Y2-D19": {
+   "mr": "रेसवे व ट्रेंचमध्ये के बल मांडणी",
+   "en": "Cable laying in trench – sand & brick protection"
+  },
+  "Y2-D20": {
+   "mr": "के बल ग्लँड व स्विच कॅ बिनेटमध्ये के बल प्रवेश",
+   "en": "Double compression cable gland"
+  },
+  "Y2-D21": {
+   "mr": "IP68 एं ट्री प्लेट व IP65 स्प्लिट के बल एं ट्री",
+   "en": "Split cable entry system"
+  },
+  "Y2-D22": {
+   "mr": "रेसवे, के बल असेंब्ली व पॅनलचे बाँडिंग-ग्राउंडिंग; अर्थ रॉड; भूमिगत के बल दोष चाचणी",
+   "en": "Bonding jumpers on cable tray"
+  },
+  "Y2-D23": {
+   "mr": "विशिष्ट व्होल्टेजसाठी विविध वॉटेजचे दिवे सिरीजमध्ये जोडणे",
+   "en": "Lamps of different wattage in series"
+  },
+  "Y2-D24": {
+   "mr": "LV ट्रॅक, मेन्स ट्रॅक व LED बॅटरी प्रकाश स्थापना",
+   "en": "Track lighting system"
+  },
+  "Y2-D25": {
+   "mr": "फिरणारा/धावणारा सजावटी दिवा सर्किट",
+   "en": "LED chaser circuit"
+  },
+  "Y2-D26": {
+   "mr": "डिस्प्ले स्पॉटलाईट व LED डाउनलाईट बसवणे; अंडर-कॅ बिनेट, शेल्फ, क्लोजेट, हवामानरोधक व कोव्ह प्रकाश",
+   "en": "Cove lighting & downlights"
+  },
+  "Y2-D27": {
+   "mr": "HPMV, LPMV, HPSV, LPSV, मेटल हॅलाईड, LED व पेंडंट दिवे बसवणे",
+   "en": "HPSV lamp circuit with ignitor"
+  },
+  "Y2-D28": {
+   "mr": "DMX कं ट्रोलरवर PAR लाईट जोडणे, प्रोग्राम करणे व चालवणे",
+   "en": "DMX512 daisy chain of PAR lights"
+  },
+  "Y2-D29": {
+   "mr": "LED व्हिडिओ वॉल पॅनल स्थापना, हार्डवेअर व सॉफ्टवेअर – दृक्श्राव्य",
+   "en": "LED video wall cabinet & cabling"
+  },
+  "Y2-D30": {
+   "mr": "कलर कोडने रेझिस्टन्स ठरवणे व प्रकार ओळखणे",
+   "en": "Resistor colour code chart"
+  },
+  "Y2-D31": {
+   "mr": "सेमीकं डक्टर डायोडचे V-I वैशिष्ट्य",
+   "en": "Diode V-I characteristic circuit"
+  },
+  "Y2-D32": {
+   "mr": "डायोड, ट्रान्झिस्टर, कॅ पॅसिटर, रेग्युलेटर – घटक व टर्मिनल ओळख",
+   "en": "Component pinouts – diode, transistor, 7805"
+  },
+  "Y2-D33": {
+   "mr": "हाफ वेव्ह, फु ल वेव्ह व ब्रिज रेक्टिफायर तयार करणे",
+   "en": "Bridge rectifier with filter"
+  },
+  "Y2-D34": {
+   "mr": "मूलभूत विद्युत व इलेक्ट्रॉनिक सर्किटवर सोल्डरिंग",
+   "en": "Good vs bad solder joints on PCB"
+  },
+  "Y2-D35": {
+   "mr": "साध्या पॉवर सप्लायमधील दोष निवारण",
+   "en": "Power supply test points"
+  },
+  "Y2-D36": {
+   "mr": "LED दिव्याचे घटक व सर्किट ओळख",
+   "en": "LED bulb driver & LED board"
+  },
+  "Y2-D37": {
+   "mr": "LED दिव्याचा दोषयुक्त भाग शोधून दुरुस्ती",
+   "en": "LED bulb repair – replacing SMD LED"
+  },
+  "Y2-D38": {
+   "mr": "सोलर कं दील तयार करणे (15 W पॅनल, 6 V कं ट्रोलर, 6 V 7 Ah बॅटरी, 5 W LED)",
+   "en": "Solar lantern block diagram"
+  },
+  "Y2-D39": {
+   "mr": "मॅन्युअल चार्ज कं ट्रोलरसह सोलर दिवस प्रकाश (75 W, 12 V 100 Ah, 4 × 5 W LED)",
+   "en": "Solar day lighting system"
+  },
+  "Y2-D40": {
+   "mr": "डस्क-टू-डॉन कं ट्रोलरसह सोलर स्ट्रीट लाईट",
+   "en": "Solar street light wiring"
+  },
+  "Y2-D41": {
+   "mr": "सोलर वॉटर पंप (24 V DC पंप, 250 W पॅनल, 24 V 10 A कं ट्रोलर)",
+   "en": "Solar DC pump system"
+  },
+  "Y2-D42": {
+   "mr": "सामान्य इन्व्हर्टरला सोलर इन्व्हर्टरमध्ये रूपांतर",
+   "en": "Solar charge controller with home inverter"
+  },
+  "Y2-D43": {
+   "mr": "1 kW सौर PV स्थापनेसाठी साहित्य यादी (BOM)",
+   "en": "1 kW rooftop PV BOM"
+  },
+  "Y2-D44": {
+   "mr": "सौर पॅनल उत्पादन, स्ट्रीट लाईट, फवारणी यंत्र, पंप व ट्रॅफिक लाईट – दृक्श्राव्य",
+   "en": "Solar applications collage"
+  },
+  "Y2-D45": {
+   "mr": "सौर पॅनल व AC ग्रिड सिंक्रोनायझेशन – दृक्श्राव्य",
+   "en": "On-grid rooftop solar with net meter"
+  },
+  "Y2-D46": {
+   "mr": "विविध भूमिगत के बलचे भाग ओळखणे",
+   "en": "11 kV XLPE cable layers"
+  },
+  "Y2-D47": {
+   "mr": "टर्मिनेशन व जोडासाठी के बल तयारी",
+   "en": "Cable preparation dimensions"
+  },
+  "Y2-D48": {
+   "mr": "के बल क्रिम्पिंग",
+   "en": "Hydraulic crimping of cable lug"
+  },
+  "Y2-D49": {
+   "mr": "टर्मिनेशन किट व LT/HT के बल टर्मिनेशन",
+   "en": "Heat shrink outdoor termination"
+  },
+  "Y2-D50": {
+   "mr": "भूमिगत के बल डिस्चार्ज प्रक्रिया",
+   "en": "Cable discharge rod use"
+  },
+  "Y2-D51": {
+   "mr": "भूमिगत के बलचा स्ट्रेट जोड",
+   "en": "Heat shrink straight through joint"
+  },
+  "Y2-D52": {
+   "mr": "XLPE के बल जोड – दृक्श्राव्य",
+   "en": "Cold shrink joint"
+  },
+  "Y2-D53": {
+   "mr": "भूमिगत के बलवरील चाचण्या",
+   "en": "Cable IR test with 5 kV megger"
+  },
+  "Y2-D54": {
+   "mr": "विविध EV चार्जर स्पेसिफिके शन",
+   "en": "EV connectors – Type 2, CCS2, Bharat"
+  },
+  "Y2-D55": {
+   "mr": "सार्वजनिक ठिकाणी EV चार्जिंग स्टेशन स्थापना",
+   "en": "Public EV charging station layout"
+  },
+  "Y2-D56": {
+   "mr": "घरगुती EV चार्जिंग स्टेशन स्थापना",
+   "en": "Home EV wall box wiring"
+  },
+  "Y2-D57": {
+   "mr": "बेल/बझर सेवा व दुरुस्ती",
+   "en": "Electric bell parts"
+  },
+  "Y2-D58": {
+   "mr": "इस्त्री सेवा व दुरुस्ती",
+   "en": "Automatic electric iron exploded view"
+  },
+  "Y2-D59": {
+   "mr": "के टल व कु किंग रेंज सेवा व दुरुस्ती",
+   "en": "Kettle & hot plate circuit"
+  },
+  "Y2-D60": {
+   "mr": "गीझर सेवा व दुरुस्ती",
+   "en": "Storage geyser parts"
+  },
+  "Y2-D61": {
+   "mr": "इंडक्शन हीटर सेवा व दुरुस्ती",
+   "en": "Induction cooker main board"
+  },
+  "Y2-D62": {
+   "mr": "मिक्सर/ग्राइंडर व फू ड प्रोसेसर सेवा व दुरुस्ती",
+   "en": "Mixer grinder motor parts"
+  },
+  "Y2-D63": {
+   "mr": "पंखा, ब्लोअर व कू लर सेवा व दुरुस्ती",
+   "en": "Ceiling fan & cooler circuit"
+  },
+  "Y2-D64": {
+   "mr": "सेमी-ऑटोमॅटिक वॉशिंग मशीन सेवा व दुरुस्ती; फु ली ऑटोमॅटिक घटक – दृक्श्राव्य",
+   "en": "Semi-automatic washing machine wiring"
+  },
+  "Y2-D65": {
+   "mr": "पंप सेट व सबमर्सिबल पंप स्थापना व दुरुस्ती",
+   "en": "Submersible pump control panel"
+  },
+  "Y2-D66": {
+   "mr": "सिंगल फे ज ट्रान्सफॉर्मर वाइंडिंग",
+   "en": "Small transformer winding on bobbin"
+  },
+  "Y2-D67": {
+   "mr": "छतावरील व टेबल पंखा मोटर वाइंडिंग",
+   "en": "Ceiling fan stator winding"
+  },
+  "Y2-D68": {
+   "mr": "मिक्सर, टेबल पंखा, पंप इ. सिंगल फे ज मोटरची देखभाल, सेवा व दुरुस्ती",
+   "en": "Single phase motor test points"
+  },
+  "Y2-D69": {
+   "mr": "सिंगल/डबल लेयर व कॉन्सेंट्रिक वाइंडिंग व चाचणी",
+   "en": "Concentric & double layer winding diagram"
+  },
+  "Y2-D70": {
+   "mr": "युनिव्हर्सल मोटर देखभाल व सेवा",
+   "en": "Growler test on armature"
+  },
+  "Y2-D71": {
+   "mr": "सबमर्सिबल पंप मोटर वाइंडिंग",
+   "en": "Submersible motor stator rewinding"
+  },
+  "Y2-D72": {
+   "mr": "लहान 3-फे ज AC मोटर वाइंडिंग",
+   "en": "3-phase motor winding developed diagram"
+  },
+  "Y2-D73": {
+   "mr": "घरगुती वायरिंग योजनेचा अंदाज व खर्च – मजुरी, साहित्य व ॲक्सेसरीज",
+   "en": "Domestic wiring estimate sheet"
+  },
+  "Y2-D74": {
+   "mr": "व्यावसायिक व औद्योगिक वायरिंगचा अंदाज व खर्च",
+   "en": "Industrial BOQ format"
+  },
+  "Y2-D75": {
+   "mr": "घर व ऑफिस ऑटोमेशनसाठी स्ट्रक्चर्ड/स्मार्ट वायरिंग – दृक्श्राव्य",
+   "en": "Smart home wiring with hub"
+  },
+  "Y2-D76": {
+   "mr": "स्मार्टफोनने IoT आधारित गृह ऑटोमेशन – दृक्श्राव्य",
+   "en": "IoT relay control via smartphone"
+  },
+  "Y2-D77": {
+   "mr": "विद्युत वायरिंग व सर्किटसाठी उपलब्ध सॉफ्टवेअर",
+   "en": "Electrical CAD software screen"
+  }
+ },
+ "Welder": {
+  "W-D01": {
+   "mr": "ट्रेडमधील यंत्रसामग्री व सुरक्षा उपकरणे ओळख",
+   "en": "Welding PPE – helmet, gloves, apron, shoes"
+  },
+  "W-D02": {
+   "mr": "हॅकसॉइंग, मापात फायलिंग; MS प्लेटवर मार्किंग व पंचिंग",
+   "en": "Marking & punching on MS plate"
+  },
+  "W-D03": {
+   "mr": "ऑक्सि-ॲसिटिलीन उपकरणे सेट करणे, ज्योत पेटवणे व समायोजन; फिलरशिवाय फ्यूजन रन",
+   "en": "Oxy-acetylene plant setup & neutral flame"
+  },
+  "W-D04": {
+   "mr": "फिलरशिवाय एज जोड व फिलरसह बीड (2 mm शीट, फ्लॅट)",
+   "en": "Edge joint & bead with filler rod"
+  },
+  "W-D05": {
+   "mr": "MS शीट 2 mm स्क्वेअर बट जोड (1G)",
+   "en": "Square butt joint 1G gas welding"
+  },
+  "W-D06": {
+   "mr": "ओपन आऊटसाईड कॉर्नर व फिलेट T जोड (MS शीट 2 mm, 1F)",
+   "en": "Outside corner & tee joint sheet"
+  },
+  "W-D07": {
+   "mr": "फिलेट लॅप जोड (MS शीट 2 mm, 1F)",
+   "en": "Lap joint sheet gas welding"
+  },
+  "W-D08": {
+   "mr": "स्क्वेअर बट (2G) व फिलेट लॅप (2F) – आडवी स्थिती",
+   "en": "Horizontal position 2G & 2F"
+  },
+  "W-D09": {
+   "mr": "उभ्या स्थितीत फिलरसह फ्यूजन रन व स्क्वेअर बट जोड (3G)",
+   "en": "Vertical up gas welding 3G"
+  },
+  "W-D10": {
+   "mr": "फिलेट T जोड (MS शीट 2 mm, उभी स्थिती 3F)",
+   "en": "Vertical fillet T joint 3F"
+  },
+  "W-D11": {
+   "mr": "SMAW मशीन व ॲक्सेसरीज सेट करणे व आर्क पेटवणे",
+   "en": "SMAW setup & arc striking"
+  },
+  "W-D12": {
+   "mr": "MS प्लेटवर सरळ बीड (फ्लॅट)",
+   "en": "Straight beads on plate"
+  },
+  "W-D13": {
+   "mr": "MS प्लेटवर विव्हड बीड (फ्लॅट)",
+   "en": "Weaving patterns"
+  },
+  "W-D14": {
+   "mr": "फिलेट T जोड (10 mm प्लेट, 1F)",
+   "en": "Fillet T joint 1F"
+  },
+  "W-D15": {
+   "mr": "फिलेट लॅप जोड (10 mm प्लेट, 1F)",
+   "en": "Fillet lap joint 1F"
+  },
+  "W-D16": {
+   "mr": "ओपन आऊटसाईड कॉर्नर जोड (8/10 mm प्लेट, 1F)",
+   "en": "Outside corner joint plate"
+  },
+  "W-D17": {
+   "mr": "सिंगल V बट जोड (10 mm प्लेट, 1G)",
+   "en": "Single V butt multi-pass 1G"
+  },
+  "W-D18": {
+   "mr": "वेल्ड गेजने दृश्य तपासणी",
+   "en": "Weld gauge measurements"
+  },
+  "W-D19": {
+   "mr": "आडव्या स्थितीत सरळ बीड व बहुस्तरीय वेल्डिंग",
+   "en": "Horizontal stringer beads"
+  },
+  "W-D20": {
+   "mr": "फिलेट T जोड (8/10 mm प्लेट, 2F)",
+   "en": "Horizontal fillet 2F"
+  },
+  "W-D21": {
+   "mr": "फिलेट लॅप जोड (10 mm प्लेट, 2F)",
+   "en": "Horizontal lap joint 2F"
+  },
+  "W-D22": {
+   "mr": "ओपन स्क्वेअर बट जोड (5 mm प्लेट, 2G)",
+   "en": "Square butt 2G"
+  },
+  "W-D23": {
+   "mr": "सिंगल V बट जोड (10/12 mm प्लेट, 2G)",
+   "en": "2G single V butt pass sequence"
+  },
+  "W-D24": {
+   "mr": "उभ्या (वर) स्थितीत सरळ व विव्हड बीड",
+   "en": "Vertical up weaving"
+  },
+  "W-D25": {
+   "mr": "फिलेट T जोड (10 mm प्लेट, 3F)",
+   "en": "Vertical fillet 3F"
+  },
+  "W-D26": {
+   "mr": "फिलेट लॅप (3F) व ओपन आऊटसाईड कॉर्नर जोड (10 mm प्लेट)",
+   "en": "Vertical lap & corner joints"
+  },
+  "W-D27": {
+   "mr": "सिंगल V बट जोड (10/12 mm प्लेट, 3G)",
+   "en": "3G butt keyhole technique"
+  },
+  "W-D28": {
+   "mr": "ओव्हरहेड स्थितीत सरळ बीड (6–10 mm प्लेट)",
+   "en": "Overhead bead position"
+  },
+  "W-D29": {
+   "mr": "फिलेट T व लॅप जोड (10 mm प्लेट, 4F)",
+   "en": "Overhead fillet 4F"
+  },
+  "W-D30": {
+   "mr": "सिंगल V बट जोड (10 mm प्लेट, 4G)",
+   "en": "4G overhead butt"
+  },
+  "W-D31": {
+   "mr": "गॅस कटिंग प्लांट सेट करणे व हाताने सरळ कट",
+   "en": "Gas cutting torch & straight cut"
+  },
+  "W-D32": {
+   "mr": "10 mm MS प्लेटवर मार्किंग व सरळ कट (±2 mm)",
+   "en": "Straight cut with guide"
+  },
+  "W-D33": {
+   "mr": "बेव्हल कटिंग, नियमित-अनियमित आकार व चॅम्फर",
+   "en": "Bevel cutting 30°"
+  },
+  "W-D34": {
+   "mr": "रेडियल कट व छिद्र कापणे",
+   "en": "Circle cutting attachment"
+  },
+  "W-D35": {
+   "mr": "कटिंग दोष ओळखणे",
+   "en": "Gas cutting defects chart"
+  },
+  "W-D36": {
+   "mr": "पाईप डेव्हलपमेंट – एल्बो, T व 45° कोन जोडासाठी टेम्पलेट, मार्किंग व कटिंग",
+   "en": "Pipe elbow development template"
+  },
+  "W-D37": {
+   "mr": "MS पाईप बट जोड – गॅस वेल्डिंग (1G रोल्ड)",
+   "en": "Pipe butt joint alignment & tacks"
+  },
+  "W-D38": {
+   "mr": "MS पाईप T जोड (Ø 50 × 3 mm, 1F)",
+   "en": "Pipe tee joint gas welding"
+  },
+  "W-D39": {
+   "mr": "MS पाईप 90° एल्बो जोड – गॅस वेल्डिंग",
+   "en": "Mitre elbow 90°"
+  },
+  "W-D40": {
+   "mr": "MS पाईप 45° कोन जोड – गॅस वेल्डिंग",
+   "en": "45° branch pipe joint"
+  },
+  "W-D41": {
+   "mr": "MS पाईप फ्लँज जोड – गॅस वेल्डिंग",
+   "en": "Pipe flange joint"
+  },
+  "W-D42": {
+   "mr": "MS प्लेटवर MS पाईप फ्लँज जोड – SMAW (1F)",
+   "en": "Pipe to plate flange fillet"
+  },
+  "W-D43": {
+   "mr": "MS पाईप बट जोड (Ø 50 × 5 mm, 1G)",
+   "en": "SMAW pipe butt 1G"
+  },
+  "W-D44": {
+   "mr": "MS पाईप बट जोड (Ø 50 × 6 mm, 1G रोल्ड)",
+   "en": "1G rolled pipe welding positions"
+  },
+  "W-D45": {
+   "mr": "MS पाईप T जोड – SMAW",
+   "en": "SMAW pipe tee"
+  },
+  "W-D46": {
+   "mr": "MS पाईप एल्बो व 45° कोन जोड – SMAW",
+   "en": "SMAW pipe elbow"
+  },
+  "W-D47": {
+   "mr": "तांबे पाईप (½ इंच) बट जोड – गॅस ब्रेझिंग",
+   "en": "Copper pipe brazing"
+  },
+  "W-D48": {
+   "mr": "SS शीट 2 mm स्क्वेअर बट जोड – SMAW (1G)",
+   "en": "SS sheet butt SMAW"
+  },
+  "W-D49": {
+   "mr": "तांबे पाईप कॉर्नर/T जोड (½ इंच, 75 mm) – ब्रेझिंग",
+   "en": "Copper tee brazing"
+  },
+  "W-D50": {
+   "mr": "SS शीट 2 mm स्क्वेअर बट व लॅप जोड – ब्रेझिंग (फ्लॅट)",
+   "en": "SS lap brazing"
+  },
+  "W-D51": {
+   "mr": "CI प्लेट 6 mm सिंगल V बट जोड – SMAW (1G)",
+   "en": "Cast iron welding with short runs"
+  },
+  "W-D52": {
+   "mr": "ॲल्युमिनियम शीट 3 mm स्क्वेअर बट जोड – गॅस वेल्डिंग (फ्लॅट)",
+   "en": "Aluminium gas welding"
+  },
+  "W-D53": {
+   "mr": "CI प्लेट 6 mm सिंगल V बट जोड – ब्रेझिंग",
+   "en": "Braze welding cast iron"
+  },
+  "W-D54": {
+   "mr": "10 mm MS प्लेटवर आर्क गाऊजिंग",
+   "en": "Air carbon arc gouging"
+  },
+  "W-D55": {
+   "mr": "दोषयुक्त वेल्ड गाऊज करून काढणे व पुन्हा वेल्ड करणे (बॅक गाऊजिंग)",
+   "en": "Back gouging of butt weld root"
+  },
+  "W-D56": {
+   "mr": "डाय पेनिट्रंट चाचणी",
+   "en": "Dye penetrant test steps"
+  },
+  "W-D57": {
+   "mr": "मॅग्नेटिक पार्टिकल चाचणी",
+   "en": "Magnetic particle yoke test"
+  },
+  "W-D58": {
+   "mr": "फ्री बेंड चाचणी",
+   "en": "Free bend test specimen"
+  },
+  "W-D59": {
+   "mr": "फिलेट फ्रॅ क्चर व निक ब्रेक चाचणी",
+   "en": "Fillet fracture & nick break test"
+  },
+  "W-D60": {
+   "mr": "अल्ट्रासोनिक चाचणी",
+   "en": "Ultrasonic testing of weld"
+  },
+  "W-D61": {
+   "mr": "GMAW प्लांट व सुरक्षा उपकरणे ओळख; मशीन सेट करणे व आर्क पेटवणे",
+   "en": "GMAW system setup"
+  },
+  "W-D62": {
+   "mr": "विविध धातू हस्तांतरणाने सरळ बीड",
+   "en": "Short circuit, globular & spray transfer beads"
+  },
+  "W-D63": {
+   "mr": "फिलेट T जोड – MS प्लेट 10 mm (1F, डिप/स्प्रे)",
+   "en": "GMAW fillet T 1F"
+  },
+  "W-D64": {
+   "mr": "फिलेट लॅप व T जोड – MS शीट 3 mm (1F, डिप)",
+   "en": "GMAW sheet lap & T"
+  },
+  "W-D65": {
+   "mr": "फिलेट कॉर्नर जोड – MS शीट 3 mm (1F, डिप)",
+   "en": "GMAW sheet corner"
+  },
+  "W-D66": {
+   "mr": "स्क्वेअर बट जोड – MS शीट 3 mm (1G, डिप)",
+   "en": "GMAW sheet square butt"
+  },
+  "W-D67": {
+   "mr": "सिंगल V बट जोड – MS प्लेट 8/10 mm (1G, डिप/स्प्रे)",
+   "en": "GMAW single V butt"
+  },
+  "W-D68": {
+   "mr": "फिलेट T व कॉर्नर जोड – MS प्लेट 8/10 mm (2F)",
+   "en": "GMAW 2F fillet"
+  },
+  "W-D69": {
+   "mr": "फिलेट T व कॉर्नर जोड – MS शीट 3 mm (2F, डिप)",
+   "en": "GMAW sheet 2F"
+  },
+  "W-D70": {
+   "mr": "फिलेट T व कॉर्नर जोड – MS प्लेट 8/10 mm (3F)",
+   "en": "GMAW vertical up 3F"
+  },
+  "W-D71": {
+   "mr": "फिलेट लॅप व कॉर्नर जोड – MS शीट 3 mm (3F, डिप)",
+   "en": "GMAW sheet vertical"
+  },
+  "W-D72": {
+   "mr": "फिलेट लॅप व T जोड – MS शीट 3 mm (4F, डिप)",
+   "en": "GMAW overhead 4F"
+  },
+  "W-D73": {
+   "mr": "MS पाईप T जोड (Ø 60 × 3 mm, 1G रोलिंग) – GMAW",
+   "en": "GMAW pipe tee rolling"
+  },
+  "W-D74": {
+   "mr": "SS शीटवर बीड (फ्लॅट) – GMAW",
+   "en": "GMAW stainless bead"
+  },
+  "W-D75": {
+   "mr": "SS शीट 2 mm बट जोड (फ्लॅट, डिप) – GMAW",
+   "en": "GMAW stainless butt"
+  },
+  "W-D76": {
+   "mr": "GTAW प्लांट सेट करणे; टंगस्टन ग्राइंडिंग व आर्क पेटवणे",
+   "en": "GTAW torch & tungsten preparation"
+  },
+  "W-D77": {
+   "mr": "ॲल्युमिनियम शीट 2 mm वर बीड (फ्लॅट)",
+   "en": "AC TIG aluminium bead"
+  },
+  "W-D78": {
+   "mr": "ॲल्युमिनियम शीट 1.6 mm स्क्वेअर बट जोड (फ्लॅट)",
+   "en": "TIG aluminium butt"
+  },
+  "W-D79": {
+   "mr": "ॲल्युमिनियम फिलेट T (1.6 mm) व आऊटसाईड कॉर्नर (2 mm) जोड (1F)",
+   "en": "TIG aluminium T & corner"
+  },
+  "W-D80": {
+   "mr": "SS शीट 1.6 mm स्क्वेअर बट जोड पर्जिंगसह (1G)",
+   "en": "TIG stainless butt with back purge"
+  },
+  "W-D81": {
+   "mr": "SS शीट 1.6 mm फिलेट T जोड (1F)",
+   "en": "TIG stainless fillet T"
+  },
+  "W-D82": {
+   "mr": "MS शीटवर TIG – बीड व बट जोड (1G)",
+   "en": "TIG mild steel butt"
+  },
+  "W-D83": {
+   "mr": "ॲल्युमिनियम पाईप बट जोड (Ø 50 × 3 mm, 1G) – GTAW",
+   "en": "TIG aluminium pipe butt"
+  },
+  "W-D84": {
+   "mr": "MS पाईप T जोड (Ø 50 × 3 mm, 1F) – GTAW",
+   "en": "TIG MS pipe tee"
+  },
+  "W-D85": {
+   "mr": "प्लाझ्मा कटिंग मशीन सेट करणे व फे रस धातूवर सरळ कट",
+   "en": "Plasma cutting MS plate"
+  },
+  "W-D86": {
+   "mr": "नॉन-फे रस धातूवर (SS, Al) सरळ व प्रोफाईल कटिंग",
+   "en": "Plasma profile cutting stainless"
+  },
+  "W-D87": {
+   "mr": "SS शीटवर रेझिस्टन्स स्पॉट वेल्डिंगने लॅप जोड",
+   "en": "Resistance spot welding SS lap"
+  },
+  "W-D88": {
+   "mr": "MS शीटवर रेझिस्टन्स स्पॉट वेल्डिंगने लॅप जोड",
+   "en": "Spot weld chisel test"
+  },
+  "W-D89": {
+   "mr": "तांबे शीट 2 mm स्क्वेअर बट जोड – गॅस वेल्डिंग (1G)",
+   "en": "Copper sheet gas welding"
+  },
+  "W-D90": {
+   "mr": "तांबे ते MS शीट 2 mm T जोड – ब्रेझिंग (1F)",
+   "en": "Copper to steel brazed tee"
+  },
+  "W-D91": {
+   "mr": "SS शीटवर तांबे शीटचा सिल्व्हर ब्रेझिंग T जोड",
+   "en": "Silver brazing SS to copper"
+  },
+  "W-D92": {
+   "mr": "तांबे बेल-माउथ जोडाचे सिल्व्हर ब्रेझिंग",
+   "en": "Copper bell-mouth swaged brazing"
+  },
+  "W-D93": {
+   "mr": "तुटलेले CI भाग – OAW ने CI व ब्राँझ फिलर रॉडसह दुरुस्ती",
+   "en": "Cast iron repair by oxy-acetylene"
+  },
+  "W-D94": {
+   "mr": "तुटलेले CI भाग – CI/Ni इलेक्ट्रोडने SMAW दुरुस्ती",
+   "en": "Cast iron cold repair short runs & peening"
+  },
+  "W-D95": {
+   "mr": "MS/कार्बन स्टील शीटवर हार्ड फे सिंग",
+   "en": "Hard facing stringer beads"
+  },
+  "W-D96": {
+   "mr": "MS वर एक व बहुस्तरीय हार्ड फे सिंग",
+   "en": "Multi-layer hard facing on shaft"
+  },
+  "W-D97": {
+   "mr": "ग्रीन वेल्डिंग सिम्युलेटर सेट करणे व बसवणे",
+   "en": "Virtual welding simulator setup"
+  },
+  "W-D98": {
+   "mr": "सिम्युलेटर कं ट्रोल युनिटवर प्रक्रिया, जोड, स्थिती व पॅरामीटर प्रोग्रामिंग",
+   "en": "Simulator control unit parameter screen"
+  },
+  "W-D99": {
+   "mr": "बट, लॅप व T जोडांचे वारंवार आभासी व्यायाम",
+   "en": "Virtual butt, lap & tee exercises"
+  },
+  "W-D100": {
+   "mr": "अभिप्राय घेणे, तंत्रांचे परिणाम चर्चा, वेल्ड दर्जा विश्लेषण व स्वयंचलित मूल्यमापन नोंद",
+   "en": "Simulator feedback & progress report"
+  }
+ },
+ "COPA": {
+  "C-D01": {
+   "mr": "COPA प्रयोगशाळा भेट; सुरक्षा चिन्हे; अग्निशामकांचा वापर",
+   "en": "Computer lab safety & fire extinguisher"
+  },
+  "C-D02": {
+   "mr": "संगणक घटक ओळखणे व डेस्कटॉप PC जोडणे",
+   "en": "Desktop PC assembly"
+  },
+  "C-D03": {
+   "mr": "Windows वैशिष्ट्ये व फाइल-फोल्डर व्यवस्थापन",
+   "en": "Windows File Explorer"
+  },
+  "C-D04": {
+   "mr": "डेस्कटॉप सानुकू लन, वापरकर्ते व सिस्टम प्रॉपर्टी",
+   "en": "Windows settings & user accounts"
+  },
+  "C-D05": {
+   "mr": "टायपिंग सराव व कीबोर्ड शॉर्टकट",
+   "en": "Touch typing home row"
+  },
+  "C-D06": {
+   "mr": "प्रिंट, स्कॅ न व स्क्रीन कॅ प्चर",
+   "en": "Print & scan settings"
+  },
+  "C-D07": {
+   "mr": "BIOS सेटिंग्ज पाहणे व बदलणे",
+   "en": "BIOS boot order screen"
+  },
+  "C-D08": {
+   "mr": "Windows ऑपरेटिंग सिस्टम इन्स्टॉल करणे",
+   "en": "Windows setup partition screen"
+  },
+  "C-D09": {
+   "mr": "हार्ड डिस्क फॉरमॅट व पार्टिशन तयार करणे",
+   "en": "Disk Management partitions"
+  },
+  "C-D10": {
+   "mr": "सामान्य हार्डवेअर व सॉफ्टवेअर समस्या ओळखून दूर करणे",
+   "en": "PC troubleshooting flowchart"
+  },
+  "C-D11": {
+   "mr": "ॲप्लिके शन सॉफ्टवेअर, ड्रायव्हर इन्स्टॉल; Bluetooth व Wi-Fi; ISO बूटेबल USB",
+   "en": "Bootable USB with Rufus"
+  },
+  "C-D12": {
+   "mr": "DOS कमांडने डिरेक्टरी व फाइल व्यवस्थापन",
+   "en": "Command Prompt DOS commands"
+  },
+  "C-D13": {
+   "mr": "मूलभूत PowerShell कमांड",
+   "en": "PowerShell window"
+  },
+  "C-D14": {
+   "mr": "Ubuntu Linux इन्स्टॉल करणे व आवश्यक सॉफ्टवेअर",
+   "en": "Ubuntu installation"
+  },
+  "C-D15": {
+   "mr": "मूलभूत Linux कमांड",
+   "en": "Linux terminal commands"
+  },
+  "C-D16": {
+   "mr": "Linux GUI, डेस्कटॉप सेटिंग्ज व सिस्टम प्रॉपर्टी",
+   "en": "Ubuntu desktop"
+  },
+  "C-D17": {
+   "mr": "इंटरनेट वापर व फोनवर ऑनलाईन सेवा",
+   "en": "Safe browsing & HTTPS"
+  },
+  "C-D18": {
+   "mr": "Word डॉक्युमेंट तयार करणे, नेव्हिगेट, जतन, शेअर व तपासणी",
+   "en": "Word backstage save as PDF"
+  },
+  "C-D19": {
+   "mr": "स्वतःचा रेझ्युमे – मजकू र व परिच्छेद फॉरमॅटिंग",
+   "en": "Resume formatting in Word"
+  },
+  "C-D20": {
+   "mr": "मासिक – कॉलम, पेज बॉर्डर, हेडर-फू टर व सेक्शन",
+   "en": "Magazine layout with columns"
+  },
+  "C-D21": {
+   "mr": "खरेदी आदेश – टेबल, याद्या व चित्रे",
+   "en": "Purchase order table"
+  },
+  "C-D22": {
+   "mr": "संदर्भ घटक – अनुक्रमणिका, तळटीप, कॅ प्शन व संदर्भसूची",
+   "en": "Table of contents in Word"
+  },
+  "C-D23": {
+   "mr": "चित्रे, आकार, SmartArt व टेक्स्ट बॉक्स",
+   "en": "SmartArt & text wrapping"
+  },
+  "C-D24": {
+   "mr": "कमेंट, ट्रॅक चेंजेस, संरक्षण व डिजिटल सही",
+   "en": "Track changes in Word"
+  },
+  "C-D25": {
+   "mr": "मेल मर्जने n निमंत्रितांसाठी निमंत्रण पत्र",
+   "en": "Mail merge steps"
+  },
+  "C-D26": {
+   "mr": "प्रेझेंटेशन फाइल उघडणे, तयार करणे व दृश्ये",
+   "en": "PowerPoint views"
+  },
+  "C-D27": {
+   "mr": "थीम, स्लाईड मास्टर व पेज सेट-अप",
+   "en": "Slide master with logo"
+  },
+  "C-D28": {
+   "mr": "सादरीकरण जतन, शेअर, प्रिंट व सादर करणे",
+   "en": "Export as PDF & video"
+  },
+  "C-D29": {
+   "mr": "मजकू र, टेबल व याद्या असलेले सादरीकरण",
+   "en": "Table slide"
+  },
+  "C-D30": {
+   "mr": "चित्रे, SmartArt, चार्ट व टेक्स्ट बॉक्स",
+   "en": "SmartArt & chart slides"
+  },
+  "C-D31": {
+   "mr": "ऑडिओ व व्हिडिओ घटक",
+   "en": "Video playback options"
+  },
+  "C-D32": {
+   "mr": "ट्रान्झिशन व ॲनिमेशन",
+   "en": "Animation pane"
+  },
+  "C-D33": {
+   "mr": "कमेंट व्यवस्थापन व पूर्ण सादरीकरण प्रकल्प",
+   "en": "Complete presentation project"
+  },
+  "C-D34": {
+   "mr": "स्प्रेडशीट उघडणे, डेटा इम्पोर्ट, नेव्हिगेशन व वर्क शीट व्यवस्थापन",
+   "en": "Excel ribbon & worksheet"
+  },
+  "C-D35": {
+   "mr": "वर्क शीट फॉरमॅटिंग, पर्याय, प्रिंट सेट-अप",
+   "en": "Excel page setup"
+  },
+  "C-D36": {
+   "mr": "डेटा व्हॅलिडेशनसह गुणपत्रक",
+   "en": "Mark sheet with validation & IF"
+  },
+  "C-D37": {
+   "mr": "गुणपत्रकाचा चार्ट",
+   "en": "Column chart of marks"
+  },
+  "C-D38": {
+   "mr": "दोन शीट/फाइल जोडून पगार पत्रक (Pay Slip)",
+   "en": "Pay slip with linked sheets"
+  },
+  "C-D39": {
+   "mr": "टेबल – सॉर्ट, फिल्टर, सबटोटल, व्हॅलिडेशन व गोल सीक",
+   "en": "Sort, filter & subtotal"
+  },
+  "C-D40": {
+   "mr": "पिव्होट टेबल तयार करणे",
+   "en": "Pivot table field list"
+  },
+  "C-D41": {
+   "mr": "सशर्त फॉरमॅटिंग व कस्टम फॉरमॅट",
+   "en": "Conditional formatting"
+  },
+  "C-D42": {
+   "mr": "फॉर्म कं ट्रोल व लुकअप फं क्शन",
+   "en": "VLOOKUP search form"
+  },
+  "C-D43": {
+   "mr": "प्रगत तारीख, वेळ व तर्क फं क्शन",
+   "en": "Date functions worksheet"
+  },
+  "C-D44": {
+   "mr": "मॅक्रो तयार करणे व सुधारणे",
+   "en": "Record macro dialog"
+  },
+  "C-D45": {
+   "mr": "प्रगत चार्ट व पिव्होट – कॉम्बो, स्पार्क लाईन, स्लायसर",
+   "en": "Combo chart with secondary axis"
+  },
+  "C-D46": {
+   "mr": "Power Query ने डेटा मिळवणे, स्वच्छ करणे व विश्लेषण",
+   "en": "Power Query editor"
+  },
+  "C-D47": {
+   "mr": "डेटा मॉडेलिंग व Power BI ने सोपे विश्लेषण",
+   "en": "Power BI report view"
+  },
+  "C-D48": {
+   "mr": "स्प्रेडशीट डॅशबोर्ड तयार करणे",
+   "en": "Excel dashboard"
+  },
+  "C-D49": {
+   "mr": "MySQL इन्स्टॉलेशन व समस्या निवारण",
+   "en": "MySQL Workbench connection"
+  },
+  "C-D50": {
+   "mr": "डेटाबेस व टेबल तयार करणे – डेटा प्रकार व Constraints",
+   "en": "CREATE TABLE with keys"
+  },
+  "C-D51": {
+   "mr": "नॉर्मलायझेशन नियमांनी डेटाबेस डिझाईन",
+   "en": "Normalization to 3NF"
+  },
+  "C-D52": {
+   "mr": "INSERT, UPDATE व DELETE क्वेरी",
+   "en": "INSERT UPDATE DELETE"
+  },
+  "C-D53": {
+   "mr": "SELECT क्वेरी – डेटा व्हॅलिडेशन, फिल्टर व सॉर्टिंग",
+   "en": "SELECT WHERE ORDER BY"
+  },
+  "C-D54": {
+   "mr": "संख्या, तारीख व अक्षर फं क्शन; GROUP BY व HAVING",
+   "en": "GROUP BY HAVING"
+  },
+  "C-D55": {
+   "mr": "जॉईन व सब-क्वेरी",
+   "en": "INNER & LEFT JOIN diagram"
+  },
+  "C-D56": {
+   "mr": "डेटाबेस इम्पोर्ट, एक्सपोर्ट, लिंक, बॅकअप व रिस्टोअर",
+   "en": "MySQL data export/import"
+  },
+  "C-D57": {
+   "mr": "नेटवर्क घटक, के बल व कनेक्टर ओळख",
+   "en": "Network devices & cables"
+  },
+  "C-D58": {
+   "mr": "UTP स्ट्रेट व क्रॉस के बल तयार करून संगणक जोडणे",
+   "en": "RJ45 crimping T568B"
+  },
+  "C-D59": {
+   "mr": "संगणक नाव, वर्क ग्रुप; फोल्डर व प्रिंटर शेअरिंग",
+   "en": "Network sharing"
+  },
+  "C-D60": {
+   "mr": "IP पत्ता सेट करणे व नेटवर्क जोडणी तपासणी",
+   "en": "ipconfig & ping"
+  },
+  "C-D61": {
+   "mr": "हब व स्विच कॉन्फिगर करणे",
+   "en": "Switch configuration"
+  },
+  "C-D62": {
+   "mr": "वायरलेस राउटर, DHCP व फायरवॉल कॉन्फिगर करणे",
+   "en": "Wireless router settings"
+  },
+  "C-D63": {
+   "mr": "पॅच पॅनल व I/O बॉक्स; प्रॉक्सी व इंटरनेट शेअरिंग",
+   "en": "Patch panel punch down"
+  },
+  "C-D64": {
+   "mr": "व्हिडिओ कॉन्फरन्सिंग व स्क्रीन शेअरिंग",
+   "en": "Video conference screen share"
+  },
+  "C-D65": {
+   "mr": "नेटवर्क सुरक्षित करण्यासाठी विविध साधने",
+   "en": "Windows firewall rules"
+  },
+  "C-D66": {
+   "mr": "इंटरनेट जोडणी, ई-मेल ID, Outlook कॉन्फिगरेशन व चॅट",
+   "en": "Outlook account setup"
+  },
+  "C-D67": {
+   "mr": "HTML मूलभूत रचना व मजकू र टॅग",
+   "en": "Basic HTML page"
+  },
+  "C-D68": {
+   "mr": "याद्या व टेबल असलेले पान",
+   "en": "HTML table with colspan"
+  },
+  "C-D69": {
+   "mr": "हायपरलिंक, चित्रे, मल्टिमीडिया व फ्रे म",
+   "en": "HTML links & media"
+  },
+  "C-D70": {
+   "mr": "फॉर्म व नियंत्रणे – प्रवेश अर्ज",
+   "en": "HTML admission form"
+  },
+  "C-D71": {
+   "mr": "CSS – इनलाईन, इंटर्नल व एक्सटर्नल; सिलेक्टर",
+   "en": "CSS selectors"
+  },
+  "C-D72": {
+   "mr": "CSS ने याद्या व टेबल स्टाईल",
+   "en": "Styled HTML table"
+  },
+  "C-D73": {
+   "mr": "बॉक्स मॉडेल – बॉर्डर, पॅडिंग, मार्जिन",
+   "en": "CSS box model in DevTools"
+  },
+  "C-D74": {
+   "mr": "लेआउट – display, position, float, flexbox; नेव्हिगेशन बार व इमेज स्प्राईट",
+   "en": "Flexbox layout & navbar"
+  },
+  "C-D75": {
+   "mr": "अंतर्गत व बाह्य CSS सह स्टॅटिक वेबसाइट",
+   "en": "Mini static website"
+  },
+  "C-D76": {
+   "mr": "Bootstrap ने रिस्पॉन्सिव्ह वेब पान; CMS ओळख",
+   "en": "Bootstrap responsive grid"
+  },
+  "C-D77": {
+   "mr": "JavaScript वाक्यरचना सराव; HTML मध्ये JS जोडणे",
+   "en": "JavaScript in HTML & console"
+  },
+  "C-D78": {
+   "mr": "व्हेरिएबल, डेटा प्रकार व ऑपरेटर – कॅ ल्क्युलेटर",
+   "en": "JS simple calculator"
+  },
+  "C-D79": {
+   "mr": "नियंत्रण विधाने – गुणावरून श्रेणी",
+   "en": "Grade calculator if-else"
+  },
+  "C-D80": {
+   "mr": "लूप – पाढा, बेरीज, पॅटर्न",
+   "en": "Loop multiplication table"
+  },
+  "C-D81": {
+   "mr": "पॉप-अप बॉक्स व फं क्शन",
+   "en": "JS functions"
+  },
+  "C-D82": {
+   "mr": "स्ट्रिंग हाताळणी",
+   "en": "String methods demo"
+  },
+  "C-D83": {
+   "mr": "ॲरे – गुण यादी, क्रम, शोध",
+   "en": "Array methods marks list"
+  },
+  "C-D84": {
+   "mr": "ऑब्जेक्ट व क्लास",
+   "en": "JS class & objects"
+  },
+  "C-D85": {
+   "mr": "त्रुटी हाताळणी व डीबगिंग",
+   "en": "DevTools breakpoint"
+  },
+  "C-D86": {
+   "mr": "DOM व इव्हेंट – डायनॅमिक HTML पान",
+   "en": "To-do list app"
+  },
+  "C-D87": {
+   "mr": "वेब फॉर्म व्हॅलिडेशन व चित्रे",
+   "en": "Form validation messages"
+  },
+  "C-D88": {
+   "mr": "ॲनिमेशन व मल्टिमीडिया; Date व टायमर",
+   "en": "Digital clock JS"
+  },
+  "C-D89": {
+   "mr": "संपूर्ण डायनॅमिक वेब प्रकल्प",
+   "en": "JS quiz app project"
+  },
+  "C-D90": {
+   "mr": "IIS वापरून वेब प्रकल्प उपयोजित करणे",
+   "en": "IIS manager add website"
+  },
+  "C-D91": {
+   "mr": "GitHub खाते व रिपॉझिटरी; GitHub Pages",
+   "en": "GitHub repository & Pages"
+  },
+  "C-D92": {
+   "mr": "पोर्टफोलिओ वेबसाइट तयार करणे",
+   "en": "Portfolio website"
+  },
+  "C-D93": {
+   "mr": "CMS (WordPress) वापरून वेबसाइट",
+   "en": "WordPress dashboard"
+  },
+  "C-D94": {
+   "mr": "JavaScript मध्ये ॲनिमेशन – CSS ट्रान्झिशन व JS",
+   "en": "JS image slider"
+  },
+  "C-D95": {
+   "mr": "ई-कॉमर्स साइटची ओळख, वैशिष्ट्ये व उत्पादन शोध",
+   "en": "E-commerce product search"
+  },
+  "C-D96": {
+   "mr": "उत्पादन ऑर्डर व पेमेंट (डेमो खाते)",
+   "en": "Checkout & payment flow"
+  },
+  "C-D97": {
+   "mr": "ई-कॉमर्स साइटवर विक्रीसाठी उत्पादन अपलोड",
+   "en": "Add product in seller panel"
+  },
+  "C-D98": {
+   "mr": "ई-कॉमर्स व पेमेंटमधील सुरक्षा समस्या ओळखणे",
+   "en": "Phishing site warning signs"
+  },
+  "C-D99": {
+   "mr": "मोफत क्लाउड सेवेद्वारे IaaS सराव व व्हर्च्युअल मशीन तयार करणे",
+   "en": "VirtualBox new VM"
+  },
+  "C-D100": {
+   "mr": "PaaS व SaaS सराव – Google Drive, Office 365",
+   "en": "Google Drive sharing"
+  },
+  "C-D101": {
+   "mr": "मोफत क्लाउड सेवेवर वेबसाइट होस्ट करणे",
+   "en": "Static site hosting"
+  },
+  "C-D102": {
+   "mr": "ADLC टप्पे ओळखणे व प्रत्येक टप्प्यातील भूमिका",
+   "en": "SDLC case study"
+  },
+  "C-D103": {
+   "mr": "व्हायरस, स्पायवेअर व मालवेअरपासून माहिती व संगणक संरक्षण",
+   "en": "Windows Security scan"
+  },
+  "C-D104": {
+   "mr": "इंटरनेट व नेटवर्क साठी फायरवॉल सुरक्षा",
+   "en": "Firewall rule setup"
+  },
+  "C-D105": {
+   "mr": "महत्त्वाच्या फाइल, डेटा व माहितीच्या बॅकअप प्रती",
+   "en": "Backup 3-2-1 rule"
+  },
+  "C-D106": {
+   "mr": "वायरलेस सुरक्षा वैशिष्ट्यांनी Wi-Fi सुरक्षित करणे; IT कायदा अनुपालन",
+   "en": "Router WPA3 settings"
+  },
+  "C-D107": {
+   "mr": "डॉक्युमेंटसाठी AI – PDF रूपांतर, सारांश व विषयावर डॉक्युमेंट",
+   "en": "AI document summary workflow"
+  },
+  "C-D108": {
+   "mr": "AI साधनांनी स्प्रेडशीट विश्लेषण व कोड मदत",
+   "en": "AI spreadsheet analysis"
+  },
+  "C-D109": {
+   "mr": "AI साधनांनी 10 स्लाईडचे सादरीकरण",
+   "en": "AI generated slides"
+  },
+  "C-D110": {
+   "mr": "जनरेटिव्ह AI ने चित्रे व मजकू र – डॉक्युमेंटमध्ये समावेश",
+   "en": "AI image in poster"
+  },
+  "C-D111": {
+   "mr": "Python इन्स्टॉल, PATH सेट-अप व कमांड लाईन/IDLE वापर",
+   "en": "Python IDLE first program"
+  },
+  "C-D112": {
+   "mr": "डेटा प्रकार व ऑपरेटर – प्रोग्राम लिहून चाचणी",
+   "en": "Python operators program"
+  },
+  "C-D113": {
+   "mr": "list, tuple, dict व set वर क्रिया",
+   "en": "Python list & dict"
+  },
+  "C-D114": {
+   "mr": "निर्णय – if, elif, else; विधानांचा क्रम ठरवणे",
+   "en": "Python if-elif-else"
+  },
+  "C-D115": {
+   "mr": "लूप – for, while, नेस्टेड लूप",
+   "en": "Python loops pattern"
+  },
+  "C-D116": {
+   "mr": "कोड दस्तऐवजीकरण – टिप्पणी व docstring; फं क्शन",
+   "en": "Python function with docstring"
+  },
+  "C-D117": {
+   "mr": "अंगभूत मॉड्युल – math, random, datetime",
+   "en": "Python modules demo"
+  },
+  "C-D118": {
+   "mr": "मॉड्युल वापरून क्लिष्ट गणना; फाइल हाताळणी",
+   "en": "Python CSV file handling"
+  },
+  "C-D119": {
+   "mr": "Python प्रोग्राम – लहान प्रकल्प (गुणपत्रक/बिलिंग प्रणाली)",
+   "en": "Python billing system project"
+  },
+  "C-D120": {
+   "mr": "Python ने डॅशबोर्ड डिझाईन",
+   "en": "Matplotlib dashboard"
+  }
+ }
+}
