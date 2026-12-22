@@ -72,6 +72,7 @@ class TraineeHomeTab extends StatelessWidget {
                   mainAxisSpacing: 14,
                   crossAxisSpacing: 14,
                 ),
+                padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [

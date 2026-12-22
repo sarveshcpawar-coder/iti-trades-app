@@ -33,6 +33,14 @@ List<(String, List<ContentItem>)> videoFolders(List<ContentItem> videos) {
   for (final v in videos) {
     m.putIfAbsent(v.folder.isEmpty ? 'Other' : v.folder, () => []).add(v);
   }
+  // In syllabus order when every video says which outcomes it covers
+  // ("LO 1.5.21–24"); else as listed.
+  String lo(ContentItem c) => c.subtitle.substring(3);
+  for (final f in m.values) {
+    if (f.every((c) => c.subtitle.startsWith('LO '))) {
+      f.sort((a, b) => byModuleNumber(lo(a), lo(b)));
+    }
+  }
   final names = m.keys.toList()..sort(byModuleNumber);
   return [for (final n in names) (n, m[n]!)];
 }

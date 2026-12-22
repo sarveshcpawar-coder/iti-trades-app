@@ -339,7 +339,11 @@ class LabResultScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      r.passed ? 'Task passed!' : 'Almost there',
+                      r.passed
+                          ? 'Task passed!'
+                          : r.score >= 70
+                          ? 'Almost there'
+                          : 'Not yet',
                       style: K.serifStyle(
                         31,
                         color: r.passed ? Colors.white : K.ink,

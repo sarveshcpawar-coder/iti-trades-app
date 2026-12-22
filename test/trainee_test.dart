@@ -14,7 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const videos = '''
 {"library":1,"videos":[
- {"trade":"plumber","years":[1],"folder":"1.2 Hand Tools","title":"1.2 Hand tools","id":"v2"},
+ {"trade":"plumber","years":[1],"folder":"1.2 Hand Tools","title":"1.2 Hand tools","subtitle":"LO 1.2.9–12","id":"v2"},
+ {"trade":"plumber","years":[1],"folder":"1.2 Hand Tools","title":"1.2 Marking","subtitle":"LO 1.2.5–8","id":"v1"},
  {"trade":"plumber","years":[1],"folder":"1.10 Pumps","title":"1.10 Pumps","id":"v10"},
  {"trade":"all","years":[1,2],"folder":"Safety","title":"Workshop safety","id":"vs"}]}''';
 
@@ -142,10 +143,15 @@ void main() {
 
     await tester.tap(find.byKey(const Key('videos_1.2 Hand Tools')));
     await tester.pumpAndSettle();
+    double v(String id) => tester.getTopLeft(find.byKey(Key('video_$id'))).dy;
+    expect(v('v1') < v('v2'), isTrue);
+    await tester.ensureVisible(find.byKey(const Key('video_v2')));
     await tester.tap(find.byKey(const Key('video_v2')));
     await tester.pumpAndSettle();
     expect(s.lastVideo, 'v2');
-    s.watched('v2', 99, 100);
+    s
+      ..watched('v1', 99, 100)
+      ..watched('v2', 99, 100);
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     nav.pop();
     await tester.pumpAndSettle();
