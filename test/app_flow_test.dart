@@ -206,6 +206,20 @@ void main() {
     );
   });
 
+  testWidgets('an owned module with no content says Soon', (tester) async {
+    await startApp(tester, {
+      ...signedIn,
+      'preview_purchases': ['copa_jumbo_y1'],
+    });
+    await tapKey(tester, 'trade_copa');
+    Finder inModule(String id, String text) => find.descendant(
+      of: find.byKey(Key('module_$id')),
+      matching: find.text(text),
+    );
+    expect(inModule('digital_lab', 'Soon'), findsOneWidget);
+    expect(inModule('lesson_plans', 'Open'), findsOneWidget);
+  });
+
   testWidgets('trainee sees the practice home', (tester) async {
     await startApp(tester);
     await signIn(tester, trainee: true);

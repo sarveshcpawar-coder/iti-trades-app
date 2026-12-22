@@ -415,7 +415,7 @@ class _ModuleRow extends StatelessWidget {
               scope.years.every(c.scope.years.contains),
         );
     final Widget action;
-    if (owned) {
+    if (owned && ready) {
       action = _SmallButton(
         key: Key('module_${module.id}'),
         label: 'Open',
@@ -458,7 +458,7 @@ class _ModuleRow extends StatelessWidget {
       shadow: 0,
       padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
       child: Opacity(
-        opacity: ready || owned ? 1 : 0.6,
+        opacity: ready ? 1 : 0.6,
         child: Row(
           children: [
             ModuleIcon(
