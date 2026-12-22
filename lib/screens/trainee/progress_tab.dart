@@ -22,6 +22,20 @@ List<(MockTest, int)> triedTests(AppState app) {
   ];
 }
 
+/// Average best score of each chapter's tried sets, NIMI and PYQ together.
+Map<String, int> chapterScores(List<(MockTest, int)> tried) {
+  final all = <String, List<int>>{};
+  for (final (t, p) in tried) {
+    if (t.full) continue;
+    final name = t.title.replaceFirst(RegExp(r' · Set \d+$'), '');
+    all.putIfAbsent(name, () => []).add(p);
+  }
+  return {
+    for (final e in all.entries)
+      e.key: (e.value.reduce((a, b) => a + b) / e.value.length).round(),
+  };
+}
+
 /// The video whose name or folder shares the most words with [chapter].
 ContentItem? videoAbout(String chapter, List<ContentItem> videos) {
   Set<String> words(String s) => s
@@ -54,13 +68,10 @@ class TraineeProgressTab extends StatelessWidget {
     final labTasks = mine.fold(0, (n, l) => n + l.tasks.length);
     final labDone = mine.fold(0, (n, l) => n + app.labTasksDone(l));
     final tried = triedTests(app);
-    final chapters = [
-      for (final t in tried)
-        if (!t.$1.full) t,
-    ];
+    final chapters = chapterScores(tried);
     final full = tried.where((t) => t.$1.full).firstOrNull;
-    final weak = chapters.where((c) => c.$2 < weakBelow).toList()
-      ..sort((a, b) => a.$2.compareTo(b.$2));
+    final weak = chapters.entries.where((c) => c.value < weakBelow).toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
     void openTests() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => TestsScreen(tradeIds: [trade.id]),
@@ -130,7 +141,7 @@ class TraineeProgressTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Best scores',
+                      'Score by chapter',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
@@ -150,7 +161,8 @@ class TraineeProgressTab extends StatelessWidget {
                         onTap: openTests,
                       ),
                     ],
-                    for (final (t, p) in chapters)
+                    for (final MapEntry(key: name, value: p)
+                        in chapters.entries)
                       Padding(
                         padding: const EdgeInsets.only(top: 11),
                         child: Row(
@@ -158,7 +170,7 @@ class TraineeProgressTab extends StatelessWidget {
                             Expanded(
                               flex: 5,
                               child: Text(
-                                t.title,
+                                name,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -198,9 +210,9 @@ class TraineeProgressTab extends StatelessWidget {
               if (weak.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _WeakCard(
-                  chapter: weak.first.$1.title,
-                  score: weak.first.$2,
-                  video: videoAbout(weak.first.$1.title, videos),
+                  chapter: weak.first.key,
+                  score: weak.first.value,
+                  video: videoAbout(weak.first.key, videos),
                   onTest: openTests,
                 ),
               ],
@@ -211,7 +223,7 @@ class TraineeProgressTab extends StatelessWidget {
                   color: K.sky,
                   size: 44,
                 ),
-                title: 'Full-length test',
+                title: 'Full mock test',
                 sub: full == null ? 'Not tried yet' : 'Best score ${full.$2}%',
                 onTap: openTests,
               ),
@@ -272,7 +284,7 @@ class _WeakCard extends StatelessWidget {
           Text(chapter, style: K.serifStyle(23)),
           const SizedBox(height: 4),
           Text(
-            'Your best score is $score%. Do this next:',
+            'Your score is $score%. Do this next:',
             style: const TextStyle(color: K.muted),
           ),
           if (video case final v?)

@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iti_trades/screens/trainee/progress_tab.dart';
+import 'package:iti_trades/screens/mock_test/tests_screen.dart';
 import 'package:iti_trades/main.dart';
 import 'package:iti_trades/models/account.dart';
 import 'package:iti_trades/models/labs.dart';
@@ -115,7 +117,7 @@ void main() {
       s
         ..watched('v2', 40, 100)
         ..lastVideo = 'v2';
-      await s.saveScore('plumber-y1-c1', 40);
+      await s.saveScore('plumber-y1-nimi-m1-s1', 40);
       await s.saveLabScore('pipe_fitting/task1', 95);
       expect(find.text('My practice'), findsOneWidget);
       for (final (i, t) in [
@@ -198,8 +200,8 @@ void main() {
     final s = await start(tester, const Size(392, 850));
     await tab(tester, s, 3);
     expect(find.byKey(const Key('takeTest')), findsOneWidget);
-    await s.saveScore('plumber-y1-c1', 40);
-    await s.saveScore('plumber-y1-c2', 80);
+    await s.saveScore('plumber-y1-nimi-m1-s1', 40);
+    await s.saveScore('plumber-y1-nimi-m2-s1', 80);
     await tester.pumpAndSettle();
     expect(find.text('60%'), findsOneWidget);
     expect(find.byKey(const Key('weakChapter')), findsOneWidget);
@@ -212,5 +214,46 @@ void main() {
     expect(find.text('The Fitter lab is coming'), findsOneWidget);
     await tab(tester, s, 1);
     expect(find.byKey(const Key('year_2')), findsOneWidget);
+  });
+
+  testWidgets('home opens the question bank and the mock tests', (
+    tester,
+  ) async {
+    await start(tester, const Size(392, 850));
+    for (final (tile, reading) in [
+      ('Question bank', true),
+      ('Mock tests', false),
+    ]) {
+      await tester.ensureVisible(find.text(tile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(tile));
+      await tester.pumpAndSettle();
+      final page = tester.widget<TestsScreen>(find.byType(TestsScreen));
+      expect(page.reading, reading);
+      expect(page.tradeIds, ['plumber']);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  test('sets of one chapter are averaged, the full paper is left out', () {
+    MockTest t(String title, TestKind kind) => MockTest(
+      id: title,
+      tradeId: 'plumber',
+      title: title,
+      year: 1,
+      questions: const [],
+      minutes: 1,
+      kind: kind,
+    );
+    expect(
+      chapterScores([
+        (t('Safety · Set 1', TestKind.nimi), 40),
+        (t('Safety · Set 2', TestKind.nimi), 61),
+        (t('Threading', TestKind.pyq), 90),
+        (t('Full mock test', TestKind.full), 10),
+      ]),
+      {'Safety': 51, 'Threading': 90},
+    );
   });
 }

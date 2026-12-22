@@ -20,6 +20,11 @@ class TraineeHomeTab extends StatelessWidget {
     final videos = traineeVideos(app);
     final folders = videoFolders(videos).length;
     final tasks = labsFor(trade.id).fold(0, (n, l) => n + l.tasks.length);
+    void openTests({bool reading = false}) => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TestsScreen(tradeIds: [trade.id], reading: reading),
+      ),
+    );
     Widget tile(
       IconData i,
       Color c,
@@ -94,24 +99,33 @@ class TraineeHomeTab extends StatelessWidget {
                     () => app.showTab(2),
                   ),
                   tile(
+                    Icons.menu_book_rounded,
+                    K.lilac,
+                    'Question bank',
+                    'Read with answers',
+                    () => openTests(reading: true),
+                  ),
+                  tile(
                     Icons.quiz_outlined,
                     K.sky,
                     'Mock tests',
-                    'Like the CBT exam',
-                    () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => TestsScreen(tradeIds: [trade.id]),
-                      ),
-                    ),
-                  ),
-                  tile(
-                    Icons.bar_chart_rounded,
-                    K.sun,
-                    'My progress',
-                    'Scores, weak chapters',
-                    () => app.showTab(3),
+                    'NIMI, PYQ, full test',
+                    openTests,
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              LineCard(
+                key: const Key('openProgress'),
+                color: K.sun,
+                leading: const ModuleIcon(
+                  Icons.bar_chart_rounded,
+                  color: K.paper,
+                  size: 44,
+                ),
+                title: 'My progress',
+                sub: 'Scores and weak chapters',
+                onTap: () => app.showTab(3),
               ),
               const SizedBox(height: 20),
               const Text('MY CLASS', style: K.label),
