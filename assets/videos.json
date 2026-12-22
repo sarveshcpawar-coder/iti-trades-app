@@ -418,6 +418,139 @@
       "subtitle": "LO 2.5.143-147",
       "id": "1beaccdf-c349-4aa8-91a9-5acc0aa83463",
       "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.1 Safety practice and hand tools",
+      "title": "1.1 Organization of ITIs & Scope of the Electrician Trade",
+      "subtitle": "LO 1.1.01",
+      "id": "9b9cf6b3-051c-4687-910a-cbfbebdd7390",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.1 Safety practice and hand tools",
+      "title": "1.1 Safety Rules - Safety Signs - Hazards",
+      "subtitle": "LO 1.1.02-03",
+      "id": "04a7aa0f-f670-4e5c-b39d-a9eb38773992",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.1 Safety practice and hand tools",
+      "title": "1.1 Fire - Types - Extinguishers",
+      "subtitle": "LO 1.1.04-05",
+      "id": "55d7c9e7-bc48-4546-865a-662b2250855b",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        2
+      ],
+      "folder": "2.6 Synchronous Motor and MG Set",
+      "title": "2.6 Synchronous Motor and MG Set and Rotary Converter",
+      "subtitle": "LO 2.6.148-149 to 2.6.150-151",
+      "id": "f2a2ed73-ed3a-433c-8994-3a1af67b9bbf",
+      "chapters": []
+    },
+    {
+      "trade": "all",
+      "years": [
+        1,
+        2
+      ],
+      "folder": "Safety",
+      "title": "Workshop Safety for All Trades",
+      "subtitle": "Safety rules, signs, fire, first aid, shock, CPR, PPE, waste and 5S",
+      "id": "08666f42-b9c5-4316-b804-953553d4522e",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.1 Safety practice and hand tools",
+      "title": "1.1 Trade Hand Tools and Standards",
+      "subtitle": "LO 1.1.11-16",
+      "id": "c1dcb945-46af-4742-b26e-07d47dd95975",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.2 Wires, Joints - Soldering - U.G. Cables",
+      "title": "1.2 Electricity, Conductors, Wire Size and Crimping",
+      "subtitle": "LO 1.2.17-19",
+      "id": "1b6d97fb-ef4e-4c3a-b2e2-bdefc5dbf16e",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.2 Wires, Joints - Soldering - U.G. Cables",
+      "title": "1.2 Wire Joints and Soldering",
+      "subtitle": "LO 1.2.20-22",
+      "id": "574ab10c-cf7f-4341-909d-00e355f78978",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.2 Wires, Joints - Soldering - U.G. Cables",
+      "title": "1.2 Underground Cables",
+      "subtitle": "LO 1.2.23-26",
+      "id": "00e0a99c-eee4-4175-9b8d-e08008b29447",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.3 Basic Electrical Practice",
+      "title": "1.3 Ohm's Law - Simple Electrical Circuits and Problems",
+      "subtitle": "LO 1.3.27",
+      "id": "0be5f707-95a3-4cca-9973-cc6ffe492852",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.3 Basic Electrical Practice",
+      "title": "1.3 Kirchhoff's Laws, Series and Parallel Circuits",
+      "subtitle": "LO 1.3.28-30",
+      "id": "91ac46c5-2e5d-41bd-9c4c-d05d7c482d76",
+      "chapters": []
+    },
+    {
+      "trade": "electrician",
+      "years": [
+        1
+      ],
+      "folder": "1.3 Basic Electrical Practice",
+      "title": "1.3 Wheatstone Bridge, Temperature Effect and Combination Circuits",
+      "subtitle": "LO 1.3.34-37",
+      "id": "fd328c66-dc1c-493a-8e70-c6f24249107e",
+      "chapters": []
     }
   ]
 }
