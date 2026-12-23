@@ -39,7 +39,13 @@ class TraineeHomeTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ModuleIcon(i, color: K.paper, size: 42),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ModuleIcon(i, color: K.paper, size: 42),
+              const TraineePrice(),
+            ],
+          ),
           const Spacer(),
           Text(title, style: K.serifStyle(19)),
           const SizedBox(height: 2),
@@ -61,7 +67,7 @@ class TraineeHomeTab extends StatelessWidget {
         TabHeader(
           kicker: 'Namaste, ${app.user?.firstName ?? ''} · ${trade.name}',
           title: 'My practice',
-          trailing: Avatar(app.user?.initials ?? '', color: K.mint),
+          trailing: const AccountMenu(color: K.mint),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -113,6 +119,14 @@ class TraineeHomeTab extends StatelessWidget {
                     openTests,
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Each module is ${rupees(app.prices.traineeModule)}. '
+                'Free while the app is being tested.',
+                key: const Key('traineePriceNote'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: K.muted, fontSize: 13),
               ),
               const SizedBox(height: 16),
               LineCard(

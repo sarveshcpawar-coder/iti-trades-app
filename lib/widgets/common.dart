@@ -160,6 +160,55 @@ class Avatar extends StatelessWidget {
   );
 }
 
+/// The initials at the top right. Tap for My profile and Log out.
+class AccountMenu extends StatelessWidget {
+  const AccountMenu({super.key, this.color = K.lilac});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    PopupMenuItem<VoidCallback> item(
+      String key,
+      IconData icon,
+      String label,
+      VoidCallback action,
+    ) => PopupMenuItem(
+      key: Key(key),
+      value: action,
+      child: Row(
+        children: [
+          Icon(icon, color: K.ink, size: 22),
+          const SizedBox(width: 12),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+    return PopupMenuButton<VoidCallback>(
+      key: const Key('accountMenu'),
+      tooltip: 'My account',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      color: K.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: K.ink, width: 2),
+      ),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        item(
+          'menuProfile',
+          Icons.person_rounded,
+          'My profile',
+          app.showProfile,
+        ),
+        item('menuLogOut', Icons.logout, 'Log out', app.signOut),
+      ],
+      child: Avatar(app.user?.initials ?? '', color: color),
+    );
+  }
+}
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -308,7 +357,7 @@ class ProfileTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: InkButton(
             key: const Key('signOut'),
-            label: 'Sign out',
+            label: 'Log out',
             icon: Icons.logout,
             color: K.paper,
             textColor: K.ink,

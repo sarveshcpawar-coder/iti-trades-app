@@ -1,10 +1,14 @@
 import '../models/video_manifest.dart';
 
-/// Lets the video screen jump the Bunny player to a moment.
+/// Lets the video screen jump the Bunny player to a moment, and close its
+/// full screen.
 class BunnyController {
   void Function(int seconds)? _seek;
   void attach(void Function(int seconds) seek) => _seek = seek;
   void seek(int seconds) => _seek?.call(seconds);
+
+  /// Closes the player's own full screen, if it is open.
+  void Function()? leaveFullscreen;
 }
 
 /// A small page holding the Bunny embed. It reports the playing second and
