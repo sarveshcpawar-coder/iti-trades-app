@@ -52,7 +52,14 @@ android {
     // the file people share and download is smaller. The Play bundle is left
     // alone because Play compresses its downloads itself.
     if (project.hasProperty("small-apk")) {
-        packaging { jniLibs { useLegacyPackaging = true } }
+        packaging {
+            jniLibs {
+                useLegacyPackaging = true
+                // Plugins still bring x86_64 files. Without Flutter's own
+                // x86_64 code they would make the app crash on such devices.
+                excludes += "lib/x86_64/**"
+            }
+        }
     }
 
     buildTypes {
