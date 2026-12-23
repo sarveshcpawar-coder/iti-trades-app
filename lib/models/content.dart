@@ -4,7 +4,7 @@ import 'mock_test.dart';
 import 'video_manifest.dart';
 
 /// One piece of teaching content: an interactive HTML page bundled with the
-/// app, or a printable PDF kept online in Firebase Storage.
+/// app, or a printable PDF kept online in Firestore.
 class ContentItem {
   const ContentItem({
     required this.title,
@@ -24,7 +24,7 @@ class ContentItem {
   final String subtitle;
 
   /// Path of the file: inside the app (`assets/...`) or, for a PDF, in
-  /// Firebase Storage (`docs/...`).
+  /// Firestore (`docs/...`).
   final String asset;
 
   /// Course years this item belongs to.

@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 
 import '../firebase_options.dart';
 import 'doc_cache.dart';
+import 'firestore_docs.dart';
 
-/// Downloads one PDF by its path in Firebase Storage, e.g.
+/// Downloads one PDF by its path in Firestore, e.g.
 /// `docs/Plumber_Split_Up.pdf`.
 typedef DocFetch = Future<Uint8List> Function(String path);
 
@@ -49,19 +49,21 @@ class Documents {
   static bool _isPdf(Uint8List b) =>
       b.length > 5 && latin1.decode(b.sublist(0, 5)) == '%PDF-';
 
-  static Future<Uint8List> _fromFirebase(String path) async {
+  static Future<Uint8List> _fromFirebase(String path) => FirestoreDocs(
+    projectId: DefaultFirebaseOptions.currentPlatform.projectId,
+    token: _token,
+  ).fetch(path);
+
+  static Future<String> _token() async {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
     }
-    // The storage rules only answer a signed-in app. Until the real OTP login
-    // is online, the app signs in without a name.
+    // The database only answers a signed-in app. Until the real OTP login is
+    // online, the app signs in without a name.
     final auth = FirebaseAuth.instance;
-    if (auth.currentUser == null) await auth.signInAnonymously();
-    final storage = FirebaseStorage.instance
-      ..setMaxDownloadRetryTime(const Duration(seconds: 30));
-    final bytes = await storage.ref(path).getData(30 * 1024 * 1024);
-    return bytes ?? (throw StateError('Empty download: $path'));
+    final user = auth.currentUser ?? (await auth.signInAnonymously()).user!;
+    return (await user.getIdToken())!;
   }
 }

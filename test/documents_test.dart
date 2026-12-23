@@ -1,9 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:iti_trades/services/doc_cache_io.dart';
 import 'package:iti_trades/services/documents.dart';
+import 'package:iti_trades/services/firestore_docs.dart';
 import 'package:iti_trades/state/app_state.dart';
 import 'package:iti_trades/widgets/pdf_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +65,38 @@ void main() {
     final good = Documents(fetch: (_) async => pdf, cache: cache);
     expect(await good.load('docs/A.pdf'), pdf);
     expect(await cache.read('A.pdf'), pdf);
+  });
+
+  test('joins the parts of a PDF, and refuses an incomplete one', () async {
+    http.Response doc(Map<String, Object> fields) =>
+        http.Response(jsonEncode({'fields': fields}), 200);
+    Future<Uint8List> fetch({int size = 6}) => FirestoreDocs(
+      projectId: 'p',
+      token: () async => 'secret',
+      client: MockClient((r) async {
+        expect(r.headers['Authorization'], 'Bearer secret');
+        final path = r.url.path.split('/documents/').last;
+        return switch (path) {
+          'docs/A.pdf' => doc({
+            'size': {'integerValue': '$size'},
+            'parts': {'integerValue': '2'},
+          }),
+          'docs/A.pdf/parts/0' => doc({
+            'b': {
+              'bytesValue': base64Encode([1, 2, 3, 4]),
+            },
+          }),
+          'docs/A.pdf/parts/1' => doc({
+            'b': {
+              'bytesValue': base64Encode([5, 6]),
+            },
+          }),
+          _ => http.Response('', 404),
+        };
+      }),
+    ).fetch('docs/A.pdf');
+    expect(await fetch(), [1, 2, 3, 4, 5, 6]);
+    await expectLater(fetch(size: 7), throwsFormatException);
   });
 
   testWidgets('no internet shows Try again, which works', (tester) async {
