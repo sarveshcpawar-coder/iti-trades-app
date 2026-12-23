@@ -48,6 +48,13 @@ android {
         }
     }
 
+    // Test APK only (-P small-apk=true): store the native code compressed, so
+    // the file people share and download is smaller. The Play bundle is left
+    // alone because Play compresses its downloads itself.
+    if (project.hasProperty("small-apk")) {
+        packaging { jniLibs { useLegacyPackaging = true } }
+    }
+
     buildTypes {
         release {
             signingConfig = if (keyProps.containsKey("storeFile"))
