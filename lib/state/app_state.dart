@@ -132,6 +132,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Profile is the last tab: after four for trainees, three for instructors.
+  void showProfile() => showTab(user?.role == Role.trainee ? 4 : 3);
+
   /// Products waiting at checkout. Not saved between app starts.
   final List<Product> cart = [];
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
@@ -33,6 +34,38 @@ class _VideoScreenState extends State<VideoScreen> {
   int _resumedFrom = 0;
   DateTime _lastSave = DateTime.now();
 
+  /// Only the video is on screen.
+  bool _full = false;
+
+  /// The browser refused full screen: the video fills the page instead, and
+  /// needs its own way out because Esc does nothing.
+  bool _pageOnly = false;
+
+  /// Keeps the player running when it moves between the two layouts.
+  final _stageKey = GlobalKey();
+  late final void Function() _stopWatching;
+
+  @override
+  void initState() {
+    super.initState();
+    _stopWatching = onFullscreenExit(() => _setFull(false));
+  }
+
+  Future<void> _setFull(bool on) async {
+    if (!mounted || on == _full) return;
+    setState(() {
+      _full = on;
+      _pageOnly = false;
+    });
+    if (!on) _bunny?.leaveFullscreen?.call();
+    // On phones the YouTube player draws its own full screen.
+    if (!kIsWeb && _player != null) {
+      on ? _player!.enterFullScreen() : _player!.exitFullScreen();
+    }
+    final ok = await setFullscreen(on, landscape: true);
+    if (mounted && _full && !ok) setState(() => _pageOnly = true);
+  }
+
   String get _id => widget.video.youtubeId;
 
   @override
@@ -59,6 +92,7 @@ class _VideoScreenState extends State<VideoScreen> {
         playsInline: true,
       ),
     );
+    if (!kIsWeb) p.setFullScreenListener(_setFull);
     _player = p;
     _sub = p.videoStateStream.listen(
       (s) => _onPosition(s.position.inSeconds, p.metadata.duration.inSeconds),
@@ -77,6 +111,8 @@ class _VideoScreenState extends State<VideoScreen> {
 
   @override
   void dispose() {
+    _stopWatching();
+    if (_full) setFullscreen(false);
     _sub?.cancel();
     _app.savePosition(_id, _pos);
     _player?.close();
@@ -139,6 +175,7 @@ class _VideoScreenState extends State<VideoScreen> {
     final now = currentChapter(chapters, _pos);
 
     final stage = Center(
+      key: _stageKey,
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: _bunny != null
@@ -147,9 +184,14 @@ class _VideoScreenState extends State<VideoScreen> {
                 start: _resumedFrom,
                 controller: _bunny!,
                 onPosition: _onPosition,
+                onFullscreen: _setFull,
               )
             : _player != null
-            ? YoutubePlayer(controller: _player!, backgroundColor: K.ink)
+            ? YoutubePlayer(
+                controller: _player!,
+                backgroundColor: K.ink,
+                autoFullScreen: false,
+              )
             : Container(
                 key: const Key('playerStandIn'),
                 color: Colors.black,
@@ -171,6 +213,41 @@ class _VideoScreenState extends State<VideoScreen> {
       onAdd: _addMark,
       onRemove: (c) => app.removeMark(_id, c),
     );
+
+    if (_full) {
+      final exit = IconButton(
+        key: const Key('exitFullscreen'),
+        tooltip: 'Exit full screen',
+        style: IconButton.styleFrom(backgroundColor: Colors.black54),
+        onPressed: () => _setFull(false),
+        icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+      );
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _setFull(false);
+        },
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          // A button over the video gets no clicks in a browser, so there it
+          // sits above the video. In real full screen Esc is enough.
+          body: _pageOnly
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    exit,
+                    Expanded(child: stage),
+                  ],
+                )
+              : Stack(
+                  children: [
+                    Positioned.fill(child: stage),
+                    if (!kIsWeb) Positioned(top: 8, right: 8, child: exit),
+                  ],
+                ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: K.ink,
@@ -194,7 +271,7 @@ class _VideoScreenState extends State<VideoScreen> {
                       style: K.serifStyle(20, color: Colors.white),
                     ),
                   ),
-                  const FullscreenButton(dark: true),
+                  FullscreenButton(dark: true, onTap: () => _setFull(true)),
                 ],
               ),
             ),
@@ -365,8 +442,11 @@ class _TimestampPanel extends StatelessWidget {
 
 /// Full screen toggle, for showing lessons and videos on a projector.
 class FullscreenButton extends StatelessWidget {
-  const FullscreenButton({super.key, this.dark = false});
+  const FullscreenButton({super.key, this.dark = false, this.onTap});
   final bool dark;
+
+  /// What to do instead of only hiding the phone's bars.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -375,7 +455,7 @@ class FullscreenButton extends StatelessWidget {
       'Full screen',
       key: const Key('fullscreen'),
       color: dark ? K.sun : K.paper,
-      onTap: toggleFullscreen,
+      onTap: onTap ?? toggleFullscreen,
     ),
   );
 }

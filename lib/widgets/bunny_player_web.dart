@@ -16,11 +16,16 @@ class BunnyPlayer extends StatefulWidget {
     required this.start,
     required this.controller,
     required this.onPosition,
+    this.onFullscreen,
   });
   final String videoId;
   final int start;
   final BunnyController controller;
   final void Function(int seconds, int duration) onPosition;
+
+  /// The player's own full-screen button was pressed (Android only: elsewhere
+  /// the system shows the full screen itself).
+  final void Function(bool on)? onFullscreen;
 
   @override
   State<BunnyPlayer> createState() => _BunnyPlayerState();
