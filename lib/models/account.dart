@@ -17,7 +17,6 @@ class Profile {
     required this.last,
     this.nameMr = '',
     required this.iti,
-    this.dob,
     required this.phone,
     this.email = '',
     this.trades = const [],
@@ -35,9 +34,6 @@ class Profile {
 
   /// Name of the ITI.
   final String iti;
-
-  /// Always set at sign-up. Left out of what an instructor is shown.
-  final DateTime? dob;
 
   /// 10-digit Indian mobile number, without +91. Typed in, not checked.
   final String phone;
@@ -74,7 +70,6 @@ class Profile {
     last: last,
     nameMr: nameMr,
     iti: iti,
-    dob: dob,
     phone: phone,
     email: email ?? this.email,
     trades: trades ?? this.trades,
@@ -90,7 +85,6 @@ class Profile {
     'last': last,
     'mr': nameMr,
     'iti': iti,
-    if (dob != null) 'dob': dob!.toIso8601String().substring(0, 10),
     'phone': phone,
     'email': email,
     'trades': trades,
@@ -99,9 +93,8 @@ class Profile {
   };
 
   /// What the instructor gets with a join request: enough to recognise the
-  /// trainee, without the date of birth.
+  /// trainee.
   Map<String, Object> toRequestJson() => toJson()
-    ..remove('dob')
     ..remove('code')
     ..remove('teacher');
 
@@ -113,7 +106,6 @@ class Profile {
     last: j['last'] as String,
     nameMr: (j['mr'] ?? '') as String,
     iti: (j['iti'] ?? '') as String,
-    dob: j['dob'] == null ? null : DateTime.parse(j['dob'] as String),
     phone: j['phone'] as String,
     email: (j['email'] ?? '') as String,
     trades: [for (final t in (j['trades'] ?? const []) as List) t as String],
@@ -127,24 +119,12 @@ String? checkSignUp({
   required String first,
   required String last,
   required String iti,
-  required DateTime? dob,
   required String phone,
-  required String email,
-  DateTime? today,
 }) {
   if (first.trim().isEmpty) return 'Please enter your first name';
   if (last.trim().isEmpty) return 'Please enter your last name';
   if (iti.trim().isEmpty) return 'Please enter the name of your ITI';
-  if (dob == null) return 'Please choose your date of birth';
-  final now = today ?? DateTime.now();
-  if (dob.isAfter(DateTime(now.year - 13, now.month, now.day))) {
-    return 'Please check the date of birth';
-  }
   if (!isMobile(phone)) return 'Please enter a 10-digit mobile number';
-  final e = email.trim();
-  if (e.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) {
-    return 'Please check the email address';
-  }
   return null;
 }
 

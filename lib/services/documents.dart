@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../firebase_options.dart';
 import 'doc_cache.dart';
+import 'firebase.dart';
 import 'firestore_docs.dart';
 
 /// Downloads one PDF by its path in Firestore, e.g.
@@ -63,15 +64,11 @@ class Documents {
   ).fetch(path);
 
   static Future<String> _token() async {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-    }
-    // The database only answers a signed-in app. Until the real OTP login is
-    // online, the app signs in without a name.
-    final auth = FirebaseAuth.instance;
-    final user = auth.currentUser ?? (await auth.signInAnonymously()).user!;
+    // The database only answers a signed-in app. Before login, the app signs
+    // in without a name.
+    final user =
+        await firebaseUser() ??
+        (await FirebaseAuth.instance.signInAnonymously()).user!;
     return (await user.getIdToken())!;
   }
 }

@@ -53,7 +53,6 @@ Future<AppState> start(
       first: 'Rahul',
       last: 'More',
       iti: 'Govt ITI',
-      dob: DateTime(2006),
       phone: '9811111111',
       trades: [trade],
     ),

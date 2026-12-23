@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/account.dart';
 import '../../models/content.dart';
 import '../../models/labs.dart';
 import '../../state/app_state.dart';
@@ -61,94 +62,107 @@ class TraineeHomeTab extends StatelessWidget {
         ],
       ),
     );
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 120),
-      children: [
-        TabHeader(
-          kicker: 'Namaste, ${app.user?.firstName ?? ''} · ${trade.name}',
-          title: 'My practice',
-          trailing: const AccountMenu(color: K.mint),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (videos.isNotEmpty) _ContinueCard(videos: videos),
-              const SizedBox(height: 16),
-              GridView(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 260,
-                  mainAxisExtent: 146,
-                  mainAxisSpacing: 14,
-                  crossAxisSpacing: 14,
-                ),
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  tile(
-                    Icons.play_arrow_rounded,
-                    K.pink,
-                    'Videos',
-                    videos.isEmpty
-                        ? 'Coming soon'
-                        : '${_n(videos.length, 'video')} in '
-                              '${_n(folders, 'folder')}',
-                    () => app.showTab(1),
-                  ),
-                  tile(
-                    Icons.science_outlined,
-                    K.lime,
-                    'Digital lab',
-                    tasks == 0 ? 'Coming soon' : '$tasks tasks to do on screen',
-                    () => app.showTab(2),
-                  ),
-                  tile(
-                    Icons.menu_book_rounded,
-                    K.lilac,
-                    'Question bank',
-                    'Read with answers',
-                    () => openTests(reading: true),
-                  ),
-                  tile(
-                    Icons.quiz_outlined,
-                    K.sky,
-                    'Mock tests',
-                    'NIMI, PYQ, full test',
-                    openTests,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Each module is ${rupees(app.prices.traineeModule)}. '
-                'Free while the app is being tested.',
-                key: const Key('traineePriceNote'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: K.muted, fontSize: 13),
-              ),
-              const SizedBox(height: 16),
-              LineCard(
-                key: const Key('openProgress'),
-                color: K.sun,
-                leading: const ModuleIcon(
-                  Icons.bar_chart_rounded,
-                  color: K.paper,
-                  size: 44,
-                ),
-                title: 'My progress',
-                sub: 'Scores and weak chapters',
-                onTap: () => app.showTab(3),
-              ),
-              const SizedBox(height: 20),
-              const Text('MY CLASS', style: K.label),
-              const SizedBox(height: 8),
-              const JoinCard(),
-            ],
+    final teacher = app.myJoin?.status == JoinStatus.linked
+        ? app.myJoin!.teacherName
+        : '';
+    return RefreshIndicator(
+      onRefresh: app.refreshLinks,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 120),
+        children: [
+          TabHeader(
+            kicker: 'Namaste, ${app.user?.firstName ?? ''} · ${trade.name}',
+            title: 'My practice',
+            trailing: const AccountMenu(color: K.mint),
           ),
-        ),
-      ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (videos.isNotEmpty) _ContinueCard(videos: videos),
+                const SizedBox(height: 16),
+                Text(
+                  teacher.isEmpty ? 'My class' : 'My class · $teacher',
+                  style: K.label,
+                ),
+                const SizedBox(height: 8),
+                const JoinCard(),
+                const SizedBox(height: 18),
+                const Text('Practice', style: K.label),
+                const SizedBox(height: 8),
+                GridView(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 260,
+                    mainAxisExtent: 146,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                  ),
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    tile(
+                      Icons.play_arrow_rounded,
+                      K.pink,
+                      'Videos',
+                      videos.isEmpty
+                          ? 'Coming soon'
+                          : '${_n(videos.length, 'video')} in '
+                                '${_n(folders, 'folder')}',
+                      () => app.showTab(1),
+                    ),
+                    tile(
+                      Icons.science_outlined,
+                      K.lime,
+                      'Digital lab',
+                      tasks == 0
+                          ? 'Coming soon'
+                          : '$tasks tasks to do on screen',
+                      () => app.showTab(2),
+                    ),
+                    tile(
+                      Icons.menu_book_rounded,
+                      K.lilac,
+                      'Question bank',
+                      'Read with answers',
+                      () => openTests(reading: true),
+                    ),
+                    tile(
+                      Icons.quiz_outlined,
+                      K.sky,
+                      'Mock tests',
+                      'NIMI, PYQ, full test',
+                      openTests,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Each module is ${rupees(app.prices.traineeModule)}. '
+                  'Free while the app is being tested.',
+                  key: const Key('traineePriceNote'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: K.muted, fontSize: 13),
+                ),
+                const SizedBox(height: 16),
+                LineCard(
+                  key: const Key('openProgress'),
+                  color: K.sun,
+                  leading: const ModuleIcon(
+                    Icons.bar_chart_rounded,
+                    color: K.paper,
+                    size: 44,
+                  ),
+                  title: 'My progress',
+                  sub: 'Scores and weak chapters',
+                  onTap: () => app.showTab(3),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

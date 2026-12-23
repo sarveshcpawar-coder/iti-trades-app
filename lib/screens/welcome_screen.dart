@@ -1,53 +1,94 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'account/login_sheet.dart';
+import '../state/app_state.dart';
 import '../theme.dart';
-import '../widgets/layout.dart';
+import 'account/sign_up_screen.dart';
 
-/// First screen: what the app is, then Login or Create account.
-class WelcomeScreen extends StatelessWidget {
+/// First screen: one button for logging in and for a new account.
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  bool _busy = false;
+  String? _error;
+
+  /// Logs in, or goes on to the details form the first time.
+  Future<void> _google() async {
+    final app = AppScope.of(context);
+    final nav = Navigator.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final who = await app.chooseAccount();
+      final known = who == null ? null : await app.accounts.find(who.uid);
+      if (known != null) {
+        await app.signInWith(known);
+      } else if (who != null) {
+        nav.push(
+          MaterialPageRoute<void>(builder: (_) => SignUpScreen(who: who)),
+        );
+      }
+    } catch (e) {
+      debugPrint('Google login: $e');
+      _error = 'Login did not work. Please check the internet and try again.';
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
   List<Widget> _pitch(BuildContext context) => [
-    Text.rich(
-      TextSpan(
+    Text(
+      'Learn, practise and teach your ITI trade',
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: K.muted, fontSize: 16),
+    ),
+    const SizedBox(height: 4),
+    Text(
+      K.tagMr,
+      textAlign: TextAlign.center,
+      style: K.mrStyle(16, color: K.green),
+    ),
+    const SizedBox(height: 26),
+    InkBox(
+      key: const Key('google'),
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
+      onTap: _busy ? null : _google,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const TextSpan(text: 'Learn the trade.\n'),
-          TextSpan(
-            text: 'Teach it ',
-            style: K.serifStyle(34, color: K.saffron),
+          const CustomPaint(size: Size(24, 24), painter: _GooglePainter()),
+          const SizedBox(width: 12),
+          Text(
+            _busy ? 'Please wait…' : 'Continue with Google',
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
-          const TextSpan(text: 'better.'),
         ],
       ),
-      style: K.serifStyle(34),
     ),
-    const SizedBox(height: 6),
-    Text(K.tagMr, style: K.mrStyle(16, color: K.green)),
-    const SizedBox(height: 18),
-    InkButton(
-      key: const Key('login'),
-      label: 'Login',
-      color: K.green,
-      icon: Icons.login,
-      onPressed: () => showLogin(context),
-    ),
+    if (_error != null) ...[
+      const SizedBox(height: 10),
+      Text(
+        _error!,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Color(0xFFC62828),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ],
     const SizedBox(height: 12),
-    InkButton(
-      key: const Key('newAccount'),
-      label: 'Create account',
-      color: K.sun,
-      textColor: K.ink,
-      icon: Icons.person_add_alt_1,
-      onPressed: () => showLogin(context, create: true),
-    ),
-    const SizedBox(height: 10),
     const Text(
-      'For ITI instructors and trainees',
+      'Your classes, scores and purchases stay safe in your account. Log in '
+      'on any phone to get them back.',
       textAlign: TextAlign.center,
-      style: TextStyle(fontWeight: FontWeight.w600),
+      style: TextStyle(color: K.muted, fontSize: 13),
     ),
-    const SizedBox(height: 16),
+    const SizedBox(height: 28),
     const Text(
       K.notGovt,
       textAlign: TextAlign.center,
@@ -56,204 +97,67 @@ class WelcomeScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final logo = Row(
-      children: [
-        const KaushalyaLogo(size: 40),
-        const SizedBox(width: 10),
-        Text(K.name, style: K.serifStyle(24)),
-      ],
-    );
-    if (isWide(context)) {
-      return Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1180),
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: const _HeroBoard(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                    Expanded(
-                      flex: 4,
-                      child: ListView(
-                        shrinkWrap: true,
-                        children: [
-                          logo,
-                          const SizedBox(height: 28),
-                          ..._pitch(context),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            children: [
+              const Center(child: KaushalyaLogo(size: 110)),
+              const SizedBox(height: 18),
+              Text(
+                K.name,
+                textAlign: TextAlign.center,
+                style: K.serifStyle(42),
               ),
-            ),
+              const SizedBox(height: 8),
+              ..._pitch(context),
+            ],
           ),
         ),
-      );
-    }
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-          children: [
-            logo,
-            const SizedBox(height: 16),
-            const _HeroBoard(),
-            const SizedBox(height: 20),
-            ..._pitch(context),
-          ],
-        ),
       ),
-    );
-  }
-}
-
-/// The green board with four tilted trade tiles.
-class _HeroBoard extends StatelessWidget {
-  const _HeroBoard();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile(String art, String cap, Color bg, double angle) =>
-        Transform.rotate(
-          angle: angle,
-          child: InkBox(
-            color: bg,
-            radius: 18,
-            shadow: 3,
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Art(art, height: 92),
-                Text(
-                  cap,
-                  style: const TextStyle(
-                    fontFamily: K.hand,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-    return AspectRatio(
-      aspectRatio: 1.05,
-      child: Container(
-        decoration: BoxDecoration(
-          color: K.green,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: K.ink, width: 2),
-        ),
-        child: Stack(
-          children: [
-            const Positioned.fill(child: _Grid()),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: tile(
-                            'vice',
-                            'Fitter',
-                            const Color(0xFFFFF3C4),
-                            -0.08,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: tile(
-                            'elec',
-                            'Electrician',
-                            const Color(0xFFE3F4FF),
-                            0.07,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: tile(
-                            'pipe',
-                            'Plumber',
-                            const Color(0xFFE2F7EE),
-                            0.05,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: tile(
-                            'weld',
-                            'Welder',
-                            const Color(0xFFFFE6F0),
-                            -0.07,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Align(
-              alignment: Alignment(0, 0.02),
-              child: Sticker(
-                '+ all ITI trades',
-                color: K.sun,
-                textColor: K.ink,
-                angle: -0.06,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Faint blueprint grid on green.
-class _Grid extends StatelessWidget {
-  const _Grid();
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(26),
-    child: CustomPaint(painter: _GridPainter()),
+    ),
   );
 }
 
-class _GridPainter extends CustomPainter {
+/// Google's four-colour G.
+class _GooglePainter extends CustomPainter {
+  const _GooglePainter();
+
   @override
   void paint(Canvas canvas, Size size) {
+    final w = size.width * 0.21;
+    final box = (Offset.zero & size).deflate(w / 2);
     final p = Paint()
-      ..color = K.green2.withValues(alpha: 0.6)
-      ..strokeWidth = 1;
-    for (double x = 0; x < size.width; x += 22) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w;
+    const deg = 3.14159265 / 180;
+    for (final (from, sweep, color) in const [
+      (-160.0, 118.0, 0xFFEA4335),
+      (152.0, 49.0, 0xFFFBBC05),
+      (48.0, 105.0, 0xFF34A853),
+      (0.0, 49.0, 0xFF4285F4),
+    ]) {
+      canvas.drawArc(
+        box,
+        from * deg,
+        sweep * deg,
+        false,
+        p..color = Color(color),
+      );
     }
-    for (double y = 0; y < size.height; y += 22) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
-    }
+    canvas.drawRect(
+      Rect.fromLTRB(
+        size.width / 2,
+        size.height / 2 - w / 2,
+        size.width,
+        size.height / 2 + w / 2,
+      ),
+      Paint()..color = const Color(0xFF4285F4),
+    );
   }
 
   @override

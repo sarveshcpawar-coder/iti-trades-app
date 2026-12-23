@@ -69,10 +69,10 @@ void main() {
 
     testWidgets('$name: welcome screen fits without overflow', (tester) async {
       await start(tester, size, 1.5, {});
-      expect(find.byKey(const Key('login')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('login')));
+      expect(find.byKey(const Key('google')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('google')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sendOtp')), findsOneWidget);
+      expect(find.byKey(const Key('createAccount')), findsOneWidget);
     });
   }
 

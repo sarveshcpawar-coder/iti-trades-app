@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // A copy of what is set in Firebase console > Firestore > Rules.
-// tool/rules_test checks it with the Firestore emulator.
+// test/firestore_rules_test.dart checks it with the Firestore emulator.
 service cloud.firestore {
   match /databases/{database}/documents {
     // Logged in with Google. The app also signs in without a name, only to
@@ -13,7 +13,7 @@ service cloud.firestore {
     function me(uid) {
       return google() && request.auth.uid == uid;
     }
-    // A register or a trainee's part of it: one text field of a sane size.
+    // A register, a trainee's part of it, or saved scores: one text field of a sane size.
     function register() {
       return request.resource.data.keys().hasOnly(['json'])
           && request.resource.data.json is string
@@ -34,6 +34,11 @@ service cloud.firestore {
       allow read, delete: if me(uid);
       allow create, update: if me(uid) && request.resource.data.uid == uid;
       match /batches/{id} {
+        allow read, delete: if me(uid);
+        allow create, update: if me(uid) && register();
+      }
+      // Scores, progress and saved videos.
+      match /data/{id} {
         allow read, delete: if me(uid);
         allow create, update: if me(uid) && register();
       }

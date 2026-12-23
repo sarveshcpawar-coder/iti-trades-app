@@ -39,9 +39,8 @@ class GoogleIdentity implements Identity {
     if (kIsWeb) {
       try {
         c = await auth.signInWithPopup(
-          GoogleAuthProvider()..setCustomParameters({
-            'prompt': 'select_account',
-          }),
+          GoogleAuthProvider()
+            ..setCustomParameters({'prompt': 'select_account'}),
         );
       } on FirebaseAuthException catch (e) {
         if (e.code == 'popup-closed-by-user' ||

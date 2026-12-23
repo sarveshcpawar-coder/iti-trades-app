@@ -38,6 +38,15 @@ android {
     }
 
     signingConfigs {
+        // The same key on every computer: Google login only works in builds
+        // signed with a key that Firebase knows. Only for test APKs; it is
+        // public, so nothing on Play may ever use it.
+        getByName("debug") {
+            storeFile = file("test.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keyProps.containsKey("storeFile")) {
             create("upload") {
                 storeFile = file(keyProps.getProperty("storeFile"))

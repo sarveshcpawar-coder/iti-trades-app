@@ -169,15 +169,6 @@ class AppState extends ChangeNotifier {
   /// best scores. Trades without a file simply have no tests.
   Future<void> loadQuestionBanks() async {
     final prefs = await SharedPreferences.getInstance();
-    final best = prefs.getString(_bestKey);
-    if (best != null) {
-      try {
-        bestScores.addAll({
-          for (final e in (jsonDecode(best) as Map).entries)
-            if (e.value is int) e.key as String: e.value as int,
-        });
-      } catch (_) {}
-    }
     for (final t in trades) {
       // Copies downloaded by older versions, which would hide the new files.
       await prefs.remove('tests_${t.id}');
@@ -251,10 +242,6 @@ class AppState extends ChangeNotifier {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    courseYear = prefs.getInt(_yearKey) ?? 1;
-    _lastVideo = prefs.getString(_lastVideoKey) ?? '';
-    labScores.addAll(_readInts(prefs.getString(_labKey)));
-    videoPercents.addAll(_readInts(prefs.getString(_percentKey)));
     final name = prefs.getString('user_name');
     final role = prefs.getString('user_role');
     final saved = prefs.getString(_profileKey);
@@ -271,32 +258,7 @@ class AppState extends ChangeNotifier {
         role: Role.values.byName(role),
       );
     }
-    entitlements = Entitlements(await store.load());
-    try {
-      final raw = jsonDecode(prefs.getString(_videosKey) ?? '[]');
-      videos
-        ..clear()
-        ..addAll((raw as List).map(VideoLink.fromJson).whereType<VideoLink>());
-    } catch (_) {}
-    try {
-      final raw = jsonDecode(prefs.getString(_posKey) ?? '{}') as Map;
-      videoPositions
-        ..clear()
-        ..addAll({
-          for (final e in raw.entries)
-            if (e.value is int) e.key as String: e.value as int,
-        });
-      final marks = jsonDecode(prefs.getString(_marksKey) ?? '{}') as Map;
-      videoMarks
-        ..clear()
-        ..addAll({
-          for (final e in marks.entries)
-            e.key as String: (e.value as List)
-                .map(Chapter.fromJson)
-                .whereType<Chapter>()
-                .toList(),
-        });
-    } catch (_) {}
+    await _readPersonal(prefs);
     await _loadClass(prefs);
     loaded = true;
     notifyListeners();
@@ -323,16 +285,11 @@ class AppState extends ChangeNotifier {
   /// went back. Throws when there is no internet.
   Future<SignedIn?> chooseAccount() => accounts.identity.signIn();
 
-  static const _lastUserKey = 'last_uid';
-
   /// Logs in with a profile that is saved online.
   Future<void> signInWith(Profile p) async {
     final prefs = await SharedPreferences.getInstance();
-    // Test scores and watched videos on this phone belong to one person.
-    final last = prefs.getString(_lastUserKey);
-    if (last != null && last != p.uid) await _clearPractice(prefs);
-    await prefs.setString(_lastUserKey, p.uid);
     await _keepProfile(p);
+    await _restorePersonal(prefs);
     await _loadClass(prefs);
     homeTab = 0;
     notifyListeners();
@@ -340,14 +297,17 @@ class AppState extends ChangeNotifier {
   }
 
   /// Creates an account. Instructors get a class code.
-  Future<void> signUp(Profile p) async =>
-      signInWith(await accounts.create(p));
+  Future<void> signUp(Profile p) async => signInWith(await accounts.create(p));
 
   Future<void> setTrades(List<String> ids) async {
-    if (profile == null) return;
-    await _keepProfile(profile!.copyWith(trades: ids));
+    if (profile != null) await editProfile(profile!.copyWith(trades: ids));
+  }
+
+  /// Saves changed details of the person logged in.
+  Future<void> editProfile(Profile p) async {
+    await _keepProfile(p);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_profileDirtyKey, true);
+    await prefs.setBool(_scoped(_profileDirtyKey), true);
     notifyListeners();
     await _pushProfile(prefs);
   }
@@ -355,10 +315,10 @@ class AppState extends ChangeNotifier {
   /// Saves a changed profile online. Without internet it waits for the next
   /// [refreshLinks].
   Future<void> _pushProfile(SharedPreferences prefs) async {
-    if (prefs.getBool(_profileDirtyKey) != true) return;
+    if (prefs.getBool(_scoped(_profileDirtyKey)) != true) return;
     try {
       await accounts.save(profile!);
-      await prefs.remove(_profileDirtyKey);
+      await prefs.remove(_scoped(_profileDirtyKey));
     } catch (_) {}
   }
 
@@ -376,6 +336,7 @@ class AppState extends ChangeNotifier {
     var ok = true;
     await _pushProfile(prefs);
     try {
+      await _syncPersonal(prefs);
       if (p.role == Role.instructor) {
         final links = _links;
         final requests = await accounts.requestsFor(p.uid);
@@ -571,10 +532,17 @@ class AppState extends ChangeNotifier {
         onTimeout: () => false,
       );
     }
+    if (profile != null) {
+      try {
+        await _syncPersonal(await SharedPreferences.getInstance())
+            .timeout(const Duration(seconds: 8));
+      } catch (_) {}
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user_name');
     await prefs.remove('user_phone');
     await prefs.remove('user_role');
+    await _putAwayPersonal(prefs);
     await prefs.remove(_profileKey);
     profile = null;
     batches.clear();
@@ -582,9 +550,6 @@ class AppState extends ChangeNotifier {
     joinRequests = [];
     myJoin = null;
     myBatch = null;
-    await prefs.remove(_videosKey);
-    videos.clear();
-    await store.clear();
     try {
       await accounts.identity.signOut();
     } catch (_) {}
@@ -595,25 +560,174 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _clearPractice(SharedPreferences prefs) async {
-    bestScores.clear();
-    labScores.clear();
-    videoPercents.clear();
+  /// What belongs to the person and not to the phone: kept through log out,
+  /// and copied online so it follows them to another phone. A feature that
+  /// saves something of the person's adds its key here. (Purchases are only
+  /// here while the test version unlocks without payment.)
+  static const personalKeys = [
+    PreviewStore._key,
+    _videosKey,
+    _bestKey,
+    _labKey,
+    _percentKey,
+    _lastVideoKey,
+    _posKey,
+    _marksKey,
+    _yearKey,
+  ];
+
+  /// Best results: the higher one is kept when two phones differ.
+  static const _bestOf = {_bestKey, _labKey, _percentKey};
+
+  static const _personalKey = 'personal';
+  static const _personalSyncKey = 'personal_sync';
+
+  static Map<String, Object> _snapshot(SharedPreferences prefs) => {
+    for (final k in personalKeys)
+      if (prefs.get(k) case final Object v) k: v,
+  };
+
+  static Future<void> _writeSnapshot(SharedPreferences prefs, Map m) async {
+    for (final k in personalKeys) {
+      switch (m[k]) {
+        case final String s:
+          await prefs.setString(k, s);
+        case final int i:
+          await prefs.setInt(k, i);
+        case final List l:
+          await prefs.setStringList(k, l.cast<String>());
+        default:
+          await prefs.remove(k);
+      }
+    }
+  }
+
+  /// [mine] over [theirs], with the best of both results and everything
+  /// bought on either.
+  static Map<String, Object> _mergePersonal(Map mine, Map theirs) {
+    final out = <String, Object>{...theirs.cast(), ...mine.cast()};
+    for (final k in _bestOf) {
+      final a = _readInts(mine[k] as String?);
+      final b = _readInts(theirs[k] as String?);
+      if (a.isEmpty && b.isEmpty) continue;
+      out[k] = jsonEncode({
+        for (final id in {...a.keys, ...b.keys})
+          id: max(a[id] ?? 0, b[id] ?? 0),
+      });
+    }
+    final bought = {
+      ...((mine[PreviewStore._key] as List?) ?? const []),
+      ...((theirs[PreviewStore._key] as List?) ?? const []),
+    };
+    if (bought.isNotEmpty) out[PreviewStore._key] = bought.toList();
+    return out;
+  }
+
+  static String _printOf(Map m) => sha1
+      .convert(
+        utf8.encode(
+          jsonEncode([
+            for (final k in personalKeys) [k, m[k]],
+          ]),
+        ),
+      )
+      .toString();
+
+  /// Reads the person's data from this phone into the app.
+  Future<void> _readPersonal(SharedPreferences prefs) async {
+    courseYear = prefs.getInt(_yearKey) ?? 1;
+    _lastVideo = prefs.getString(_lastVideoKey) ?? '';
+    for (final (map, key) in [
+      (bestScores, _bestKey),
+      (labScores, _labKey),
+      (videoPercents, _percentKey),
+    ]) {
+      map
+        ..clear()
+        ..addAll(_readInts(prefs.getString(key)));
+    }
+    videos.clear();
     videoPositions.clear();
     videoMarks.clear();
-    _lastVideo = '';
-    courseYear = 1;
-    for (final k in [
-      _bestKey,
-      _labKey,
-      _percentKey,
-      _posKey,
-      _marksKey,
-      _lastVideoKey,
-      _yearKey,
-    ]) {
-      await prefs.remove(k);
+    entitlements = Entitlements(await store.load());
+    try {
+      final raw = jsonDecode(prefs.getString(_videosKey) ?? '[]');
+      videos
+        ..clear()
+        ..addAll((raw as List).map(VideoLink.fromJson).whereType<VideoLink>());
+    } catch (_) {}
+    try {
+      final raw = jsonDecode(prefs.getString(_posKey) ?? '{}') as Map;
+      videoPositions
+        ..clear()
+        ..addAll({
+          for (final e in raw.entries)
+            if (e.value is int) e.key as String: e.value as int,
+        });
+      final marks = jsonDecode(prefs.getString(_marksKey) ?? '{}') as Map;
+      videoMarks
+        ..clear()
+        ..addAll({
+          for (final e in marks.entries)
+            e.key as String: (e.value as List)
+                .map(Chapter.fromJson)
+                .whereType<Chapter>()
+                .toList(),
+        });
+    } catch (_) {}
+  }
+
+  /// At login: what this person left on this phone. The first person to log
+  /// in after an update keeps what the older version saved.
+  Future<void> _restorePersonal(SharedPreferences prefs) async {
+    final kept = prefs.getString(_scoped(_personalKey));
+    if (kept != null) {
+      try {
+        await _writeSnapshot(prefs, jsonDecode(kept) as Map);
+      } catch (_) {}
+      await prefs.remove(_scoped(_personalKey));
     }
+    await _readPersonal(prefs);
+  }
+
+  /// At log out: keeps the person's data under their account and clears it
+  /// from the app, so the next person starts with their own.
+  Future<void> _putAwayPersonal(SharedPreferences prefs) async {
+    if (profile != null) {
+      await prefs.setString(
+        _scoped(_personalKey),
+        jsonEncode(_snapshot(prefs)),
+      );
+    }
+    await _writeSnapshot(prefs, const {});
+    await _readPersonal(prefs);
+  }
+
+  /// Brings the person's data on this phone and the online copy together.
+  Future<void> _syncPersonal(SharedPreferences prefs) async {
+    final uid = profile!.uid;
+    final online = await accounts.personal(uid);
+    if (profile?.uid != uid) return;
+    final mine = _snapshot(prefs);
+    final now = _printOf(mine);
+    // Not changed here since the last time: the online copy is the newer.
+    final untouched = prefs.getString(_scoped(_personalSyncKey)) == now;
+    final all = online == null
+        ? mine
+        : untouched
+        ? online
+        : _mergePersonal(mine, online);
+    final print = _printOf(all);
+    if (print != now) {
+      await _writeSnapshot(prefs, all);
+      await _readPersonal(prefs);
+      notifyListeners();
+    }
+    if (online == null || _printOf(online) != print) {
+      await accounts.savePersonal(uid, all);
+    }
+    if (profile?.uid != uid) return;
+    await prefs.setString(_scoped(_personalSyncKey), print);
   }
 
   /// Deletes the account: everything kept online, then everything on this
@@ -632,9 +746,11 @@ class AppState extends ChangeNotifier {
       profile = null;
     }
     await signOut();
+    // Only this person's data: others who use this phone keep theirs.
     final prefs = await SharedPreferences.getInstance();
-    await _clearPractice(prefs);
-    await prefs.clear();
+    for (final k in prefs.getKeys()) {
+      if (p == null || k.contains(p.uid)) await prefs.remove(k);
+    }
     try {
       await documents.clear();
     } catch (_) {
@@ -655,7 +771,8 @@ class AppState extends ChangeNotifier {
   static const _myClassKey = 'my_class';
 
   /// Class data is kept per account, as a phone may be shared.
-  String _scoped(String key) => profile == null ? key : '${key}_${profile!.uid}';
+  String _scoped(String key) =>
+      profile == null ? key : '${key}_${profile!.uid}';
 
   /// The instructor's batches: trainees, attendance and diary. Kept on this
   /// phone, so it works without internet, and copied online by
@@ -771,6 +888,11 @@ class AppState extends ChangeNotifier {
 
   /// Saves waiting changes now, when the app is put away.
   Future<void> flush() async {
+    if (profile != null) {
+      try {
+        await _syncPersonal(await SharedPreferences.getInstance());
+      } catch (_) {}
+    }
     if (!(_syncTimer?.isActive ?? false)) return;
     _syncTimer!.cancel();
     await syncRegister();
@@ -1043,6 +1165,10 @@ class AppState extends ChangeNotifier {
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({super.key, required AppState state, required super.child})
     : super(notifier: state);
+
+  /// Like [of], without rebuilding when it changes: for event handlers.
+  static AppState read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!.notifier!;
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;

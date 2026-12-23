@@ -10,6 +10,7 @@ import '../services/identity.dart';
 /// read or write each of these:
 ///
 /// - `users/<uid>`: the person's own profile
+/// - `users/<uid>/data/app`: their scores, progress and saved videos
 /// - `users/<uid>/batches/<id>`: an instructor's register, for their devices
 /// - `classes/<code>`: whose class code it is
 /// - `teachers/<uid>/requests/<trainee uid>`: a request to join
@@ -81,11 +82,21 @@ class Accounts {
     if (me.teacher.isNotEmpty && me.teacher != r.teacher)
       ..._leave(me.teacher, me.uid),
     CloudWrite.set(_request(r.teacher, me.uid), r.toJson()),
-    CloudWrite.set(
-      'users/${me.uid}',
-      me.copyWith(teacher: r.teacher).toJson(),
-    ),
+    CloudWrite.set('users/${me.uid}', me.copyWith(teacher: r.teacher).toJson()),
   ]);
+
+  /// The person's scores, progress and saved videos, or null.
+  Future<Map<String, Object?>?> personal(String uid) async {
+    final d = await store.get('users/$uid/data/app');
+    return d == null
+        ? null
+        : jsonDecode(d.data['json'] as String) as Map<String, dynamic>;
+  }
+
+  Future<void> savePersonal(String uid, Map<String, Object?> data) =>
+      store.commit([
+        CloudWrite.set('users/$uid/data/app', {'json': jsonEncode(data)}),
+      ]);
 
   static List<CloudWrite> _leave(String teacher, String trainee) => [
     CloudWrite.delete(_request(teacher, trainee)),
@@ -191,6 +202,7 @@ class Accounts {
         _request(p.teacher, p.uid),
         _shared(p.teacher, p.uid),
       ],
+      'users/${p.uid}/data/app',
       'users/${p.uid}',
     ];
     for (var i = 0; i < paths.length; i += 100) {

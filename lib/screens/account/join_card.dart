@@ -4,12 +4,14 @@ import '../../models/account.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
+import '../../widgets/class_widgets.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/register_paper.dart';
 import '../register/day_settings.dart';
+import '../register/diary_screen.dart';
 
 /// Trainee home card: enter the class code, wait for the instructor, then
-/// see your own attendance.
+/// open your own attendance and diary.
 class JoinCard extends StatefulWidget {
   const JoinCard({super.key});
 
@@ -46,40 +48,60 @@ class _JoinCardState extends State<JoinCard> {
 
     if (r != null && r.status == JoinStatus.linked && batch != null) {
       final t = r.traineeId;
-      final today = dateOnly(DateTime.now());
-      final all = batch.tally(t, batch.start, today);
+      final all = batch.tally(t, batch.start, dateOnly(DateTime.now()));
       final short = batch.isShort(t);
-      return InkBox(
-        key: const Key('myAttendance'),
-        color: short ? const Color(0xFFFBE3E3) : K.mint,
-        padding: const EdgeInsets.all(16),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => MyAttendanceScreen(batch: batch, traineeId: t),
+      void open(Widget w) =>
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => w));
+      return Row(
+        children: [
+          Expanded(
+            child: _Tile(
+              key: const Key('myAttendance'),
+              color: short ? K.pink : K.mint,
+              top: Text(pct(all.percent), style: K.serifStyle(28)),
+              title: 'My attendance',
+              sub: short ? 'Below 80%' : null,
+              onTap: () => open(const MyAttendanceScreen()),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Text(pct(all.percent), style: K.serifStyle(34)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('My attendance', style: K.serifStyle(20)),
-                  Text(
-                    short
-                        ? 'Below 80%. Attend every day to catch up.'
-                        : '${all.present} present · ${all.absent} absent · ${batch.name}',
-                    style: TextStyle(
-                      color: short ? R.maroon : K.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: _Tile(
+              key: const Key('myDiaryTile'),
+              color: K.lilac,
+              top: const Icon(Icons.menu_book_rounded, size: 32),
+              title: 'My daily diary',
+              onTap: () => open(
+                DiaryScreen(
+                  batch: batch,
+                  onlyTrainee: t,
+                  teacher: r.teacherName,
+                ),
               ),
             ),
-            const Icon(Icons.chevron_right),
+          ),
+        ],
+      );
+    }
+
+    if (r != null && r.status == JoinStatus.linked) {
+      // Linked, but nothing of the class could be fetched yet.
+      return InkBox(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Your class could not be opened. Check the internet.',
+              ),
+            ),
+            IconButton(
+              key: const Key('refreshJoin'),
+              tooltip: 'Try again',
+              icon: const Icon(Icons.refresh),
+              onPressed: app.refreshLinks,
+            ),
           ],
         ),
       );
@@ -99,8 +121,23 @@ class _JoinCardState extends State<JoinCard> {
                 children: [
                   Text('Request sent', style: K.serifStyle(20)),
                   Text(
-                    'Class ${r.code}. Your instructor will accept it, then '
-                    'your attendance shows here.',
+                    '${r.teacherName.isEmpty ? 'Your instructor' : r.teacherName} '
+                    'will accept it. Then your attendance and diary show '
+                    'here.',
+                  ),
+                  GestureDetector(
+                    key: const Key('cancelJoin'),
+                    onTap: () => leaveClass(context),
+                    child: const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Cancel request',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -139,7 +176,7 @@ class _JoinCardState extends State<JoinCard> {
                           ? 'Your last request was not accepted. Check the '
                                 'code with your instructor.'
                           : 'Enter the class code from your instructor to see '
-                                'your attendance.',
+                                'your attendance and daily diary.',
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                     ),
                   ],
@@ -183,133 +220,371 @@ class _JoinCardState extends State<JoinCard> {
   }
 }
 
-/// The trainee's own attendance, month by month, with H1 / H2.
-class MyAttendanceScreen extends StatelessWidget {
-  const MyAttendanceScreen({
+/// Takes back the request or leaves the class, and says if it did not work.
+Future<void> leaveClass(BuildContext context) async {
+  final bar = ScaffoldMessenger.of(context);
+  final problem = await AppScope.read(context).leaveClass();
+  if (problem != null) bar.showSnackBar(SnackBar(content: Text(problem)));
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
     super.key,
-    required this.batch,
-    required this.traineeId,
+    required this.color,
+    required this.top,
+    required this.title,
+    this.sub,
+    required this.onTap,
   });
-  final Batch batch;
-  final String traineeId;
+  final Color color;
+  final Widget top;
+  final String title;
+  final String? sub;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkBox(
+    color: color,
+    padding: const EdgeInsets.all(14),
+    onTap: onTap,
+    child: SizedBox(
+      height: 84,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          top,
+          const Spacer(),
+          if (sub != null)
+            Text(
+              sub!,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The trainee's own attendance: a month as a calendar, and H1 / H2.
+class MyAttendanceScreen extends StatefulWidget {
+  const MyAttendanceScreen({super.key});
+
+  @override
+  State<MyAttendanceScreen> createState() => _MyAttendanceScreenState();
+}
+
+class _MyAttendanceScreenState extends State<MyAttendanceScreen> {
+  final _today = dateOnly(DateTime.now());
+  late DateTime _m = DateTime(_today.year, _today.month);
+  late DateTime _day = _today;
 
   @override
   Widget build(BuildContext context) {
-    final b = batch;
-    final today = dateOnly(DateTime.now());
-    final months = <DateTime>[];
-    for (
-      var m = DateTime(b.start.year, b.start.month);
-      !m.isAfter(today);
-      m = DateTime(m.year, m.month + 1)
-    ) {
-      months.add(m);
+    final app = AppScope.of(context);
+    final b = app.myBatch;
+    final t = app.myJoin?.traineeId;
+    if (b == null || t == null) {
+      return const Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              ScreenTitle(kicker: '', title: 'My attendance'),
+              Text('You are not in a class now.'),
+            ],
+          ),
+        ),
+      );
     }
-    final all = b.tally(traineeId, b.start, today);
-    Widget cell(String s, {bool bold = false, Color? color}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-      child: Text(
-        s,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-          color: color,
+    final month = b.monthTally(t, _m.year, _m.month);
+    final first = DateTime(b.start.year, b.start.month);
+
+    (Color, Color) look(DateTime d) => d.isBefore(b.start)
+        ? (Colors.transparent, K.muted)
+        : b.kindOf(d) != DayKind.working
+        ? (R.offBg, K.muted)
+        : switch (b.mark(d, t)) {
+            'P' => (K.mint, K.ink),
+            'A' => (K.pink, K.ink),
+            _ => (K.paper, K.ink),
+          };
+
+    String about(DateTime d) {
+      if (d.isBefore(b.start)) return 'Before the batch started';
+      if (b.kindOf(d) != DayKind.working) return b.offLabel(d);
+      final mark = switch (b.mark(d, t)) {
+        'P' => 'Present',
+        'A' => 'Absent',
+        _ => d.isAfter(_today) ? 'Working day' : 'Not marked yet',
+      };
+      return switch (b.statusOf(d)) {
+        InstructorStatus.od => '$mark · instructor on duty outside',
+        final s when s.away => '$mark · instructor on leave',
+        _ => mark,
+      };
+    }
+
+    Widget stat(String n, String label, Color c) => Expanded(
+      child: InkBox(
+        color: c,
+        shadow: 3,
+        radius: 16,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(n, style: K.serifStyle(22)),
+            Text(label, style: const TextStyle(fontSize: 13)),
+          ],
         ),
       ),
     );
-    final rows = [
-      for (final m in months.reversed)
-        (
-          '${monthsEn[m.month - 1]} ${m.year}',
-          b.monthTally(traineeId, m.year, m.month),
-          b.carriedTally(traineeId, m.year, m.month),
+
+    // Sunday first, as on a wall calendar.
+    final lead = _m.weekday % 7;
+    final count = DateTime(_m.year, _m.month + 1, 0).day;
+    Widget cell(int n) {
+      if (n < 1 || n > count) return const SizedBox(height: 40);
+      final d = DateTime(_m.year, _m.month, n);
+      final (bg, fg) = look(d);
+      return GestureDetector(
+        key: Key('day_$n'),
+        onTap: () => setState(() => _day = d),
+        child: Container(
+          height: 36,
+          margin: const EdgeInsets.all(2),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: fg == K.muted ? R.rule : K.ink,
+              width: d == _day ? 3 : 1.4,
+            ),
+          ),
+          child: Text(
+            '$n',
+            style: TextStyle(color: fg, fontWeight: FontWeight.w700),
+          ),
         ),
+      );
+    }
+
+    Widget key(Color c, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 13,
+          height: 13,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: K.ink, width: 1.4),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(fontSize: 12.5)),
+      ],
+    );
+
+    void go(int by) => setState(() {
+      _m = DateTime(_m.year, _m.month + by);
+      _day = _m == DateTime(_today.year, _today.month) ? _today : _m;
+    });
+
+    final halves = [
+      for (final (label, x) in [
+        ('Till today', b.tally(t, b.start, _today)),
+        ('H1', b.halfTally(t, b.h1)),
+        ('H2', b.halfTally(t, b.h2)),
+      ])
+        if (x != null) '$label ${pct(x.percent)}',
     ];
     return Scaffold(
-      backgroundColor: R.paper,
-      appBar: AppBar(
-        backgroundColor: R.paper,
-        title: Text('My attendance', style: K.serifStyle(22)),
-      ),
+      backgroundColor: K.cream,
       body: SafeArea(
         child: MaxWidth(
-          width: 760,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
-            children: [
-              Text(b.name, style: const TextStyle(color: K.muted)),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  for (final (label, t) in [
-                    ('Till today', all),
-                    ('H1', b.halfTally(traineeId, b.h1)),
-                    ('H2', b.halfTally(traineeId, b.h2)),
-                  ])
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InkBox(
-                          shadow: 2,
-                          color: t != null && t.short ? R.absentBg : K.paper,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: Column(
-                            children: [
-                              Text(
-                                t == null ? '–' : pct(t.percent),
-                                style: K.serifStyle(24),
-                              ),
-                              Text(label, style: K.label),
-                            ],
-                          ),
-                        ),
+          width: 560,
+          child: RefreshIndicator(
+            onRefresh: app.refreshLinks,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 30),
+              children: [
+                ScreenTitle(
+                  kicker: [
+                    b.name,
+                    app.myJoin!.teacherName,
+                  ].where((s) => s.isNotEmpty).join(' · '),
+                  title: 'My attendance',
+                  trailing: PopupMenuButton<void>(
+                    key: const Key('classMenu'),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        key: const Key('leaveClass'),
+                        onTap: () => _leave(context),
+                        child: const Text('Leave this class'),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                '80% is needed in H1 and in H2.',
-                style: TextStyle(color: K.muted, fontSize: 13),
-              ),
-              const SizedBox(height: 14),
-              Table(
-                border: TableBorder.all(color: R.rule),
-                columnWidths: const {0: FlexColumnWidth(2)},
-                children: [
-                  TableRow(
-                    decoration: const BoxDecoration(color: R.offBg),
-                    children: [
-                      cell('Month', bold: true),
-                      cell('P', bold: true),
-                      cell('A', bold: true),
-                      cell('%', bold: true),
-                      cell('Till now', bold: true),
                     ],
                   ),
-                  for (final (name, m, c) in rows)
-                    TableRow(
-                      children: [
-                        cell(name),
-                        cell('${m.present}'),
-                        cell(
-                          '${m.absent}',
-                          color: m.absent > 0 ? R.maroon : null,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          stat('${month.present}', 'Present', K.mint),
+                          const SizedBox(width: 10),
+                          stat('${month.absent}', 'Absent', K.pink),
+                          const SizedBox(width: 10),
+                          stat(pct(month.percent), 'This month', K.sun),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      InkBox(
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                IconButton(
+                                  key: const Key('prevMonth'),
+                                  tooltip: 'Previous month',
+                                  onPressed: _m.isAfter(first)
+                                      ? () => go(-1)
+                                      : null,
+                                  icon: const Icon(Icons.chevron_left),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    '${monthsEn[_m.month - 1]} ${_m.year}',
+                                    textAlign: TextAlign.center,
+                                    style: K.serifStyle(20),
+                                  ),
+                                ),
+                                IconButton(
+                                  key: const Key('nextMonth'),
+                                  tooltip: 'Next month',
+                                  onPressed: () => go(1),
+                                  icon: const Icon(Icons.chevron_right),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                for (final w in 'SMTWTFS'.split(''))
+                                  Expanded(
+                                    child: Text(
+                                      w,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: K.muted,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            for (var r = 0; r * 7 < lead + count; r++)
+                              Row(
+                                children: [
+                                  for (var c = 0; c < 7; c++)
+                                    Expanded(child: cell(r * 7 + c - lead + 1)),
+                                ],
+                              ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 16,
+                              children: [
+                                key(K.mint, 'Present'),
+                                key(K.pink, 'Absent'),
+                                key(R.offBg, 'Holiday'),
+                              ],
+                            ),
+                          ],
                         ),
-                        cell(pct(m.percent)),
-                        cell(
-                          pct(c.percent),
-                          bold: true,
-                          color: c.short ? R.maroon : K.green,
+                      ),
+                      const SizedBox(height: 14),
+                      InkBox(
+                        shadow: 3,
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              '${wdEn3[_day.weekday - 1]} ${dmy(_day)}',
+                              style: const TextStyle(
+                                color: K.muted,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              about(_day),
+                              key: const Key('aboutDay'),
+                              style: K.mrStyle(
+                                16,
+                                color: K.ink,
+                                weight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                ],
-              ),
-            ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        '${halves.join(' · ')}\n80% is needed in H1 and in H2.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: b.isShort(t) ? R.maroon : K.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _leave(BuildContext context) async {
+    final nav = Navigator.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: K.cream,
+        title: const Text('Leave this class?'),
+        content: const Text(
+          'You will not see your attendance and diary here. Your instructor '
+          'keeps the register.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('confirmLeave'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Leave'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await leaveClass(context);
+    if (context.mounted && AppScope.read(context).myJoin == null) nav.pop();
   }
 }

@@ -82,10 +82,8 @@ class Trainee {
 
   bool get linked => uid.isNotEmpty;
 
-  Trainee withUid(String u) => 
-      Trainee(id: id, name: name, uid: u, from: from);
-  Trainee withName(String n) => 
-      Trainee(id: id, name: n, uid: uid, from: from);
+  Trainee withUid(String u) => Trainee(id: id, name: name, uid: u, from: from);
+  Trainee withName(String n) => Trainee(id: id, name: n, uid: uid, from: from);
   Trainee withFrom(DateTime d) =>
       Trainee(id: id, name: name, uid: uid, from: d);
 
@@ -101,6 +99,23 @@ class Trainee {
     uid: (j['u'] ?? '') as String,
     from: j['f'] == null ? null : parseIso(j['f'] as String),
   );
+}
+
+/// How alike two names are, 0 to 1: the share of letter pairs in common.
+double nameLikeness(String a, String b) {
+  List<String> pairs(String s) {
+    final t = s.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    return [for (var i = 0; i + 1 < t.length; i++) t.substring(i, i + 2)];
+  }
+
+  final x = pairs(a), y = pairs(b);
+  if (x.isEmpty || y.isEmpty) return 0;
+  final total = x.length + y.length;
+  var both = 0;
+  for (final p in x) {
+    if (y.remove(p)) both++;
+  }
+  return 2 * both / total;
 }
 
 /// Everything recorded for one date.
@@ -294,6 +309,66 @@ class Batch {
       (k) => parseIso(k).isBefore(d) && isMarked(parseIso(k)),
     );
     trainees.add(begun ? t.withFrom(d) : t);
+  }
+
+  /// Which old trainee each new line of [names] may be a correction of, by
+  /// line number. A trainee is known by id, so a corrected spelling must not
+  /// look like someone new; only the instructor can tell a correction from a
+  /// different person, so the form asks.
+  Map<int, Trainee> maybeRenamed(List<String> names) {
+    final pool = [...trainees];
+    final fresh = <int>[];
+    for (final (i, n) in names.indexed) {
+      final k = pool.indexWhere((t) => t.name == n);
+      k >= 0 ? pool.removeAt(k) : fresh.add(i);
+    }
+    final out = <int, Trainee>{};
+    for (final i in fresh) {
+      Trainee? same;
+      var best = 0.5;
+      for (final t in pool) {
+        final s = nameLikeness(t.name, names[i]);
+        if (s > best) {
+          best = s;
+          same = t;
+        }
+      }
+      // Or the one on the same line, e.g. when retyped in Marathi.
+      if (same == null && names.length == trainees.length) {
+        if (pool.contains(trainees[i])) same = trainees[i];
+      }
+      if (same != null) {
+        pool.remove(same);
+        out[i] = same;
+      }
+    }
+    return out;
+  }
+
+  /// Sets the trainee list from what was typed. A name that stayed, and one
+  /// in [renamed], keeps its attendance and app link.
+  void setNames(
+    List<String> names,
+    DateTime today, {
+    Map<int, Trainee> renamed = const {},
+  }) {
+    final taken = {for (final t in renamed.values) t.id};
+    final pool = [
+      for (final t in trainees)
+        if (!taken.contains(t.id)) t,
+    ];
+    trainees.clear();
+    var id = today.microsecondsSinceEpoch;
+    for (final (i, n) in names.indexed) {
+      final k = pool.indexWhere((t) => t.name == n);
+      if (renamed[i] case final t?) {
+        trainees.add(t.withName(n));
+      } else if (k >= 0) {
+        trainees.add(pool.removeAt(k));
+      } else {
+        addTrainee(Trainee(id: 't${id++}', name: n), today);
+      }
+    }
   }
 
   void setAbsent(DateTime d, String traineeId, bool absent) {

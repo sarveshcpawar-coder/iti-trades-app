@@ -16,8 +16,11 @@ class CloudDoc {
 class CloudWrite {
   /// Creates or replaces [path]. With [ifVersion], only if the record is
   /// still at that version; '' means only if it does not exist yet.
-  const CloudWrite.set(this.path, Map<String, Object?> this.data, {this.ifVersion})
-    : merge = false;
+  const CloudWrite.set(
+    this.path,
+    Map<String, Object?> this.data, {
+    this.ifVersion,
+  }) : merge = false;
 
   /// Changes only the fields in [data] of a record that must exist.
   const CloudWrite.update(this.path, Map<String, Object?> this.data)
