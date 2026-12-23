@@ -31,6 +31,7 @@ class _VideoScreenState extends State<VideoScreen> {
   late AppState _app;
   bool _started = false;
   int _pos = 0;
+  int _length = 0;
   int _resumedFrom = 0;
   DateTime _lastSave = DateTime.now();
 
@@ -101,6 +102,7 @@ class _VideoScreenState extends State<VideoScreen> {
 
   void _onPosition(int secs, int duration) {
     _app.watched(_id, secs, duration);
+    if (duration > 0) _length = duration;
     if (secs == _pos) return;
     if (mounted) setState(() => _pos = secs);
     if (DateTime.now().difference(_lastSave).inSeconds >= 5) {
@@ -125,6 +127,17 @@ class _VideoScreenState extends State<VideoScreen> {
     _player?.playVideo();
     _bunny?.seek(seconds);
     _app.savePosition(_id, seconds);
+  }
+
+  /// Jumps 10 seconds back or forward. A paused video stays paused.
+  void _skip(int by) {
+    var to = _pos + by;
+    if (_length > 0 && to > _length) to = _length;
+    if (to < 0) to = 0;
+    setState(() => _pos = to);
+    _player?.seekTo(seconds: to.toDouble(), allowSeekAhead: true);
+    _bunny?.seek(to, play: false);
+    _app.savePosition(_id, to);
   }
 
   Future<void> _addMark() async {
@@ -174,7 +187,7 @@ class _VideoScreenState extends State<VideoScreen> {
     ]..sort((a, b) => a.seconds.compareTo(b.seconds));
     final now = currentChapter(chapters, _pos);
 
-    final stage = Center(
+    final player = Center(
       key: _stageKey,
       child: AspectRatio(
         aspectRatio: 16 / 9,
@@ -203,6 +216,26 @@ class _VideoScreenState extends State<VideoScreen> {
               ),
       ),
     );
+
+    // In a browser the video takes every click, so the buttons sit below it.
+    final stage = kIsWeb
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(child: player),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _SkipButton(back: true, onTap: () => _skip(-10)),
+                  const SizedBox(width: 28),
+                  _SkipButton(back: false, onTap: () => _skip(10)),
+                ],
+              ),
+            ],
+          )
+        : _SkipOverlay(onSkip: _skip, child: player);
 
     final panel = _TimestampPanel(
       chapters: chapters,
@@ -303,6 +336,93 @@ class _VideoScreenState extends State<VideoScreen> {
       ),
     );
   }
+}
+
+/// The 10-second buttons over the video. They fade away after a few seconds
+/// and come back when the video is touched.
+class _SkipOverlay extends StatefulWidget {
+  const _SkipOverlay({required this.onSkip, required this.child});
+  final void Function(int by) onSkip;
+  final Widget child;
+
+  @override
+  State<_SkipOverlay> createState() => _SkipOverlayState();
+}
+
+class _SkipOverlayState extends State<_SkipOverlay> {
+  bool _shown = true;
+  Timer? _hide;
+
+  @override
+  void initState() {
+    super.initState();
+    _hideSoon();
+  }
+
+  @override
+  void dispose() {
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  void _hideSoon() {
+    _hide?.cancel();
+    _hide = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _shown = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    // Only watches: the touch still reaches the player.
+    onPointerDown: (_) {
+      if (!_shown) setState(() => _shown = true);
+      _hideSoon();
+    },
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_shown,
+            child: AnimatedOpacity(
+              opacity: _shown ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _SkipButton(back: true, onTap: () => widget.onSkip(-10)),
+                  // Room for the player's own play button.
+                  const SizedBox(width: 72),
+                  _SkipButton(back: false, onTap: () => widget.onSkip(10)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SkipButton extends StatelessWidget {
+  const _SkipButton({required this.back, required this.onTap});
+  final bool back;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    key: Key(back ? 'back10' : 'forward10'),
+    tooltip: back ? 'Back 10 seconds' : 'Forward 10 seconds',
+    iconSize: 34,
+    style: IconButton.styleFrom(backgroundColor: Colors.black54),
+    onPressed: onTap,
+    icon: Icon(
+      back ? Icons.replay_10_rounded : Icons.forward_10_rounded,
+      color: Colors.white,
+    ),
+  );
 }
 
 class _TimestampPanel extends StatelessWidget {
@@ -441,7 +561,7 @@ class _TimestampPanel extends StatelessWidget {
 }
 
 /// Full screen toggle, for showing lessons and videos on a projector.
-class FullscreenButton extends StatelessWidget {
+class FullscreenButton extends StatefulWidget {
   const FullscreenButton({super.key, this.dark = false, this.onTap});
   final bool dark;
 
@@ -449,13 +569,26 @@ class FullscreenButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<FullscreenButton> createState() => _FullscreenButtonState();
+}
+
+class _FullscreenButtonState extends State<FullscreenButton> {
+  @override
+  void dispose() {
+    // Going back from a lesson ends its full screen. A browser keeps it, for
+    // the projector.
+    if (!kIsWeb && widget.onTap == null) setFullscreen(false);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(left: 8),
     child: InkChip(
       'Full screen',
       key: const Key('fullscreen'),
-      color: dark ? K.sun : K.paper,
-      onTap: onTap ?? toggleFullscreen,
+      color: widget.dark ? K.sun : K.paper,
+      onTap: widget.onTap ?? toggleFullscreen,
     ),
   );
 }

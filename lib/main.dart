@@ -5,6 +5,7 @@ import 'screens/home_shell.dart';
 import 'screens/welcome_screen.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
+import 'widgets/fullscreen.dart';
 
 void main() {
   // The loaders below read bundled files, which needs the binding.
@@ -28,6 +29,11 @@ class KaushalyaApp extends StatelessWidget {
         title: K.name,
         debugShowCheckedModeBanner: false,
         theme: K.theme(),
+        builder: (context, child) {
+          final side = MediaQuery.sizeOf(context).shortestSide;
+          if (side > 0) keepUpright(phone: side < 600);
+          return child!;
+        },
         home: const _Root(),
       ),
     );

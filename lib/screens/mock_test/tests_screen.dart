@@ -16,8 +16,16 @@ String yearLabel(int y) => y == 1 ? '1st year' : '2nd year';
 /// With [reading], the same modules open as a question bank to read, with
 /// the answers shown.
 class TestsScreen extends StatefulWidget {
-  const TestsScreen({super.key, required this.tradeIds, this.reading = false});
+  const TestsScreen({
+    super.key,
+    required this.tradeIds,
+    this.reading = false,
+    this.year,
+  });
   final List<String> tradeIds;
+
+  /// The course year to open in. Trainees start in the year they study.
+  final int? year;
   final bool reading;
 
   @override
@@ -25,12 +33,13 @@ class TestsScreen extends StatefulWidget {
 }
 
 class _TestsScreenState extends State<TestsScreen> {
-  int _year = 1;
+  late int? _year = widget.year;
   String? _trade;
 
   @override
   Widget build(BuildContext context) {
-    AppScope.of(context);
+    final app = AppScope.of(context);
+    final trainee = app.user?.role == Role.trainee;
     final shown = [
       for (final t in trades)
         if (widget.tradeIds.contains(t.id) && questionBanks[t.id] != null) t,
@@ -56,8 +65,16 @@ class _TestsScreenState extends State<TestsScreen> {
       orElse: () => shown.first,
     );
     final bank = questionBanks[trade.id]!;
-    final years = bank.years.toList()..sort();
-    final year = years.contains(_year) ? _year : years.first;
+    var years = bank.years.toList()..sort();
+    if (!trainee) {
+      // An instructor sees the years they bought.
+      final mine = years.where(
+        (y) => app.entitlements.canOpen(trade.id, ModuleKind.mockPapers, y),
+      );
+      if (mine.isNotEmpty) years = mine.toList();
+    }
+    final want = trainee ? app.courseYear : _year;
+    final year = years.contains(want) ? want! : years.first;
     final full = widget.reading ? null : bank.fullTest(year);
 
     Widget section(TestKind kind, Color color, String en, String mr) {
@@ -122,7 +139,9 @@ class _TestsScreenState extends State<TestsScreen> {
                   yearLabel(y),
                   key: Key('year-$y'),
                   on: y == year,
-                  onTap: () => setState(() => _year = y),
+                  onTap: () => trainee
+                      ? app.setCourseYear(y)
+                      : setState(() => _year = y),
                 ),
             ],
           ),

@@ -24,6 +24,32 @@ class Entitlements {
     );
   }
 
+  /// [items] as they should be paid for: nothing already owned, nothing twice,
+  /// no single module that a Jumbo in the list already gives, and the two
+  /// years of the same thing as one "both years" item.
+  List<Product> toPay(Iterable<Product> items) {
+    final perYear = <Product>{
+      for (final p in items)
+        for (final y in p.scope.years) p.forScope(_oneYear(y)),
+    }..removeWhere(covers);
+    perYear.removeWhere(
+      (p) => !p.isJumbo && perYear.contains(Product.jumbo(p.tradeId, p.scope)),
+    );
+    final out = <Product>[];
+    for (final p in perYear) {
+      final both = p.forScope(YearScope.both);
+      if (out.contains(both)) continue;
+      final two = both.scope.years.every(
+        (y) => perYear.contains(p.forScope(_oneYear(y))),
+      );
+      out.add(two ? both : p);
+    }
+    return out;
+  }
+
+  static YearScope _oneYear(int y) =>
+      y == 1 ? YearScope.year1 : YearScope.year2;
+
   /// Number of modules of a trade the user can open in [year], out of 4.
   int openCount(String tradeId, int year) =>
       ModuleKind.values.where((m) => canOpen(tradeId, m, year)).length;

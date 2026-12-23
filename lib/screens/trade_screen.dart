@@ -269,14 +269,18 @@ class _JumboCard extends StatelessWidget {
     final app = AppScope.of(context);
     final prices = app.prices;
     final p = Product.jumbo(trade.id, scope);
-    final price = prices.priceOf(p);
-    final save = prices.singlesTotal(scope) - price;
+    final full = prices.priceOf(p);
+    final owned = app.entitlements.covers(p);
+    final price = owned ? full : app.priceFor(p);
+    // Part of it is owned: only the other year is charged.
+    final partly = price < full;
+    final save = prices.singlesTotal(scope) - full;
     final ready = ModuleKind.values
         .where((m) => hasContent(trade.id, m, scope))
         .length;
-    final owned = app.entitlements.covers(p);
     final sellable = ready > 0 && !owned;
     final other = switch (scope) {
+      _ when partly => 'You own one year: pay only for the other',
       YearScope.both => 'One year only: ${rupees(prices.jumboOneYear)}',
       _ when trade.years == 2 => 'Both years: ${rupees(prices.jumboBothYears)}',
       _ => 'Pay once · no yearly rebuying',
@@ -406,14 +410,7 @@ class _ModuleRow extends StatelessWidget {
     final p = Product.module(trade.id, module, scope);
     final ready = hasContent(trade.id, module, scope);
     final owned = app.entitlements.covers(p);
-    final inCart =
-        app.inCart(p) ||
-        app.cart.any(
-          (c) =>
-              c.isJumbo &&
-              c.tradeId == trade.id &&
-              scope.years.every(c.scope.years.contains),
-        );
+    final inCart = app.inCart(p);
     final Widget action;
     if (owned && ready) {
       action = _SmallButton(
@@ -487,8 +484,7 @@ class _ModuleRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (!owned)
-              Text(rupees(app.prices.priceOf(p)), style: K.serifStyle(18)),
+            if (!owned) Text(rupees(app.priceFor(p)), style: K.serifStyle(18)),
             const SizedBox(width: 8),
             action,
           ],
