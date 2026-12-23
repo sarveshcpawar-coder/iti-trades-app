@@ -46,6 +46,14 @@ class Documents {
   /// Removes every downloaded PDF from this phone.
   Future<void> clear() => _cache.clear();
 
+  /// Deletes the anonymous Firebase sign-in made for downloads, so "Delete my
+  /// account" also removes the app's online ID. Does nothing when the app
+  /// never signed in.
+  static Future<void> deleteOnlineId() async {
+    if (Firebase.apps.isEmpty) return;
+    await FirebaseAuth.instance.currentUser?.delete();
+  }
+
   static bool _isPdf(Uint8List b) =>
       b.length > 5 && latin1.decode(b.sublist(0, 5)) == '%PDF-';
 

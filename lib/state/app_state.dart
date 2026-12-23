@@ -486,6 +486,11 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       // Nothing was downloaded, or the folder cannot be reached.
     }
+    try {
+      await Documents.deleteOnlineId();
+    } catch (_) {
+      // Offline: the ID is removed by the 30-day clean-up instead.
+    }
     notifyListeners();
   }
 
