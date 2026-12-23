@@ -47,12 +47,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       textAlign: TextAlign.center,
       style: const TextStyle(color: K.muted, fontSize: 16),
     ),
-    const SizedBox(height: 4),
-    Text(
-      K.tagMr,
-      textAlign: TextAlign.center,
-      style: K.mrStyle(16, color: K.green),
-    ),
     const SizedBox(height: 26),
     InkBox(
       key: const Key('google'),

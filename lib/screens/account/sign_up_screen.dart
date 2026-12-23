@@ -4,6 +4,7 @@ import '../../models/account.dart';
 import '../../services/identity.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
+import '../../widgets/class_widgets.dart';
 import '../../widgets/layout.dart';
 
 /// The details form: once after the first Google login, and again from
@@ -117,14 +118,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
     bool words = true,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextField(
-      key: Key(key),
-      controller: c,
-      keyboardType: type,
-      textCapitalization: words
-          ? TextCapitalization.words
-          : TextCapitalization.none,
-      decoration: InputDecoration(labelText: label, hintText: hint),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 5),
+            child: Text(
+              label,
+              style: const TextStyle(color: K.muted, fontSize: 13.5),
+            ),
+          ),
+        ),
+        Semantics(
+          label: label,
+          child: TextField(
+            key: Key(key),
+            controller: c,
+            keyboardType: type,
+            textCapitalization: words
+                ? TextCapitalization.words
+                : TextCapitalization.none,
+            decoration: InputDecoration(hintText: hint),
+          ),
+        ),
+      ],
     ),
   );
 
@@ -145,62 +163,51 @@ class _SignUpScreenState extends State<SignUpScreen> {
         : Column(children: kids);
     return Scaffold(
       backgroundColor: K.cream,
-      appBar: AppBar(
-        backgroundColor: K.cream,
-        title: Text(
-          edit ? 'Edit my details' : 'Create your account',
-          style: K.serifStyle(22),
-        ),
-      ),
       body: SafeArea(
         child: MaxWidth(
           width: 760,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
             children: [
-              Text(
-                'Google account: ${widget.edit?.email ?? widget.who!.email}',
-                style: const TextStyle(color: K.muted),
+              ScreenTitle(
+                kicker: widget.edit?.email ?? widget.who!.email,
+                title: edit ? 'Edit my details' : 'Your details',
+                inset: 0,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 4),
               if (!edit) ...[
-                const Text('I AM AN ITI *', style: K.label),
-                const SizedBox(height: 8),
                 Row(
                   children: [
-                    for (final r in Role.values) ...[
-                      InkChip(
-                        r == Role.instructor ? 'Instructor' : 'Trainee',
-                        key: Key('signup_${r.name}'),
-                        on: _role == r,
-                        onTap: () => setState(() => _role = r),
+                    for (final r in [Role.trainee, Role.instructor]) ...[
+                      if (r == Role.instructor) const SizedBox(width: 10),
+                      Expanded(
+                        child: _RoleButton(
+                          r == Role.instructor ? 'Instructor' : 'Trainee',
+                          key: Key('signup_${r.name}'),
+                          on: _role == r,
+                          onTap: () => setState(() => _role = r),
+                        ),
                       ),
-                      const SizedBox(width: 8),
                     ],
                   ],
                 ),
                 const SizedBox(height: 16),
               ],
-              const Text('NAME', style: K.label),
-              const SizedBox(height: 8),
               row([
-                _field('first', _first, 'First name *'),
-                _field('middle', _middle, 'Middle name'),
-                _field('last', _last, 'Last name *'),
+                _field('first', _first, 'First name'),
+                _field('middle', _middle, 'Middle name (if any)'),
+                _field('last', _last, 'Last name'),
               ]),
-              const SizedBox(height: 4),
-              const Text('DETAILS', style: K.label),
-              const SizedBox(height: 8),
               _field(
                 'iti',
                 _iti,
-                'Name of your ITI *',
+                'Name of ITI',
                 hint: 'e.g. Govt. ITI Aundh, Pune',
               ),
               _field(
                 'phone',
                 _phone,
-                'Mobile number *',
+                'Mobile number',
                 hint: '10 digits',
                 type: TextInputType.phone,
                 words: false,
@@ -222,14 +229,60 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ? 'Save'
                     : _busy
                     ? 'Please wait…'
-                    : 'Create account',
-                color: K.green,
+                    : 'Save and continue',
                 onPressed: _busy ? null : _save,
               ),
+              if (!edit) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'You can change these later in Profile',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: K.muted, fontSize: 13),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Half of the Trainee / Instructor choice.
+class _RoleButton extends StatelessWidget {
+  const _RoleButton(
+    this.label, {
+    super.key,
+    required this.on,
+    required this.onTap,
+  });
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: on,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(26),
+      child: Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(
+          color: on ? K.ink : K.paper,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: K.ink, width: 2),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: on ? Colors.white : K.ink,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    ),
+  );
 }

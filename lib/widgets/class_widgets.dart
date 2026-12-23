@@ -11,14 +11,16 @@ class ScreenTitle extends StatelessWidget {
     required this.kicker,
     required this.title,
     this.trailing,
+    this.inset = 20,
   });
+  final double inset;
   final String kicker;
   final String title;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+    padding: EdgeInsets.fromLTRB(inset, 12, inset, 12),
     child: Row(
       children: [
         SquareButton(

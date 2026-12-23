@@ -19,47 +19,29 @@ class TraineeHomeTab extends StatelessWidget {
     final app = AppScope.of(context);
     final trade = traineeTrade(app);
     final videos = traineeVideos(app);
-    final folders = videoFolders(videos).length;
-    final tasks = labsFor(trade.id).fold(0, (n, l) => n + l.tasks.length);
+    final labs = labsFor(trade.id);
+    final tasks = labs.fold(0, (n, l) => n + l.tasks.length);
+    final done = labs.fold(0, (n, l) => n + app.labTasksDone(l));
     void openTests({bool reading = false}) => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => TestsScreen(tradeIds: [trade.id], reading: reading),
       ),
     );
-    Widget tile(
+    Widget row(
       IconData i,
       Color c,
       String title,
       String sub,
       VoidCallback onTap,
-    ) => InkBox(
-      key: Key('tile-$title'),
-      color: c,
-      padding: const EdgeInsets.all(13),
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              ModuleIcon(i, color: K.paper, size: 42),
-              const TraineePrice(),
-            ],
-          ),
-          const Spacer(),
-          Text(title, style: K.serifStyle(19)),
-          const SizedBox(height: 2),
-          Text(
-            sub,
-            maxLines: 2,
-            style: const TextStyle(
-              fontSize: 12.5,
-              height: 1.2,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+    ) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LineCard(
+        key: Key('tile-$title'),
+        leading: ModuleIcon(i, color: c, size: 44),
+        title: title,
+        sub: sub,
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
       ),
     );
     final teacher = app.myJoin?.status == JoinStatus.linked
@@ -71,8 +53,8 @@ class TraineeHomeTab extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           TabHeader(
-            kicker: 'Namaste, ${app.user?.firstName ?? ''} · ${trade.name}',
-            title: 'My practice',
+            kicker: 'Namaste, ${app.user?.firstName ?? ''}',
+            title: trade.name,
             trailing: const AccountMenu(color: K.mint),
           ),
           Padding(
@@ -91,72 +73,26 @@ class TraineeHomeTab extends StatelessWidget {
                 const SizedBox(height: 18),
                 const Text('Practice', style: K.label),
                 const SizedBox(height: 8),
-                GridView(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 260,
-                    mainAxisExtent: 146,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                  ),
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    tile(
-                      Icons.play_arrow_rounded,
-                      K.pink,
-                      'Videos',
-                      videos.isEmpty
-                          ? 'Coming soon'
-                          : '${_n(videos.length, 'video')} in '
-                                '${_n(folders, 'folder')}',
-                      () => app.showTab(1),
-                    ),
-                    tile(
-                      Icons.science_outlined,
-                      K.lime,
-                      'Digital lab',
-                      tasks == 0
-                          ? 'Coming soon'
-                          : '$tasks tasks to do on screen',
-                      () => app.showTab(2),
-                    ),
-                    tile(
-                      Icons.menu_book_rounded,
-                      K.lilac,
-                      'Question bank',
-                      'Read with answers',
-                      () => openTests(reading: true),
-                    ),
-                    tile(
-                      Icons.quiz_outlined,
-                      K.sky,
-                      'Mock tests',
-                      'NIMI, PYQ, full test',
-                      openTests,
-                    ),
-                  ],
+                row(
+                  Icons.quiz_outlined,
+                  K.sky,
+                  'Tests',
+                  'Practice tests, full test, PYQ',
+                  openTests,
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'Each module is ${rupees(app.prices.traineeModule)}. '
-                  'Free while the app is being tested.',
-                  key: const Key('traineePriceNote'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: K.muted, fontSize: 13),
+                row(
+                  Icons.menu_book_rounded,
+                  K.lilac,
+                  'Question bank',
+                  'Read with answers',
+                  () => openTests(reading: true),
                 ),
-                const SizedBox(height: 16),
-                LineCard(
-                  key: const Key('openProgress'),
-                  color: K.sun,
-                  leading: const ModuleIcon(
-                    Icons.bar_chart_rounded,
-                    color: K.paper,
-                    size: 44,
-                  ),
-                  title: 'My progress',
-                  sub: 'Scores and weak chapters',
-                  onTap: () => app.showTab(3),
+                row(
+                  Icons.science_outlined,
+                  K.lime,
+                  'Digital lab',
+                  tasks == 0 ? 'Coming soon' : '$done of $tasks tasks done',
+                  () => app.showTab(2),
                 ),
               ],
             ),
@@ -166,8 +102,6 @@ class TraineeHomeTab extends StatelessWidget {
     );
   }
 }
-
-String _n(int n, String what) => '$n $what${n == 1 ? '' : 's'}';
 
 /// The last video if it is not finished, else the next one not yet watched.
 class _ContinueCard extends StatelessWidget {

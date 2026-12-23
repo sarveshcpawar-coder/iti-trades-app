@@ -540,7 +540,8 @@ class _MyAttendanceScreenState extends State<MyAttendanceScreen> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        '${halves.join(' · ')}\n80% is needed in H1 and in H2.',
+                        '${halves.join(' · ')}\n80% is needed in H1 and in H2.\n'
+                        'Only you and your instructor can see this.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,

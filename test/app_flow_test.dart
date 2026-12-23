@@ -240,7 +240,7 @@ void main() {
   testWidgets('trainee sees the practice home', (tester) async {
     await startApp(tester);
     await signIn(tester, trainee: true);
-    expect(find.text('My practice'), findsOneWidget);
+    expect(find.byKey(const Key('tile-Tests')), findsOneWidget);
   });
 
   testWidgets('sign out goes back to welcome', (tester) async {

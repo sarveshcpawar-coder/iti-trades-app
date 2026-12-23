@@ -12,7 +12,8 @@ class DefaultFirebaseOptions {
 
   /// The web login client, made when Google login was turned on. Android asks
   /// Google for a login that this Firebase project accepts.
-  static const googleClientId = '919655799696-TODO.apps.googleusercontent.com';
+  static const googleClientId =
+      '919655799696-2n74pipit3ta6ffood1mksmkvhi260f2.apps.googleusercontent.com';
 
   static const android = FirebaseOptions(
     apiKey: _apiKey,

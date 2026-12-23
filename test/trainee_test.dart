@@ -126,7 +126,7 @@ void main() {
         ..lastVideo = 'v2';
       await s.saveScore('plumber-y1-nimi-m1-s1', 40);
       await s.saveLabScore('pipe_fitting/task1', 95);
-      expect(find.text('My practice'), findsOneWidget);
+      expect(find.byKey(const Key('tile-Tests')), findsOneWidget);
       for (final (i, t) in [
         'Videos',
         'Digital lab',
@@ -237,13 +237,10 @@ void main() {
     tester,
   ) async {
     await start(tester, const Size(392, 850));
-    for (final (tile, reading) in [
-      ('Question bank', true),
-      ('Mock tests', false),
-    ]) {
-      await tester.ensureVisible(find.text(tile));
+    for (final (tile, reading) in [('Question bank', true), ('Tests', false)]) {
+      await tester.ensureVisible(find.byKey(Key('tile-$tile')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(tile));
+      await tester.tap(find.byKey(Key('tile-$tile')));
       await tester.pumpAndSettle();
       final page = tester.widget<TestsScreen>(find.byType(TestsScreen));
       expect(page.reading, reading);
