@@ -72,13 +72,21 @@ void main() {
   test('the task list matches the lab page', () {
     for (final lab in labs) {
       final page = File(lab.asset).readAsStringSync();
-      for (final (i, t) in lab.tasks.indexed) {
+      for (final t in lab.tasks) {
         expect(
           page,
-          contains("${t.key}:{title:'Task ${i + 1}: ${t.title}'"),
+          matches(
+            RegExp(
+              "${t.key}['\"]?[:,][^\\n]{0,60}?title: ?(['\"])"
+              "(Task \\d+: )?${RegExp.escape(t.title)}\\1",
+            ),
+          ),
           reason: t.key,
         );
       }
+      expect(page, contains('function startTask('));
+      expect(page, contains('kaushalyaLab'));
+      expect(page, isNot(contains('href="index.html"')));
     }
   });
 
@@ -209,9 +217,19 @@ void main() {
   });
 
   testWidgets('a trade without a lab says it is coming', (tester) async {
-    final s = await start(tester, const Size(392, 850), trade: 'fitter');
+    final s = await start(tester, const Size(392, 850), trade: 'copa');
     await tab(tester, s, 2);
-    expect(find.text('The Fitter lab is coming'), findsOneWidget);
+    expect(find.text('The COPA lab is coming'), findsOneWidget);
+  });
+
+  testWidgets('Wireman practises in the electrical lab, in both years', (
+    tester,
+  ) async {
+    final s = await start(tester, const Size(392, 850), trade: 'wireman');
+    await tab(tester, s, 2);
+    expect(find.text('Electrical Trades Lab'), findsOneWidget);
+    expect(find.text('0 of 16 tasks done'), findsOneWidget);
+    expect(find.byKey(const Key('lab_b1')), findsOneWidget);
     await tab(tester, s, 1);
     expect(find.byKey(const Key('year_2')), findsOneWidget);
   });

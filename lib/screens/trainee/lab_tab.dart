@@ -23,7 +23,7 @@ class TraineeLabTab extends StatelessWidget {
         TabHeader(
           kicker: trade.name,
           title: 'Digital lab',
-          trailing: const InkChip('Free', color: K.lime),
+          trailing: const TraineePrice(),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -62,7 +62,7 @@ class _LabHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = AppScope.of(context).labTasksDone(lab);
     return InkBox(
-      color: const Color(0xFFE2F7EE),
+      color: Color(lab.tint),
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
@@ -212,9 +212,9 @@ class LabScreenState extends State<LabScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: K.serifStyle(20),
                       ),
-                      const Text(
-                        'Press Check when you finish',
-                        style: TextStyle(color: K.muted, fontSize: 13),
+                      Text(
+                        widget.lab.hint,
+                        style: const TextStyle(color: K.muted, fontSize: 13),
                       ),
                     ],
                   ),
@@ -383,7 +383,7 @@ class LabResultScreen extends StatelessWidget {
                       line(
                         Icons.check_rounded,
                         K.lime,
-                        'Every end is connected. Materials and sizes match.',
+                        'No mistakes found.',
                         'कोणतीही चूक नाही.',
                       ),
                     for (final i in r.issues)

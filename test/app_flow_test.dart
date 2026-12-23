@@ -191,12 +191,33 @@ void main() {
     expect(state.entitlements.openCount('plumber', 1), 2);
   });
 
-  testWidgets('trades with no content cannot be bought yet', (tester) async {
+  testWidgets('a module with no content cannot be bought yet', (tester) async {
     await startApp(tester, signedIn);
-    await tapKey(tester, 'trade_fitter');
-    final buy = tester.widget<InkButton>(find.byKey(const Key('buyJumbo')));
-    expect(buy.onPressed, isNull);
-    expect(find.text('Content for this trade is coming soon'), findsOneWidget);
+    await tapKey(tester, 'trade_copa');
+    final lab = find.byKey(const Key('module_digital_lab'));
+    expect(
+      find.descendant(of: lab, matching: find.text('Soon')),
+      findsOneWidget,
+    );
+    final plans = find.byKey(const Key('module_lesson_plans'));
+    expect(
+      find.descendant(of: plans, matching: find.text('+ Add')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an owned module with no content says Soon', (tester) async {
+    await startApp(tester, {
+      ...signedIn,
+      'preview_purchases': ['copa_jumbo_y1'],
+    });
+    await tapKey(tester, 'trade_copa');
+    Finder inModule(String id, String text) => find.descendant(
+      of: find.byKey(Key('module_$id')),
+      matching: find.text(text),
+    );
+    expect(inModule('digital_lab', 'Soon'), findsOneWidget);
+    expect(inModule('lesson_plans', 'Open'), findsOneWidget);
   });
 
   testWidgets('trainee sees the practice home', (tester) async {

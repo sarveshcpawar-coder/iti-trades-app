@@ -1,9 +1,10 @@
 import 'catalog.dart';
+import 'labs.dart';
 import 'mock_test.dart';
 import 'video_manifest.dart';
 
-/// One piece of teaching content bundled with the app: an interactive HTML
-/// page or a printable PDF (later: downloaded from the server, encrypted).
+/// One piece of teaching content: an interactive HTML page bundled with the
+/// app, or a printable PDF kept online in Firestore.
 class ContentItem {
   const ContentItem({
     required this.title,
@@ -22,7 +23,8 @@ class ContentItem {
   final String title;
   final String subtitle;
 
-  /// Path of the file inside the app.
+  /// Path of the file: inside the app (`assets/...`) or, for a PDF, in
+  /// Firestore (`docs/...`).
   final String asset;
 
   /// Course years this item belongs to.
@@ -49,10 +51,66 @@ class ContentItem {
   String get bunnyId => asset.substring('bunny:'.length);
 }
 
+/// The lesson plans, demo plans and split-up of a trade, one PDF of each per
+/// course year. [lessons] and [demos] give the number of plans in each year.
+Map<ModuleKind, List<ContentItem>> _plans(
+  String file, {
+  required List<int> lessons,
+  required List<int> demos,
+}) {
+  final multi = lessons.length > 1;
+  List<ContentItem> items(
+    String kind,
+    String Function(int y) title,
+    String Function(int y) subtitle, [
+    List<int>? counts,
+  ]) => [
+    for (var y = 1; y <= lessons.length; y++)
+      ContentItem(
+        title: title(y) + (multi ? ' · ${y == 1 ? '1st' : '2nd'} year' : ''),
+        subtitle: subtitle(y),
+        asset: 'docs/${file}_Y${y}_$kind.pdf',
+        years: {y},
+        count: counts?[y - 1] ?? 1,
+      ),
+  ];
+  return {
+    ModuleKind.lessonPlans: items(
+      'Lesson_Plans',
+      (y) => 'पाठ नियोजन 1–${lessons[y - 1]}',
+      (y) => 'Lesson plans · ${lessons[y - 1]} plans',
+      lessons,
+    ),
+    ModuleKind.demoPlans: items(
+      'Demo_Plans',
+      (y) => 'प्रात्यक्षिक नियोजन 1–${demos[y - 1]}',
+      (y) => 'Demo plans · ${demos[y - 1]} plans',
+      demos,
+    ),
+    ModuleKind.splitUp: items(
+      'Split_Up',
+      (_) => 'Split-up · 48 weeks',
+      (_) => 'Day-wise practical and theory',
+    ),
+  };
+}
+
+/// The lab with this [id], as teaching content.
+ContentItem _lab(String id, {required Set<int> years}) {
+  final l = labs.firstWhere((l) => l.id == id);
+  return ContentItem(
+    title: l.title,
+    subtitle: '${l.about} · ${l.tasks.length} tasks',
+    asset: l.asset,
+    years: years,
+    count: l.tasks.length,
+  );
+}
+
 /// What content exists for each trade and module. Videos go under
 /// ModuleKind.videos as `ContentItem(asset: 'youtube:<id>', chapters: ...)`. A module with no entry
 /// is sold as "coming soon" and cannot be bought yet.
-const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
+final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
   'plumber': {
     ModuleKind.interactive: [
       ContentItem(
@@ -66,7 +124,7 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'पाठ नियोजन 1–81',
         subtitle: 'Lesson plans · 86 plans · 178 pages',
-        asset: 'assets/docs/Plumber_Lesson_Plans.pdf',
+        asset: 'docs/Plumber_Lesson_Plans.pdf',
         years: {1},
         count: 86,
       ),
@@ -75,7 +133,7 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'प्रात्यक्षिक नियोजन 1–60',
         subtitle: 'Demo plans · 60 plans · 125 pages',
-        asset: 'assets/docs/Plumber_Demo_Plans.pdf',
+        asset: 'docs/Plumber_Demo_Plans.pdf',
         years: {1},
         count: 60,
       ),
@@ -84,7 +142,7 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'Split-up · 48 weeks',
         subtitle: 'Day-wise practical and theory · 19 pages',
-        asset: 'assets/docs/Plumber_Split_Up.pdf',
+        asset: 'docs/Plumber_Split_Up.pdf',
         years: {1},
       ),
     ],
@@ -97,6 +155,45 @@ const contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ),
     ],
   },
+  'fitter': {
+    ..._plans('Fitter', lessons: [63, 65], demos: [72, 70]),
+    ModuleKind.digitalLab: [
+      _lab('measuring', years: {1, 2}),
+    ],
+  },
+  'electrician': {
+    ..._plans('Electrician', lessons: [66, 68], demos: [72, 79]),
+    ModuleKind.digitalLab: [
+      _lab('electrical', years: {1, 2}),
+    ],
+  },
+  'wireman': {
+    ..._plans('Wireman', lessons: [60, 64], demos: [81, 77]),
+    ModuleKind.digitalLab: [
+      _lab('electrical', years: {1, 2}),
+    ],
+    ModuleKind.mockPapers: const [
+      ContentItem(
+        title: 'PYQ notes 2024–26 · 1st year',
+        subtitle: '662 solved questions with reasons · 97 pages',
+        asset: 'docs/Wireman_Y1_PYQ_Notes.pdf',
+        years: {1},
+      ),
+      ContentItem(
+        title: 'PYQ notes 2024–26 · 2nd year',
+        subtitle: '732 solved questions with reasons · 108 pages',
+        asset: 'docs/Wireman_Y2_PYQ_Notes.pdf',
+        years: {2},
+      ),
+    ],
+  },
+  'welder': {
+    ..._plans('Welder', lessons: [83], demos: [100]),
+    ModuleKind.digitalLab: [
+      _lab('welding', years: {1}),
+    ],
+  },
+  'copa': _plans('COPA', lessons: [93], demos: [120]),
   'employability': {
     ModuleKind.interactive: [
       ContentItem(

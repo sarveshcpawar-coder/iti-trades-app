@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bunny_page.dart';
 
@@ -13,11 +14,16 @@ class BunnyPlayer extends StatefulWidget {
     required this.start,
     required this.controller,
     required this.onPosition,
+    this.onFullscreen,
   });
   final String videoId;
   final int start;
   final BunnyController controller;
   final void Function(int seconds, int duration) onPosition;
+
+  /// The player's own full-screen button was pressed (Android only: elsewhere
+  /// the system shows the full screen itself).
+  final void Function(bool on)? onFullscreen;
 
   @override
   State<BunnyPlayer> createState() => _BunnyPlayerState();
@@ -41,12 +47,37 @@ class _BunnyPlayerState extends State<BunnyPlayer> {
       baseUrl: 'https://kaushalyaskillapp.in/',
     );
 
+  /// What the player wants to show in its own full screen.
+  Widget? _fullView;
+
   @override
   void initState() {
     super.initState();
     widget.controller.attach((s) => _c.runJavaScript('seek($s)'));
+    final android = _c.platform;
+    if (android is AndroidWebViewController) {
+      android.setCustomWidgetCallbacks(
+        onShowCustomWidget: (view, hide) {
+          widget.controller.leaveFullscreen = hide;
+          if (mounted) setState(() => _fullView = view);
+          widget.onFullscreen?.call(true);
+        },
+        onHideCustomWidget: () {
+          widget.controller.leaveFullscreen = null;
+          if (!mounted) return;
+          setState(() => _fullView = null);
+          widget.onFullscreen?.call(false);
+        },
+      );
+    }
   }
 
   @override
-  Widget build(BuildContext context) => WebViewWidget(controller: _c);
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      WebViewWidget(controller: _c),
+      ?_fullView,
+    ],
+  );
 }
