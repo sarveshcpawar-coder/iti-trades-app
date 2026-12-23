@@ -115,7 +115,7 @@ class TraineeHomeTab extends StatelessWidget {
                     Icons.quiz_outlined,
                     K.sky,
                     'Mock tests',
-                    'NIMI, PYQ, full test',
+                    'Full, subject, old papers',
                     openTests,
                   ),
                 ],

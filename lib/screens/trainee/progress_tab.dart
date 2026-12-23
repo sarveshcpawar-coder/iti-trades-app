@@ -17,12 +17,12 @@ List<(MockTest, int)> triedTests(AppState app) {
   final bank = questionBanks[traineeTrade(app).id];
   if (bank == null) return const [];
   return [
-    for (final t in bank.tests(traineeYear(app)))
+    for (final t in bank.allTests(traineeYear(app)))
       if (app.bestScores[t.id] != null) (t, app.bestScores[t.id]!),
   ];
 }
 
-/// Average best score of each chapter's tried sets, NIMI and PYQ together.
+/// Average best score of each chapter's tried sets, theory and PYQ together.
 Map<String, int> chapterScores(List<(MockTest, int)> tried) {
   final all = <String, List<int>>{};
   for (final (t, p) in tried) {

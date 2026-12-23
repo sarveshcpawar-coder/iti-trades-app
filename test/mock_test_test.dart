@@ -10,10 +10,11 @@ import 'package:iti_trades/models/mock_test.dart';
 import 'package:iti_trades/screens/mock_test/tests_screen.dart';
 import 'package:iti_trades/state/app_state.dart';
 import 'package:iti_trades/theme.dart';
+import 'package:iti_trades/widgets/answer_paper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// A made-up Fitter file: NIMI modules of 3 and 146 questions, and PYQs in
+/// A made-up Fitter file: theory modules of 3 and 146 questions, and PYQs in
 /// every subject so the full paper can be drawn.
 String sampleFile() {
   Map<String, Object?> q(String id, String kind, String chapter, int i) => {
@@ -86,7 +87,7 @@ void main() {
     expect(ids.length, 1 + 3 + 1 + 1 + 1 + 2 + 1 + 1);
   });
 
-  test('a trade with only NIMI questions gets a theory paper', () {
+  test('a trade with only theory questions gets a theory paper', () {
     final j = jsonDecode(file) as Map;
     final b = QuestionBank.parse(
       jsonEncode({
@@ -99,6 +100,55 @@ void main() {
     final full = b.fullTest(1)!;
     expect((full.length, full.minutes), (50, 60));
     expect(paperFor(full).length, 50);
+  });
+
+  test('Full Test 1, 2 and 3 are fixed and share no question', () {
+    questionBanks.clear();
+    for (final id in ['fitter', 'plumber', 'wireman', 'electrician', 'copa']) {
+      final b = QuestionBank.parse(
+        File('assets/tests/$id.json').readAsStringSync(),
+      )!;
+      for (final y in b.years) {
+        final papers = b.fullTests(y);
+        expect(papers.length, 3, reason: '$id year $y');
+        final ids = [for (final p in papers) ...paperFor(p).map((q) => q.id)];
+        expect(ids.toSet().length, ids.length, reason: '$id year $y');
+        for (final p in papers) {
+          expect(paperFor(p), paperFor(p));
+          expect(p.questions.length, p.length);
+          for (final e in p.pattern.entries) {
+            expect(
+              p.questions.where((q) => q.section == e.key).length,
+              e.value,
+            );
+          }
+        }
+        final all = b.allTests(y).map((t) => t.id).toList();
+        expect(all.toSet().length, all.length);
+      }
+    }
+    // The sample has 7 drawing questions: enough for one paper only.
+    expect(QuestionBank.parse(file)!.fullTests(1).length, 1);
+  });
+
+  test('subject tests; employability is shared by every trade', () {
+    questionBanks.clear();
+    for (final id in ['wireman', 'electrician', 'fitter']) {
+      applyQuestionFile(File('assets/tests/$id.json').readAsStringSync());
+    }
+    final fitter = questionBanks['fitter']!;
+    final el = questionBanks['electrician']!;
+    expect(fitter.subject('WCS', 1)!.questions.length, 20);
+    expect(fitter.subject('ED', 2)!.questions.length, 23);
+    expect(el.subject('WCS', 1), isNull);
+    final shared = el.subject('ES', 1)!.questions;
+    expect(shared.length, greaterThan(225));
+    expect(shared, fitter.subject('ES', 1)!.questions);
+    expect(
+      {for (final q in shared) (q.q, q.options[q.answer])}.length,
+      shared.length,
+    );
+    questionBanks.clear();
   });
 
   test('bad questions are skipped, a bad file is refused', () {
@@ -248,7 +298,7 @@ void main() {
 
   const phone = Size(390, 844);
 
-  testWidgets('NIMI: module, set, test, result without explanations', (
+  testWidgets('trade theory: module, set, test, result without explanations', (
     tester,
   ) async {
     final state = await pump(tester, phone);
@@ -275,6 +325,7 @@ void main() {
     expect(find.text('ANSWERS & EXPLANATIONS'), findsNothing);
     expect(state.bestScores.keys, ['fitter-y1-nimi-m2-s2']);
     await shot(tester, '7-nimi-result');
+    await tap(tester, 'seeAnswers');
     await tap(tester, 'cell0');
     expect(find.byKey(const Key('explanation')), findsNothing);
     expect(find.textContaining('orrect'), findsWidgets);
@@ -320,6 +371,7 @@ void main() {
     expect(find.text('Your answer'), findsOneWidget);
     await tap(tester, 'submitPyq');
     await tap(tester, 'confirmSubmit');
+    await tap(tester, 'seeAnswers');
     expect(find.text('ANSWERS & EXPLANATIONS'), findsOneWidget);
     expect(find.byKey(const Key('explanation')), findsWidgets);
     await shot(tester, '12-pyq-result');
@@ -327,7 +379,7 @@ void main() {
 
   testWidgets('question bank shows answers to read', (tester) async {
     await pump(tester, phone, reading: true);
-    expect(find.byKey(const Key('section-full')), findsNothing);
+    expect(find.byKey(const Key('full-random')), findsNothing);
     await shot(tester, '13-bank');
     await tap(tester, 'section-pyq');
     await tap(tester, 'module-1');
@@ -338,12 +390,61 @@ void main() {
 
   testWidgets('laptop: full paper and PYQ show the palette', (tester) async {
     await pump(tester, const Size(1280, 800));
-    await tap(tester, 'section-full');
+    await tap(tester, 'full-1');
     await tap(tester, 'startTest');
     expect(find.text('Question 1 of 75'), findsOneWidget);
     expect(find.byKey(const Key('submit')), findsOneWidget);
     expect(find.byKey(const Key('openPalette')), findsNothing);
     await shot(tester, '15-laptop-full');
+  });
+
+  testWidgets('full test: marks by subject, then answers', (tester) async {
+    await pump(tester, phone);
+    await tap(tester, 'full-1');
+    await tap(tester, 'startTest');
+    expect(find.text('Full Test 1'), findsOneWidget);
+    await tap(tester, 'option0');
+    await tap(tester, 'openPalette');
+    await tap(tester, 'submit');
+    expect(find.byKey(const Key('printPaper')), findsNothing);
+    await tap(tester, 'confirmSubmit');
+    expect(find.text('Workshop calculation'), findsOneWidget);
+    expect(find.text('1/38'), findsOneWidget);
+    expect(find.byKey(const Key('printPaper')), findsOneWidget);
+    await shot(tester, '17-full-result');
+    await tap(tester, 'seeAnswers');
+    expect(find.text('ANSWERS & EXPLANATIONS'), findsOneWidget);
+  });
+
+  testWidgets('answer paper: pages with every question', (tester) async {
+    await tester.runAsync(() async {
+      final b = QuestionBank.parse(
+        File('assets/tests/plumber.json').readAsStringSync(),
+      )!;
+      final t = b.fullTests(1).first;
+      final a = Attempt(t, paperFor(t))..secondsUsed = 5640;
+      for (var i = 0; i < 70; i++) {
+        a.chosen[i] = i % 4 == 0 ? 1 : a.questions[i].answer;
+      }
+      const d = PaperDetails(
+        course: 'Plumber · 1st year',
+        name: 'Rahul Suresh More',
+        iti: 'Govt. ITI, Pune',
+        instructor: 'S. R. Patil',
+      );
+      final english = await answerPaperPages(a.finish(QLang.english), d);
+      final both = await answerPaperPages(a.finish(), d);
+      expect(english.length, greaterThan(3));
+      expect(both.length, greaterThan(english.length));
+      if (Platform.environment['PAPER'] case final dir?) {
+        for (final (i, p) in both.indexed) {
+          File('$dir/both$i.png').writeAsBytesSync(p);
+        }
+        for (final (i, p) in english.indexed) {
+          File('$dir/en$i.png').writeAsBytesSync(p);
+        }
+      }
+    });
   });
 
   testWidgets('laptop PYQ', (tester) async {

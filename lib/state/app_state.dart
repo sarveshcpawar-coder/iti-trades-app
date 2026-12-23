@@ -365,6 +365,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Trainee: the name of the instructor they are linked to, or ''.
+  Future<String> instructorName() async {
+    final j = myJoin;
+    if (j == null || j.status != JoinStatus.linked) return '';
+    return (await accounts.instructorByCode(j.code))?.fullName ?? '';
+  }
+
   /// Trainee: asks to join the class with [code]. Returns a problem to show,
   /// or null when the request was sent.
   Future<String?> requestJoin(String code) async {

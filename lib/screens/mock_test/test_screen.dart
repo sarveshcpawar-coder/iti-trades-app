@@ -11,9 +11,6 @@ import '../../widgets/layout.dart';
 import 'parts.dart';
 import 'result_screen.dart';
 
-/// Which language the question shows in, as in the DGT CBT's language box.
-enum QLang { both, marathi, english }
-
 /// Palette colours for each question state.
 Color stateColor(QState s) => switch (s) {
   QState.notVisited => K.paper,
@@ -157,7 +154,7 @@ class _TestScreenState extends State<TestScreen> {
     }
     _done = true;
     _timer?.cancel();
-    final r = _a.finish();
+    final r = _a.finish(_lang);
     AppScope.of(context).saveScore(r.test.id, r.percent);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -253,7 +250,9 @@ class _TestScreenState extends State<TestScreen> {
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                widget.test.kind.title,
+                                widget.test.full
+                                    ? widget.test.title
+                                    : widget.test.kind.title,
                                 style: K.serifStyle(22, color: Colors.white),
                               ),
                             ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/catalog.dart';
 import '../state/app_state.dart';
 import '../screens/account/trade_picker.dart';
+import '../screens/help_screens.dart';
 import '../theme.dart';
 
 IconData moduleIcon(ModuleKind m) => switch (m) {
@@ -342,17 +343,41 @@ class ProfileTab extends StatelessWidget {
                       '${p.code} · trainees enter this to join your class',
                     ),
                 ],
-                row(
-                  Icons.lock_outline,
-                  'Payments',
-                  'Free during the testing period',
-                ),
-                row(Icons.support_agent, 'Help', K.supportEmail),
               ],
             ),
           ),
         ),
         const SizedBox(height: 18),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            children: [
+              LinkRow(
+                key: const Key('help'),
+                icon: Icons.help_outline,
+                color: K.sky,
+                title: 'Help',
+                line: 'Report a problem or ask us',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
+                ),
+              ),
+              LinkRow(
+                key: const Key('policies'),
+                icon: Icons.description_outlined,
+                color: K.lilac,
+                title: 'Policies',
+                line: 'Privacy and how the app works',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PoliciesScreen(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: InkButton(
@@ -416,7 +441,7 @@ class ProfileTab extends StatelessWidget {
         const SizedBox(height: 6),
         const Center(
           child: Text(
-            '${K.name} · test version',
+            '${K.name} ${K.version}',
             style: TextStyle(color: K.muted, fontSize: 12.5),
           ),
         ),

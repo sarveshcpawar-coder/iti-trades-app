@@ -8,9 +8,14 @@ class K {
   static const tagMr = 'कौशल्य शिका, आत्मविश्वासाने शिकवा';
   static const supportEmail = 'kaushalyaskillapp@gmail.com';
 
+  /// "1.0.0 (52)": the version and build number, set by the build.
+  static const version =
+      '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: 'test')} '
+      '(${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: 'local')})';
+
   static const notGovt =
       'Kaushalya is an independent app. It is not a government app and is '
-      'not linked to DGT, NIMI or any government body.';
+      'not linked to DGT or any government body.';
 
   static const cream = Color(0xFFFFF6E4);
   static const paper = Color(0xFFFFFDF8);
