@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Paste into Firebase console > Storage > Rules after any change here.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // The app may open a PDF once it is signed in. Nobody can list the files,
+    // and only the project owner can add or change them, in the console.
+    match /docs/{file} {
+      allow get: if request.auth != null;
+    }
+  }
+}

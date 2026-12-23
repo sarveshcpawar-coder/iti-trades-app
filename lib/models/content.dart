@@ -3,8 +3,8 @@ import 'labs.dart';
 import 'mock_test.dart';
 import 'video_manifest.dart';
 
-/// One piece of teaching content bundled with the app: an interactive HTML
-/// page or a printable PDF (later: downloaded from the server, encrypted).
+/// One piece of teaching content: an interactive HTML page bundled with the
+/// app, or a printable PDF kept online in Firebase Storage.
 class ContentItem {
   const ContentItem({
     required this.title,
@@ -23,7 +23,8 @@ class ContentItem {
   final String title;
   final String subtitle;
 
-  /// Path of the file inside the app.
+  /// Path of the file: inside the app (`assets/...`) or, for a PDF, in
+  /// Firebase Storage (`docs/...`).
   final String asset;
 
   /// Course years this item belongs to.
@@ -68,7 +69,7 @@ Map<ModuleKind, List<ContentItem>> _plans(
       ContentItem(
         title: title(y) + (multi ? ' · ${y == 1 ? '1st' : '2nd'} year' : ''),
         subtitle: subtitle(y),
-        asset: 'assets/docs/${file}_Y${y}_$kind.pdf',
+        asset: 'docs/${file}_Y${y}_$kind.pdf',
         years: {y},
         count: counts?[y - 1] ?? 1,
       ),
@@ -123,7 +124,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'पाठ नियोजन 1–81',
         subtitle: 'Lesson plans · 86 plans · 178 pages',
-        asset: 'assets/docs/Plumber_Lesson_Plans.pdf',
+        asset: 'docs/Plumber_Lesson_Plans.pdf',
         years: {1},
         count: 86,
       ),
@@ -132,7 +133,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'प्रात्यक्षिक नियोजन 1–60',
         subtitle: 'Demo plans · 60 plans · 125 pages',
-        asset: 'assets/docs/Plumber_Demo_Plans.pdf',
+        asset: 'docs/Plumber_Demo_Plans.pdf',
         years: {1},
         count: 60,
       ),
@@ -141,7 +142,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'Split-up · 48 weeks',
         subtitle: 'Day-wise practical and theory · 19 pages',
-        asset: 'assets/docs/Plumber_Split_Up.pdf',
+        asset: 'docs/Plumber_Split_Up.pdf',
         years: {1},
       ),
     ],
@@ -175,13 +176,13 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'PYQ notes 2024–26 · 1st year',
         subtitle: '662 solved questions with reasons · 97 pages',
-        asset: 'assets/docs/Wireman_Y1_PYQ_Notes.pdf',
+        asset: 'docs/Wireman_Y1_PYQ_Notes.pdf',
         years: {1},
       ),
       ContentItem(
         title: 'PYQ notes 2024–26 · 2nd year',
         subtitle: '732 solved questions with reasons · 108 pages',
-        asset: 'assets/docs/Wireman_Y2_PYQ_Notes.pdf',
+        asset: 'docs/Wireman_Y2_PYQ_Notes.pdf',
         years: {2},
       ),
     ],
