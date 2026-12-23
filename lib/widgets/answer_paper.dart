@@ -30,6 +30,15 @@ class PaperDetails {
 /// Prints the finished test [r] with every option, the right answer and the
 /// chosen one. There is no way to print a test that was not taken.
 Future<void> printAnswerPaper(Result r, PaperDetails d) async {
+  final bytes = await answerPaperPdf(r, d);
+  await Printing.layoutPdf(
+    name: r.test.title,
+    format: PdfPageFormat.a4,
+    onLayout: (_) => bytes,
+  );
+}
+
+Future<Uint8List> answerPaperPdf(Result r, PaperDetails d) async {
   final doc = pw.Document(title: r.test.title);
   for (final page in await answerPaperPages(r, d)) {
     doc.addPage(
@@ -40,11 +49,7 @@ Future<void> printAnswerPaper(Result r, PaperDetails d) async {
       ),
     );
   }
-  await Printing.layoutPdf(
-    name: r.test.title,
-    format: PdfPageFormat.a4,
-    onLayout: (_) => doc.save(),
-  );
+  return doc.save();
 }
 
 // A4 at 96 dots per inch, drawn at twice the size.

@@ -102,9 +102,10 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   onTapCell: (d, t) {
                     final b = widget.batch;
                     final now = b.mark(d, t.id);
-                    if (now == null) {
+                    if (!b.isMarked(d)) {
                       b.markAllPresent(d);
                     } else {
+                      // Someone who joined later has no mark yet: P first.
                       b.setAbsent(d, t.id, now == 'P');
                     }
                     AppScope.of(context).saveRegister();

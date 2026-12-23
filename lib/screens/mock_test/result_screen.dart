@@ -51,7 +51,7 @@ class _ResultScreenState extends State<ResultScreen> {
               '${tradeById(r.test.tradeId).name} · ${yearLabel(r.test.year)}',
           name: p?.fullName ?? app.user?.name ?? '',
           iti: p?.iti ?? '',
-          instructor: await app.instructorName(),
+          instructor: app.instructorName,
         ),
       );
     } catch (_) {

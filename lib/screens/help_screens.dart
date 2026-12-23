@@ -17,6 +17,12 @@ Future<void> _open(BuildContext context, Uri uri, String orElse) async {
   if (!ok) messenger.showSnackBar(SnackBar(content: Text(orElse)));
 }
 
+Future<void> openPrivacyPolicy(BuildContext context) => _open(
+  context,
+  Uri.parse(privacyPolicyUrl),
+  'Could not open the page. Check your internet.',
+);
+
 /// Opens the phone's mail app with a message to support, started with what
 /// is needed to find a problem. The person sees it all before sending.
 Future<void> mailSupport(BuildContext context, String subject, String ask) {
@@ -133,11 +139,7 @@ class PoliciesScreen extends StatelessWidget {
         color: K.mint,
         title: 'Privacy policy',
         line: 'What the app keeps and how to delete it',
-        onTap: () => _open(
-          context,
-          Uri.parse(privacyPolicyUrl),
-          'Could not open the page. Check your internet.',
-        ),
+        onTap: () => openPrivacyPolicy(context),
       ),
       const SizedBox(height: 14),
       Text('Buying and refunds', style: K.serifStyle(20)),

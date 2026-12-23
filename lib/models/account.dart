@@ -7,22 +7,25 @@ import 'dart:math';
 enum Role { instructor, trainee }
 
 /// What a person fills in once, at sign-up. After that they log in with
-/// their mobile number and an OTP.
+/// their Google account.
 class Profile {
   const Profile({
+    this.uid = '',
     required this.role,
     required this.first,
     this.middle = '',
     required this.last,
     this.nameMr = '',
     required this.iti,
-    required this.dob,
     required this.phone,
     this.email = '',
     this.trades = const [],
     this.code = '',
+    this.teacher = '',
   });
 
+  /// The account's online id. Empty for a profile saved before Google login.
+  final String uid;
   final Role role;
   final String first, middle, last;
 
@@ -31,12 +34,11 @@ class Profile {
 
   /// Name of the ITI.
   final String iti;
-  final DateTime dob;
 
-  /// 10-digit Indian mobile number, without +91.
+  /// 10-digit Indian mobile number, without +91. Typed in, not checked.
   final String phone;
 
-  /// Gmail address; optional.
+  /// The Gmail address of the Google login.
   final String email;
 
   /// Trade ids. Chosen after the first login. Instructors may have several.
@@ -45,52 +47,70 @@ class Profile {
   /// Instructors: the class code trainees enter to join. Empty for trainees.
   final String code;
 
+  /// Trainees: the [uid] of the instructor they asked to join. '' if none.
+  final String teacher;
+
   String get fullName =>
       [first, middle, last].where((p) => p.trim().isNotEmpty).join(' ');
 
   /// "Rahul Suresh More (राहुल सुरेश मोरे)".
   String get nameWithMr => nameMr.isEmpty ? fullName : '$fullName ($nameMr)';
 
-  Profile copyWith({List<String>? trades}) => Profile(
+  Profile copyWith({
+    String? uid,
+    String? email,
+    List<String>? trades,
+    String? code,
+    String? teacher,
+  }) => Profile(
+    uid: uid ?? this.uid,
     role: role,
     first: first,
     middle: middle,
     last: last,
     nameMr: nameMr,
     iti: iti,
-    dob: dob,
     phone: phone,
-    email: email,
+    email: email ?? this.email,
     trades: trades ?? this.trades,
-    code: code,
+    code: code ?? this.code,
+    teacher: teacher ?? this.teacher,
   );
 
   Map<String, Object> toJson() => {
+    'uid': uid,
     'role': role.name,
     'first': first,
     'middle': middle,
     'last': last,
     'mr': nameMr,
     'iti': iti,
-    'dob': dob.toIso8601String().substring(0, 10),
     'phone': phone,
     'email': email,
     'trades': trades,
     'code': code,
+    'teacher': teacher,
   };
 
+  /// What the instructor gets with a join request: enough to recognise the
+  /// trainee.
+  Map<String, Object> toRequestJson() => toJson()
+    ..remove('code')
+    ..remove('teacher');
+
   static Profile fromJson(Map j) => Profile(
+    uid: (j['uid'] ?? '') as String,
     role: Role.values.byName(j['role'] as String),
     first: j['first'] as String,
     middle: (j['middle'] ?? '') as String,
     last: j['last'] as String,
     nameMr: (j['mr'] ?? '') as String,
     iti: (j['iti'] ?? '') as String,
-    dob: DateTime.parse(j['dob'] as String),
     phone: j['phone'] as String,
     email: (j['email'] ?? '') as String,
     trades: [for (final t in (j['trades'] ?? const []) as List) t as String],
     code: (j['code'] ?? '') as String,
+    teacher: (j['teacher'] ?? '') as String,
   );
 }
 
@@ -99,24 +119,12 @@ String? checkSignUp({
   required String first,
   required String last,
   required String iti,
-  required DateTime? dob,
   required String phone,
-  required String email,
-  DateTime? today,
 }) {
   if (first.trim().isEmpty) return 'Please enter your first name';
   if (last.trim().isEmpty) return 'Please enter your last name';
   if (iti.trim().isEmpty) return 'Please enter the name of your ITI';
-  if (dob == null) return 'Please choose your date of birth';
-  final now = today ?? DateTime.now();
-  if (dob.isAfter(DateTime(now.year - 13, now.month, now.day))) {
-    return 'Please check the date of birth';
-  }
   if (!isMobile(phone)) return 'Please enter a 10-digit mobile number';
-  final e = email.trim();
-  if (e.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) {
-    return 'Please check the email address';
-  }
   return null;
 }
 
@@ -141,10 +149,22 @@ String newClassCode([Random? rnd]) {
 
 enum JoinStatus { pending, linked, declined }
 
+/// A class code and whose it is.
+class ClassInfo {
+  const ClassInfo({required this.code, required this.uid, required this.name});
+  final String code;
+
+  /// The instructor's account.
+  final String uid;
+  final String name;
+}
+
 /// A trainee asked to join an instructor's class with the class code.
 class JoinRequest {
-  JoinRequest({
+  const JoinRequest({
     required this.code,
+    required this.teacher,
+    this.teacherName = '',
     required this.trainee,
     required this.sent,
     this.status = JoinStatus.pending,
@@ -153,18 +173,39 @@ class JoinRequest {
   });
 
   final String code;
+
+  /// The instructor's account id, and name to show the trainee.
+  final String teacher;
+  final String teacherName;
   final Profile trainee;
   final DateTime sent;
-  JoinStatus status;
+  final JoinStatus status;
 
   /// Once linked: which batch and which row of it.
-  String batchId;
-  String traineeId;
+  final String batchId;
+  final String traineeId;
+
+  JoinRequest answered(
+    JoinStatus status, {
+    String batchId = '',
+    String traineeId = '',
+  }) => JoinRequest(
+    code: code,
+    teacher: teacher,
+    teacherName: teacherName,
+    trainee: trainee,
+    sent: sent,
+    status: status,
+    batchId: batchId,
+    traineeId: traineeId,
+  );
 
   Map<String, Object> toJson() => {
     'code': code,
-    'trainee': trainee.toJson(),
-    'sent': sent.toIso8601String(),
+    'teacher': teacher,
+    'teacherName': teacherName,
+    'trainee': trainee.toRequestJson(),
+    'sent': sent.toUtc().toIso8601String(),
     'status': status.name,
     'batch': batchId,
     'tid': traineeId,
@@ -172,6 +213,8 @@ class JoinRequest {
 
   static JoinRequest fromJson(Map j) => JoinRequest(
     code: j['code'] as String,
+    teacher: j['teacher'] as String,
+    teacherName: (j['teacherName'] ?? '') as String,
     trainee: Profile.fromJson(j['trainee'] as Map),
     sent: DateTime.parse(j['sent'] as String),
     status: JoinStatus.values.byName(j['status'] as String),

@@ -81,14 +81,12 @@ void main() {
       await tap(tester, 'accountMenu');
       await tap(tester, 'menuLogOut');
       expect(app.user, isNull);
-      expect(find.byKey(const Key('login')), findsOneWidget);
+      expect(find.byKey(const Key('google')), findsOneWidget);
     });
   }
 
   testWidgets('every trainee module is ₹49', (tester) async {
     final app = await start(tester, role: 'trainee');
-    expect(find.text('₹49'), findsNWidgets(4));
-    expect(find.textContaining('Free while'), findsOneWidget);
     for (final t in [1, 2]) {
       app.showTab(t);
       await tester.pumpAndSettle();

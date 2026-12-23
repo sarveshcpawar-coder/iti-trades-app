@@ -10,6 +10,11 @@ class DefaultFirebaseOptions {
   // Google Cloud would break the other.
   static const _apiKey = 'AIzaSyBeiWJACfhdzGG_oxmj-k4WsdyIkLX-sho';
 
+  /// The web login client, made when Google login was turned on. Android asks
+  /// Google for a login that this Firebase project accepts.
+  static const googleClientId =
+      '919655799696-2n74pipit3ta6ffood1mksmkvhi260f2.apps.googleusercontent.com';
+
   static const android = FirebaseOptions(
     apiKey: _apiKey,
     appId: '1:919655799696:android:b05d6b61004a9221907115',

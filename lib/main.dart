@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'firebase_options.dart';
 import 'screens/account/trade_picker.dart';
 import 'screens/home_shell.dart';
 import 'screens/welcome_screen.dart';
+import 'services/cloud_store.dart';
+import 'services/identity.dart';
+import 'state/accounts.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
 import 'widgets/fullscreen.dart';
@@ -10,7 +14,20 @@ import 'widgets/fullscreen.dart';
 void main() {
   // The loaders below read bundled files, which needs the binding.
   WidgetsFlutterBinding.ensureInitialized();
-  final state = AppState();
+  // `--dart-define=PREVIEW=true`: try the app without logging in to Google.
+  // Everything then stays in memory.
+  final identity = GoogleIdentity();
+  final state = AppState(
+    accounts: const bool.fromEnvironment('PREVIEW')
+        ? null
+        : Accounts(
+            identity: identity,
+            store: FirestoreStore(
+              projectId: DefaultFirebaseOptions.currentPlatform.projectId,
+              token: identity.token,
+            ),
+          ),
+  );
   state.load();
   state.loadVideoManifest();
   state.loadQuestionBanks();
@@ -40,8 +57,32 @@ class KaushalyaApp extends StatelessWidget {
   }
 }
 
-class _Root extends StatelessWidget {
+class _Root extends StatefulWidget {
   const _Root();
+
+  @override
+  State<_Root> createState() => _RootState();
+}
+
+class _RootState extends State<_Root> {
+  /// Coming back to the app fetches what changed; leaving it saves what is
+  /// still waiting.
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(
+      onResume: () => AppScope.read(context).refreshLinks(),
+      onHide: () => AppScope.read(context).flush(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -86,7 +86,15 @@ void main() {
       await tester.runAsync(() => loadSplitUp('plumber'));
       await tap(tester, find.byKey(const Key('openDiary')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Split-up'), findsWidgets);
+      // The paper form on a laptop, a card for each day on a phone.
+      expect(
+        find.textContaining('Split-up'),
+        name == 'laptop' ? findsWidgets : findsNothing,
+      );
+      expect(
+        find.byKey(Key('diaryDay_${isoDate(day)}')),
+        day.weekday == DateTime.sunday ? findsNothing : findsOneWidget,
+      );
 
       // Saved and reloaded.
       final again = AppState();

@@ -29,8 +29,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final app = AppScope.of(context);
     final working = b.kindOf(_d) == DayKind.working;
     final marked = b.isMarked(_d);
-    final absent = marked ? b.recordOf(_d)!.absent.length : 0;
-    final present = marked ? b.trainees.length - absent : 0;
+    final absent = b.count(_d, 'A');
+    final present = b.count(_d, 'P');
     final beforeStart = _d.isBefore(b.start);
     return Scaffold(
       backgroundColor: R.paper,
@@ -148,8 +148,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           mark: b.mark(_d, t.id),
                           onTap: () {
                             final now = b.mark(_d, t.id);
-                            if (now == null) b.markAllPresent(_d);
-                            b.setAbsent(_d, t.id, now != 'A');
+                            final joinedLater = now == null && b.isMarked(_d);
+                            if (!b.isMarked(_d)) b.markAllPresent(_d);
+                            b.setAbsent(_d, t.id, now != 'A' && !joinedLater);
                             app.saveRegister();
                           },
                         ),

@@ -436,7 +436,10 @@ void main() {
       final both = await answerPaperPages(a.finish(), d);
       expect(english.length, greaterThan(3));
       expect(both.length, greaterThan(english.length));
+      final pdf = await answerPaperPdf(a.finish(), d);
+      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
       if (Platform.environment['PAPER'] case final dir?) {
+        File('$dir/paper.pdf').writeAsBytesSync(pdf);
         for (final (i, p) in both.indexed) {
           File('$dir/both$i.png').writeAsBytesSync(p);
         }

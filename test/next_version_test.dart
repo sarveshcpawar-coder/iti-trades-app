@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iti_trades/main.dart';
@@ -273,5 +275,61 @@ void main() {
       await open(tester, year: 2);
       expect(on(tester, 2), isTrue);
     });
+  });
+
+  testWidgets('help and policies open from the profile on a small phone', (
+    tester,
+  ) async {
+    final s = await start(tester, size: const Size(320, 640));
+    s.showProfile();
+    await tester.pumpAndSettle();
+    Future<void> open(String key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(Key(key)),
+        200,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    await open('help');
+    expect(find.byKey(const Key('reportProblem')), findsOneWidget);
+    await tester.tap(find.text('I cannot print a test'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Finish the test first'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await open('policies');
+    expect(find.byKey(const Key('privacyPolicy')), findsOneWidget);
+    expect(find.textContaining('within 15 days'), findsOneWidget);
+  });
+
+  testWidgets('tests page fits a small phone with larger text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final id in ['plumber', 'electrician']) {
+      applyQuestionFile(File('assets/tests/$id.json').readAsStringSync());
+    }
+    addTearDown(questionBanks.clear);
+    await start(tester, role: 'trainee', size: const Size(320, 640));
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                const TestsScreen(tradeIds: ['plumber', 'electrician']),
+          ),
+        );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('trade-electrician')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('subject-WCS')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('subject-ES')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.byKey(const Key('subject-ES')), findsOneWidget);
   });
 }

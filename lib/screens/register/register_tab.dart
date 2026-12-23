@@ -182,7 +182,7 @@ class _RegisterTabState extends State<RegisterTab> {
                         !working
                             ? '${b.offLabel(today)}: no attendance today'
                             : marked
-                            ? 'Attendance taken: ${b.trainees.length - b.recordOf(today)!.absent.length} present, ${b.recordOf(today)!.absent.length} absent'
+                            ? 'Attendance taken: ${b.count(today, 'P')} present, ${b.count(today, 'A')} absent'
                             : 'Attendance not taken yet',
                         style: TextStyle(
                           color: working && !marked ? R.maroon : K.green,
@@ -332,17 +332,18 @@ class _RegisterTabState extends State<RegisterTab> {
               ),
             ),
         ],
-        const SizedBox(height: 18),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 28),
-          child: Text(
-            'Test version: the register is saved on this device. When online '
-            'accounts arrive, trainees will see their own attendance and '
-            'diary on their phones.',
+        if (app.profile != null) ...[
+          const SizedBox(height: 18),
+          Text(
+            app.offline
+                ? 'Saved on this phone. It goes online when the internet is '
+                      'back.'
+                : 'Saved online. Linked trainees see their own part.',
+            key: const Key('syncNote'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: K.muted, fontSize: 12),
+            style: const TextStyle(color: K.muted, fontSize: 12),
           ),
-        ),
+        ],
       ],
     );
   }

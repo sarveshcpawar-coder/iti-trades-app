@@ -26,9 +26,15 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
   late final _trainees = TextEditingController(
     text: widget.batch?.trainees.map((t) => t.name).join('\n') ?? '',
   );
-  late String _trade = widget.batch?.tradeId ?? 'plumber';
   late DateTime _start = widget.batch?.start ?? dateOnly(DateTime.now());
+  String? _picked;
   String? _error;
+
+  /// The instructor's own trade to begin with.
+  String get _trade => _picked ??=
+      widget.batch?.tradeId ??
+      AppScope.of(context).profile?.trades.firstOrNull ??
+      'plumber';
 
   @override
   void dispose() {
@@ -38,7 +44,42 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
     super.dispose();
   }
 
-  void _save() {
+  /// Asks whether changed lines are corrected spellings or new people.
+  /// Null: go back to the form.
+  Future<bool?> _askSame(List<String> names, Map<int, Trainee> maybe) =>
+      showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: K.cream,
+          title: Text(maybe.length == 1 ? 'Same trainee?' : 'Same trainees?'),
+          content: SingleChildScrollView(
+            child: Text(
+              [
+                for (final e in maybe.entries)
+                  '${e.value.name}  →  ${names[e.key]}',
+                '',
+                'Same: attendance and app link are kept.',
+                'New: they start from today.',
+              ].join('\n'),
+            ),
+          ),
+          actions: [
+            TextButton(
+              key: const Key('nameNew'),
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('New trainee'),
+            ),
+            FilledButton(
+              key: const Key('nameSame'),
+              style: FilledButton.styleFrom(backgroundColor: K.green),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Same, name corrected'),
+            ),
+          ],
+        ),
+      );
+
+  Future<void> _save() async {
     final names = _trainees.text
         .split('\n')
         .map((l) => l.trim())
@@ -50,17 +91,12 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
     }
     final app = AppScope.of(context);
     final old = widget.batch;
-    // Keep each trainee's id (and so their attendance) when the name stays.
-    final pool = [...?old?.trainees];
-    var n = DateTime.now().microsecondsSinceEpoch;
-    final list = [
-      for (final name in names)
-        () {
-          final i = pool.indexWhere((t) => t.name == name);
-          if (i >= 0) return pool.removeAt(i);
-          return Trainee(id: 't${n++}', name: name);
-        }(),
-    ];
+    var renamed = old?.maybeRenamed(names) ?? const <int, Trainee>{};
+    if (renamed.isNotEmpty) {
+      final same = await _askSame(names, renamed);
+      if (same == null || !mounted) return;
+      if (!same) renamed = const {};
+    }
     final day = (int.tryParse(_day.text) ?? 1).clamp(1, 999);
     if (old == null) {
       app.addBatch(
@@ -71,8 +107,7 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
           institute: _inst.text.trim(),
           start: _start,
           splitStartDay: day,
-          trainees: list,
-        ),
+        )..setNames(names, DateTime.now()),
       );
     } else {
       old
@@ -81,9 +116,7 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
         ..institute = _inst.text.trim()
         ..start = _start
         ..splitStartDay = day;
-      old.trainees
-        ..clear()
-        ..addAll(list);
+      old.setNames(names, DateTime.now(), renamed: renamed);
       app.saveRegister();
     }
     Navigator.of(context).pop();
@@ -129,7 +162,7 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                     for (final t in trades)
                       DropdownMenuItem(value: t.id, child: Text(t.name)),
                   ],
-                  onChanged: (v) => setState(() => _trade = v ?? _trade),
+                  onChanged: (v) => setState(() => _picked = v ?? _trade),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -163,11 +196,27 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Split-up day: which day of the split-up you teach on the '
-                  'first working day: 1 for a new batch, 241 for a batch '
-                  'starting its 2nd year.',
-                  style: TextStyle(color: K.muted, fontSize: 12.5),
+                if (tradeById(_trade).years == 2 && _trade != 'employability')
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (y, day) in const [('1st', 1), ('2nd', 241)])
+                        InkChip(
+                          'Starts in $y year',
+                          key: Key('startYear_$day'),
+                          on: (int.tryParse(_day.text) ?? 1) == day,
+                          onTap: () => setState(() => _day.text = '$day'),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: 6),
+                Text(
+                  _trade == 'employability'
+                      ? 'Employability has no day-wise split-up yet, so its '
+                            'diary shows only holidays, leave and other work.'
+                      : 'Split-up day: the lesson day you teach on the start '
+                            'date. It is 1 for a new batch.',
+                  style: const TextStyle(color: K.muted, fontSize: 12.5),
                 ),
                 const SizedBox(height: 16),
                 TextField(

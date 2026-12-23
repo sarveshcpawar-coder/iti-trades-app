@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/catalog.dart';
 import '../state/app_state.dart';
+import '../screens/account/sign_up_screen.dart';
 import '../screens/account/trade_picker.dart';
 import '../screens/help_screens.dart';
 import '../theme.dart';
@@ -295,6 +296,17 @@ class ProfileTab extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (p != null)
+                      IconButton(
+                        key: const Key('editProfile'),
+                        tooltip: 'Edit my details',
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => SignUpScreen.edit(edit: p),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -303,14 +315,8 @@ class ProfileTab extends StatelessWidget {
                 row(Icons.phone_android, 'Mobile', '+91 ${u?.phone ?? ''}'),
                 if (p != null) ...[
                   row(Icons.school_outlined, 'ITI', p.iti),
-                  row(
-                    Icons.cake_outlined,
-                    'Date of birth',
-                    '${p.dob.day.toString().padLeft(2, '0')}/'
-                        '${p.dob.month.toString().padLeft(2, '0')}/${p.dob.year}',
-                  ),
                   if (p.email.isNotEmpty)
-                    row(Icons.mail_outline, 'Gmail', p.email),
+                    row(Icons.mail_outline, 'Google account', p.email),
                   Row(
                     children: [
                       Expanded(
@@ -406,8 +412,8 @@ class ProfileTab extends StatelessWidget {
                   title: const Text('Delete your account?'),
                   content: const Text(
                     'This removes your profile, classes, attendance, '
-                    'unlocked items and test scores from this phone. '
-                    'It cannot be undone.',
+                    'unlocked items and test scores, online and on this '
+                    'phone. It cannot be undone.',
                   ),
                   actions: [
                     TextButton(
@@ -425,7 +431,12 @@ class ProfileTab extends StatelessWidget {
                   ],
                 ),
               );
-              if (ok == true) await app.deleteAccount();
+              if (ok != true) return;
+              final problem = await app.deleteAccount();
+              if (problem != null && context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(problem)));
+              }
             },
           ),
         ),
