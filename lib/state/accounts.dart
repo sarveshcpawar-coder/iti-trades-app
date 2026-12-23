@@ -1,151 +1,215 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../models/account.dart';
 import '../models/register.dart';
+import '../services/cloud_store.dart';
+import '../services/identity.dart';
 
-/// The online part of accounts: OTP, saved profiles, and join requests.
-/// The test version uses [PreviewAccounts], which keeps everything on this
-/// device and accepts the OTP 123456. The launch version will talk to the
-/// server and send a real SMS.
-abstract class AccountService {
-  /// Sends a one-time password to [phone] by SMS.
-  Future<void> sendOtp(String phone);
+/// The online part of accounts: login, profiles, class codes, join requests,
+/// and what a linked trainee sees. `firebase/firestore.rules` decides who may
+/// read or write each of these:
+///
+/// - `users/<uid>`: the person's own profile
+/// - `users/<uid>/data/app`: their scores, progress and saved videos
+/// - `users/<uid>/batches/<id>`: an instructor's register, for their devices
+/// - `classes/<code>`: whose class code it is
+/// - `teachers/<uid>/requests/<trainee uid>`: a request to join
+/// - `teachers/<uid>/shared/<trainee uid>`: that trainee's own attendance and
+///   diary, written by the instructor's app
+class Accounts {
+  Accounts({required this.store, required this.identity});
 
-  /// True if [otp] is the code sent to [phone].
-  Future<bool> verifyOtp(String phone, String otp);
+  /// Everything in memory: tests and the browser preview.
+  Accounts.preview() : this(store: MemoryStore(), identity: PreviewIdentity());
 
-  /// The account for [phone], or null if this number has not signed up.
-  Future<Profile?> find(String phone);
+  final CloudStore store;
+  final Identity identity;
 
-  Future<void> save(Profile p);
+  static String _batch(String uid, String id) => 'users/$uid/batches/$id';
+  static String _request(String teacher, String trainee) =>
+      'teachers/$teacher/requests/$trainee';
+  static String _shared(String teacher, String trainee) =>
+      'teachers/$teacher/shared/$trainee';
 
-  /// The instructor who owns class [code], or null.
-  Future<Profile?> instructorByCode(String code);
-
-  Future<void> sendJoin(JoinRequest r);
-
-  /// Requests sent to instructor class [code], newest first.
-  Future<List<JoinRequest>> requestsFor(String code);
-
-  /// The latest request sent by trainee [phone], or null.
-  Future<JoinRequest?> requestBy(String phone);
-
-  Future<void> updateRequest(JoinRequest r);
-
-  /// The batch a linked trainee belongs to, read from the instructor.
-  Future<Batch?> batchFor(JoinRequest r);
-}
-
-class PreviewAccounts implements AccountService {
-  static const testOtp = '123456';
-  static const _profiles = 'srv_profiles';
-  static const _joins = 'srv_joins';
-
-  Future<Map<String, dynamic>> _readProfiles() async {
-    final prefs = await SharedPreferences.getInstance();
-    return jsonDecode(prefs.getString(_profiles) ?? '{}')
-        as Map<String, dynamic>;
+  /// The profile of account [uid], or null if it has not signed up.
+  Future<Profile?> find(String uid) async {
+    final d = await store.get('users/$uid');
+    return d == null ? null : Profile.fromJson(d.data);
   }
 
-  Future<List<JoinRequest>> _readJoins() async {
-    final prefs = await SharedPreferences.getInstance();
-    return [
-      for (final j in jsonDecode(prefs.getString(_joins) ?? '[]') as List)
-        JoinRequest.fromJson(j as Map),
-    ];
-  }
+  Future<void> save(Profile p) =>
+      store.commit([CloudWrite.set('users/${p.uid}', p.toJson())]);
 
-  Future<void> _writeJoins(List<JoinRequest> list) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _joins,
-      jsonEncode([for (final r in list) r.toJson()]),
-    );
-  }
-
-  @override
-  Future<void> sendOtp(String phone) async {}
-
-  @override
-  Future<bool> verifyOtp(String phone, String otp) async =>
-      otp.trim() == testOtp;
-
-  @override
-  Future<Profile?> find(String phone) async {
-    final j = (await _readProfiles())[phone];
-    return j == null ? null : Profile.fromJson(j as Map);
-  }
-
-  @override
-  Future<void> save(Profile p) async {
-    final all = await _readProfiles();
-    all[p.phone] = p.toJson();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_profiles, jsonEncode(all));
-  }
-
-  @override
-  Future<Profile?> instructorByCode(String code) async {
-    final c = code.trim().toUpperCase();
-    for (final j in (await _readProfiles()).values) {
-      final p = Profile.fromJson(j as Map);
-      if (p.role == Role.instructor && p.code == c) return p;
+  /// Saves a new account. An instructor also gets a class code nobody has.
+  Future<Profile> create(Profile p) async {
+    if (p.role == Role.trainee) {
+      await save(p);
+      return p;
     }
-    return null;
-  }
-
-  @override
-  Future<void> sendJoin(JoinRequest r) async {
-    final list = await _readJoins()
-      ..removeWhere(
-        (x) =>
-            x.trainee.phone == r.trainee.phone &&
-            x.status == JoinStatus.pending,
-      );
-    await _writeJoins([...list, r]);
-  }
-
-  @override
-  Future<List<JoinRequest>> requestsFor(String code) async =>
-      (await _readJoins()).where((r) => r.code == code).toList()
-        ..sort((a, b) => b.sent.compareTo(a.sent));
-
-  @override
-  Future<JoinRequest?> requestBy(String phone) async {
-    final mine = (await _readJoins())
-        .where((r) => r.trainee.phone == phone)
-        .toList();
-    if (mine.isEmpty) return null;
-    mine.sort((a, b) => a.sent.compareTo(b.sent));
-    return mine.last;
-  }
-
-  @override
-  Future<void> updateRequest(JoinRequest r) async {
-    final list = await _readJoins();
-    final i = list.indexWhere(
-      (x) =>
-          x.trainee.phone == r.trainee.phone &&
-          x.code == r.code &&
-          x.sent == r.sent,
-    );
-    if (i >= 0) list[i] = r;
-    await _writeJoins(list);
-  }
-
-  @override
-  Future<Batch?> batchFor(JoinRequest r) async {
-    if (r.status != JoinStatus.linked) return null;
-    final prefs = await SharedPreferences.getInstance();
-    try {
-      for (final b
-          in jsonDecode(prefs.getString('register_v1') ?? '[]') as List) {
-        final batch = Batch.fromJson(b as Map);
-        if (batch.id == r.batchId) return batch;
+    for (var tries = 0; ; tries++) {
+      final withCode = p.copyWith(code: newClassCode());
+      try {
+        await store.commit([
+          CloudWrite.set('classes/${withCode.code}', {
+            'uid': p.uid,
+            'name': p.fullName,
+          }, ifVersion: ''),
+          CloudWrite.set('users/${p.uid}', withCode.toJson()),
+        ]);
+        return withCode;
+      } on CloudConflict {
+        if (tries >= 4) rethrow;
       }
-    } catch (_) {}
-    return null;
+    }
+  }
+
+  Future<ClassInfo?> classByCode(String code) async {
+    // Anything else could not be a code, and might not be a valid address.
+    if (!RegExp(r'^[A-Z0-9]{6}$').hasMatch(code)) return null;
+    final d = await store.get('classes/$code');
+    return d == null
+        ? null
+        : ClassInfo(
+            code: code,
+            uid: d.data['uid'] as String,
+            name: d.data['name'] as String,
+          );
+  }
+
+  /// Trainee: asks to join, and remembers which instructor on the profile.
+  Future<void> sendJoin(JoinRequest r, Profile me) => store.commit([
+    // A trainee has one class: a request to an earlier instructor goes away.
+    if (me.teacher.isNotEmpty && me.teacher != r.teacher)
+      ..._leave(me.teacher, me.uid),
+    CloudWrite.set(_request(r.teacher, me.uid), r.toJson()),
+    CloudWrite.set('users/${me.uid}', me.copyWith(teacher: r.teacher).toJson()),
+  ]);
+
+  /// The person's scores, progress and saved videos, or null.
+  Future<Map<String, Object?>?> personal(String uid) async {
+    final d = await store.get('users/$uid/data/app');
+    return d == null
+        ? null
+        : jsonDecode(d.data['json'] as String) as Map<String, dynamic>;
+  }
+
+  Future<void> savePersonal(String uid, Map<String, Object?> data) =>
+      store.commit([
+        CloudWrite.set('users/$uid/data/app', {'json': jsonEncode(data)}),
+      ]);
+
+  static List<CloudWrite> _leave(String teacher, String trainee) => [
+    CloudWrite.delete(_request(teacher, trainee)),
+    CloudWrite.delete(_shared(teacher, trainee)),
+  ];
+
+  /// Trainee: takes back a request, or leaves the class.
+  Future<void> leave(Profile me) => store.commit([
+    ..._leave(me.teacher, me.uid),
+    CloudWrite.set('users/${me.uid}', me.copyWith(teacher: '').toJson()),
+  ]);
+
+  /// Trainee: the request they sent, or null.
+  Future<JoinRequest?> myRequest(Profile me) async {
+    if (me.teacher.isEmpty) return null;
+    final d = await store.get(_request(me.teacher, me.uid));
+    return d == null ? null : JoinRequest.fromJson(d.data);
+  }
+
+  /// Trainee: their own attendance and diary, or null if nothing is shared.
+  Future<Batch?> myBatch(Profile me) async {
+    final d = await store.get(_shared(me.teacher, me.uid));
+    return d == null ? null : _parse(d);
+  }
+
+  /// Instructor: every request, newest first.
+  Future<List<JoinRequest>> requestsFor(String teacher) async => [
+    for (final d in await store.list('teachers/$teacher/requests'))
+      JoinRequest.fromJson(d.data),
+  ]..sort((a, b) => b.sent.compareTo(a.sent));
+
+  static Map<String, Object> _answer(JoinRequest r) => {
+    'status': r.status.name,
+    'batch': r.batchId,
+    'tid': r.traineeId,
+  };
+
+  /// Instructor: links [r] and shares the trainee's part of [batch] at once.
+  Future<void> link(JoinRequest r, Batch batch) => store.commit([
+    CloudWrite.update(_request(r.teacher, r.trainee.uid), _answer(r)),
+    CloudWrite.set(
+      _shared(r.teacher, r.trainee.uid),
+      _json(batch.forTrainee(r.traineeId)),
+    ),
+  ]);
+
+  /// Instructor: declines [r], or stops sharing with a linked trainee.
+  Future<void> decline(JoinRequest r) => store.commit([
+    CloudWrite.update(
+      _request(r.teacher, r.trainee.uid),
+      _answer(r.answered(JoinStatus.declined)),
+    ),
+    CloudWrite.delete(_shared(r.teacher, r.trainee.uid)),
+  ]);
+
+  /// Instructor: saves what trainees see. A null batch stops the sharing.
+  Future<void> share(String teacher, Map<String, Batch?> byTrainee) async {
+    final all = [
+      for (final e in byTrainee.entries)
+        e.value == null
+            ? CloudWrite.delete(_shared(teacher, e.key))
+            : CloudWrite.set(_shared(teacher, e.key), _json(e.value!)),
+    ];
+    // One commit holds up to 10 MB: 20 trainees stay far below it.
+    for (var i = 0; i < all.length; i += 20) {
+      await store.commit(all.skip(i).take(20).toList());
+    }
+  }
+
+  static Map<String, Object> _json(Batch b) => {'json': jsonEncode(b.toJson())};
+  static Batch _parse(CloudDoc d) =>
+      Batch.fromJson(jsonDecode(d.data['json'] as String) as Map);
+
+  /// Instructor: the register as last saved from any of their devices, with
+  /// the version of each batch.
+  Future<List<(Batch, String)>> register(String uid) async => [
+    for (final d in await store.list('users/$uid/batches'))
+      (_parse(d), d.version),
+  ];
+
+  /// Saves [b] if the online copy is still at [ifVersion] ('' = not there).
+  /// Gives the new version; throws [CloudConflict] if it changed.
+  Future<String> saveBatch(String uid, Batch b, String ifVersion) async =>
+      (await store.commit([
+        CloudWrite.set(_batch(uid, b.id), _json(b), ifVersion: ifVersion),
+      ])).single;
+
+  Future<void> deleteBatch(String uid, String id) =>
+      store.commit([CloudWrite.delete(_batch(uid, id))]);
+
+  /// Deletes everything kept online for [p], then the login itself.
+  Future<void> delete(Profile p) async {
+    final paths = <String>[
+      if (p.role == Role.instructor) ...[
+        for (final c in [
+          'users/${p.uid}/batches',
+          'teachers/${p.uid}/shared',
+          'teachers/${p.uid}/requests',
+        ])
+          for (final d in await store.list(c)) d.path,
+        if (p.code.isNotEmpty) 'classes/${p.code}',
+      ] else if (p.teacher.isNotEmpty) ...[
+        _request(p.teacher, p.uid),
+        _shared(p.teacher, p.uid),
+      ],
+      'users/${p.uid}/data/app',
+      'users/${p.uid}',
+    ];
+    for (var i = 0; i < paths.length; i += 100) {
+      await store.commit([
+        for (final x in paths.skip(i).take(100)) CloudWrite.delete(x),
+      ]);
+    }
+    await identity.delete();
   }
 }

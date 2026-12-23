@@ -94,11 +94,11 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
         for (final t in b.trainees)
           if (t.linked) (b, t),
     ];
-    String appName(String phone) {
+    String appName(String uid) {
       for (final r in app.joinRequests) {
-        if (r.trainee.phone == phone) return r.trainee.nameWithMr;
+        if (r.trainee.uid == uid) return r.trainee.nameWithMr;
       }
-      return '+91 $phone';
+      return 'linked';
     }
 
     return Scaffold(
@@ -210,7 +210,7 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
                                 ),
                               ),
                               Text(
-                                '${b.name} · app: ${appName(t.phone)}',
+                                '${b.name} · app: ${appName(t.uid)}',
                                 style: const TextStyle(
                                   color: K.muted,
                                   fontSize: 13,
@@ -221,7 +221,7 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
                         ),
                         TextButton(
                           key: Key('unlink_${t.id}'),
-                          onPressed: () => app.unlink(b, t),
+                          onPressed: () => _tell(context, app.unlink(b, t)),
                           child: const Text('Unlink'),
                         ),
                       ],
@@ -234,6 +234,13 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
       ),
     );
   }
+}
+
+/// Shows what [action] says went wrong, if anything.
+Future<void> _tell(BuildContext context, Future<String?> action) async {
+  final bar = ScaffoldMessenger.of(context);
+  final problem = await action;
+  if (problem != null) bar.showSnackBar(SnackBar(content: Text(problem)));
 }
 
 class _RequestCard extends StatefulWidget {
@@ -295,7 +302,7 @@ class _RequestCardState extends State<_RequestCard> {
           children: [
             Text(p.nameWithMr, style: K.serifStyle(19)),
             Text(
-              '${p.iti} · +91 ${p.phone}',
+              '${p.iti} · +91 ${p.phone}\n${p.email}',
               style: const TextStyle(color: K.muted, fontSize: 13),
             ),
             if (b != null) ...[
@@ -347,10 +354,13 @@ class _RequestCardState extends State<_RequestCard> {
                     style: FilledButton.styleFrom(backgroundColor: K.green),
                     onPressed: b == null
                         ? null
-                        : () => app.linkRequest(
-                            r,
-                            b,
-                            traineeId: _to == _newName ? null : _to,
+                        : () => _tell(
+                            context,
+                            app.linkRequest(
+                              r,
+                              b,
+                              traineeId: _to == _newName ? null : _to,
+                            ),
                           ),
                     icon: const Icon(Icons.link),
                     label: Text(_to == _newName ? 'Add and link' : 'Link'),
@@ -359,7 +369,7 @@ class _RequestCardState extends State<_RequestCard> {
                 const SizedBox(width: 10),
                 OutlinedButton(
                   key: Key('decline_${p.phone}'),
-                  onPressed: () => app.declineRequest(r),
+                  onPressed: () => _tell(context, app.declineRequest(r)),
                   child: const Text('Decline'),
                 ),
               ],

@@ -64,27 +64,58 @@ String? defaultOffLabel(DateTime d) {
 }
 
 class Trainee {
-  const Trainee({required this.id, required this.name, this.phone = ''});
+  const Trainee({
+    required this.id,
+    required this.name,
+    this.uid = '',
+    this.from,
+  });
   final String id;
   final String name;
 
-  /// Mobile number of the trainee's app account once linked; '' if not.
-  final String phone;
+  /// The trainee's app account once linked; '' if not.
+  final String uid;
 
-  bool get linked => phone.isNotEmpty;
+  /// First day in the batch, for one who joined after attendance began. Days
+  /// before it do not count for them. Null: from the start.
+  final DateTime? from;
 
-  Trainee withPhone(String p) => Trainee(id: id, name: name, phone: p);
+  bool get linked => uid.isNotEmpty;
+
+  Trainee withUid(String u) => Trainee(id: id, name: name, uid: u, from: from);
+  Trainee withName(String n) => Trainee(id: id, name: n, uid: uid, from: from);
+  Trainee withFrom(DateTime d) =>
+      Trainee(id: id, name: name, uid: uid, from: d);
 
   Map<String, Object> toJson() => {
     'id': id,
     'n': name,
-    if (phone.isNotEmpty) 'ph': phone,
+    if (uid.isNotEmpty) 'u': uid,
+    if (from != null) 'f': isoDate(from!),
   };
   static Trainee fromJson(Map j) => Trainee(
     id: j['id'] as String,
     name: j['n'] as String,
-    phone: (j['ph'] ?? '') as String,
+    uid: (j['u'] ?? '') as String,
+    from: j['f'] == null ? null : parseIso(j['f'] as String),
   );
+}
+
+/// How alike two names are, 0 to 1: the share of letter pairs in common.
+double nameLikeness(String a, String b) {
+  List<String> pairs(String s) {
+    final t = s.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    return [for (var i = 0; i + 1 < t.length; i++) t.substring(i, i + 2)];
+  }
+
+  final x = pairs(a), y = pairs(b);
+  if (x.isEmpty || y.isEmpty) return 0;
+  final total = x.length + y.length;
+  var both = 0;
+  for (final p in x) {
+    if (y.remove(p)) both++;
+  }
+  return 2 * both / total;
 }
 
 /// Everything recorded for one date.
@@ -178,6 +209,7 @@ class DiaryLine {
     this.splitDay,
     this.teaching = false,
     this.selfStudy = false,
+    this.note = '',
   });
   final String theory;
   final String practical;
@@ -185,6 +217,9 @@ class DiaryLine {
   final int? splitDay; // 1-based day of the split-up
   final bool teaching;
   final bool selfStudy;
+
+  /// A trainee's diary: why there was no class, e.g. the instructor's leave.
+  final String note;
 }
 
 class Batch {
@@ -250,6 +285,8 @@ class Batch {
   /// 'P', 'A', or null when not a marked working day.
   String? mark(DateTime d, String traineeId) {
     if (!isMarked(d)) return null;
+    final from = trainees.where((t) => t.id == traineeId).firstOrNull?.from;
+    if (from != null && d.isBefore(from)) return null;
     return recordOf(d)!.absent.contains(traineeId) ? 'A' : 'P';
   }
 
@@ -260,7 +297,86 @@ class Batch {
       ..absent.clear();
   }
 
+  /// How many trainees have [mark] on [d].
+  int count(DateTime d, String mark) =>
+      trainees.where((t) => this.mark(d, t.id) == mark).length;
+
+  /// Adds [t] to the end. If attendance was taken before [today], they
+  /// count from today.
+  void addTrainee(Trainee t, DateTime today) {
+    final d = dateOnly(today);
+    final begun = days.keys.any(
+      (k) => parseIso(k).isBefore(d) && isMarked(parseIso(k)),
+    );
+    trainees.add(begun ? t.withFrom(d) : t);
+  }
+
+  /// Which old trainee each new line of [names] may be a correction of, by
+  /// line number. A trainee is known by id, so a corrected spelling must not
+  /// look like someone new; only the instructor can tell a correction from a
+  /// different person, so the form asks.
+  Map<int, Trainee> maybeRenamed(List<String> names) {
+    final pool = [...trainees];
+    final fresh = <int>[];
+    for (final (i, n) in names.indexed) {
+      final k = pool.indexWhere((t) => t.name == n);
+      k >= 0 ? pool.removeAt(k) : fresh.add(i);
+    }
+    final out = <int, Trainee>{};
+    for (final i in fresh) {
+      Trainee? same;
+      var best = 0.5;
+      for (final t in pool) {
+        final s = nameLikeness(t.name, names[i]);
+        if (s > best) {
+          best = s;
+          same = t;
+        }
+      }
+      // Or the one on the same line, e.g. when retyped in Marathi.
+      if (same == null && names.length == trainees.length) {
+        if (pool.contains(trainees[i])) same = trainees[i];
+      }
+      if (same != null) {
+        pool.remove(same);
+        out[i] = same;
+      }
+    }
+    return out;
+  }
+
+  /// Sets the trainee list from what was typed. A name that stayed, and one
+  /// in [renamed], keeps its attendance and app link.
+  void setNames(
+    List<String> names,
+    DateTime today, {
+    Map<int, Trainee> renamed = const {},
+  }) {
+    final taken = {for (final t in renamed.values) t.id};
+    final pool = [
+      for (final t in trainees)
+        if (!taken.contains(t.id)) t,
+    ];
+    trainees.clear();
+    var id = today.microsecondsSinceEpoch;
+    for (final (i, n) in names.indexed) {
+      final k = pool.indexWhere((t) => t.name == n);
+      if (renamed[i] case final t?) {
+        trainees.add(t.withName(n));
+      } else if (k >= 0) {
+        trainees.add(pool.removeAt(k));
+      } else {
+        addTrainee(Trainee(id: 't${id++}', name: n), today);
+      }
+    }
+  }
+
   void setAbsent(DateTime d, String traineeId, bool absent) {
+    // Marking an earlier day by hand means they were already here.
+    final i = trainees.indexWhere((t) => t.id == traineeId);
+    if (i >= 0 && (trainees[i].from?.isAfter(d) ?? false)) {
+      trainees[i] = trainees[i].withFrom(dateOnly(d));
+    }
     final r = edit(d)..marked = true;
     absent ? r.absent.add(traineeId) : r.absent.remove(traineeId);
   }
@@ -322,7 +438,7 @@ class Batch {
   Map<String, int> splitMap(int total, {DateTime? until}) {
     final out = <String, int>{};
     var k = splitStartDay - 1;
-    final end = until ?? start.add(const Duration(days: 500));
+    final end = until ?? start.add(const Duration(days: 1500));
     for (
       var d = start;
       !d.isAfter(end) && k < total;
@@ -355,16 +471,20 @@ class Batch {
             : label,
       );
     }
-    if (traineeId != null && mark(d, traineeId) == 'A') {
-      return const DiaryLine(remark: 'गैरहजर (Absent)');
-    }
+    // Only a day whose attendance was taken says present or absent.
+    final m = traineeId == null ? null : mark(d, traineeId);
+    if (m == 'A') return const DiaryLine(remark: 'गैरहजर (Absent)');
+    final here = m == 'P' ? 'हजर' : '';
     if (st.away) {
       return traineeId != null
-          ? const DiaryLine(
+          ? DiaryLine(
               theory: 'स्वयं अध्ययन (Self study)',
               practical: 'स्वयं अध्ययन (Self study)',
-              remark: 'हजर',
+              remark: here,
               selfStudy: true,
+              note: st == InstructorStatus.od
+                  ? 'निदेशक OD वर (Instructor on duty outside)'
+                  : 'निदेशक रजेवर (Instructor on leave)',
             )
           : DiaryLine(remark: st.code);
     }
@@ -373,7 +493,7 @@ class Batch {
       return DiaryLine(
         theory: r?.theory ?? '',
         practical: r?.practical ?? '',
-        remark: traineeId == null ? '' : 'हजर',
+        remark: here,
         teaching: true,
       );
     }
@@ -383,10 +503,82 @@ class Batch {
       practical: (r?.practical.isNotEmpty ?? false)
           ? r!.practical
           : s.practical,
-      remark: traineeId == null ? '' : 'हजर',
+      remark: here,
       splitDay: i + 1,
       teaching: true,
     );
+  }
+
+  /// What the linked trainee [traineeId] may see: this batch with only their
+  /// own name and absences. The kind of leave the instructor took is left out.
+  Batch forTrainee(String traineeId) {
+    final days = <String, DayRecord>{};
+    for (final e in this.days.entries) {
+      final r = DayRecord.fromJson(e.value.toJson());
+      r.absent.removeWhere((id) => id != traineeId);
+      if (r.status.away && r.status != InstructorStatus.od) {
+        r.status = InstructorStatus.cl;
+      }
+      if (r.status == InstructorStatus.workedHoliday) {
+        r.status = InstructorStatus.present;
+      }
+      if (!r.isEmpty) days[e.key] = r;
+    }
+    return Batch(
+      id: id,
+      name: name,
+      tradeId: tradeId,
+      institute: institute,
+      start: start,
+      splitStartDay: splitStartDay,
+      trainees: [
+        for (final t in trainees)
+          if (t.id == traineeId) t,
+      ],
+      h1: h1,
+      h2: h2,
+      days: days,
+    );
+  }
+
+  /// Takes over everything in [o], keeping this object, because open screens
+  /// hold on to it.
+  void copyFrom(Batch o) {
+    name = o.name;
+    tradeId = o.tradeId;
+    institute = o.institute;
+    start = o.start;
+    splitStartDay = o.splitStartDay;
+    h1 = o.h1;
+    h2 = o.h2;
+    final t = [...o.trainees];
+    trainees
+      ..clear()
+      ..addAll(t);
+    final d = {...o.days};
+    days
+      ..clear()
+      ..addAll(d);
+  }
+
+  /// Both this copy and [o] (from another device) were changed since they
+  /// last matched. This one wins, but days and trainees that only [o] has are
+  /// kept, so attendance taken on either device is not lost.
+  void mergeMissing(Batch o) {
+    for (final e in o.days.entries) {
+      final mine = days[e.key];
+      if (mine == null || (!mine.marked && e.value.marked)) {
+        days[e.key] = e.value;
+      }
+    }
+    for (final t in o.trainees) {
+      final i = trainees.indexWhere((x) => x.id == t.id);
+      if (i < 0) {
+        trainees.add(t);
+      } else if (!trainees[i].linked && t.linked) {
+        trainees[i] = trainees[i].withUid(t.uid);
+      }
+    }
   }
 
   Map<String, Object?> toJson() => {

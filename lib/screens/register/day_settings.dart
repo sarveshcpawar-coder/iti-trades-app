@@ -182,28 +182,48 @@ class _DaySettingsState extends State<DaySettings> {
   }
 }
 
-/// Opens [DaySettings] in a sheet.
-Future<void> showDaySettings(BuildContext context, Batch b, DateTime d) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: R.paper,
-      constraints: const BoxConstraints(maxWidth: 640),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          18,
-          20,
-          20 + MediaQuery.viewInsetsOf(ctx).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${weekdayMr(d)}, ${dmy(d)}', style: K.serifStyle(22)),
-            const SizedBox(height: 12),
-            DaySettings(batch: b, date: d),
-          ],
-        ),
-      ),
-    );
+/// Opens [DaySettings] in a sheet. From the [diary], with its other work.
+Future<void> showDaySettings(
+  BuildContext context,
+  Batch b,
+  DateTime d, {
+  bool diary = false,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: R.paper,
+  constraints: const BoxConstraints(maxWidth: 640),
+  builder: (ctx) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      20,
+      18,
+      20,
+      20 + MediaQuery.viewInsetsOf(ctx).bottom,
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('${weekdayMr(d)}, ${dmy(d)}', style: K.serifStyle(22)),
+        const SizedBox(height: 12),
+        DaySettings(batch: b, date: d),
+        if (diary) ...[
+          const SizedBox(height: 12),
+          TextFormField(
+            key: Key('other_${isoDate(d)}'),
+            initialValue: b.recordOf(d)?.otherWork ?? '',
+            maxLines: null,
+            decoration: const InputDecoration(
+              labelText: 'इतर कामे (Other work)',
+            ),
+            onChanged: (v) {
+              b.edit(d).otherWork = v;
+              b.tidy(d);
+              AppScope.read(context).saveRegister();
+            },
+          ),
+        ],
+      ],
+    ),
+  ),
+);
