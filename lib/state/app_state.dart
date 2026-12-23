@@ -14,6 +14,7 @@ import '../models/mock_test.dart';
 import '../models/register.dart';
 import '../models/video_manifest.dart';
 import '../models/videos.dart';
+import '../services/documents.dart';
 import '../services/fetch_text.dart';
 import 'accounts.dart';
 
@@ -92,12 +93,17 @@ class AppState extends ChangeNotifier {
   AppState({
     PurchaseStore? store,
     AccountService? accounts,
+    Documents? documents,
     this.prices = const PriceList(),
   }) : store = store ?? PreviewStore(),
-       accounts = accounts ?? PreviewAccounts();
+       accounts = accounts ?? PreviewAccounts(),
+       documents = documents ?? Documents();
 
   final PurchaseStore store;
   final AccountService accounts;
+
+  /// The PDFs, downloaded when first opened.
+  final Documents documents;
 
   /// Sign-up details of the person using the app. Null for the older test
   /// sign-in, which only had a name and a number.
@@ -125,6 +131,9 @@ class AppState extends ChangeNotifier {
     homeTab = i;
     notifyListeners();
   }
+
+  /// Profile is the last tab: after four for trainees, three for instructors.
+  void showProfile() => showTab(user?.role == Role.trainee ? 4 : 3);
 
   /// Products waiting at checkout. Not saved between app starts.
   final List<Product> cart = [];
@@ -472,6 +481,11 @@ class AppState extends ChangeNotifier {
     courseYear = 1;
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+    try {
+      await documents.clear();
+    } catch (_) {
+      // Nothing was downloaded, or the folder cannot be reached.
+    }
     notifyListeners();
   }
 

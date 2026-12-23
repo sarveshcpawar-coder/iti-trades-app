@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 /// Shows a bundled HTML page on Android and iPhone. A lab page opens on
 /// [task] and sends what its Check found to [onLab].
@@ -19,6 +20,15 @@ class _HtmlViewState extends State<HtmlView> {
   WebViewController _controller() {
     final c = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted);
+    // The app already keeps the page clear of the phone's bars. Without this
+    // Android tells the page to leave that space a second time.
+    final android = c.platform;
+    if (android is AndroidWebViewController) {
+      android.setInsetsForWebContentToIgnore(const [
+        AndroidWebViewInsets.systemBars,
+        AndroidWebViewInsets.displayCutout,
+      ]);
+    }
     if (widget.onLab != null) {
       c.addJavaScriptChannel(
         'KLab',

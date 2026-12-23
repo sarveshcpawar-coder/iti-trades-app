@@ -72,7 +72,7 @@ class ContentScreen extends StatelessWidget {
                 Container(height: 2, color: K.ink),
                 Expanded(
                   child: item.isPdf
-                      ? PdfView(asset: item.asset, title: item.title)
+                      ? PdfView(path: item.asset, title: item.title)
                       : HtmlView(asset: item.asset),
                 ),
               ],

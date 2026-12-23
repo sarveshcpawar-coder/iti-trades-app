@@ -23,7 +23,7 @@ class TraineeLabTab extends StatelessWidget {
         TabHeader(
           kicker: trade.name,
           title: 'Digital lab',
-          trailing: const InkChip('Free', color: K.lime),
+          trailing: const TraineePrice(),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

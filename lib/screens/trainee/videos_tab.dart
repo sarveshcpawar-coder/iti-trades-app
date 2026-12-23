@@ -37,7 +37,7 @@ class _TraineeVideosTabState extends State<TraineeVideosTab> {
         TabHeader(
           kicker: traineeKicker(app),
           title: 'Videos',
-          trailing: const InkChip('Free', color: K.lime),
+          trailing: const TraineePrice(),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

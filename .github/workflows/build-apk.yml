@@ -30,8 +30,9 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # Test APK: signed with the debug key, installs on any phone.
-      - run: flutter build apk --release --build-number=${{ github.run_number }}
+      # Test APK: signed with the debug key, installs on any phone. Leaves out
+      # x86_64, which only emulators and some Chromebooks use.
+      - run: flutter build apk --release --target-platform android-arm,android-arm64 --android-project-arg=small-apk=true --build-number=${{ github.run_number }}
       - run: cp build/app/outputs/flutter-apk/app-release.apk Kaushalya-test.apk
       # Play Store bundle: only when the upload key is saved in the
       # repository's secrets (Settings > Secrets and variables > Actions).

@@ -6,25 +6,23 @@ import 'package:iti_trades/models/catalog.dart';
 import 'package:iti_trades/models/content.dart';
 
 void main() {
-  test('every content file exists and is a real HTML page or PDF', () {
+  test('every lesson page is in the app and every PDF is online', () {
+    final online = File('firebase/docs.txt').readAsLinesSync().toSet();
     for (final byModule in contentLibrary.values) {
       for (final items in byModule.values) {
         for (final c in items) {
+          if (c.isPdf) {
+            // Kept online; must be listed in the record of uploaded files.
+            expect(online, contains(c.asset), reason: c.asset);
+            continue;
+          }
           final f = File(c.asset);
           expect(f.existsSync(), isTrue, reason: c.asset);
-          if (c.isPdf) {
-            expect(
-              String.fromCharCodes(f.readAsBytesSync().take(5)),
-              '%PDF-',
-              reason: c.asset,
-            );
-          } else {
-            expect(
-              f.readAsStringSync().trimLeft().toLowerCase(),
-              startsWith('<!doctype html'),
-              reason: c.asset,
-            );
-          }
+          expect(
+            f.readAsStringSync().trimLeft().toLowerCase(),
+            startsWith('<!doctype html'),
+            reason: c.asset,
+          );
         }
       }
     }
