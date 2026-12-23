@@ -265,7 +265,7 @@ void main() {
         (t('Safety · Set 1', TestKind.nimi), 40),
         (t('Safety · Set 2', TestKind.nimi), 61),
         (t('Threading', TestKind.pyq), 90),
-        (t('Full mock test', TestKind.full), 10),
+        (t('Random test', TestKind.full), 10),
       ]),
       {'Safety': 51, 'Threading': 90},
     );

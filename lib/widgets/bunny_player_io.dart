@@ -53,7 +53,7 @@ class _BunnyPlayerState extends State<BunnyPlayer> {
   @override
   void initState() {
     super.initState();
-    widget.controller.attach((s) => _c.runJavaScript('seek($s)'));
+    widget.controller.attach((s, play) => _c.runJavaScript('seek($s,$play)'));
     final android = _c.platform;
     if (android is AndroidWebViewController) {
       android.setCustomWidgetCallbacks(

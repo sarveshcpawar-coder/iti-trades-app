@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/account.dart';
 import '../../models/content.dart';
 import '../../models/labs.dart';
 import '../../state/app_state.dart';
@@ -44,9 +43,7 @@ class TraineeHomeTab extends StatelessWidget {
         onTap: onTap,
       ),
     );
-    final teacher = app.myJoin?.status == JoinStatus.linked
-        ? app.myJoin!.teacherName
-        : '';
+    final teacher = app.instructorName;
     return RefreshIndicator(
       onRefresh: app.refreshLinks,
       child: ListView(
@@ -77,7 +74,7 @@ class TraineeHomeTab extends StatelessWidget {
                   Icons.quiz_outlined,
                   K.sky,
                   'Tests',
-                  'Practice tests, full test, PYQ',
+                  'Full tests, subject tests, PYQ',
                   openTests,
                 ),
                 row(

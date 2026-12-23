@@ -390,7 +390,7 @@ class SuccessScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
-                        _Line('Paid', rupees(order.total)),
+                        const _Line('Paid', 'Free (testing)'),
                         _Line('Order', order.id),
                         _Line('Date', shortDate(order.date)),
                       ],

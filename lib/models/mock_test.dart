@@ -10,26 +10,43 @@ const kSetSize = 50;
 const kPaperPattern = {'TT': 38, 'WCS': 6, 'ED': 6, 'ES': 25};
 const kPaperMinutes = 120;
 
-/// Paper for trades that have only the NIMI bank (trade theory).
+/// How many fixed full papers a year has at most: Full Test 1, 2 and 3.
+const kFullPapers = 3;
+
+/// The subjects of the CBT paper.
+const kSubjects = {
+  'TT': 'Trade theory',
+  'WCS': 'Workshop calculation',
+  'ED': 'Engineering drawing',
+  'ES': 'Employability skills',
+};
+
+/// Which language the question shows in, as in the DGT CBT's language box.
+enum QLang { both, marathi, english }
+
+/// Paper for trades that have only the theory bank.
 const kTheoryQuestions = 50;
 const kTheoryMinutes = 60;
 
 /// Which section a question or test belongs to.
 enum TestKind {
-  /// Module-wise NIMI questions: score at the end, no explanations.
-  nimi('NIMI Mock Test'),
+  /// Module-wise trade theory: score at the end, no explanations.
+  nimi('Trade theory'),
 
   /// Previous year questions: years shown, explanation after each question.
   pyq('PYQ'),
 
+  /// One subject of the CBT paper: score at the end, with explanations.
+  subject('Subject test'),
+
   /// A full paper on the CBT pattern.
-  full('Full mock test');
+  full('Full test');
 
   const TestKind(this.title);
   final String title;
 }
 
-/// One multiple-choice question, from the NIMI bank or a past exam.
+/// One multiple-choice question, from the theory bank or a past exam.
 class Question {
   const Question({
     required this.id,
@@ -87,7 +104,7 @@ class Question {
 
   final TestKind kind;
 
-  /// Semester of a NIMI module, 0 where the bank has none.
+  /// Semester of a theory module, 0 where the bank has none.
   final int sem;
 
   /// Short module label, like "M2" or "7".
@@ -192,6 +209,7 @@ class MockTest {
     this.sets = 1,
     this.from = 1,
     this.pattern = const {},
+    this.fixed = false,
   });
   final String id;
   final String tradeId;
@@ -211,6 +229,9 @@ class MockTest {
 
   /// Full paper only: how many questions to draw per subject.
   final Map<String, int> pattern;
+
+  /// Full paper only: always the same [questions].
+  final bool fixed;
 
   bool get full => kind == TestKind.full;
   int get length =>
@@ -299,28 +320,6 @@ class QuestionBank {
         final out = <TestModule>[];
         for (final qs in groups.values) {
           final first = qs.first;
-          final sizes = setSizes(qs.length);
-          var at = 0;
-          final sets = <MockTest>[];
-          for (var i = 0; i < sizes.length; i++) {
-            sets.add(
-              MockTest(
-                id: '$tradeId-y$year-${kind.name}-m${out.length + 1}-s${i + 1}',
-                tradeId: tradeId,
-                title: sizes.length == 1
-                    ? first.chapter
-                    : '${first.chapter} · Set ${i + 1}',
-                year: year,
-                questions: qs.sublist(at, at + sizes[i]),
-                minutes: max(1, (sizes[i] * minutesPerQuestion).ceil()),
-                kind: kind,
-                set: i + 1,
-                sets: sizes.length,
-                from: at + 1,
-              ),
-            );
-            at += sizes[i];
-          }
           out.add(
             TestModule(
               kind: kind,
@@ -329,7 +328,13 @@ class QuestionBank {
               titleMr: first.chapterMr,
               sem: first.sem,
               questions: qs,
-              sets: sets,
+              sets: _sets(
+                qs,
+                kind: kind,
+                year: year,
+                title: first.chapter,
+                id: '$tradeId-y$year-${kind.name}-m${out.length + 1}',
+              ),
             ),
           );
         }
@@ -337,7 +342,8 @@ class QuestionBank {
       });
 
   /// The full mock test of [year]: the DGT paper pattern where past papers
-  /// cover every subject, else a trade theory paper from the NIMI bank.
+  /// cover every subject, else a trade theory paper from the theory bank.
+  /// It draws new questions each time.
   MockTest? fullTest(int year) {
     final pyq = of(TestKind.pyq, year).where((q) => !q.old).toList();
     final hasAll = kPaperPattern.entries.every(
@@ -349,7 +355,7 @@ class QuestionBank {
     return MockTest(
       id: '$tradeId-y$year-full',
       tradeId: tradeId,
-      title: TestKind.full.title,
+      title: 'Random test',
       year: year,
       questions: pool,
       minutes: hasAll
@@ -360,7 +366,111 @@ class QuestionBank {
     );
   }
 
-  /// Every test of [year]: NIMI sets, PYQ sets, then the full mock test.
+  /// Full Test 1, 2 and 3: the same questions every time, and none of them in
+  /// two papers. Fewer when there are not enough questions.
+  List<MockTest> fullTests(int year) {
+    final any = fullTest(year);
+    if (any == null) return const [];
+    final by = {
+      for (final s in any.pattern.keys)
+        s: [
+          for (final q in any.questions)
+            if (q.section == s) q,
+        ],
+    };
+    final papers = any.pattern.entries.fold(
+      kFullPapers,
+      (n, e) => min(n, by[e.key]!.length ~/ e.value),
+    );
+    return [
+      for (var t = 0; t < papers; t++)
+        MockTest(
+          id: '$tradeId-y$year-full${t + 1}',
+          tradeId: tradeId,
+          title: 'Full Test ${t + 1}',
+          year: year,
+          // Evenly spread over the file, so that every module gets its share.
+          questions: [
+            for (final MapEntry(key: s, value: n) in any.pattern.entries)
+              for (var i = 0; i < n; i++) by[s]![i * (by[s]!.length ~/ n) + t],
+          ],
+          minutes: any.minutes,
+          kind: TestKind.full,
+          pattern: any.pattern,
+          fixed: true,
+        ),
+    ];
+  }
+
+  /// Workshop calculation, drawing or employability as one module of sets,
+  /// or null without questions. Employability is the same for every trade, so
+  /// all trades share it.
+  TestModule? subject(String section, int year) {
+    final qs = section == 'ES'
+        ? sharedEmployability(year)
+        : [
+            for (final q in of(TestKind.pyq, year))
+              if (q.section == section && !q.old) q,
+          ];
+    if (qs.isEmpty) return null;
+    final title = kSubjects[section]!;
+    return TestModule(
+      kind: TestKind.subject,
+      code: section,
+      title: title,
+      titleMr: '',
+      sem: 0,
+      questions: qs,
+      sets: _sets(
+        qs,
+        kind: TestKind.subject,
+        year: year,
+        title: title,
+        id: '$tradeId-y$year-subject-$section',
+      ),
+    );
+  }
+
+  List<MockTest> _sets(
+    List<Question> qs, {
+    required TestKind kind,
+    required int year,
+    required String title,
+    required String id,
+  }) {
+    final sizes = setSizes(qs.length);
+    var at = 0;
+    final sets = <MockTest>[];
+    for (var i = 0; i < sizes.length; i++) {
+      sets.add(
+        MockTest(
+          id: '$id-s${i + 1}',
+          tradeId: tradeId,
+          title: sizes.length == 1 ? title : '$title · Set ${i + 1}',
+          year: year,
+          questions: qs.sublist(at, at + sizes[i]),
+          minutes: max(1, (sizes[i] * minutesPerQuestion).ceil()),
+          kind: kind,
+          set: i + 1,
+          sets: sizes.length,
+          from: at + 1,
+        ),
+      );
+      at += sizes[i];
+    }
+    return sets;
+  }
+
+  /// Every test of [year], for the progress page.
+  List<MockTest> allTests(int year) => [
+    ...tests(year),
+    ...fullTests(year),
+    for (final s in kSubjects.keys)
+      if (s != 'TT') ...?subject(s, year)?.sets,
+  ];
+
+  /// Every test of [year]: theory sets, PYQ sets, then the random full
+  /// test.
   List<MockTest> tests(int year) => [
     for (final k in [TestKind.nimi, TestKind.pyq])
       for (final m in modules(k, year)) ...m.sets,
@@ -369,9 +479,9 @@ class QuestionBank {
 }
 
 /// The questions to show: a set keeps the file's order; a full paper draws a
-/// fresh set each time, subject by subject.
+/// fresh set each time, subject by subject, unless it is a fixed one.
 List<Question> paperFor(MockTest t, [Random? rnd]) {
-  if (!t.full) return t.questions;
+  if (!t.full || t.fixed) return t.questions;
   final r = rnd ?? Random();
   return [
     for (final e in t.pattern.entries)
@@ -382,6 +492,30 @@ List<Question> paperFor(MockTest t, [Random? rnd]) {
 
 /// Question banks by trade id.
 final Map<String, QuestionBank> questionBanks = {};
+
+final _shared = <int, (int, List<Question>)>{};
+
+/// The employability questions of [year] from every trade's past papers, each
+/// one once.
+List<Question> sharedEmployability(int year) {
+  String plain(String s) => s.toLowerCase().replaceAll(RegExp(r'[\W_]+'), '');
+  final total = questionBanks.values.fold(0, (n, b) => n + b.questions.length);
+  if (_shared[year] case (final n, final qs) when n == total) return qs;
+  final seen = <String>{};
+  final out = [
+    // Sorted, so that the sets do not depend on which file loaded first.
+    for (final t in questionBanks.keys.toList()..sort())
+      for (final q in questionBanks[t]!.questions)
+        if (q.kind == TestKind.pyq &&
+            q.section == 'ES' &&
+            q.year == year &&
+            !q.old &&
+            seen.add('${plain(q.q)}|${plain(q.options[q.answer])}'))
+          q,
+  ];
+  _shared[year] = (total, out);
+  return out;
+}
 
 bool applyQuestionFile(String text) {
   final b = QuestionBank.parse(text);
@@ -432,15 +566,27 @@ class Attempt {
   int count(QState s) =>
       List.generate(questions.length, state).where((x) => x == s).length;
 
-  Result finish() => Result(test, questions, List.of(chosen), secondsUsed);
+  Result finish([QLang lang = QLang.both]) =>
+      Result(test, questions, List.of(chosen), secondsUsed, lang: lang);
 }
 
 class Result {
-  Result(this.test, this.questions, this.chosen, this.seconds);
+  Result(
+    this.test,
+    this.questions,
+    this.chosen,
+    this.seconds, {
+    this.lang = QLang.both,
+    DateTime? date,
+  }) : date = date ?? DateTime.now();
   final MockTest test;
   final List<Question> questions;
   final List<int?> chosen;
   final int seconds;
+
+  /// The language the test was read in.
+  final QLang lang;
+  final DateTime date;
 
   bool isRight(int i) => chosen[i] != null && questions[i].isRight(chosen[i]!);
   int get right =>
@@ -451,11 +597,18 @@ class Result {
       questions.isEmpty ? 0 : (right * 100 / questions.length).round();
 
   /// Right answers out of questions, per module.
-  Map<String, (int, int)> byChapter() {
+  Map<String, (int, int)> byChapter() => _by((q) => q.chapter);
+
+  /// Right answers out of questions, per subject.
+  Map<String, (int, int)> bySubject() =>
+      _by((q) => kSubjects[q.section] ?? q.section);
+
+  Map<String, (int, int)> _by(String Function(Question q) key) {
     final m = <String, (int, int)>{};
     for (var i = 0; i < questions.length; i++) {
-      final (r, n) = m[questions[i].chapter] ?? (0, 0);
-      m[questions[i].chapter] = (r + (isRight(i) ? 1 : 0), n + 1);
+      final k = key(questions[i]);
+      final (r, n) = m[k] ?? (0, 0);
+      m[k] = (r + (isRight(i) ? 1 : 0), n + 1);
     }
     return m;
   }

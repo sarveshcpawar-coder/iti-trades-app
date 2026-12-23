@@ -124,6 +124,10 @@ class AppState extends ChangeNotifier {
   /// Trainees: their join request, and once linked, their own part of the
   /// batch: attendance, diary, holidays and the instructor's leave.
   JoinRequest? myJoin;
+
+  /// Trainee: the name of the instructor they are linked to, or ''.
+  String get instructorName =>
+      myJoin?.status == JoinStatus.linked ? myJoin!.teacherName : '';
   Batch? myBatch;
   final PriceList prices;
 
@@ -1121,30 +1125,37 @@ class AppState extends ChangeNotifier {
     await _saveMarks();
   }
 
-  bool inCart(Product p) => cart.contains(p);
+  /// True when buying the cart would give everything in [p] that is not
+  /// owned yet.
+  bool inCart(Product p) =>
+      cart.isNotEmpty &&
+      Entitlements([...entitlements.owned, ...cart]).covers(p);
 
-  /// Adds [p] to the cart. A Jumbo replaces that trade's single modules in
-  /// the cart, and a single module is not added if a Jumbo already covers it.
-  void addToCart(Product p) {
-    if (cart.contains(p) || entitlements.covers(p)) return;
-    if (p.isJumbo) {
-      cart.removeWhere((c) => c.tradeId == p.tradeId);
-    } else if (cart.any(
-      (c) =>
-          c.isJumbo &&
-          c.tradeId == p.tradeId &&
-          p.scope.years.every(c.scope.years.contains),
-    )) {
-      return;
-    }
-    cart.add(p);
+  /// What [p] costs this person: a year they already own is not charged again.
+  int priceFor(Product p) =>
+      entitlements.toPay([p]).fold(0, (s, x) => s + prices.priceOf(x));
+
+  void _setCart(Iterable<Product> items) {
+    final next = entitlements.toPay(items);
+    cart
+      ..clear()
+      ..addAll(next);
     notifyListeners();
   }
 
-  void removeFromCart(Product p) {
-    cart.remove(p);
-    notifyListeners();
-  }
+  /// Adds [p] to the cart, leaving out what is owned or already in it.
+  void addToCart(Product p) => _setCart([...cart, p]);
+
+  /// Takes [p] out of the cart, also when its two years were put together.
+  void removeFromCart(Product p) => _setCart([
+    for (final c in cart)
+      for (final y in c.scope.years)
+        if (c.forScope(y == 1 ? YearScope.year1 : YearScope.year2) case final x
+            when !(x.tradeId == p.tradeId &&
+                x.module == p.module &&
+                p.scope.years.contains(y)))
+          x,
+  ]);
 
   /// Pays for everything in the cart. Returns the order, or null if the
   /// payment did not go through.

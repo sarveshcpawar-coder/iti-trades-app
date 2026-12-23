@@ -61,8 +61,8 @@ class _BunnyPlayerState extends State<BunnyPlayer> {
     ui_web.platformViewRegistry.registerViewFactory(_type, (int id) => _frame);
     web.window.addEventListener('message', _listener);
     widget.controller.attach(
-      (s) => _frame.contentWindow?.postMessage(
-        {'kaushalyaSeek': s}.jsify(),
+      (s, play) => _frame.contentWindow?.postMessage(
+        {'kaushalyaSeek': s, 'kaushalyaPlay': play}.jsify(),
         '*'.toJS,
       ),
     );

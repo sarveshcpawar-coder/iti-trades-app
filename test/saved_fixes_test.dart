@@ -135,7 +135,10 @@ void main() {
     tester.view.physicalSize = const Size(360, 740) * 2;
     await tester.pumpAndSettle();
     expect(find.text('TIMESTAMPS'), findsOneWidget);
-    expect(calls, ['[]', 'SystemUiMode.edgeToEdge']);
+    expect(calls, [
+      '[DeviceOrientation.portraitUp]',
+      'SystemUiMode.edgeToEdge',
+    ]);
 
     await tap(tester, 'fullscreen');
     await tap(tester, 'exitFullscreen');

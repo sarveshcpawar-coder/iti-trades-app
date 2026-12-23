@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/catalog.dart';
@@ -26,9 +28,49 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  /// The phone's back button: first to the home tab, then asks before
+  /// leaving the app.
+  Future<void> _back(AppState app) async {
+    if (app.homeTab != 0) {
+      app.showTab(0);
+      return;
+    }
+    final exit = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: K.cream,
+        title: Text('Exit the app?', style: K.serifStyle(24)),
+        content: const Text('Your work is saved.'),
+        actions: [
+          TextButton(
+            key: const Key('exitApp'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Exit'),
+          ),
+          FilledButton(
+            key: const Key('stayInApp'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Stay'),
+          ),
+        ],
+      ),
+    );
+    if (exit == true) await SystemNavigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    return PopScope(
+      canPop: kIsWeb,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back(app);
+      },
+      child: _tabs(context, app),
+    );
+  }
+
+  Widget _tabs(BuildContext context, AppState app) {
     final instructor = widget.role == Role.instructor;
     final pages = instructor
         ? const [TradesTab(), RegisterTab(), LibraryTab(), ProfileTab()]

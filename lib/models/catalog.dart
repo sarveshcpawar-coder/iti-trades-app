@@ -164,6 +164,10 @@ class Product {
 
   bool get isJumbo => module == null;
 
+  /// The same thing for another year.
+  Product forScope(YearScope s) =>
+      isJumbo ? Product.jumbo(tradeId, s) : Product.module(tradeId, module!, s);
+
   /// The id this product will have in Google Play Console.
   /// Play allows lowercase letters, digits, underscores and dots.
   String get playId =>

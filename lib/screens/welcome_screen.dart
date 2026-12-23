@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'account/sign_up_screen.dart';
+import 'help_screens.dart' show openPrivacyPolicy;
 
 /// First screen: one button for logging in and for a new account.
 class WelcomeScreen extends StatefulWidget {
@@ -81,6 +82,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       'on any phone to get them back.',
       textAlign: TextAlign.center,
       style: TextStyle(color: K.muted, fontSize: 13),
+    ),
+    const SizedBox(height: 14),
+    Center(
+      child: TextButton(
+        key: const Key('privacyPolicy'),
+        onPressed: () => openPrivacyPolicy(context),
+        child: const Text(
+          'Privacy policy',
+          style: TextStyle(
+            color: K.muted,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
     ),
     const SizedBox(height: 28),
     const Text(

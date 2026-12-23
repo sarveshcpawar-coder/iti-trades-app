@@ -13,12 +13,15 @@ import 'video_screen.dart';
 /// Opens one lesson, plan or lab: PDFs page by page with Print, HTML pages
 /// inside the app.
 class ContentScreen extends StatelessWidget {
-  const ContentScreen({super.key, required this.item});
+  const ContentScreen({super.key, required this.item, this.year});
   final ContentItem item;
+
+  /// The course year it was opened for, when that is one year.
+  final int? year;
 
   @override
   Widget build(BuildContext context) => item.isTests
-      ? TestsScreen(tradeIds: [item.testsTrade])
+      ? TestsScreen(tradeIds: [item.testsTrade], year: year)
       : item.isVideo || item.isBunny
       ? VideoScreen(
           video: VideoLink(
@@ -93,9 +96,12 @@ void openModule(
     for (final y in years) ...contentFor(tradeId, module, y),
   }.toList();
   if (items.isEmpty) return;
-  void open(ContentItem c) =>
-      Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => ContentScreen(item: c)));
+  final year = years.length == 1 ? years.first : null;
+  void open(ContentItem c) => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => ContentScreen(item: c, year: year),
+    ),
+  );
   if (items.any((c) => c.folder.isNotEmpty)) {
     Navigator.of(context).push(
       MaterialPageRoute(

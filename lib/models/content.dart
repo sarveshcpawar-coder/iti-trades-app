@@ -213,7 +213,7 @@ List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
   if (module == ModuleKind.videos) ...?manifestVideos['all'],
   if (module == ModuleKind.mockPapers && questionBanks[tradeId] != null)
     ContentItem(
-      title: 'NIMI Mock Test, PYQ and full mock test',
+      title: 'Full tests, subject tests and old papers',
       subtitle:
           '${questionBanks[tradeId]!.questions.length} questions · '
           'module-wise and full paper',

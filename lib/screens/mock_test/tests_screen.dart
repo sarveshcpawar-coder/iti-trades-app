@@ -5,6 +5,7 @@ import '../../models/mock_test.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/layout.dart';
+import '../help_screens.dart' show LinkRow;
 import 'parts.dart';
 import 'test_screen.dart';
 
@@ -12,12 +13,20 @@ const _tints = [K.sky, K.lime, K.pink, K.lilac, K.mint, K.sun];
 
 String yearLabel(int y) => y == 1 ? '1st year' : '2nd year';
 
-/// Start of the tests: NIMI Mock Test, PYQ and Full mock test of a trade.
+/// Start of the tests: full tests, subject tests and old papers of a trade.
 /// With [reading], the same modules open as a question bank to read, with
 /// the answers shown.
 class TestsScreen extends StatefulWidget {
-  const TestsScreen({super.key, required this.tradeIds, this.reading = false});
+  const TestsScreen({
+    super.key,
+    required this.tradeIds,
+    this.reading = false,
+    this.year,
+  });
   final List<String> tradeIds;
+
+  /// The course year to open in. Trainees start in the year they study.
+  final int? year;
   final bool reading;
 
   @override
@@ -25,15 +34,19 @@ class TestsScreen extends StatefulWidget {
 }
 
 class _TestsScreenState extends State<TestsScreen> {
-  int _year = 1;
+  late int? _year = widget.year;
   String? _trade;
 
   @override
   Widget build(BuildContext context) {
-    AppScope.of(context);
+    final app = AppScope.of(context);
+    final trainee = app.user?.role == Role.trainee;
     final shown = [
       for (final t in trades)
-        if (widget.tradeIds.contains(t.id) && questionBanks[t.id] != null) t,
+        if (widget.tradeIds.contains(t.id) &&
+            (questionBanks[t.id] != null ||
+                (!widget.reading && sharedEmployability(1).isNotEmpty)))
+          t,
     ];
     final title = widget.reading ? 'Question bank' : 'Tests';
     if (shown.isEmpty) {
@@ -55,32 +68,39 @@ class _TestsScreenState extends State<TestsScreen> {
       (t) => t.id == _trade,
       orElse: () => shown.first,
     );
-    final bank = questionBanks[trade.id]!;
-    final years = bank.years.toList()..sort();
-    final year = years.contains(_year) ? _year : years.first;
-    final full = widget.reading ? null : bank.fullTest(year);
+    // A trade without its own questions still has employability.
+    final bank =
+        questionBanks[trade.id] ??
+        QuestionBank(tradeId: trade.id, questions: const []);
+    var years = bank.years.isEmpty
+        ? [for (var y = 1; y <= trade.years; y++) y]
+        : (bank.years.toList()..sort());
+    if (!trainee) {
+      // An instructor sees the years they bought.
+      final mine = years.where(
+        (y) => app.entitlements.canOpen(trade.id, ModuleKind.mockPapers, y),
+      );
+      if (mine.isNotEmpty) years = mine.toList();
+    }
+    final want = trainee ? app.courseYear : _year;
+    final year = years.contains(want) ? want! : years.first;
 
     Widget section(TestKind kind, Color color, String en, String mr) {
       final mods = bank.modules(kind, year);
       if (mods.isEmpty) return const SizedBox.shrink();
       final n = mods.fold(0, (a, m) => a + m.questions.length);
-      final sets = mods.fold(0, (a, m) => a + m.sets.length);
       final asked = {for (final q in bank.of(kind, year)) ...q.asked}.toList()
         ..sort();
       return _SectionCard(
         key: Key('section-${kind.name}'),
         color: color,
         title: widget.reading && kind == TestKind.nimi
-            ? 'NIMI questions'
-            : kind.title,
+            ? 'Trade theory'
+            : 'Old exam papers',
         sticker: asked.join(' · '),
         en: en,
         mr: mr,
-        stats: [
-          ('$n', 'questions'),
-          ('${mods.length}', 'modules'),
-          if (!widget.reading) ('$sets', 'sets'),
-        ],
+        stats: [('$n', 'questions'), ('${mods.length}', 'modules')],
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ModulesScreen(
@@ -122,54 +142,163 @@ class _TestsScreenState extends State<TestsScreen> {
                   yearLabel(y),
                   key: Key('year-$y'),
                   on: y == year,
-                  onTap: () => setState(() => _year = y),
+                  onTap: () => trainee
+                      ? app.setCourseYear(y)
+                      : setState(() => _year = y),
                 ),
             ],
           ),
         ],
-        section(
-          TestKind.nimi,
-          K.sky,
-          widget.reading
-              ? 'All NIMI questions with the right answer.'
-              : 'Module-wise tests. Score at the end.',
-          widget.reading
-              ? 'सर्व प्रश्न, योग्य उत्तरासह.'
-              : 'मॉड्यूलनुसार टेस्ट, शेवटी गुण.',
-        ),
-        section(
-          TestKind.pyq,
-          K.sun,
-          widget.reading
-              ? 'Previous year questions with answer and explanation.'
-              : 'Previous year questions, with an explanation after each one.',
-          'प्रत्येक प्रश्नाचे स्पष्टीकरण.',
-        ),
-        if (full != null)
-          _SectionCard(
-            key: const Key('section-full'),
-            color: K.lilac,
-            title: TestKind.full.title,
-            en: full.pattern.length > 1
-                ? 'Like the final CBT: ${full.pattern['TT']} trade theory, '
-                      '${full.pattern['WCS']} calculation, '
-                      '${full.pattern['ED']} drawing and '
-                      '${full.pattern['ES']} employability questions. '
-                      'New questions every time.'
-                : 'Trade theory from all modules. New questions every time.',
-            mr: 'पूर्ण परीक्षेचा सराव.',
-            stats: [
-              ('${full.length}', 'questions'),
-              ('${full.minutes}', 'minutes'),
-              if (AppScope.of(context).bestScores[full.id] case final b?)
-                ('$b%', 'best'),
-            ],
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => StartTestScreen(test: full)),
-            ),
+        if (widget.reading) ...[
+          section(
+            TestKind.nimi,
+            K.sky,
+            'All trade theory questions with the right answer.',
+            'सर्व प्रश्न, योग्य उत्तरासह.',
           ),
+          section(
+            TestKind.pyq,
+            K.sun,
+            'Previous year questions with answer and explanation.',
+            'प्रत्येक प्रश्नाचे स्पष्टीकरण.',
+          ),
+        ] else
+          ..._tests(app, bank, year),
       ],
     );
+  }
+
+  /// Full tests, subject tests and old papers, as short rows.
+  List<Widget> _tests(AppState app, QuestionBank bank, int year) {
+    void open(Widget page) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => page));
+    void openModule(TestModule m) => open(
+      m.sets.length == 1
+          ? StartTestScreen(test: m.sets.single)
+          : SetsScreen(module: m),
+    );
+    ModulesScreen modules(TestKind kind) =>
+        ModulesScreen(tradeId: bank.tradeId, kind: kind, year: year);
+
+    String best(MockTest t) => switch (app.bestScores[t.id]) {
+      final b? => 'Best $b%',
+      _ => '',
+    };
+
+    Widget head(String text, [String more = '']) => Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Text.rich(
+        TextSpan(
+          text: text,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          children: [
+            if (more.isNotEmpty)
+              TextSpan(
+                text: ' · $more',
+                style: const TextStyle(
+                  color: K.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    final random = bank.fullTest(year);
+    final fixed = bank.fullTests(year);
+    final theory = bank.modules(TestKind.nimi, year);
+    final old = bank.modules(TestKind.pyq, year);
+    final asked = {
+      for (final q in bank.of(TestKind.pyq, year)) ...q.asked,
+    }.toList()..sort();
+    final hours = (random?.minutes ?? 0) ~/ 60;
+    return [
+      if (random != null) ...[
+        head(
+          'Full tests',
+          '${random.length} questions, '
+              '${hours == 1 ? '1 hour' : '$hours hours'}',
+        ),
+        if (fixed.isNotEmpty)
+          Row(
+            children: [
+              for (final (i, t) in fixed.indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: InkBox(
+                    key: Key('full-${i + 1}'),
+                    color: app.bestScores[t.id] == null ? K.sky : K.lime,
+                    radius: 18,
+                    shadow: 3,
+                    onTap: () => open(StartTestScreen(test: t)),
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Test ${i + 1}', style: K.serifStyle(18)),
+                        const SizedBox(height: 10),
+                        Text(switch (app.bestScores[t.id]) {
+                          final b? => 'Best $b%',
+                          _ => 'Start',
+                        }, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        const SizedBox(height: 10),
+        LinkRow(
+          key: const Key('full-random'),
+          icon: Icons.shuffle_rounded,
+          color: K.lilac,
+          title: 'Random test',
+          line: 'New questions every time',
+          trailing: best(random),
+          onTap: () => open(StartTestScreen(test: random)),
+        ),
+      ],
+      head('Subject tests'),
+      if (theory.isNotEmpty)
+        LinkRow(
+          key: const Key('section-nimi'),
+          icon: Icons.menu_book_rounded,
+          color: K.mint,
+          title: kSubjects['TT']!,
+          line: 'Module by module',
+          onTap: () => open(modules(TestKind.nimi)),
+        ),
+      for (final (s, icon, color) in const [
+        ('WCS', Icons.calculate_outlined, K.sun),
+        ('ED', Icons.architecture_rounded, K.pink),
+        ('ES', Icons.groups_rounded, K.sky),
+      ])
+        if (bank.subject(s, year) case final m?)
+          LinkRow(
+            key: Key('subject-$s'),
+            icon: icon,
+            color: color,
+            title: m.title,
+            line: '${m.questions.length} questions',
+            trailing: m.sets.length == 1 ? best(m.sets.single) : '',
+            onTap: () => openModule(m),
+          ),
+      if (old.isNotEmpty) ...[
+        head('Old exam papers'),
+        LinkRow(
+          key: const Key('section-pyq'),
+          icon: Icons.history_edu_rounded,
+          color: K.lilac,
+          title: 'PYQ with explanation',
+          line: asked.join(', '),
+          onTap: () => open(modules(TestKind.pyq)),
+        ),
+      ],
+    ];
   }
 }
 
@@ -251,7 +380,7 @@ class _SectionCard extends StatelessWidget {
   );
 }
 
-/// The modules of NIMI Mock Test or PYQ, with how many sets each has.
+/// The modules of trade theory or PYQ, with how many sets each has.
 class ModulesScreen extends StatelessWidget {
   const ModulesScreen({
     super.key,
@@ -319,7 +448,7 @@ class ModulesScreen extends StatelessWidget {
       );
     }
     return TestsPage(
-      title: reading && kind == TestKind.nimi ? 'NIMI questions' : kind.title,
+      title: kind == TestKind.pyq ? 'Old exam papers' : kind.title,
       sub: '${tradeById(tradeId).name} · ${yearLabel(year)}',
       children: rows,
     );
@@ -592,7 +721,7 @@ class StartTestScreen extends StatelessWidget {
                                     'see again.\n'}'
                           '• Tap a question number to jump to any question.\n'
                           '• ${switch (test.kind) {
-                            TestKind.nimi => 'You see your score and the right answers after you submit.',
+                            TestKind.nimi || TestKind.subject => 'You see your score and the right answers after you submit.',
                             TestKind.pyq => 'You see your score after you submit.',
                             TestKind.full => 'You see your score, and the explanations where there are any, after you submit.',
                           }}',

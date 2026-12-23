@@ -2,6 +2,9 @@ import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
 
+/// Browsers turn the page themselves, so there is nothing to do.
+void keepUpright({required bool phone}) {}
+
 /// Puts the browser in full screen (for the projector), or leaves it.
 Future<void> toggleFullscreen() =>
     setFullscreen(web.document.fullscreenElement == null);
