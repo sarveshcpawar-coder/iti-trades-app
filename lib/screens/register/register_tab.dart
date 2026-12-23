@@ -182,7 +182,7 @@ class _RegisterTabState extends State<RegisterTab> {
                         !working
                             ? '${b.offLabel(today)}: no attendance today'
                             : marked
-                            ? 'Attendance taken: ${b.trainees.length - b.recordOf(today)!.absent.length} present, ${b.recordOf(today)!.absent.length} absent'
+                            ? 'Attendance taken: ${b.count(today, 'P')} present, ${b.count(today, 'A')} absent'
                             : 'Attendance not taken yet',
                         style: TextStyle(
                           color: working && !marked ? R.maroon : K.green,

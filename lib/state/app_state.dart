@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+
+import 'package:crypto/crypto.dart' show sha1;
 
 import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +18,9 @@ import '../models/register.dart';
 import '../models/video_manifest.dart';
 import '../models/videos.dart';
 import '../services/documents.dart';
+import '../services/cloud_store.dart' show CloudConflict;
 import '../services/fetch_text.dart';
+import '../services/identity.dart' show SignedIn;
 import 'accounts.dart';
 
 export '../models/account.dart' show Role;
@@ -92,21 +97,22 @@ class Order {
 class AppState extends ChangeNotifier {
   AppState({
     PurchaseStore? store,
-    AccountService? accounts,
+    Accounts? accounts,
     Documents? documents,
     this.prices = const PriceList(),
+    this.syncDelay = const Duration(seconds: 3),
   }) : store = store ?? PreviewStore(),
-       accounts = accounts ?? PreviewAccounts(),
+       accounts = accounts ?? Accounts.preview(),
        documents = documents ?? Documents();
 
   final PurchaseStore store;
-  final AccountService accounts;
+  final Accounts accounts;
 
   /// The PDFs, downloaded when first opened.
   final Documents documents;
 
-  /// Sign-up details of the person using the app. Null for the older test
-  /// sign-in, which only had a name and a number.
+  /// Sign-up details of the person logged in. Null in some tests, which only
+  /// have a name and a number.
   Profile? profile;
 
   /// True right after the first login, until a trade is chosen.
@@ -115,7 +121,8 @@ class AppState extends ChangeNotifier {
   /// Instructors: trainees asking to join their class.
   List<JoinRequest> joinRequests = [];
 
-  /// Trainees: their latest join request, and the batch once linked.
+  /// Trainees: their join request, and once linked, their own part of the
+  /// batch: attendance, diary, holidays and the instructor's leave.
   JoinRequest? myJoin;
   Batch? myBatch;
   final PriceList prices;
@@ -253,7 +260,9 @@ class AppState extends ChangeNotifier {
     final saved = prefs.getString(_profileKey);
     if (saved != null) {
       try {
-        _setProfile(Profile.fromJson(jsonDecode(saved) as Map));
+        final p = Profile.fromJson(jsonDecode(saved) as Map);
+        // Older test versions had no Google login: log in again.
+        if (p.uid.isNotEmpty) _setProfile(p);
       } catch (_) {}
     } else if (name != null && role != null) {
       user = AppUser(
@@ -288,12 +297,7 @@ class AppState extends ChangeNotifier {
                 .toList(),
         });
     } catch (_) {}
-    try {
-      final raw = jsonDecode(prefs.getString(_registerKey) ?? '[]');
-      batches
-        ..clear()
-        ..addAll([for (final b in raw as List) Batch.fromJson(b as Map)]);
-    } catch (_) {}
+    await _loadClass(prefs);
     loaded = true;
     notifyListeners();
     await refreshLinks();
@@ -301,138 +305,250 @@ class AppState extends ChangeNotifier {
 
   static const _profileKey = 'profile_v1';
 
+  /// Set while the online profile is older than the one on this phone.
+  static const _profileDirtyKey = 'profile_unsaved';
+
   void _setProfile(Profile p) {
     profile = p;
     user = AppUser(name: p.fullName, phone: p.phone, role: p.role);
   }
 
-  Future<void> _saveProfile(Profile p) async {
+  Future<void> _keepProfile(Profile p) async {
     _setProfile(p);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_profileKey, jsonEncode(p.toJson()));
-    await accounts.save(p);
   }
 
-  /// Logs in with an account that passed the OTP check.
+  /// Opens the Google login. Gives the account chosen, or null if the person
+  /// went back. Throws when there is no internet.
+  Future<SignedIn?> chooseAccount() => accounts.identity.signIn();
+
+  static const _lastUserKey = 'last_uid';
+
+  /// Logs in with a profile that is saved online.
   Future<void> signInWith(Profile p) async {
-    await _saveProfile(p);
+    final prefs = await SharedPreferences.getInstance();
+    // Test scores and watched videos on this phone belong to one person.
+    final last = prefs.getString(_lastUserKey);
+    if (last != null && last != p.uid) await _clearPractice(prefs);
+    await prefs.setString(_lastUserKey, p.uid);
+    await _keepProfile(p);
+    await _loadClass(prefs);
     homeTab = 0;
     notifyListeners();
     await refreshLinks();
   }
 
   /// Creates an account. Instructors get a class code.
-  Future<void> signUp(Profile p) async {
-    var code = '';
-    if (p.role == Role.instructor) {
-      do {
-        code = newClassCode();
-      } while (await accounts.instructorByCode(code) != null);
-    }
-    await signInWith(
-      Profile(
-        role: p.role,
-        first: p.first,
-        middle: p.middle,
-        last: p.last,
-        nameMr: p.nameMr,
-        iti: p.iti,
-        dob: p.dob,
-        phone: p.phone,
-        email: p.email,
-        trades: p.trades,
-        code: code,
-      ),
-    );
-  }
+  Future<void> signUp(Profile p) async =>
+      signInWith(await accounts.create(p));
 
   Future<void> setTrades(List<String> ids) async {
     if (profile == null) return;
-    await _saveProfile(profile!.copyWith(trades: ids));
+    await _keepProfile(profile!.copyWith(trades: ids));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_profileDirtyKey, true);
     notifyListeners();
+    await _pushProfile(prefs);
   }
 
-  /// Reloads join requests (instructor) or the trainee's link and batch.
-  Future<void> refreshLinks() async {
-    final p = profile;
-    if (p == null) return;
-    if (p.role == Role.instructor) {
-      joinRequests = await accounts.requestsFor(p.code);
-    } else {
-      myJoin = await accounts.requestBy(p.phone);
-      myBatch = myJoin == null ? null : await accounts.batchFor(myJoin!);
-    }
-    notifyListeners();
+  /// Saves a changed profile online. Without internet it waits for the next
+  /// [refreshLinks].
+  Future<void> _pushProfile(SharedPreferences prefs) async {
+    if (prefs.getBool(_profileDirtyKey) != true) return;
+    try {
+      await accounts.save(profile!);
+      await prefs.remove(_profileDirtyKey);
+    } catch (_) {}
   }
+
+  /// True when the last try to reach the online class failed, so what is
+  /// shown may be old and changes are waiting on this phone.
+  bool offline = false;
+
+  /// Gets the latest: join requests and the register (instructor), or the
+  /// link and own diary (trainee). Without internet, the last copy stays.
+  /// Gives false if it could not be reached.
+  Future<bool> refreshLinks() async {
+    final p = profile;
+    if (p == null) return true;
+    final prefs = await SharedPreferences.getInstance();
+    var ok = true;
+    await _pushProfile(prefs);
+    try {
+      if (p.role == Role.instructor) {
+        final links = _links;
+        final requests = await accounts.requestsFor(p.uid);
+        if (profile?.uid != p.uid) return true; // logged out meanwhile
+        joinRequests = requests;
+        // Trainees who left the class or deleted their account.
+        if (links == _links) {
+          final linked = {
+            for (final r in requests)
+              if (r.status == JoinStatus.linked) r.trainee.uid,
+          };
+          if (_unlinkRows((t) => !linked.contains(t.uid))) {
+            await _keepRegister(prefs);
+          }
+        }
+        ok = await syncRegister();
+      } else {
+        final r = await accounts.myRequest(p);
+        final b = r?.status == JoinStatus.linked
+            ? await accounts.myBatch(p)
+            : null;
+        if (profile?.uid != p.uid) return true;
+        myJoin = r;
+        myBatch = b;
+        await _keepMyClass(prefs);
+      }
+    } catch (_) {
+      ok = false;
+    }
+    if (profile?.uid != p.uid) return true;
+    offline = !ok;
+    notifyListeners();
+    return ok;
+  }
+
+  /// Counts links made here, to tell a list of requests that is older.
+  int _links = 0;
+
+  Future<void> _keepMyClass(SharedPreferences prefs) => prefs.setString(
+    _scoped(_myClassKey),
+    jsonEncode({'join': myJoin?.toJson(), 'batch': myBatch?.toJson()}),
+  );
 
   /// Trainee: asks to join the class with [code]. Returns a problem to show,
   /// or null when the request was sent.
   Future<String?> requestJoin(String code) async {
     final p = profile;
-    if (p == null) return 'Please sign in again';
-    final c = code.trim().toUpperCase();
+    if (p == null) return 'Please log in again';
+    final c = code.replaceAll(RegExp(r'\s'), '').toUpperCase();
     if (c.isEmpty) return 'Enter the class code from your instructor';
-    final teacher = await accounts.instructorByCode(c);
-    if (teacher == null) return 'No class has the code $c. Please check it.';
-    await accounts.sendJoin(
-      JoinRequest(code: c, trainee: p, sent: DateTime.now()),
-    );
+    try {
+      final k = await accounts.classByCode(c);
+      if (k == null) return 'No class has the code $c. Please check it.';
+      await accounts.sendJoin(
+        JoinRequest(
+          code: c,
+          teacher: k.uid,
+          teacherName: k.name,
+          trainee: p,
+          sent: DateTime.now(),
+        ),
+        p,
+      );
+      await _keepProfile(p.copyWith(teacher: k.uid));
+    } catch (_) {
+      return _noNet;
+    }
     await refreshLinks();
     return null;
   }
 
+  static const _noNet =
+      'Could not reach the internet. Please check it and try again.';
+
+  /// Trainee: takes back the request, or leaves the class. Returns a problem
+  /// to show, or null.
+  Future<String?> leaveClass() async {
+    final p = profile;
+    if (p == null || p.teacher.isEmpty) return null;
+    try {
+      await accounts.leave(p);
+    } catch (_) {
+      return _noNet;
+    }
+    await _keepProfile(p.copyWith(teacher: ''));
+    myJoin = null;
+    myBatch = null;
+    await _keepMyClass(await SharedPreferences.getInstance());
+    notifyListeners();
+    return null;
+  }
+
   /// Instructor: links request [r] to [traineeId] of [batch], or adds the
-  /// trainee to the batch as a new name when [traineeId] is null.
-  Future<void> linkRequest(
+  /// trainee to the batch as a new name when [traineeId] is null. Returns a
+  /// problem to show, or null.
+  Future<String?> linkRequest(
     JoinRequest r,
     Batch batch, {
     String? traineeId,
   }) async {
-    var id = traineeId;
-    if (id == null) {
-      id = 't${DateTime.now().microsecondsSinceEpoch}';
-      batch.trainees.add(
+    final uid = r.trainee.uid;
+    final id = traineeId ?? 't${DateTime.now().microsecondsSinceEpoch}';
+    // Share from a copy first: without internet nothing changes here either.
+    final after = Batch.fromJson(batch.toJson());
+    if (traineeId == null) {
+      after.addTrainee(
         Trainee(id: id, name: r.trainee.fullName.toUpperCase()),
+        DateTime.now(),
       );
     }
-    final i = batch.trainees.indexWhere((t) => t.id == id);
+    final i = after.trainees.indexWhere((t) => t.id == id);
+    if (i < 0) return 'That name is no longer in the batch';
+    after.trainees[i] = after.trainees[i].withUid(uid);
+    try {
+      await accounts.link(
+        r.answered(JoinStatus.linked, batchId: batch.id, traineeId: id),
+        after,
+      );
+    } on CloudConflict {
+      await refreshLinks();
+      return 'This trainee took the request back';
+    } catch (_) {
+      return _noNet;
+    }
+    _links++;
     // One app account per register row, and one row per account.
+    _unlinkRows((t) => t.uid == uid);
+    if (traineeId == null) {
+      batch.trainees.add(after.trainees[i]);
+    } else {
+      final k = batch.trainees.indexWhere((t) => t.id == id);
+      if (k >= 0) batch.trainees[k] = batch.trainees[k].withUid(uid);
+    }
+    await saveRegister();
+    await refreshLinks();
+    return null;
+  }
+
+  bool _unlinkRows(bool Function(Trainee) test) {
+    var any = false;
     for (final b in batches) {
       for (var k = 0; k < b.trainees.length; k++) {
-        if (b.trainees[k].phone == r.trainee.phone) {
-          b.trainees[k] = b.trainees[k].withPhone('');
+        if (b.trainees[k].linked && test(b.trainees[k])) {
+          b.trainees[k] = b.trainees[k].withUid('');
+          any = true;
         }
       }
     }
-    batch.trainees[i] = batch.trainees[i].withPhone(r.trainee.phone);
-    r
-      ..status = JoinStatus.linked
-      ..batchId = batch.id
-      ..traineeId = id;
-    await saveRegister();
-    await accounts.updateRequest(r);
-    await refreshLinks();
+    return any;
   }
 
-  Future<void> declineRequest(JoinRequest r) async {
-    r.status = JoinStatus.declined;
-    await accounts.updateRequest(r);
+  Future<String?> declineRequest(JoinRequest r) async {
+    try {
+      await accounts.decline(r);
+    } on CloudConflict {
+      // The trainee took it back already.
+    } catch (_) {
+      return _noNet;
+    }
     await refreshLinks();
+    return null;
   }
 
   /// Instructor: stops sharing [t]'s attendance with their app account.
-  Future<void> unlink(Batch batch, Trainee t) async {
-    final i = batch.trainees.indexWhere((x) => x.id == t.id);
-    if (i < 0) return;
-    batch.trainees[i] = t.withPhone('');
-    for (final r in joinRequests) {
-      if (r.trainee.phone == t.phone && r.status == JoinStatus.linked) {
-        r.status = JoinStatus.declined;
-        await accounts.updateRequest(r);
-      }
+  Future<String?> unlink(Batch batch, Trainee t) async {
+    final r = joinRequests.where((r) => r.trainee.uid == t.uid).firstOrNull;
+    if (r != null) {
+      final problem = await declineRequest(r);
+      if (problem != null) return problem;
     }
+    _unlinkRows((x) => x.uid == t.uid);
     await saveRegister();
-    await refreshLinks();
+    return null;
   }
 
   Future<void> signIn(String name, String phone, Role role) async {
@@ -444,19 +560,34 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Logs out. The register stays on this phone under its owner's account, so
+  /// the next person to log in here does not see it.
   Future<void> signOut() async {
+    _syncTimer?.cancel();
+    if (profile?.role == Role.instructor) {
+      // Without internet, changes wait here for the next login.
+      await syncRegister().timeout(
+        const Duration(seconds: 8),
+        onTimeout: () => false,
+      );
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user_name');
     await prefs.remove('user_phone');
     await prefs.remove('user_role');
     await prefs.remove(_profileKey);
     profile = null;
+    batches.clear();
+    offline = false;
     joinRequests = [];
     myJoin = null;
     myBatch = null;
     await prefs.remove(_videosKey);
     videos.clear();
     await store.clear();
+    try {
+      await accounts.identity.signOut();
+    } catch (_) {}
     user = null;
     homeTab = 0;
     cart.clear();
@@ -464,14 +595,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  static const _registerKey = 'register_v1';
-
-  /// Deletes the account: everything this app saved on this phone (profile,
-  /// purchases unlocked in the test version, register, videos, test scores).
-  /// Accounts are not stored online yet, so nothing is left anywhere else.
-  Future<void> deleteAccount() async {
-    await signOut();
-    batches.clear();
+  Future<void> _clearPractice(SharedPreferences prefs) async {
     bestScores.clear();
     labScores.clear();
     videoPercents.clear();
@@ -479,7 +603,37 @@ class AppState extends ChangeNotifier {
     videoMarks.clear();
     _lastVideo = '';
     courseYear = 1;
+    for (final k in [
+      _bestKey,
+      _labKey,
+      _percentKey,
+      _posKey,
+      _marksKey,
+      _lastVideoKey,
+      _yearKey,
+    ]) {
+      await prefs.remove(k);
+    }
+  }
+
+  /// Deletes the account: everything kept online, then everything on this
+  /// phone. Returns a problem to show, or null when all of it is gone.
+  Future<String?> deleteAccount() async {
+    _syncTimer?.cancel();
+    final p = profile;
+    if (p != null) {
+      try {
+        await _syncing;
+        await accounts.delete(p);
+      } catch (_) {
+        return 'Your account could not be deleted online. Please check the '
+            'internet and try again.';
+      }
+      profile = null;
+    }
+    await signOut();
     final prefs = await SharedPreferences.getInstance();
+    await _clearPractice(prefs);
     await prefs.clear();
     try {
       await documents.clear();
@@ -492,20 +646,242 @@ class AppState extends ChangeNotifier {
       // Offline: the ID is removed by the 30-day clean-up instead.
     }
     notifyListeners();
+    return null;
   }
 
+  static const _registerKey = 'register_v1';
+  static const _syncKey = 'register_sync';
+  static const _sharedKey = 'register_shared';
+  static const _myClassKey = 'my_class';
+
+  /// Class data is kept per account, as a phone may be shared.
+  String _scoped(String key) => profile == null ? key : '${key}_${profile!.uid}';
+
   /// The instructor's batches: trainees, attendance and diary. Kept on this
-  /// device for now; the online version will sync it to trainees.
+  /// phone, so it works without internet, and copied online by
+  /// [syncRegister].
   final List<Batch> batches = [];
+
+  /// By batch id: the online version this phone last matched, and a
+  /// fingerprint of what it was. A batch that differs from it was changed
+  /// here since.
+  Map<String, (String, String)> _synced = {};
+
+  /// By linked trainee's account: a fingerprint of what was last shared.
+  Map<String, String> _shared = {};
+
+  static String _print(Batch b) =>
+      sha1.convert(utf8.encode(jsonEncode(b.toJson()))).toString();
+
+  /// Reads what this phone keeps of the class for the person logged in.
+  Future<void> _loadClass(SharedPreferences prefs) async {
+    batches.clear();
+    _synced = {};
+    _shared = {};
+    joinRequests = [];
+    myJoin = null;
+    myBatch = null;
+    if (user?.role == Role.trainee) {
+      try {
+        final j = jsonDecode(prefs.getString(_scoped(_myClassKey)) ?? '{}');
+        if (j['join'] case final Map x) myJoin = JoinRequest.fromJson(x);
+        if (j['batch'] case final Map x) myBatch = Batch.fromJson(x);
+      } catch (_) {}
+      return;
+    }
+    // A register made before Google login goes to the first instructor who
+    // logs in on this phone.
+    final old = prefs.getString(_registerKey);
+    if (profile != null && old != null) {
+      if (!prefs.containsKey(_scoped(_registerKey))) {
+        await prefs.setString(_scoped(_registerKey), old);
+      }
+      await prefs.remove(_registerKey);
+    }
+    final raw = prefs.getString(_scoped(_registerKey));
+    var allRead = true;
+    if (raw != null) {
+      try {
+        for (final b in jsonDecode(raw) as List) {
+          try {
+            batches.add(Batch.fromJson(b as Map));
+          } catch (_) {
+            allRead = false;
+          }
+        }
+      } catch (_) {
+        allRead = false;
+      }
+      // The next save would replace what could not be read.
+      if (!allRead) {
+        await prefs.setString('${_scoped(_registerKey)}_unreadable', raw);
+      }
+    }
+    // Without its sync notes, a batch missing here is fetched again and not
+    // taken for one that was deleted.
+    if (!allRead) return;
+    try {
+      final j = jsonDecode(prefs.getString(_scoped(_syncKey)) ?? '{}') as Map;
+      _synced = {
+        for (final e in j.entries)
+          e.key as String: (
+            (e.value as List)[0] as String,
+            (e.value as List)[1] as String,
+          ),
+      };
+      final s = jsonDecode(prefs.getString(_scoped(_sharedKey)) ?? '{}') as Map;
+      _shared = s.cast<String, String>();
+    } catch (_) {}
+  }
+
+  Future<void> _keepRegister(SharedPreferences prefs) => prefs.setString(
+    _scoped(_registerKey),
+    jsonEncode([for (final b in batches) b.toJson()]),
+  );
+
+  Future<void> _keepSync(SharedPreferences prefs) async {
+    await prefs.setString(
+      _scoped(_syncKey),
+      jsonEncode({
+        for (final e in _synced.entries) e.key: [e.value.$1, e.value.$2],
+      }),
+    );
+    await prefs.setString(_scoped(_sharedKey), jsonEncode(_shared));
+  }
+
+  /// How long to wait after a change before saving it online, so that
+  /// marking a whole class is one save.
+  final Duration syncDelay;
+  Timer? _syncTimer;
 
   /// Saves the register after any change and refreshes the screens.
   Future<void> saveRegister() async {
     notifyListeners();
+    await _keepRegister(await SharedPreferences.getInstance());
+    if (profile?.role != Role.instructor) return;
+    _syncTimer?.cancel();
+    _syncTimer = Timer(syncDelay, () async {
+      final ok = await syncRegister();
+      if (offline == ok) {
+        offline = !ok;
+        notifyListeners();
+      }
+    });
+  }
+
+  /// Saves waiting changes now, when the app is put away.
+  Future<void> flush() async {
+    if (!(_syncTimer?.isActive ?? false)) return;
+    _syncTimer!.cancel();
+    await syncRegister();
+  }
+
+  Future<bool>? _syncing;
+
+  /// Brings the register on this phone and the online copy together, then
+  /// gives every linked trainee their own part. Works across an instructor's
+  /// phone and laptop. Gives false when it could not finish; the next change
+  /// or refresh tries again.
+  Future<bool> syncRegister() async {
+    // One at a time; a change made meanwhile needs a run of its own.
+    while (_syncing != null) {
+      await _syncing;
+    }
+    if (profile?.role != Role.instructor) return true;
+    final run = _syncing = _sync(profile!.uid);
+    try {
+      return await run;
+    } finally {
+      _syncing = null;
+    }
+  }
+
+  Future<bool> _sync(String uid, {bool again = true}) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _registerKey,
-      jsonEncode([for (final b in batches) b.toJson()]),
-    );
+    var changed = false;
+    bool gone() => profile?.uid != uid;
+    try {
+      final online = await accounts.register(uid);
+      if (gone()) return true;
+      for (final (theirs, version) in online) {
+        final mine = batches.where((b) => b.id == theirs.id).firstOrNull;
+        final last = _synced[theirs.id];
+        if (mine == null) {
+          if (last != null) {
+            // Deleted here since.
+            await accounts.deleteBatch(uid, theirs.id);
+            _synced.remove(theirs.id);
+          } else {
+            batches.add(theirs);
+            _synced[theirs.id] = (version, _print(theirs));
+            changed = true;
+          }
+        } else if (last == null || last.$1 != version) {
+          if (last != null && _print(mine) == last.$2) {
+            mine.copyFrom(theirs);
+          } else {
+            mine.mergeMissing(theirs);
+          }
+          _synced[theirs.id] = (version, _print(theirs));
+          changed = true;
+        }
+      }
+      if (gone()) return true;
+      final ids = {for (final (b, _) in online) b.id};
+      for (final b in batches.toList()) {
+        final last = _synced[b.id];
+        if (!ids.contains(b.id) && last != null) {
+          _synced.remove(b.id);
+          if (_print(b) == last.$2) {
+            // Deleted on another device, and not touched here since.
+            batches.remove(b);
+            changed = true;
+          }
+        }
+      }
+      _synced.removeWhere((id, _) => !batches.any((b) => b.id == id));
+
+      for (final b in batches.toList()) {
+        final last = _synced[b.id];
+        final now = _print(b);
+        if (last != null && last.$2 == now) continue;
+        // Print what is sent: it may be edited again while it is on its way.
+        final v = await accounts.saveBatch(uid, b, last?.$1 ?? '');
+        if (gone()) return true;
+        _synced[b.id] = (v, now);
+      }
+
+      final share = <String, Batch?>{};
+      final prints = <String, String>{};
+      for (final b in batches) {
+        for (final t in b.trainees) {
+          if (!t.linked) continue;
+          final part = b.forTrainee(t.id);
+          prints[t.uid] = _print(part);
+          if (_shared[t.uid] != prints[t.uid]) share[t.uid] = part;
+        }
+      }
+      for (final u in _shared.keys) {
+        if (!prints.containsKey(u)) share[u] = null;
+      }
+      await accounts.share(uid, share);
+      if (gone()) return true;
+      _shared = prints;
+      return true;
+    } on CloudConflict {
+      // Another device saved in between: read it and go again, once.
+      return again && !gone() && await _sync(uid, again: false);
+    } catch (_) {
+      return false;
+    } finally {
+      if (!gone()) {
+        if (changed) {
+          await _keepRegister(prefs);
+          notifyListeners();
+        }
+        await _keepSync(prefs);
+      }
+    }
   }
 
   Future<void> addBatch(Batch b) async {

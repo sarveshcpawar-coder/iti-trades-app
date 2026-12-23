@@ -1,8 +1,25 @@
 rules_version = '2';
 
 // A copy of what is set in Firebase console > Firestore > Rules.
+// tool/rules_test checks it with the Firestore emulator.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Logged in with Google. The app also signs in without a name, only to
+    // open PDFs; that sign-in gets nothing below.
+    function google() {
+      return request.auth != null
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function me(uid) {
+      return google() && request.auth.uid == uid;
+    }
+    // A register or a trainee's part of it: one text field of a sane size.
+    function register() {
+      return request.resource.data.keys().hasOnly(['json'])
+          && request.resource.data.json is string
+          && request.resource.data.json.size() < 900000;
+    }
+
     // PDFs. The app may open one by its name once it is signed in. Nobody can
     // list them. Writing is open to the uploader account only until the date
     // below; tool/upload_docs.py explains how to add a PDF later.
@@ -10,6 +27,56 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow write: if request.auth.uid == 'WOS5tzADDnYhE9YkWwI2YHyneHt2'
                    && request.time < timestamp.date(2026, 12, 24);
+    }
+
+    // A person's own profile, and an instructor's own register.
+    match /users/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid) && request.resource.data.uid == uid;
+      match /batches/{id} {
+        allow read, delete: if me(uid);
+        allow create, update: if me(uid) && register();
+      }
+    }
+
+    // Class codes. Whoever knows a code can see whose class it is; codes
+    // cannot be listed, and one that is taken cannot be taken over.
+    match /classes/{code} {
+      allow get: if google();
+      allow create, update: if me(request.resource.data.uid)
+          && (resource == null || resource.data.uid == request.auth.uid)
+          && code.matches('^[A-Z0-9]{6}$')
+          && request.resource.data.keys().hasOnly(['uid', 'name'])
+          && request.resource.data.name.size() < 200;
+      allow delete: if me(resource.data.uid);
+    }
+
+    match /teachers/{teacher} {
+      // Requests to join. The trainee sends and takes back their own, under
+      // the Gmail they logged in with; only the instructor can answer it.
+      match /requests/{trainee} {
+        allow get: if me(teacher) || me(trainee);
+        allow list: if me(teacher);
+        allow create, update: if me(trainee)
+            && request.resource.data.status == 'pending'
+            && request.resource.data.teacher == teacher
+            && request.resource.data.trainee.uid == trainee
+            && request.resource.data.trainee.email == request.auth.token.email
+            && request.resource.data.keys().hasOnly(['code', 'teacher',
+                'teacherName', 'trainee', 'sent', 'status', 'batch', 'tid'])
+            && get(/databases/$(database)/documents/classes/$(request.resource.data.code)).data.uid == teacher;
+        allow update: if me(teacher)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'batch', 'tid']);
+        allow delete: if me(teacher) || me(trainee);
+      }
+      // What one linked trainee sees: only their own attendance and diary.
+      match /shared/{trainee} {
+        allow get: if me(teacher) || me(trainee);
+        allow list: if me(teacher);
+        allow create, update: if me(teacher) && register();
+        allow delete: if me(teacher) || me(trainee);
+      }
     }
   }
 }
