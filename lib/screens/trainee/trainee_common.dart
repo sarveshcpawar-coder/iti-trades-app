@@ -63,6 +63,15 @@ Future<void> openVideo(BuildContext context, ContentItem c) async {
   app.refresh();
 }
 
+/// The price of a trainee module, on a small tag.
+class TraineePrice extends StatelessWidget {
+  const TraineePrice({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      InkChip(rupees(AppScope.of(context).prices.traineeModule), color: K.lime);
+}
+
 /// Outlined progress bar, 0 to 100.
 class InkBar extends StatelessWidget {
   const InkBar(

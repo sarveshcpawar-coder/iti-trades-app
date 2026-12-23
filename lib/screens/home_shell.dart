@@ -132,7 +132,7 @@ class _TradesTabState extends State<TradesTab> {
           child: TabHeader(
             kicker: 'Namaste, ${app.user?.firstName ?? ''} 👋',
             title: 'Pick your trade',
-            trailing: Avatar(app.user?.initials ?? ''),
+            trailing: const AccountMenu(),
           ),
         ),
         SliverToBoxAdapter(
@@ -296,6 +296,7 @@ class _LibraryTabState extends State<LibraryTab> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final rows = <(Trade, ModuleKind, ContentItem)>[];
+    final videos = <Trade, List<ContentItem>>{};
     final ownedTrades = <String>{};
     var plans = 0, papers = 0, lab = 0;
     for (final t in trades) {
@@ -306,6 +307,10 @@ class _LibraryTabState extends State<LibraryTab> {
           ownedTrades.add(t.id);
           for (final c in contentFor(t.id, m, y)) {
             if (!seen.add(c.asset)) continue;
+            if (m == ModuleKind.videos) {
+              (videos[t] ??= []).add(c);
+              continue;
+            }
             rows.add((t, m, c));
             switch (m) {
               case ModuleKind.lessonPlans || ModuleKind.demoPlans:
@@ -321,6 +326,59 @@ class _LibraryTabState extends State<LibraryTab> {
       }
     }
     final shown = rows.where((r) => _keep(r.$2)).toList();
+
+    Widget row(
+      ModuleKind m,
+      String title,
+      String sub,
+      Widget page, {
+      Key? key,
+    }) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+      child: InkBox(
+        key: key,
+        radius: 16,
+        shadow: 0,
+        padding: const EdgeInsets.all(10),
+        onTap: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => page)),
+        child: Row(
+          children: [
+            ModuleIcon(
+              m == ModuleKind.videos ? Icons.folder : moduleIcon(m),
+              color: moduleColor(m),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: K.mr,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      height: 1.15,
+                    ),
+                  ),
+                  Text(
+                    sub,
+                    style: const TextStyle(
+                      color: K.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: K.ink),
+          ],
+        ),
+      ),
+    );
 
     Widget stat(String n, String label, Color c) => Expanded(
       child: InkBox(
@@ -381,7 +439,7 @@ class _LibraryTabState extends State<LibraryTab> {
         ),
         const SizedBox(height: 8),
         if (_filter == 0 || _filter == 4) const _VideosSection(),
-        if (rows.isEmpty && _filter != 4)
+        if (rows.isEmpty && videos.isEmpty && _filter != 4)
           const EmptyState(
             art: 'emp',
             title: 'Nothing unlocked yet',
@@ -389,49 +447,23 @@ class _LibraryTabState extends State<LibraryTab> {
                 'Open a trade from the Trades tab and buy the Jumbo pack '
                 'or a single module. It will appear here.',
           ),
-        for (final (t, m, c) in shown)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-            child: InkBox(
-              radius: 16,
-              shadow: 0,
-              padding: const EdgeInsets.all(10),
-              onTap: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => ContentScreen(item: c))),
-              child: Row(
-                children: [
-                  ModuleIcon(moduleIcon(m), color: moduleColor(m)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          c.title,
-                          style: const TextStyle(
-                            fontFamily: K.mr,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            height: 1.15,
-                          ),
-                        ),
-                        Text(
-                          '${t.name} · ${m.title}',
-                          style: const TextStyle(
-                            color: K.muted,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right, color: K.ink),
-                ],
+        // One folder per trade; its module folders and videos are inside.
+        if (_keep(ModuleKind.videos))
+          for (final MapEntry(key: t, value: v) in videos.entries)
+            row(
+              ModuleKind.videos,
+              '${t.name} videos',
+              '${v.length} ${v.length == 1 ? 'video' : 'videos'} in '
+                  'module folders',
+              FolderScreen(
+                title: '${t.name} videos',
+                module: ModuleKind.videos,
+                items: v,
               ),
+              key: Key('libraryVideos_${t.id}'),
             ),
-          ),
+        for (final (t, m, c) in shown)
+          row(m, c.title, '${t.name} · ${m.title}', ContentScreen(item: c)),
       ],
     );
   }

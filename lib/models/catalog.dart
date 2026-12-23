@@ -81,6 +81,7 @@ class PriceList {
   const PriceList({
     this.jumboOneYear = 499,
     this.jumboBothYears = 998,
+    this.traineeModule = 49,
     this.modulePerYear = const {
       ModuleKind.interactive: 99,
       ModuleKind.lessonPlans: 99,
@@ -94,6 +95,10 @@ class PriceList {
 
   final int jumboOneYear;
   final int jumboBothYears;
+
+  /// Every trainee module (videos, lab, question bank, mock tests) costs the
+  /// same.
+  final int traineeModule;
   final Map<ModuleKind, int> modulePerYear;
 
   int priceOf(Product p) {
