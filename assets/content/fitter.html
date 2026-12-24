@@ -26,16 +26,40 @@
 <div id="zoom"></div>
 <script src="anim.js"></script>
 <script src="anim_lathe.js"></script>
+<script src="anim_drill.js"></script>
 <script src="class_page.js"></script>
 <script>
 {
 const {box,ul,tb}=ClassPage;
 /* DGT/CSTARI Fitter CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
 const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
+{n:'LO 6',t:'ड्रिलिंग, रीमिंग, टॅपिंग',e:'Produce components by different operations – drilling, reaming, tapping, dieing',h:37,ls:[
+ ['6.1','ड्रिलिंग मशीन व छिद्रावरील क्रिया','Drilling machine, drill point, countersink, counterbore, spot facing, reaming, tapping','l6_1']]},
 {n:'LO 8',t:'लेथवर विविध ऑपरेशन्स',e:'Produce components involving different operations on lathe',h:10,ls:[
  ['8.1','सेंटर लेथ: भाग, चक व ऑपरेशन्स','Centre lathe – main parts, chucks, tool setting, speed and operations','l8_1']]}]}};
 
 const L={};
+L.l6_1={t:'ड्रिलिंग मशीन',steps:[
+{t:'पिलर ड्रिलिंग मशीन',lab:'ओळख',who:'sir',say:'<b>फीड हँडल</b> सरकवा आणि छिद्र पाडा. मशीन बंद असताना काय होते तेही पाहा.',type:'anim',scene:'drillm'},
+{t:'छिद्रावरील 6 क्रिया',lab:'करून पाहा',who:'mistri',say:'प्रत्येक टूल <b>वेगळा आकार</b> कापते. बटण दाबून बदल पाहा.',type:'anim',scene:'holes'},
+{t:'ड्रिल चुकीचे घासले तर?',lab:'प्रयोग',who:'rahul',say:'माझे छिद्र नेहमी <b>मोठे</b> का पडते? कारण ड्रिलच्या टोकात आहे.',type:'anim',scene:'point'},
+{t:'क्रिया ओळखा',lab:'खेळ',who:'priya',say:'नाव लपवले आहे. <b>कापलेला आकार</b> पाहून सांगा.',type:'guess',scenes:['ho_drill','ho_ream','ho_csink','ho_cbore','ho_spot','ho_tap'],good:'उत्कृष्ट! छिद्र पाहूनच टूल ओळखता 👏',bad:'मागे जाऊन सहा क्रिया पुन्हा पाहा.'},
+{t:'एका नजरेत',lab:'शिका',who:'sir',say:'<b>टॅप ड्रिल साइज</b> चे सूत्र वहीत लिहा.',type:'html',html:`${tb(['क्रिया','कशासाठी'],[
+['<b>Drilling</b>','नवीन छिद्र'],['<b>Reaming</b>','अचूक माप व गुळगुळीत पृष्ठभाग'],['<b>Countersinking</b>','CSK स्क्रू किंवा रिव्हेटचे डोके'],['<b>Counterboring</b>','सॉकेट हेड स्क्रूचे डोके'],['<b>Spot facing</b>','नट व वॉशरसाठी सपाट जागा'],['<b>Tapping</b>','आतील आट्या']])}
+<div class="grid2" style="margin-top:.8em">${box('टॅप ड्रिल साइज',ul(['सूत्र: <b>बाहेरील व्यास − पिच</b>','M10 × 1.5: 10 − 1.5 = <b>8.5 mm</b>','CBT मध्ये 8.2 सारखे पर्याय असतील तर <b>सर्वात जवळचा</b> निवडा']),'tip')}
+${box('ड्रिल पॉइंट अँगल',tb(['धातू','कोन'],[['माइल्ड स्टील','118°'],['कडक स्टील','130 ते 140°'],['तांबे, मऊ धातू','90 ते 100°']]))}</div>`},
+{t:'सुरक्षित की धोकादायक?',lab:'सुरक्षा',who:'mistri',say:'ड्रिलिंगमध्ये सर्वात जास्त अपघात <b>जॉब फिरल्यामुळे</b> होतात.',type:'tick',labels:['सुरक्षित','धोकादायक'],items:[['जॉब मशीन व्हाइसमध्ये घट्ट पकडणे',0],['लहान पत्रा हाताने धरून ड्रिल करणे',1,'पत्रा फिरून हात कापतो'],['चकची चावी काढून मशीन सुरू करणे',0],['लांब केस किंवा सैल बाह्या मोकळ्या ठेवणे',1],['मशीन चालू असताना बेल्ट बदलणे',1],['आधी सेंटर पंच करणे',0],['चिप्स ब्रशने काढणे',0],['आरपार जाताना जोरात दाबणे',1,'ड्रिल अडकून तुटते']]},
+{t:'योग्य क्रम लावा',lab:'कृती',who:'rahul',say:'M10 ची आटी असलेले छिद्र करायचे आहे. <b>क्रम</b> लावा.',type:'order',items:['जागा मार्क करून सेंटर पंच करा','जॉब व्हाइसमध्ये घट्ट पकडा','8.5 mm ड्रिल चकमध्ये लावा','छिद्र पाडा','तोंड काउंटरसिंक करा','पहिला (taper) टॅप सरळ धरून फिरवा','दुसरा टॅप फिरवा','शेवटचा (bottoming) टॅप फिरवा']},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>8 प्रश्न</b>.',type:'quiz',qs:[
+{src:'CBT',q:'Which process refers to the finishing of a drilled hole?',m:'पाडलेल्या छिद्राचे फिनिशिंग म्हणजे?',o:['Counter boring','Reaming','Counter sinking','Spot facing'],a:1,w:'अचूक माप व गुळगुळीत पृष्ठभाग.'},
+{src:'CBT',q:'Which decides the point angle of the drill?',m:'ड्रिलचा पॉइंट अँगल कशावर ठरतो?',o:[['Cutting speed','कटिंग स्पीड'],['Size of the drill','ड्रिलचा आकार'],['Job material','जॉबचा धातू'],['Drill material','ड्रिलचा धातू']],a:2,w:'माइल्ड स्टीलला 118°.'},
+{src:'CBT',q:'What is the purpose of the clearance angle in a twist drill?',m:'क्लिअरन्स अँगल कशासाठी?',o:[['To prevent rough holes','खडबडीत छिद्र टाळणे'],['To prevent unequal cutting edges','असमान कडा टाळणे'],['To prevent drill friction behind the cutting edges','कडेमागचे घर्षण टाळणे'],['To prevent over sized holes','मोठे छिद्र टाळणे']],a:2,w:'नसेल तर ड्रिल घासते व जळते.'},
+{src:'CBT',q:'Which part of the drilling machine is used to achieve a different speed?',m:'वेग बदलण्यासाठी मशीनचा कोणता भाग?',o:['Stepped pulley','Flat pulley','Jockey pulley','Fast and loose pulley'],a:0,w:'बेल्ट वेगळ्या पायरीवर टाकतात.'},
+{src:'CBT',q:'Identify the drilling machine whose spindle head is moved towards or away from the column.',m:'ज्याचे स्पिंडल हेड कॉलमपासून जवळ-लांब सरकते ते मशीन?',o:['Radial drilling machine','Gang drilling machine','Pillar drilling machine','Sensitive bench drilling machine'],a:0,w:'मोठ्या, जड जॉबसाठी.'},
+{src:'सराव',q:'Which type of taper is provided in the drill shank?',m:'ड्रिल शँकला कोणता टेपर असतो?',o:['Pin taper','Metric taper','Morse taper','Jerno taper'],a:2,w:'MT 1, 2, 3...'},
+{src:'सराव',q:'Which is used to remove drills and sockets from the machine spindle?',m:'स्पिंडलमधून ड्रिल काढायला काय वापरतात?',o:['Drift','Sleeve','Punch','Hammer'],a:0,w:'खाचेत ड्रिफ्ट घालून हलके ठोकतात.'},
+{src:'सराव',q:'What is the unit of feed in drilling?',m:'ड्रिलिंगमधील फीडचे एकक?',o:['m/rev','mm/rev','m/min','mm/min'],a:1,w:'एका फेरीत ड्रिल किती mm आत जाते.'}]}],
+end:'<b>ड्रिल</b> छिद्र पाडते, <b>रीमर</b> अचूक करतो, <b>टॅप</b> आट्या कापतो.<br>टॅप ड्रिल = व्यास − पिच · माइल्ड स्टील 118° · जॉब <b>नेहमी व्हाइसमध्ये</b>.'};
 L.l8_1={t:'सेंटर लेथ',steps:[
 {t:'सेंटर लेथ (Centre lathe)',lab:'ओळख',who:'sir',say:'लेथमध्ये <b>जॉब फिरतो</b> आणि <b>टूल सरकते</b>. भागांची नावे दाबून चित्रात शोधा.',type:'anim',scene:'lathe'},
 {t:'कोणती स्लाइड कुठे सरकते?',lab:'वरून पाहा',who:'mistri',say:'टूल चार प्रकारे हलवता येते. बटण दाबा, <b>लाल बाण</b> पाहा.',type:'anim',scene:'slides'},

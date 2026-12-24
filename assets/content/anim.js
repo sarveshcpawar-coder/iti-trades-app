@@ -106,7 +106,7 @@ function step(host, key) {
 ${slider ? `<input type="range" min="0" max="100" value="0" aria-label="${turn}"><div class="kv-ends"><span>${ends[0]}</span><b>${turn}</b><span>${ends[1]}</span></div>` : ''}
 <div class="kv-row"><button class="kv-play"></button>${slider ? marks.map(m => `<button data-o="${m[1]}">${m[0]}</button>`).join('') : ''}${buttons.map((b, i) => `<button data-b="${i}"></button>`).join('')}</div>
 <div class="kv-row kv-parts">${sc.parts.map((x, i) => `<button data-p="${i}">${x[1]}</button>`).join('')}</div>
-<div class="kv-info mut">भागाचे नाव दाबा. चित्रात तो भाग दिसेल.</div></div></div>`;
+<div class="kv-info mut"${(sc.parts || []).length ? '' : ' hidden'}>भागाचे नाव दाबा. चित्रात तो भाग दिसेल.</div></div></div>`;
   const g = s => host.querySelector(s), note = g('.kv-note'), bar = g('.prog i'), read = g('.kv-read'), rng = g('input'), play = g('.kv-play'), btns = host.querySelectorAll('[data-b]');
   let was = {}; const set = (e, k, v) => { if (was[k] !== v) { was[k] = v; e.innerHTML = v; } };
   const c = mount(g('.kv-pic'), key, { onTick: c => {

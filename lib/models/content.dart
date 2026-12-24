@@ -159,7 +159,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: const [
       ContentItem(
         title: 'फिटर अभ्यास वर्ग',
-        subtitle: 'Fitter class · LO 8 centre lathe',
+        subtitle: 'Fitter class · drilling machine, centre lathe',
         asset: 'assets/content/fitter.html',
         years: {1},
       ),

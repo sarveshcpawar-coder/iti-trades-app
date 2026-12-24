@@ -93,13 +93,19 @@ void main() {
     String read(String f) => File('assets/content/$f').readAsStringSync();
     for (final (page, drawings) in [
       ('plumber.html', 'anim_valves.js'),
+      ('employability.html', 'anim_life.js'),
       ('fitter.html', 'anim_lathe.js'),
       ('welder.html', 'anim_weld.js'),
       ('electrician.html', 'anim_electric.js'),
       ('wireman.html', 'anim_electric.js'),
       ('copa.html', 'anim_copa.js'),
     ]) {
-      final html = read(page), js = read(drawings);
+      final html = read(page);
+      // A page can use several drawing files.
+      final js = RegExp(r'src="(anim_\w+\.js)"')
+          .allMatches(html)
+          .map((m) => read(m[1]!))
+          .join();
       // The engine must come before the drawings.
       expect(
         html,
