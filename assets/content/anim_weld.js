@@ -201,7 +201,7 @@ const DEF = {
   lack: { en: 'Lack of penetration', mr: 'अपुरे पेनिट्रेशन', note: 'धातू <b>तळापर्यंत पोहोचलाच नाही</b>. कारण: करंट कमी, रूट गॅप कमी, जाड रॉड.', shallow: true, g: () => '' },
   crack: { en: 'Crack', mr: 'क्रॅक (तडा)', note: 'सर्वात <b>धोकादायक</b> दोष. कारण: पटकन थंड होणे, चुकीचा रॉड, ताठ पकडलेला जॉब.', late: true, g: u => `<path d="M250 156L246 172L254 186L247 202L253 216L249 236" fill="none" stroke="#111" stroke-width="4.500" stroke-linecap="round" pathLength="1" stroke-dasharray="${n1(u)} 2"/>` },
 };
-for (const k in DEF) { const D = DEF[k]; SC['df_' + k] = {
+const defect = D => ({
   en: D.en, mr: D.mr, vb: 500, init: () => ({ u: 0 }), auto(st) { if (st.u > 1.9) st.u = 0; }, step(st, dt) { st.u = Math.min(2, st.u + dt * .28); },
   svg: p => more(p) + `<path d="M24 170H206L240 240V250H24Z" fill="url(#${p}g)" ${sw(2.5)}/><path d="M476 170H294L260 240V250H476Z" fill="url(#${p}g)" ${sw(2.5)}/><path data-k="w" fill="url(#${p}wm)" ${sw(2.5)}/><path data-k="gl" fill="#ff7a1a"/><g data-k="df"></g><circle data-k="arc" r="34" fill="url(#${p}ar)"/><g data-k="rod"><rect x="-8" y="-130" width="16" height="128" fill="#c98f5a" ${sw(1.8)}/><rect x="-3" y="-130" width="6" height="132" fill="#dfe7ec" ${sw(1)}/></g><path data-k="sp" stroke="#ff8f14" stroke-width="2.600" stroke-linecap="round"/>`,
   draw(q, st, t) {
@@ -211,5 +211,12 @@ for (const k in DEF) { const D = DEF[k]; SC['df_' + k] = {
     q('df').innerHTML = D.g(clamp((st.u - (D.late ? 1.15 : .55)) / .4), t);
   },
   read: () => '', note: () => D.note, parts: [],
-}; }
+});
+SC.df_good = defect(DEF.good);
+SC.df_undercut = defect(DEF.undercut);
+SC.df_overlap = defect(DEF.overlap);
+SC.df_porosity = defect(DEF.porosity);
+SC.df_slag = defect(DEF.slag);
+SC.df_lack = defect(DEF.lack);
+SC.df_crack = defect(DEF.crack);
 })();
