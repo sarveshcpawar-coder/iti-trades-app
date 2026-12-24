@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>वायरमन अभ्यास वर्ग</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class_page.css">
+</head>
+<body>
+<header class="bar" id="top" hidden>
+<button id="bHome">⌂ मुख्य पान</button>
+<button id="bMod">← पाठ यादी</button>
+<b id="crumb"></b>
+<div class="pills" id="pills"></div>
+<button id="fs">पूर्ण स्क्रीन</button>
+</header>
+<main id="main"></main>
+<footer class="bar" id="foot" hidden>
+<button id="prev">← मागे</button>
+<span style="flex:1"></span>
+<button id="next" style="background:#fff;color:var(--band)">पुढे →</button>
+</footer>
+<div id="zoom"></div>
+<script src="anim.js"></script>
+<script src="anim_electric.js"></script>
+<script src="class_page.js"></script>
+<script src="lessons_electric.js"></script>
+<script>
+{
+/* DGT/CSTARI Wireman CTS v3.0. The lessons themselves are in lessons_electric.js. */
+const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 3',mods:[
+{n:'LO 3',t:'DC व AC सर्किट',e:'Verify characteristics of DC and AC electrical circuits',ls:[
+ ['3.1','ओहमचा नियम, सिरीज व पॅरलल','Ohm’s law, series and parallel circuits','ohm']]},
+{n:'LO 5',t:'अर्थिंग',e:'Plan and prepare plate and pipe earthing installations and ensure safe and effective earthing',h:30,ls:[
+ ['5.1','अर्थिंग व RCCB','Importance of earthing, pipe and plate earthing, earth leakage circuit breaker','earth']]},
+{n:'LO 6',t:'DC मशीन',e:'Carry out wiring, testing and maintenance of DC machines',h:10,ls:[
+ ['6.1','DC मोटर कशी फिरते','Principle and types of DC motors, commutator, changing the direction of rotation','dc']]},
+{n:'LO 7',t:'ट्रान्सफॉर्मर व AC मोटर',e:'Carry out wiring, testing and maintenance of small transformers, AC motors and alternators',h:15,ls:[
+ ['7.1','ट्रान्सफॉर्मर कसे काम करतो','Working principle, construction and testing of transformers','trafo'],
+ ['7.2','3-फेज इंडक्शन मोटर','Principle of operation of AC motors, motor starters','ac']]},
+{n:'LO 9',t:'घरगुती वायरिंग',e:'Plan, draw, assemble and perform various domestic wiring',h:10,ls:[
+ ['9.1','जिन्याचे वायरिंग व MCB','Staircase wiring, control from three places, MCB, ELCB and RCCB','wiring']]}]}};
+ClassPage.start({key:'wi-done',SYL,L:ELECTRIC,tag:'DGT · CTS 3.0 · Wireman · NSQF 3',title:'वायरमन अभ्यास वर्ग',
+ intro:'मॉड्यूल (LO) निवडा, मग पाठ निवडा. करंट वाहताना पाहा, दोष निर्माण करा आणि कारण शोधा.',
+ source:'संदर्भ: DGT/CSTARI Wireman CTS अभ्यासक्रम (Version 3.0) व मागील CBT प्रश्न.'});
+}
+</script>
+</body>
+</html>

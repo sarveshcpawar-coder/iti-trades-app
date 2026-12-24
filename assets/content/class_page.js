@@ -55,13 +55,13 @@ function home(){const Y=SYL[S.y];
  <div class="ytabs"${Object.keys(SYL).length<2?" hidden":""}>${Object.keys(SYL).map(y=>`<button class="${+y===S.y?'on':''}" data-y="${y}">${SYL[y].name}</button>`).join('')}</div></div>
  <div class="crew">${W('priya')}${W('sir')}${W('mistri')}${W('rahul')}</div></div>
  <p class="mut">${Y.sub}</p>
- <div class="mods">${Y.mods.map((m,i)=>{const ready=m.ls.filter(l=>l[3]).length,dn=m.ls.filter((l,j)=>done.has(lid(S.y,i,j))).length;return `<button class="mod" data-m="${i}"><span class="n">${m.n} · ${m.h} तास${m.wk?' · आठवडा '+m.wk:''}</span><b>${m.t}</b><span class="mut" style="font-size:.85em">${m.e}</span><span style="font-size:.85em">${m.ls.length} पाठ · <span class="ok">${ready} तयार</span> · ${dn} पूर्ण</span><span class="prog"><i style="width:${Math.round(dn/m.ls.length*100)}%"></i></span></button>`}).join('')}</div>
+ <div class="mods">${Y.mods.map((m,i)=>{const ready=m.ls.filter(l=>l[3]).length,dn=m.ls.filter((l,j)=>done.has(lid(S.y,i,j))).length;return `<button class="mod" data-m="${i}"><span class="n">${m.n}${m.h?' · '+m.h+' तास':''}${m.wk?' · आठवडा '+m.wk:''}</span><b>${m.t}</b><span class="mut" style="font-size:.85em">${m.e}</span><span style="font-size:.85em">${m.ls.length} पाठ · <span class="ok">${ready} तयार</span> · ${dn} पूर्ण</span><span class="prog"><i style="width:${Math.round(dn/m.ls.length*100)}%"></i></span></button>`}).join('')}</div>
  <p class="mut" style="font-size:.8em;margin-top:1.5em">${C.source}</p>`;
  main.querySelector('.ytabs').onclick=e=>{const b=e.target.closest('button');if(b){S.y=+b.dataset.y;render()}};
  main.querySelector('.mods').onclick=e=>{const b=e.target.closest('.mod');if(b){S.m=+b.dataset.m;S.scr='module';render()}}}
 
 function modView(){const mod=SYL[S.y].mods[S.m];
- main.innerHTML=`<div class="head">${W('sir')}<div class="bubble"><b>${mod.n}: ${mod.t}</b> <span class="mut">(${mod.e} · ${mod.h} तास)</span><br>पाठावर क्लिक करा. हिरवे "तयार" पाठ लगेच शिकवता येतात.</div></div>
+ main.innerHTML=`<div class="head">${W('sir')}<div class="bubble"><b>${mod.n}: ${mod.t}</b> <span class="mut">(${mod.e}${mod.h?' · '+mod.h+' तास':''})</span><br>पाठावर क्लिक करा. हिरवे "तयार" पाठ लगेच शिकवता येतात.</div></div>
  <div class="lessons">${mod.ls.map((l,j)=>`<button class="les ${l[3]?'':'soon'} ${done.has(lid(S.y,S.m,j))?'done':''}" data-l="${j}"><span class="no">${done.has(lid(S.y,S.m,j))?'✔':l[0]}</span><span>${l[1]}<br><span class="mut" style="font-size:.8em;font-weight:400">${l[2]}</span></span><span class="st ${l[3]?'ok':'mut'}">${l[3]?'तयार ▶':'तयार होत आहे'}</span></button>`).join('')}</div>`;
  main.querySelector('.lessons').onclick=e=>{const b=e.target.closest('.les');if(b)openLesson(+b.dataset.l)}}
 
