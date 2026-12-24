@@ -115,7 +115,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: [
       ContentItem(
         title: 'प्लंबर अभ्यास वर्ग',
-        subtitle: 'Plumber class · LO 1–23',
+        subtitle: 'Plumber class · all trade theory topics',
         asset: 'assets/content/plumber.html',
         years: {1},
       ),
@@ -161,7 +161,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
         title: 'फिटर अभ्यास वर्ग',
         subtitle: 'Fitter class · all topics, year 1 and 2',
         asset: 'assets/content/fitter.html',
-        years: {1},
+        years: {1, 2},
       ),
     ],
     ..._plans('Fitter', lessons: [63, 65], demos: [72, 70]),
