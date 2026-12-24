@@ -29,66 +29,208 @@
 <script src="anim_power.js"></script>
 <script src="anim_plumb.js"></script>
 <script src="anim_life.js"></script>
+<script src="anim_life2.js"></script>
+<script src="anim_drill.js"></script>
+<script src="anim_fit.js"></script>
+<script src="anim_kit.js"></script>
+<script src="anim_fit2.js"></script>
+<script src="anim_fit3.js"></script>
+<script src="anim_elec2.js"></script>
+<script src="anim_elec3.js"></script>
+<script src="anim_elec4.js"></script>
 <script src="class_page.js"></script>
 <script src="lessons_electric.js"></script>
 <script src="lesson_kit.js"></script>
 <script src="lessons_power.js"></script>
+<script src="lessons_power2.js"></script>
+<script src="lessons_power3.js"></script>
+<script src="lessons_power4.js"></script>
 <script>
 {
 /* DGT/CSTARI Electrician CTS v3.0. The lessons themselves are in lessons_electric.js and lessons_power.js. */
 const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
 {n:'LO 1',t:'सुरक्षा',e:'Prepare profile with an appropriate accuracy, safe practices',ls:[
- ['1.1','विद्युत सुरक्षा','Safe working practices, first aid, fire','p_safe']]},
+ ['1.1','इलेक्ट्रिशियन ट्रेड','Scope of the electrician trade, career path','n_trade'],
+ ['1.2','विद्युत सुरक्षा','Safe working practices, first aid, fire','p_safe'],
+ ['1.3','पर्यावरण, आरोग्य, सुरक्षा (EHS)','Environment, health and safety, hazards, PPE, waste disposal','n_ehs'],
+ ['1.4','आग व अग्निशामक','Types of fire and fire extinguishers','n_fire'],
+ ['1.5','आणीबाणी व प्रथमोपचार','Emergencies, power failure, first aid and CPR','n_emerg'],
+ ['1.6','BIS, ISI व नॅशनल इलेक्ट्रिकल कोड','BIS, ISI and National Electrical Code','n_std'],
+ ['1.7','ट्रेड टूल व टेस्टर','Trade hand tools and neon tester, care and maintenance','n_tools'],
+ ['1.8','फिटिंगची साधने: फाइल, हॅक्सॉ, छिनी','Fitting tools: files, hacksaw, chisels, hammers','n_fit'],
+ ['1.9','ड्रिल व ड्रिलिंग मशीन','Drills and drilling machines','n_drill']]},
 {n:'LO 2',t:'जोड व भूमिगत केबल',e:'Prepare electrical wire joints, soldering, crimping, underground cable',ls:[
- ['2.1','वायर जोड व केबल','Conductors, joints, crimping, underground cable','p_joint']]},
+ ['2.1','करंट, व्होल्टेज, इलेक्ट्रॉन','Fundamentals of electricity, electron theory, effects of current','n_electron'],
+ ['2.2','वायर जोड व केबल','Conductors, joints, crimping, underground cable','p_joint'],
+ ['2.3','IP रेटिंग व केबल ग्लँड','IP rating and cable glands','n_ip'],
+ ['2.4','वायर जोडाचे प्रकार','Types of wire joints and their uses','n_joints'],
+ ['2.5','सोल्डरिंग','Solders, flux and soldering techniques','n_solder'],
+ ['2.6','लग व क्रिम्पिंग','Crimping, lugs and cable ends','n_crimp'],
+ ['2.7','इन्सुलेशन, व्होल्टेज ग्रेड व मेगर','Insulating materials, voltage grading, megger','n_ins'],
+ ['2.8','भूमिगत केबल: प्रकार व टाकणे','Underground cables: construction, types, laying','n_ugcable'],
+ ['2.9','केबल जोड व टर्मिनेशन','Cable jointing and end termination','n_ugjoint'],
+ ['2.10','केबलचे दोष शोधणे','Cable faults, testing and locating','n_ugfault']]},
 {n:'LO 3',t:'विद्युत व चुंबकीय सर्किट',e:'Verify characteristics of electrical and magnetic circuits',ls:[
  ['3.1','ओहमचा नियम, सिरीज व पॅरलल','Ohm’s law, series and parallel circuits, open and short circuits','ohm'],
- ['3.2','AC सर्किट व पॉवर फॅक्टर','AC circuits, power factor, star and delta, balanced loads','p_acpf']]},
+ ['3.2','किरचॉफचे नियम','Kirchhoff’s laws and applications','n_kirch'],
+ ['3.3','ओपन व शॉर्ट सर्किट','Open and short circuits in series and parallel networks','n_open'],
+ ['3.4','रेझिस्टन्सचे नियम व कंडक्टर','Laws of resistance, conductors compared','n_rlaw'],
+ ['3.5','रेझिस्टरचे प्रकार व जोडणी','Types of resistors, series and parallel combinations','n_rtypes'],
+ ['3.6','व्हीटस्टोन ब्रिज','Wheatstone bridge and its applications','n_wheat'],
+ ['3.7','तापमानाचा रेझिस्टन्सवर परिणाम','Effect of temperature on resistance','n_temp'],
+ ['3.8','रेझिस्टन्स मोजण्याच्या पद्धती','Methods of measuring resistance','n_rmeas'],
+ ['3.9','चुंबकत्व','Magnetic terms, materials and magnetic circuits','n_mag'],
+ ['3.10','इलेक्ट्रोमॅग्नेट','Electromagnetism, rules of direction','n_emag'],
+ ['3.11','इंडक्शन: सेल्फ व म्युच्युअल','Self and mutually induced EMF','n_induc'],
+ ['3.12','कपॅसिटर','Capacitors: types, grouping, uses','n_cap'],
+ ['3.13','AC चे शब्द','AC terms: RMS, peak, frequency, time period','n_acterm'],
+ ['3.14','X_L, X_C व फेज','Inductive and capacitive reactance, phase','n_react'],
+ ['3.15','RLC सर्किट व रेझोनन्स','RLC circuits, impedance, resonance, power','n_rlc'],
+ ['3.16','AC सर्किट व पॉवर फॅक्टर','AC circuits, power factor, star and delta, balanced loads','p_acpf'],
+ ['3.17','AC आणि DC तुलना','AC and DC compared','n_acdc'],
+ ['3.18','3-फेज: स्टार व डेल्टा','Three phase star and delta connections','n_3ph'],
+ ['3.19','न्यूट्रल व फेज सिक्वेन्स','Neutral, unbalanced load, phase sequence','n_neutral'],
+ ['3.20','3-फेज पॉवर मोजणे','Measurement of 3-phase power, PF improvement','n_power3']]},
 {n:'LO 4',t:'बॅटरी',e:'Install, test and maintain batteries',ls:[
- ['4.1','बॅटरी','Primary and secondary cells, grouping, charging','p_cell']]},
+ ['4.1','बॅटरी','Primary and secondary cells, grouping, charging','p_cell'],
+ ['4.2','इलेक्ट्रोलिसिस व प्लेटिंग','Laws of electrolysis, electroplating, cathodic protection','n_plate'],
+ ['4.3','लीड ॲसिड बॅटरी','Lead acid cell: construction and working','n_lead'],
+ ['4.4','लिथियम-आयन बॅटरी','Lithium-ion and other secondary cells','n_liion'],
+ ['4.5','चार्जिंगच्या पद्धती','Methods of charging, precautions','n_charge'],
+ ['4.6','बॅटरीची चाचणी व काळजी','Battery testing, care and maintenance','n_batcare'],
+ ['4.7','सेलची जोडणी','Grouping of cells for voltage and current','n_group'],
+ ['4.8','सोलर सेल','Principle and types of solar cell','n_pv']]},
 {n:'LO 5',t:'वायरिंग',e:'Estimate, assemble, install and test wiring system',ls:[
  ['5.1','जिन्याचे वायरिंग व MCB','Control of one lamp from two and three places, study of MCB, fuse, RCCB','wiring'],
- ['5.2','व्यावसायिक व औद्योगिक वायरिंग','Commercial and industrial wiring, load calculation, testing','p_comm']]},
+ ['5.2','वायरिंगचे नियम','Electricity rules for wiring','n_ierule'],
+ ['5.3','वायरिंगचे प्रकार','Types of domestic wiring, conduits','n_wtypes'],
+ ['5.4','MCB व MCCB','MCB, MCCB, isolators','n_mcb'],
+ ['5.5','RCCB / ELCB','ELCB, RCCB, RCBO','n_rccb'],
+ ['5.6','फ्यूज','Fuses: types, rating, fusing factor','n_fuse'],
+ ['5.7','केबल निवड व व्होल्टेज ड्रॉप','Grading of cables, current rating, voltage drop','n_vdrop'],
+ ['5.8','टायमर, दस्क-डॉन, इम्पल्स रिले','Timers, dusk to dawn switch, impulse relay','n_timer'],
+ ['5.9','पॉवर, कंट्रोल, कम्युनिकेशन वायरिंग','Power, control, communication and entertainment wiring','n_wcat'],
+ ['5.10','सर्किटचे नियोजन व DB','Circuit planning, sub-circuits, main board','n_circ'],
+ ['5.11','एस्टिमेशन व सर्व्हिस लाइन','Load, cable size, bill of material and cost','p_esti'],
+ ['5.12','वायरिंगचे एस्टिमेट','Material estimate from the layout','n_estw'],
+ ['5.13','वायरिंगची तपासणी','Inspection and testing of wiring installation','n_wtest'],
+ ['5.14','खास सर्किट: गोदाम, बोगदा, वर्कशॉप','Godown, tunnel, workshop and staircase circuits','n_special'],
+ ['5.15','व्यावसायिक व औद्योगिक वायरिंग','Commercial and industrial wiring, load calculation, testing','p_comm']]},
 {n:'LO 6',t:'अर्थिंग',e:'Plan and prepare earthing installation',ls:[
- ['6.1','अर्थिंग व RCCB','Importance of earthing, pipe and plate earthing, earth leakage circuit breaker','earth']]},
+ ['6.1','अर्थिंग व RCCB','Importance of earthing, pipe and plate earthing, earth leakage circuit breaker','earth'],
+ ['6.2','प्लेट व पाईप अर्थिंग','Plate and pipe earthing methods','n_pit'],
+ ['6.3','अर्थ रेझिस्टन्स मोजणे','Earth resistance and earth tester','n_eres'],
+ ['6.4','अर्थ ग्रिड व फॉल्ट','Earth faults, equipment earthing, earth grid','n_egrid'],
+ ['6.5','TT, TN, IT पद्धती','TT, TN and IT systems, grounding and earthing','n_tn']]},
 {n:'LO 7',t:'इल्युमिनेशन',e:'Plan and execute electrical illumination system',ls:[
- ['7.1','दिवे व प्रकाश','Laws of illumination, lamps and circuits','p_light']]},
+ ['7.1','दिवे व प्रकाश','Laws of illumination, lamps and circuits','p_light'],
+ ['7.2','प्रकाशाचे नियम','Laws of illumination, terms','n_lux'],
+ ['7.3','दिव्यांचे प्रकार','Types of lamps, efficacy, tube light parts','n_lamps'],
+ ['7.4','प्रकाश योजना','Lighting schemes, lumens calculation','n_illsys']]},
 {n:'LO 8',t:'मोजमाप साधने',e:'Select and perform measurements using analog and digital instruments',ls:[
- ['8.1','मोजमाप साधने','Indicating instruments, connection and errors','p_meter']]},
+ ['8.1','मोजमाप साधने','Indicating instruments, connection and errors','p_meter'],
+ ['8.2','मूव्हिंग आयर्न व मूव्हिंग कॉइल','Moving iron, moving coil and dynamometer instruments','n_miron'],
+ ['8.3','मल्टिमीटर','Multimeter and its use','n_dmm'],
+ ['8.4','एनर्जी मीटर','Single and three phase energy meters','n_emeter'],
+ ['8.5','स्मार्ट मीटर व MRI','Smart meter, automatic meter reading, prosumer','n_smart']]},
 {n:'LO 9',t:'चाचणी व कॅलिब्रेशन',e:'Perform testing, verify errors and calibrate instruments',ls:[
- ['9.1','कॅलिब्रेशन व स्मार्ट मीटर','Errors, calibration, energy meter, smart meter and grid','p_calib']]},
+ ['9.1','कॅलिब्रेशन व स्मार्ट मीटर','Errors, calibration, energy meter, smart meter and grid','p_calib'],
+ ['9.2','मीटरच्या चुका व कॅलिब्रेशन','Errors in measurement and corrections','n_calerr'],
+ ['9.3','रेंज वाढवणे व लोडिंग इफेक्ट','Loading effect, extension of range','n_range']]},
 {n:'LO 10',t:'घरगुती उपकरणे',e:'Installation, fault detection and repairing of domestic appliances',ls:[
- ['10.1','घरगुती उपकरणे','Heating and motor appliances, fault finding','p_appl']]},
+ ['10.1','घरगुती उपकरणे','Heating and motor appliances, fault finding','p_appl'],
+ ['10.2','इस्त्री व थर्मोस्टॅट','Electric iron, kettle, heaters, thermostat','n_iron'],
+ ['10.3','गीझर','Geyser','n_geyser'],
+ ['10.4','इंडक्शन कुकर','Induction cooker','n_ind'],
+ ['10.5','मिक्सर','Mixer and grinder','n_mixer'],
+ ['10.6','सीलिंग फॅन','Ceiling and table fans','n_fan'],
+ ['10.7','वॉशिंग मशीन','Washing machine','n_wash'],
+ ['10.8','फ्रिज, एसी, वॉटर कूलर','Refrigerator, AC and water cooler, electrical parts','n_fridge'],
+ ['10.9','इलेक्ट्रिक बेल व उपकरणांची अर्थिंग','Electric bell, neutral and earth of appliances','n_bell']]},
 {n:'LO 11',t:'ट्रान्सफॉर्मर',e:'Execute testing, evaluate performance and maintenance of transformer',ls:[
- ['11.1','ट्रान्सफॉर्मर कसे काम करतो','Working principle, turn ratio, regulation, losses and parts of a transformer','trafo']]}]},
+ ['11.1','ट्रान्सफॉर्मर कसे काम करतो','Working principle, turn ratio, regulation, losses and parts of a transformer','trafo'],
+ ['11.2','ट्रान्सफॉर्मरची रचना व वर्गीकरण','Construction, classification, cooling, protective devices','n_tcon'],
+ ['11.3','3-फेज ट्रान्सफॉर्मर','Three phase transformers, parallel operation','n_t3'],
+ ['11.4','OC, SC चाचणी, कार्यक्षमता','OC and SC tests, efficiency, regulation','n_oc'],
+ ['11.5','ऑटो ट्रान्सफॉर्मर','Auto transformer','n_auto'],
+ ['11.6','CT आणि PT','Instrument transformers CT and PT','n_ctpt'],
+ ['11.7','ट्रान्सफॉर्मर तेल व चाचणी','Transformer oil and its testing','n_toil'],
+ ['11.8','लहान ट्रान्सफॉर्मर वाइंडिंग','Small transformer winding','n_twind']]}]},
 2:{name:'दुसरे वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
 {n:'LO 14',t:'DC मशीन',e:'Plan, execute commissioning and evaluate performance of DC machines',ls:[
- ['14.1','DC मोटर कशी फिरते','Principle and types of DC motor, commutator, direction of rotation','dc']]},
+ ['14.1','DC जनरेटर कसा चालतो','DC generator: principle, parts, function','n_dcgen'],
+ ['14.2','EMF चे सूत्र व फील्ड','EMF equation, separately and self excited generators','n_dcemf'],
+ ['14.3','कम्युटेशन व इंटरपोल','Armature reaction, commutation, interpoles, brushes','n_comm'],
+ ['14.4','जनरेटरचे प्रकार, लॉस व कार्यक्षमता','Generator characteristics, losses, parallel operation','n_dcchar'],
+ ['14.5','DC मोटर कशी फिरते','Principle and types of DC motor, commutator, direction of rotation','dc']]},
 {n:'LO 15',t:'DC मशीनची चाचणी',e:'Execute testing and maintenance of DC machines and motor starters',ls:[
- ['15.1','DC मशीन: चाचणी व वेग','Starters, speed control, testing and maintenance','p_dctest']]},
+ ['15.1','DC मोटर व back EMF','Types of DC motor, back EMF, torque','n_backemf'],
+ ['15.2','DC मोटर स्टार्टर','DC motor starters, change of rotation','n_dcstart'],
+ ['15.3','DC मोटरचा वेग','Speed control of DC motors','n_dcspeed'],
+ ['15.4','DC मशीन: चाचणी व वेग','Starters, speed control, testing and maintenance','p_dctest']]},
 {n:'LO 16',t:'वाइंडिंग',e:'Distinguish, organise and perform motor winding',ls:[
- ['16.1','वाइंडिंग','Winding terms, coils, testing, varnishing','p_wind']]},
+ ['16.1','वाइंडिंग','Winding terms, coils, testing, varnishing','p_wind'],
+ ['16.2','आर्मेचर वाइंडिंग: Lap व Wave','Lap and wave winding, winding terms','n_lapwave'],
+ ['16.3','AC वाइंडिंगचे प्रकार','AC winding types, slot calculations','n_wtypes2'],
+ ['16.4','ग्राउलर व वाइंडिंग चाचणी','Growler, testing and varnishing','n_growl'],
+ ['16.5','मोटरचे दोष शोधणे','Troubleshooting of motors','n_mfault']]},
 {n:'LO 17',t:'AC मोटर',e:'Plan, execute commissioning and evaluate performance of AC motors',ls:[
  ['17.1','3-फेज इंडक्शन मोटर','Working principle, slip and torque','ac'],
- ['17.2','स्टार्टर व कंट्रोल पॅनेल','DOL and star-delta starters, control elements','p_start']]},
+ ['17.2','टॉर्क, स्लिप, लॉस','Speed, slip, torque, losses and tests','n_tslip'],
+ ['17.3','स्लिप रिंग मोटर','Slip ring induction motor','n_slip'],
+ ['17.4','स्टार्टर व कंट्रोल पॅनेल','DOL and star-delta starters, control elements','p_start'],
+ ['17.5','मोटर स्टार्टर: DOL ते Soft','Motor starters compared, soft starter','n_soft'],
+ ['17.6','AC मोटर: वेग व ब्रेकिंग','Speed control and braking of AC motors','n_accon'],
+ ['17.7','1-फेज मोटर','Single phase motors','n_1ph']]},
 {n:'LO 18',t:'अल्टरनेटर',e:'Execute testing and evaluate performance of alternator, MG set',ls:[
- ['18.1','अल्टरनेटर व सिंक्रोनायझिंग','Alternator, frequency, synchronising','p_alt']]},
+ ['18.1','अल्टरनेटर व सिंक्रोनायझिंग','Alternator, frequency, synchronising','p_alt'],
+ ['18.2','अल्टरनेटर पॅरलल व फेज सिक्वेन्स','Paralleling of alternators, phase sequence','n_sync'],
+ ['18.3','सिंक्रोनस मोटर','Synchronous motor, V-curve','n_syncm']]},
 {n:'LO 19',t:'इलेक्ट्रॉनिक्स',e:'Assemble simple electronic circuits and test for functioning',ls:[
- ['19.1','इलेक्ट्रॉनिक्स','Diode, rectifier, transistor, logic gates','p_elec']]},
+ ['19.1','इलेक्ट्रॉनिक्स','Diode, rectifier, transistor, logic gates','p_elec'],
+ ['19.2','रेझिस्टरचे रंग व सोल्डरिंग','Resistor colour code, active and passive components','n_rescode'],
+ ['19.3','P-N डायोड','Semiconductors, PN junction, types of diode','n_diode'],
+ ['19.4','रेक्टिफायर, फिल्टर, रेग्युलेटर','Rectifier, filter, voltage regulator','n_filt'],
+ ['19.5','ट्रान्झिस्टर: स्विच व अँप्लिफायर','Transistor as switch and amplifier','n_bjt'],
+ ['19.6','SCR, DIAC, TRIAC, IGBT','SCR, DIAC, TRIAC, MOSFET, IGBT','n_scr'],
+ ['19.7','बायनरी व लॉजिक गेट','Binary numbers and logic gates','n_logic']]},
 {n:'LO 20',t:'कंट्रोल कॅबिनेट',e:'Assemble accessories and carry out wiring of control cabinets',ls:[
- ['20.1','सर्किट आकृती वाचणे','Power and control circuit, schematic symbols','p_schem']]},
+ ['20.1','सर्किट आकृती वाचणे','Power and control circuit, schematic symbols','p_schem'],
+ ['20.2','कॉन्टॅक्टर, रिले, कॉन्टॅक्ट','Contactors, relays, control elements','n_contact'],
+ ['20.3','होल्डिंग व इंटरलॉक','Holding, interlocking and sequence control','n_inter'],
+ ['20.4','पॅनेलची मांडणी व साहित्य','Control panel layout and accessories','n_panel'],
+ ['20.5','ओव्हरलोड रिले व पॅनेल चाचणी','Overload relay setting, panel testing','n_ptest']]},
 {n:'LO 21',t:'वेग नियंत्रण',e:'Perform speed control of AC and DC motors by using solid state devices',ls:[
- ['21.1','ड्राइव्हने वेग नियंत्रण','AC and DC drives, VFD parameters','p_drive']]},
+ ['21.1','ड्राइव्हने वेग नियंत्रण','AC and DC drives, VFD parameters','p_drive'],
+ ['21.2','DC ड्राइव्ह','DC drive: block diagram and operation','n_dcdrive'],
+ ['21.3','VFD: बसवणे व सेटिंग','VVVF AC drive: parameters and installation','n_vfd']]},
 {n:'LO 22',t:'इन्व्हर्टर व UPS',e:'Detect faults and troubleshoot inverter, stabiliser, UPS',ls:[
- ['22.1','इन्व्हर्टर, स्टॅबिलायझर, UPS','Inverter, stabiliser, battery charger, UPS','p_ups']]},
+ ['22.1','इन्व्हर्टर, स्टॅबिलायझर, UPS','Inverter, stabiliser, battery charger, UPS','p_ups'],
+ ['22.2','व्होल्टेज स्टॅबिलायझर','Voltage stabiliser','n_stab'],
+ ['22.3','इन्व्हर्टर','Inverter: working, backup time','n_invert'],
+ ['22.4','इमर्जन्सी लाइट व चार्जर','Emergency light, battery charger, maintenance','n_emlight']]},
 {n:'LO 23',t:'सोलर',e:'Plan, assemble and install solar panel',ls:[
- ['23.1','सोलर सिस्टिम','Solar panel, on-grid and off-grid system','p_solar']]},
+ ['23.1','सोलर सिस्टिम','Solar panel, on-grid and off-grid system','p_solar'],
+ ['23.2','वीज निर्मितीचे प्रकार','Conventional and non-conventional power generation','n_gen'],
+ ['23.3','सूर्यमार्ग व पॅनेलचा कोन','Sun path, tilt, sizing of a solar system','n_sunpath'],
+ ['23.4','सोलर कंदील, रस्त्याचा दिवा, पंप','Solar lantern, street light and pump','n_solsys'],
+ ['23.5','सोलर DC सुरक्षा','DC side safety and isolation of solar systems','n_dcsafe']]},
 {n:'LO 24',t:'ओव्हरहेड लाइन',e:'Erect overhead domestic service line, distribution system',ls:[
- ['24.1','ट्रान्समिशन व ओव्हरहेड लाइन','Power generation, transmission, distribution, insulators','p_line']]},
+ ['24.1','ट्रान्समिशन व ओव्हरहेड लाइन','Power generation, transmission, distribution, insulators','p_line'],
+ ['24.2','ओव्हरहेड लाइन व इन्सुलेटर','Overhead line conductors, insulators, poles','n_insul'],
+ ['24.3','Sag व ॲल्युमिनियम तार जोडणे','Sag, joining aluminium conductors, safe line work','n_sag'],
+ ['24.4','सबस्टेशन व स्विचगिअर','Substation, isolator, lightning arrester','n_subst'],
+ ['24.5','वीज वितरण पद्धती','Distribution systems, feeder and distributor','n_dist'],
+ ['24.6','लाइटनिंग अरेस्टर व SPD','Lightning arresters and surge protection','n_la'],
+ ['24.7','लोडचे शब्द व टॅरिफ','Load factor, diversity factor, tariff','n_load'],
+ ['24.8','घरगुती जोडणी (service line)','Domestic service line, smart grid','n_service']]},
 {n:'LO 25',t:'सर्किट ब्रेकर',e:'Examine the faults and carry out repairing of circuit breakers',ls:[
- ['25.1','सर्किट ब्रेकर व रिले','Relays, types of circuit breakers, arc quenching','p_brk']]},
+ ['25.1','सर्किट ब्रेकर व रिले','Relays, types of circuit breakers, arc quenching','p_brk'],
+ ['25.2','संरक्षक रिले','Types of protective relays','n_relay'],
+ ['25.3','सर्किट ब्रेकर व आर्क','Circuit breakers and arc quenching','n_arc']]},
 {n:'LO 26',t:'EV चार्जिंग',e:'Install and troubleshoot electric vehicle charging stations',ls:[
- ['26.1','EV चार्जिंग स्टेशन','EV chargers, installation and safety','p_ev']]}]}};
+ ['26.1','EV चार्जिंग स्टेशन','EV chargers, installation and safety','p_ev'],
+ ['26.2','EV व चार्जर','EV types, chargers, connectors, wiring and safety','n_evtech']]}]}};
 ClassPage.start({key:'el-done',SYL,L:{...ELECTRIC,...POWER},tag:'DGT · CTS 3.0 · Electrician · NSQF 4',title:'इलेक्ट्रिशियन अभ्यास वर्ग',
  intro:'मॉड्यूल (LO) निवडा, मग पाठ निवडा. करंट वाहताना पाहा, दोष निर्माण करा आणि कारण शोधा.',
  source:'संदर्भ: DGT/CSTARI Electrician CTS अभ्यासक्रम (Version 3.0) व मागील CBT प्रश्न.'});
