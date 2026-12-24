@@ -350,23 +350,21 @@ class _AnswersScreenState extends State<AnswersScreen> {
         ),
         if (r.test.kind != TestKind.nimi) ...[
           const SizedBox(height: 18),
-          Row(
+          const Text('ANSWERS & EXPLANATIONS', style: K.label),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
             children: [
-              const Expanded(
-                child: Text('ANSWERS & EXPLANATIONS', style: K.label),
-              ),
               for (final s in _Show.values)
-                Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: InkChip(
-                    switch (s) {
-                      _Show.all => 'All',
-                      _Show.wrong => 'Wrong',
-                      _Show.skipped => 'Skipped',
-                    },
-                    on: _show == s,
-                    onTap: () => setState(() => _show = s),
-                  ),
+                InkChip(
+                  switch (s) {
+                    _Show.all => 'All',
+                    _Show.wrong => 'Wrong',
+                    _Show.skipped => 'Skipped',
+                  },
+                  on: _show == s,
+                  onTap: () => setState(() => _show = s),
                 ),
             ],
           ),

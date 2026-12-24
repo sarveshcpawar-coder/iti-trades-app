@@ -7,6 +7,7 @@ import '../../theme.dart';
 import '../../widgets/layout.dart';
 import '../help_screens.dart' show LinkRow;
 import 'parts.dart';
+import 'result_screen.dart';
 import 'test_screen.dart';
 
 const _tints = [K.sky, K.lime, K.pink, K.lilac, K.mint, K.sun];
@@ -215,7 +216,28 @@ class _TestsScreenState extends State<TestsScreen> {
       for (final q in bank.of(TestKind.pyq, year)) ...q.asked,
     }.toList()..sort();
     final hours = (random?.minutes ?? 0) ~/ 60;
+    final wrong = wrongTest(app.wrongQuestions, bank.tradeId, year);
+    final past = [
+      for (final j in app.pastTests)
+        if (j['trade'] == bank.tradeId && j['y'] == year) j,
+    ];
     return [
+      for (final j in app.openTests)
+        if (j['trade'] == bank.tradeId && j['y'] == year)
+          if (Attempt.fromJson(j) case final a?)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: LinkRow(
+                key: Key('continue-${a.test.id}'),
+                icon: Icons.play_arrow_rounded,
+                color: K.sun,
+                title: 'Continue ${a.test.title}',
+                line:
+                    '${a.answered} of ${a.questions.length} answered · '
+                    '${examClock(a.secondsLeft)} left',
+                onTap: () => open(TestScreen.resume(a)),
+              ),
+            ),
       if (random != null) ...[
         head(
           'Full tests',
@@ -298,7 +320,85 @@ class _TestsScreenState extends State<TestsScreen> {
           onTap: () => open(modules(TestKind.pyq)),
         ),
       ],
+      if (wrong != null || past.isNotEmpty) head('My practice'),
+      if (wrong != null)
+        LinkRow(
+          key: const Key('wrongQuestions'),
+          icon: Icons.replay_rounded,
+          color: K.pink,
+          title: wrong.title,
+          line: wrong.length == 1
+              ? '1 question to try again'
+              : '${wrong.length} questions to try again',
+          onTap: () => open(StartTestScreen(test: wrong)),
+        ),
+      if (past.isNotEmpty)
+        LinkRow(
+          key: const Key('pastResults'),
+          icon: Icons.history_rounded,
+          color: K.mint,
+          title: 'Past results',
+          line: 'See your marks and answers again',
+          onTap: () =>
+              open(PastResultsScreen(tradeId: bank.tradeId, year: year)),
+        ),
     ];
+  }
+}
+
+/// The last finished tests of a trade and year. Tap one to see its answers.
+class PastResultsScreen extends StatelessWidget {
+  const PastResultsScreen({
+    super.key,
+    required this.tradeId,
+    required this.year,
+  });
+  final String tradeId;
+  final int year;
+
+  @override
+  Widget build(BuildContext context) => TestsPage(
+    title: 'Past results',
+    sub: '${tradeById(tradeId).name} · ${yearLabel(year)}',
+    children: [
+      for (final (i, j) in AppScope.of(context).pastTests.indexed)
+        if (j['trade'] == tradeId && j['y'] == year)
+          LinkRow(
+            key: Key('past-$i'),
+            icon: Icons.assignment_turned_in_outlined,
+            color: _tints[i % _tints.length],
+            title: '${j['title']}',
+            line: _day('${j['at']}'),
+            trailing: '${j['r']} / ${(j['q'] as List).length}',
+            onTap: () {
+              final r = Result.fromJson(j);
+              if (r == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'The questions of this test have changed, so its '
+                      'answers cannot be shown.',
+                    ),
+                  ),
+                );
+                return;
+              }
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ResultScreen(result: r),
+                ),
+              );
+            },
+          ),
+    ],
+  );
+
+  static String _day(String iso) {
+    final d = DateTime.tryParse(iso);
+    if (d == null) return '';
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year}, '
+        '${two(d.hour)}:${two(d.minute)}';
   }
 }
 
@@ -653,6 +753,11 @@ class StartTestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paper = paperFor(test);
+    final left = AppScope.of(context).openTests
+        .where((j) => j['t'] == test.id)
+        .map(Attempt.fromJson)
+        .nonNulls
+        .firstOrNull;
     final pyq = test.kind == TestKind.pyq;
     Widget legend(QState s) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -668,7 +773,7 @@ class StartTestScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Text(stateLabel(s)),
+          Expanded(child: Text(stateLabel(s))),
         ],
       ),
     );
@@ -721,7 +826,7 @@ class StartTestScreen extends StatelessWidget {
                                     'see again.\n'}'
                           '• Tap a question number to jump to any question.\n'
                           '• ${switch (test.kind) {
-                            TestKind.nimi || TestKind.subject => 'You see your score and the right answers after you submit.',
+                            TestKind.nimi || TestKind.subject || TestKind.practice => 'You see your score and the right answers after you submit.',
                             TestKind.pyq => 'You see your score after you submit.',
                             TestKind.full => 'You see your score, and the explanations where there are any, after you submit.',
                           }}',
@@ -736,10 +841,29 @@ class StartTestScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  if (left != null) ...[
+                    InkButton(
+                      key: const Key('continueTest'),
+                      label:
+                          'Continue, ${left.answered} of '
+                          '${left.questions.length} answered',
+                      icon: Icons.play_arrow_rounded,
+                      onPressed: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute<void>(
+                          builder: (_) => TestScreen.resume(left),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   InkButton(
                     key: const Key('startTest'),
-                    label: 'Start test',
-                    icon: Icons.play_arrow_rounded,
+                    label: left == null ? 'Start test' : 'Start again',
+                    icon: left == null
+                        ? Icons.play_arrow_rounded
+                        : Icons.refresh,
+                    color: left == null ? K.saffron : K.paper,
+                    textColor: left == null ? Colors.white : K.ink,
                     onPressed: paper.isEmpty
                         ? null
                         : () => Navigator.of(context).pushReplacement(

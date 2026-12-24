@@ -4,6 +4,7 @@ import '../../models/mock_test.dart';
 import '../../models/videos.dart';
 import '../../theme.dart';
 import '../../widgets/layout.dart';
+import '../help_screens.dart' show mailSupport;
 import '../video_screen.dart';
 
 /// Page frame of the test list screens: back button, small line, title.
@@ -387,6 +388,21 @@ class ReviewCard extends StatelessWidget {
             ),
           ),
         ],
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            key: Key('report$n'),
+            style: TextButton.styleFrom(foregroundColor: K.muted),
+            icon: const Icon(Icons.flag_outlined, size: 16),
+            label: const Text('Report this question'),
+            onPressed: () => mailSupport(
+              context,
+              'Wrong question ${q.id}',
+              'What is wrong in this question?',
+              about: 'Question ${q.id}: ${q.q}',
+            ),
+          ),
+        ),
       ],
     ),
   );

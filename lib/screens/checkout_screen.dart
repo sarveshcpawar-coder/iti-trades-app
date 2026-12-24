@@ -66,7 +66,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     onTap: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 14),
-                  Text('Checkout', style: K.serifStyle(32)),
+                  Expanded(child: Text('Checkout', style: K.serifStyle(32))),
                 ],
               ),
               const SizedBox(height: 18),

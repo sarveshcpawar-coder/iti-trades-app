@@ -25,13 +25,19 @@ Future<void> openPrivacyPolicy(BuildContext context) => _open(
 
 /// Opens the phone's mail app with a message to support, started with what
 /// is needed to find a problem. The person sees it all before sending.
-Future<void> mailSupport(BuildContext context, String subject, String ask) {
+Future<void> mailSupport(
+  BuildContext context,
+  String subject,
+  String ask, {
+  String about = '',
+}) {
   final app = AppScope.of(context);
   final lines = [
     ask,
     '',
     '',
     '---',
+    if (about.isNotEmpty) about,
     'App: ${K.name} ${K.version}',
     'Phone: ${kIsWeb ? 'browser' : defaultTargetPlatform.name}',
     'Using it as: ${app.user?.role.name ?? 'not logged in'}',
@@ -62,6 +68,16 @@ class HelpScreen extends StatelessWidget {
     (
       'I chose the wrong trade',
       'Open Profile and tap Change next to your trade.',
+    ),
+    (
+      'The app closed during my test',
+      'Open Tests again and tap "Continue". Your answers and your time are '
+          'kept.',
+    ),
+    (
+      'A question or its answer is wrong',
+      'Under the question, on the page with the answers, tap "Report this '
+          'question".',
     ),
     (
       'I cannot print a test',

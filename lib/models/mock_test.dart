@@ -40,7 +40,10 @@ enum TestKind {
   subject('Subject test'),
 
   /// A full paper on the CBT pattern.
-  full('Full test');
+  full('Full test'),
+
+  /// Questions the person got wrong before.
+  practice('Practice');
 
   const TestKind(this.title);
   final String title;
@@ -493,6 +496,70 @@ List<Question> paperFor(MockTest t, [Random? rnd]) {
 /// Question banks by trade id.
 final Map<String, QuestionBank> questionBanks = {};
 
+/// The questions of [ids] that belong to [tradeId] and [year], in the order
+/// of [ids]. Employability counts for every trade.
+List<Question> pickQuestions(Iterable<String> ids, String tradeId, int year) {
+  final by = {
+    for (final q in sharedEmployability(year)) q.id: q,
+    for (final q in questionBanks[tradeId]?.questions ?? const <Question>[])
+      if (q.year == year) q.id: q,
+  };
+  return [for (final id in ids) ?by[id]];
+}
+
+/// A test of up to [kSetSize] questions the person got wrong before, or null
+/// if there are none.
+MockTest? wrongTest(Iterable<String> wrong, String tradeId, int year) {
+  final qs = pickQuestions(wrong, tradeId, year).take(kSetSize).toList();
+  if (qs.isEmpty) return null;
+  return MockTest(
+    id: '$tradeId-y$year-wrong',
+    tradeId: tradeId,
+    title: 'My wrong questions',
+    year: year,
+    questions: qs,
+    minutes: max(1, (qs.length * 1.2).ceil()),
+    kind: TestKind.practice,
+  );
+}
+
+/// Finds the test and the questions of a saved attempt or result. Null when
+/// an update of the app changed them.
+(MockTest, List<Question>)? _saved(Map j) {
+  final id = j['t'] as String, trade = j['trade'] as String;
+  final year = j['y'] as int;
+  final ids = (j['q'] as List).cast<String>();
+  final qs = pickQuestions(ids, trade, year);
+  if (qs.isEmpty || qs.length != ids.length) return null;
+  final bank =
+      questionBanks[trade] ?? QuestionBank(tradeId: trade, questions: const []);
+  final test = id.endsWith('-wrong')
+      ? wrongTest(ids, trade, year)
+      : bank.allTests(year).where((t) => t.id == id).firstOrNull;
+  return test == null ? null : (test, qs);
+}
+
+Map<String, Object> _toSave(
+  MockTest t,
+  List<Question> qs,
+  List<int?> chosen,
+  int seconds,
+  QLang lang,
+) => {
+  't': t.id,
+  'title': t.title,
+  'trade': t.tradeId,
+  'y': t.year,
+  'q': [for (final q in qs) q.id],
+  'a': [for (final c in chosen) c ?? -1],
+  's': seconds,
+  'l': lang.name,
+};
+
+List<int?> _chosen(Map j) => [
+  for (final c in (j['a'] as List).cast<int>()) c < 0 ? null : c,
+];
+
 final _shared = <int, (int, List<Question>)>{};
 
 /// The employability questions of [year] from every trade's past papers, each
@@ -546,6 +613,45 @@ class Attempt {
   late final List<bool> checked = List<bool>.filled(questions.length, false);
   int current = 0;
   int secondsUsed = 0;
+  QLang lang = QLang.both;
+
+  Map<String, Object> toJson() {
+    List<int> on(List<bool> l) => [
+      for (var i = 0; i < l.length; i++)
+        if (l[i]) i,
+    ];
+    return {
+      ..._toSave(test, questions, chosen, secondsUsed, lang),
+      'v': on(visited),
+      'm': on(marked),
+      'c': on(checked),
+      'i': current,
+    };
+  }
+
+  /// A test left in the middle, or null if it cannot be continued.
+  static Attempt? fromJson(Map j) {
+    try {
+      final found = _saved(j);
+      if (found == null) return null;
+      final a = Attempt(found.$1, found.$2)
+        ..secondsUsed = j['s'] as int
+        ..lang = QLang.values.byName(j['l'] as String);
+      a.chosen.setAll(0, _chosen(j));
+      for (final (list, key) in [
+        (a.visited, 'v'),
+        (a.marked, 'm'),
+        (a.checked, 'c'),
+      ]) {
+        for (final i in (j[key] as List).cast<int>()) {
+          list[i] = true;
+        }
+      }
+      return a..go(j['i'] as int);
+    } catch (_) {
+      return null;
+    }
+  }
 
   int get answered => chosen.where((c) => c != null).length;
 
@@ -566,7 +672,7 @@ class Attempt {
   int count(QState s) =>
       List.generate(questions.length, state).where((x) => x == s).length;
 
-  Result finish([QLang lang = QLang.both]) =>
+  Result finish() =>
       Result(test, questions, List.of(chosen), secondsUsed, lang: lang);
 }
 
@@ -587,6 +693,30 @@ class Result {
   /// The language the test was read in.
   final QLang lang;
   final DateTime date;
+
+  Map<String, Object> toJson() => {
+    ..._toSave(test, questions, chosen, seconds, lang),
+    'r': right,
+    'at': date.toIso8601String(),
+  };
+
+  /// A past result with its answers, or null if its questions have changed.
+  static Result? fromJson(Map j) {
+    try {
+      final found = _saved(j);
+      if (found == null) return null;
+      return Result(
+        found.$1,
+        found.$2,
+        _chosen(j),
+        j['s'] as int,
+        lang: QLang.values.byName(j['l'] as String),
+        date: DateTime.parse(j['at'] as String),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   bool isRight(int i) => chosen[i] != null && questions[i].isRight(chosen[i]!);
   int get right =>

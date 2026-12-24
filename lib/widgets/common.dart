@@ -54,43 +54,52 @@ class InkNavBar extends StatelessWidget {
           children: [
             // Five tabs sit closer together so they fit a small phone.
             for (var i = 0; i < items.length; i++)
-              Semantics(
-                button: true,
-                selected: i == index,
-                label: items[i].label,
-                child: GestureDetector(
-                  onTap: () => onTap(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    height: 48,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: items.length > 4
-                          ? (i == index ? 12 : 6)
-                          : (i == index ? 16 : 12),
-                    ),
-                    decoration: BoxDecoration(
-                      color: i == index ? K.sun : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          items[i].icon,
-                          color: i == index ? K.ink : Colors.white,
-                          size: 24,
-                        ),
-                        if (i == index) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            items[i].label,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                              color: K.ink,
-                            ),
+              Flexible(
+                flex: i == index ? 1 : 0,
+                child: Semantics(
+                  button: true,
+                  selected: i == index,
+                  label: items[i].label,
+                  child: GestureDetector(
+                    onTap: () => onTap(i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      height: 48,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: items.length > 4
+                            ? (i == index ? 12 : 6)
+                            : (i == index ? 16 : 12),
+                      ),
+                      decoration: BoxDecoration(
+                        color: i == index ? K.sun : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            items[i].icon,
+                            color: i == index ? K.ink : Colors.white,
+                            size: 24,
                           ),
+                          if (i == index) ...[
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  items[i].label,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    color: K.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
