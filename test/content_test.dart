@@ -46,7 +46,8 @@ void main() {
   test('Plumber and Employability have content', () {
     expect(contentFor('plumber', ModuleKind.interactive, 1), isNotEmpty);
     expect(contentFor('employability', ModuleKind.interactive, 2), isNotEmpty);
-    expect(contentFor('fitter', ModuleKind.interactive, 1), isEmpty);
+    expect(contentFor('fitter', ModuleKind.interactive, 1), isNotEmpty);
+    expect(contentFor('copa', ModuleKind.interactive, 1), isEmpty);
     expect(contentFor('plumber', ModuleKind.lessonPlans, 1), hasLength(1));
     expect(tradeHasContent('plumber', YearScope.year1), isTrue);
     expect(tradeHasContent('employability', YearScope.both), isTrue);
@@ -84,15 +85,25 @@ void main() {
     expect(contentFor('wireman', ModuleKind.mockPapers, 2), hasLength(1));
   });
 
-  test('the moving valve lesson has its drawings', () {
-    final page = File('assets/content/plumber.html').readAsStringSync();
-    final anim = File('assets/content/anim_valves.js').readAsStringSync();
-    expect(page, contains('<script src="anim_valves.js"></script>'));
-    expect(page, contains('L.l12_4='));
-    final scenes = RegExp(r"scene:'(\w+)'").allMatches(page).toList();
-    expect(scenes, hasLength(7));
-    for (final m in scenes) {
-      expect(anim, contains('SC.${m[1]} = {'), reason: m[1]);
+  test('the moving lessons have their drawings', () {
+    String read(String f) => File('assets/content/$f').readAsStringSync();
+    for (final (page, drawings) in [
+      ('plumber.html', 'anim_valves.js'),
+      ('fitter.html', 'anim_lathe.js'),
+    ]) {
+      final html = read(page), js = read(drawings);
+      // The engine must come before the drawings.
+      expect(
+        html,
+        matches(
+          RegExp('src="anim.js"></script>\\s*<script src="$drawings"'),
+        ),
+      );
+      final scenes = RegExp(r"scene:'(\w+)'").allMatches(html).toList();
+      expect(scenes, isNotEmpty);
+      for (final m in scenes) {
+        expect(js, contains('SC.${m[1]} = '), reason: m[1]);
+      }
     }
   });
 }

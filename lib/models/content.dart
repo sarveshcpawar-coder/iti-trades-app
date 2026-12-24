@@ -156,6 +156,14 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ],
   },
   'fitter': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'फिटर अभ्यास वर्ग',
+        subtitle: 'Fitter class · LO 8 centre lathe',
+        asset: 'assets/content/fitter.html',
+        years: {1},
+      ),
+    ],
     ..._plans('Fitter', lessons: [63, 65], demos: [72, 70]),
     ModuleKind.digitalLab: [
       _lab('measuring', years: {1, 2}),

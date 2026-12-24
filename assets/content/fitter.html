@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>फिटर अभ्यास वर्ग</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class_page.css">
+</head>
+<body>
+<header class="bar" id="top" hidden>
+<button id="bHome">⌂ मुख्य पान</button>
+<button id="bMod">← पाठ यादी</button>
+<b id="crumb"></b>
+<div class="pills" id="pills"></div>
+<button id="fs">पूर्ण स्क्रीन</button>
+</header>
+<main id="main"></main>
+<footer class="bar" id="foot" hidden>
+<button id="prev">← मागे</button>
+<span style="flex:1"></span>
+<button id="next" style="background:#fff;color:var(--band)">पुढे →</button>
+</footer>
+<div id="zoom"></div>
+<script src="anim.js"></script>
+<script src="anim_lathe.js"></script>
+<script src="class_page.js"></script>
+<script>
+{
+const {box,ul,tb}=ClassPage;
+/* DGT/CSTARI Fitter CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
+const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
+{n:'LO 8',t:'लेथवर विविध ऑपरेशन्स',e:'Produce components involving different operations on lathe',h:10,ls:[
+ ['8.1','सेंटर लेथ: भाग, चक व ऑपरेशन्स','Centre lathe – main parts, chucks, tool setting, speed and operations','l8_1']]}]}};
+
+const L={};
+L.l8_1={t:'सेंटर लेथ',steps:[
+{t:'सेंटर लेथ (Centre lathe)',lab:'ओळख',who:'sir',say:'लेथमध्ये <b>जॉब फिरतो</b> आणि <b>टूल सरकते</b>. भागांची नावे दाबून चित्रात शोधा.',type:'anim',scene:'lathe'},
+{t:'कोणती स्लाइड कुठे सरकते?',lab:'वरून पाहा',who:'mistri',say:'टूल चार प्रकारे हलवता येते. बटण दाबा, <b>लाल बाण</b> पाहा.',type:'anim',scene:'slides'},
+{t:'चक: 3-जॉ व 4-जॉ',lab:'प्रयोग',who:'rahul',say:'जॉब घट्ट करा. मग <b>चावी न काढता</b> मशीन सुरू करून पाहा, काय होते?',type:'anim',scene:'chuck'},
+{t:'टूलची उंची (Centre height)',lab:'प्रयोग',who:'mistri',say:'नवीन मुलांची सर्वात जास्त होणारी चूक! टूल <b>वर-खाली</b> करून पाहा.',type:'anim',scene:'centre'},
+{t:'स्पिंडलचा वेग किती?',lab:'गणित',who:'priya',say:'जॉबचा <b>व्यास बदला</b>. वेग आपोआप काढून मिळेल.',type:'anim',scene:'speed'},
+{t:'लेथवरील 10 ऑपरेशन्स',lab:'करून पाहा',who:'sir',say:'बटण दाबा. टूल <b>खरोखर धातू कापते</b> आणि जॉबचा आकार बदलतो.',type:'anim',scene:'ops'},
+{t:'ऑपरेशन ओळखा',lab:'खेळ',who:'rahul',say:'नाव लपवले आहे. <b>टूलची हालचाल पाहून</b> ऑपरेशन ओळखा.',type:'guess',good:'उत्कृष्ट! टूलची हालचाल पाहूनच ऑपरेशन ओळखता 👏',bad:'मागे जाऊन चुकलेली ऑपरेशन्स पुन्हा पाहा.',scenes:['op_facing','op_turning','op_step','op_chamfer','op_groove','op_taper','op_knurl','op_thread','op_drill','op_part']},
+{t:'एका नजरेत',lab:'शिका',who:'sir',say:'वहीत उतरवा. प्रत्येक ऑपरेशनसाठी <b>वर्कशॉपमधील जॉब</b> विचारा.',type:'html',html:`${tb(['ऑपरेशन','टूल कसे जाते','कशासाठी'],[
+['<b>Facing</b>','बाहेरून मध्याकडे','टोक सपाट, लांबी बरोबर'],
+['<b>Plain turning</b>','जॉबच्या समांतर','व्यास कमी करणे'],
+['<b>Step turning</b>','समांतर, टप्प्याटप्प्याने','पायऱ्यांचा शाफ्ट'],
+['<b>Chamfering</b>','45° च्या कोनात','कड उतरवणे, बर काढणे'],
+['<b>Grooving</b>','सरळ आत','सर्क्लिप किंवा ओ-रिंगची खाच'],
+['<b>Taper turning</b>','तिरके','टेपर पिन, सेंटर, ड्रिल शँक'],
+['<b>Knurling</b>','दाबून, समांतर','हातात पकडण्याची नक्षी'],
+['<b>Thread cutting</b>','लीड स्क्रूने ठराविक वेगाने','बोल्ट, स्टड'],
+['<b>Drilling</b>','टेलस्टॉकमधून आत','मध्यभागी छिद्र'],
+['<b>Parting off</b>','सरळ मध्यापर्यंत','तयार भाग वेगळा करणे']])}
+<div class="grid2" style="margin-top:.8em">${box('3-जॉ व 4-जॉ चक',tb(['3-जॉ','4-जॉ'],[['तिन्ही जॉ एकत्र सरकतात','प्रत्येक जॉ वेगळा सरकतो'],['गोल व षटकोनी जॉब','चौकोनी, वेडेवाकडे जॉबही'],['पटकन सेट होतो','डायलने सेट करावे लागते, वेळ लागतो'],['जॉ झिजल्यावर अचूकता कमी','पकड जास्त मजबूत']]))}
+${box('कूलंट कशाला?',ul(['टूल व जॉब <b>थंड</b> ठेवतो','चिप्स वाहून नेतो','टूलची धार जास्त टिकते','पृष्ठभाग गुळगुळीत येतो','<b>कास्ट आयर्न</b> सहसा कोरडेच कापतात']),'tip')}</div>`},
+{t:'सुरक्षित की धोकादायक?',lab:'सुरक्षा',who:'mistri',say:'25 वर्षांत मी अपघात पाहिले आहेत. प्रत्येक गोष्ट <b>बरोबर की चूक</b> ते सांगा.',type:'tick',labels:['सुरक्षित','धोकादायक'],items:[['सुरू करण्याआधी चकची चावी काढणे',0],['हातमोजे घालून लेथ चालवणे',1,'मोजे फिरत्या जॉबमध्ये अडकतात'],['सेफ्टी गॉगल वापरणे',0],['चिप्स हाताने ओढून काढणे',1,'हुक किंवा ब्रश वापरा'],['मशीन थांबवून मग व्यास मोजणे',0],['फिरता चक हाताने थांबवणे',1],['सुरू करण्याआधी पॉवर फीड न्यूट्रलला ठेवणे',0],['चक काढताना बेडवर लाकडी पाळणा (cradle) ठेवणे',0]]},
+{t:'योग्य क्रम लावा',lab:'कृती',who:'rahul',say:'प्लेन टर्निंगचा जॉब आला आहे. <b>कामाचा क्रम</b> लावा.',type:'order',items:['जॉब चकमध्ये घट्ट पकडा व चावी काढा','टूल मध्यावर (centre height) सेट करा','व्यासानुसार rpm काढून मशीनवर लावा','मशीन सुरू करून फेसिंग करा','लांबीचे टर्निंग करा','मशीन थांबवून व्यास मोजा','फिनिशिंग कट घ्या','कड चॅम्फर करा']},
+{t:'शब्दकोश',lab:'शब्द',who:'priya',say:'CBT मधील इंग्रजी शब्द. वाचा, मग <b>"मराठी लपवा"</b> दाबून सराव करा.',type:'gloss',rows:[
+['Headstock','हेडस्टॉक','स्पिंडल व गिअर असलेला पक्का भाग'],['Tailstock','टेलस्टॉक','लांब जॉबला आधार, ड्रिल लावणे'],['Carriage','कॅरेज','टूल घेऊन बेडवर सरकणारा भाग'],['Apron','एप्रन','कॅरेजचा पुढील भाग, फीड यंत्रणा'],['Compound rest','टॉप स्लाइड','कोनात वळणारी स्लाइड'],['Lead screw','लीड स्क्रू','थ्रेड कापताना कॅरेज ओढतो'],['Feed','फीड','जॉबच्या एका फेऱ्यात टूल किती पुढे जाते (mm/rev)'],['Depth of cut','कापाची खोली','एका वेळी किती धातू काढतो'],['Cutting speed','कटिंग स्पीड','पृष्ठभागाचा वेग, m/min'],['Swing','स्विंग','लेथवर फिरू शकणारा सर्वात मोठा व्यास'],['Pip','पिप','फेसच्या मध्यभागी उरलेले टोक'],['Shoulder','शोल्डर','पायरीचा कोपरा']]},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>9 प्रश्न</b>. चुकलात तर मागे जाऊन मशीन पुन्हा चालवा.',type:'quiz',qs:[
+{src:'CBT',q:'What is the function of a lathe bed?',m:'लेथ बेडचे काम काय?',o:[['To locate spindle motor','स्पिंडल मोटर बसवणे'],['To provide slide-ways','सरकण्यासाठी मार्ग देणे'],['To locate tool post','टूल पोस्ट बसवणे'],['To locate tailstock spindle','टेलस्टॉक स्पिंडल बसवणे']],a:1,w:'बेडवरील ways वरून कॅरेज व टेलस्टॉक सरकतात.'},
+{src:'CBT',q:'Why is cast iron used to manufacture lathe bed?',m:'लेथ बेडसाठी कास्ट आयर्न का वापरतात?',o:[['Absorbs vibration','कंपने शोषतो'],['Less weight','वजन कमी'],['More ductile','जास्त तन्य'],['Resists corrosion','गंजत नाही']],a:0,w:'कंपने शोषल्यामुळे फिनिश चांगला येतो.'},
+{src:'CBT',q:'What is the purpose of tail stock in lathe?',m:'टेलस्टॉकचे काम काय?',o:[['To support the lengthy work','लांब जॉबला आधार देणे'],['To hold the job','जॉब पकडणे'],['To accommodate the tool post','टूल पोस्ट ठेवणे'],['To hold the carrier','कॅरिअर पकडणे']],a:0,w:'दुसऱ्या टोकाला सेंटरचा आधार देतो.'},
+{src:'सराव',q:'What is the defect caused if the tool is not set to the correct centre height while facing?',m:'फेसिंग करताना टूल मध्यावर नसेल तर कोणता दोष येतो?',o:[['Convex face','बहिर्गोल फेस'],['Concave face','अंतर्गोल फेस'],['Pip left in the centre','मध्यभागी पिप उरते'],['Rough surface','खडबडीत पृष्ठभाग']],a:2,w:'टूल मध्यापर्यंत पोहोचत नाही, म्हणून टोक उरते.'},
+{src:'CBT',q:'Calculate spindle speed for turning dia 40 mm cast iron rod, if the cutting speed is 15 m/min.',m:'40 mm व्यासाच्या कास्ट आयर्न रॉडसाठी, कटिंग स्पीड 15 m/min असताना स्पिंडल वेग काढा.',o:['119.4 rpm','219.3 rpm','109.4 rpm','100.3 rpm'],a:0,w:'n = 1000 × 15 ÷ (3.14 × 40) = 119.4 rpm.'},
+{src:'सराव',q:'Name the operation that removes burr and sharpness from the edge of a component.',m:'जॉबच्या कडेची बर व धार काढणारे ऑपरेशन कोणते?',o:[['Grooving','ग्रूव्हिंग'],['Chamfering','चॅम्फरिंग'],['Step turning','स्टेप टर्निंग'],['Plain turning','प्लेन टर्निंग']],a:1,w:'चॅम्फरिंग, सहसा 45°.'},
+{src:'CBT',q:'What operation is performed if the tailstock centre is offset from the head stock while working between centres?',m:'दोन सेंटरमध्ये काम करताना टेलस्टॉक बाजूला सरकवल्यास कोणते ऑपरेशन होते?',o:[['Parallel turning','पॅरलल टर्निंग'],['Taper turning','टेपर टर्निंग'],['Threading','थ्रेडिंग'],['Step turning','स्टेप टर्निंग']],a:1,w:'जॉब तिरका होतो, म्हणून व्यास हळूहळू बदलतो.'},
+{src:'CBT',q:'What safety precaution should be followed before starting the lathe machine?',m:'लेथ सुरू करण्याआधी कोणती काळजी घ्यावी?',o:[['Never stop the rotating chuck with hand','फिरता चक हाताने थांबवू नका'],['Do not leave the chuck key in the chuck','चावी चकमध्ये सोडू नका'],['Power feeds in neutral position','पॉवर फीड न्यूट्रलला ठेवा'],['Engage the brake','ब्रेक लावा']],a:2,w:'CBT उत्तरानुसार: पॉवर फीड न्यूट्रल. चावी काढणे हेही तितकेच महत्त्वाचे आहे.'},
+{src:'सराव',q:'Which chuck can hold an irregular shaped job?',m:'वेड्यावाकड्या आकाराचा जॉब कोणत्या चकमध्ये धरता येतो?',o:[['Three jaw chuck','3-जॉ चक'],['Four jaw independent chuck','4-जॉ चक'],['Drill chuck','ड्रिल चक'],['Collet chuck','कोलेट चक']],a:1,w:'प्रत्येक जॉ वेगळा सरकवता येतो.'}]}],
+end:'<b>जॉब फिरतो, टूल सरकते.</b> Headstock · Chuck · Carriage · Tailstock · Bed.<br>टूल <b>मध्यावर</b> ठेवा · n = 1000V ÷ πd · मोठा जॉब = कमी rpm · <b>चावी काढल्याशिवाय मशीन सुरू नाही.</b>'};
+
+ClassPage.start({key:'fi-done',SYL,L,tag:'DGT · CTS 3.0 · Fitter · NSQF 4',title:'फिटर अभ्यास वर्ग',
+ intro:'मॉड्यूल (LO) निवडा, मग पाठ निवडा. यंत्र चालवून पाहा, खेळ खेळा आणि CBT प्रश्न सोडवा.',
+ source:'संदर्भ: DGT/CSTARI Fitter CTS अभ्यासक्रम (Version 3.0) व मागील CBT प्रश्न.'});
+}
+</script>
+</body>
+</html>
