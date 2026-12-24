@@ -240,7 +240,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: [
       ContentItem(
         title: 'रोजगारक्षमता कौशल्ये वर्ग',
-        subtitle: 'Employability class · Year 1 and 2',
+        subtitle: 'Employability class · all topics, year 1 and 2',
         asset: 'assets/content/employability.html',
         years: {1, 2},
       ),
