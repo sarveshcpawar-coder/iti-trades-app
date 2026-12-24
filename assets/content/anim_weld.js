@@ -108,7 +108,7 @@ const RUNS = ['रूट रन', 'दुसरी रन', 'तिसरी र
 SC.vbutt = {
   en: 'V butt joint, runs', mr: 'V बट जोड: रननुसार भरणे', vb: 500,
   init: () => ({ u: 0, to: 4, pre: false }),
-  auto(st) { st.to = 4; if (st.u >= 4) { st.w = (st.w || 0) + 1 / 60; if (st.w > 3) { st.w = 0; st.u = 0; st.pre = !st.pre; } } },
+  auto(st) { st.to = 4; if (st.u >= 4) { st.w = (st.w || 0) + st.dt; if (st.w > 3) { st.w = 0; st.u = 0; st.pre = !st.pre; } } },
   step(st, dt) { if (st.u < st.to) st.u = Math.min(st.to, st.u + dt * .3); const k = st.u - Math.floor(st.u), n = Math.floor(st.u) + clamp(k / .7); st.a = (st.pre ? -6 : 0) + n * 1.5; },
   svg: p => more(p) + `<path d="M20 262H480" stroke="#b9a27a" stroke-width="9"/><path d="M20 250H480" stroke="#7d8a95" stroke-width="2" stroke-dasharray="8 6"/><g data-k="l"><path d="M34 172H196L230 238V248H34Z" fill="url(#${p}g)" ${sw(2.5)}/></g><g data-k="r"><path d="M466 172H304L270 238V248H466Z" fill="url(#${p}g)" ${sw(2.5)}/></g><g data-k="runs"></g><path data-k="slag" fill="#4a3b31" ${sw(1)}/><circle data-k="ht" r="26" fill="url(#${p}ht)"/><circle data-k="arc" r="28" fill="url(#${p}ar)"/><g data-k="rod"><rect x="-7" y="-120" width="14" height="118" fill="#c98f5a" ${sw(1.8)}/><rect x="-3" y="-120" width="6" height="122" fill="#dfe7ec" ${sw(1)}/><rect x="-13" y="-160" width="26" height="46" rx="6" fill="url(#${p}hd)" ${sw()}/></g><path data-k="sp" stroke="#ff8f14" stroke-width="2.600" stroke-linecap="round"/>${text(410, 34, '', { k: 'nm', size: 20, fill: '#c62828' })}<g data-k="ham"><rect x="-26" y="-8" width="52" height="13" rx="3" fill="#6f7d88" ${sw()}/><path d="M26 -8L42 0L26 5Z" fill="#6f7d88" ${sw()}/><path d="M0 0L20 -80" stroke="#8a5a26" stroke-width="8" stroke-linecap="round"/></g>`,
   draw(q, st, t) {

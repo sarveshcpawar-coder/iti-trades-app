@@ -62,7 +62,7 @@ function mount(host, key, opt = {}) {
   const c = { sc, st, svg, auto: opt.auto !== false && !calm(), part: -1, onTick: opt.onTick };
   let last = 0, t = 0, seen = false;
   const paint = dt => {
-    st.playing = c.auto; if (c.auto) sc.auto(st, t);
+    st.playing = c.auto; st.dt = dt; if (c.auto) sc.auto(st, t);
     if ('goal' in st) st.o += clamp(st.goal - st.o, -dt * .55, dt * .55);
     if (sc.step) sc.step(st, dt);
     const dir = st.v < 0 ? -1 : 1, f = sc.flow ? sc.flow(st) : 0;

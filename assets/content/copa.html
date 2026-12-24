@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COPA अभ्यास वर्ग</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class_page.css">
+</head>
+<body>
+<header class="bar" id="top" hidden>
+<button id="bHome">⌂ मुख्य पान</button>
+<button id="bMod">← पाठ यादी</button>
+<b id="crumb"></b>
+<div class="pills" id="pills"></div>
+<button id="fs">पूर्ण स्क्रीन</button>
+</header>
+<main id="main"></main>
+<footer class="bar" id="foot" hidden>
+<button id="prev">← मागे</button>
+<span style="flex:1"></span>
+<button id="next" style="background:#fff;color:var(--band)">पुढे →</button>
+</footer>
+<div id="zoom"></div>
+<script src="anim.js"></script>
+<script src="anim_copa.js"></script>
+<script src="class_page.js"></script>
+<script>
+{
+const {box,ul,tb}=ClassPage;
+/* DGT/CSTARI COPA CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
+const SYL={1:{name:'एक वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 3.5',mods:[
+{n:'LO 6',t:'MySQL डेटाबेस',e:'Create and manage database file by using MySQL',h:10,ls:[
+ ['6.1','SELECT क्वेरी कशी चालते','Simple select queries, WHERE, ORDER BY, functions, primary key','l6_1']]},
+{n:'LO 7',t:'कॉम्प्युटर नेटवर्क',e:'Install, setup, configure, troubleshoot and secure network including Internet',h:20,ls:[
+ ['7.1','पॅकेट, राउटर व टोपोलॉजी','How networks work, routing across networks, network devices, topologies, IP address','l7_1']]},
+{n:'LO 9',t:'JavaScript',e:'Develop web pages using JavaScript',ls:[
+ ['9.1','JavaScript ओळीने चालवून पाहा','Loops, arrays, string data type and operators in JavaScript','l9_1']]},
+{n:'LO 14',t:'Python',e:'Write programs using Python language',h:20,ls:[
+ ['14.1','Python ओळीने चालवून पाहा','Variables, conditional statements, looping, lists and functions','l14_1']]}]}};
+
+const L={};
+L.l6_1={t:'SELECT क्वेरी',steps:[
+{t:'क्वेरी टेबलमधून ओळी निवडते',lab:'प्रयोग',who:'sir',say:'नारिंगी चौकट <b>प्रत्येक ओळ तपासते</b>. अट खरी असेल तर ती उत्तरात जाते.',type:'anim',scene:'sql'},
+{t:'एका नजरेत',lab:'शिका',who:'priya',say:'SQL चे तीन गट. CBT मध्ये <b>कोणता कोणत्या गटात</b> हे विचारतात.',type:'html',html:`${tb(['गट','काम','कमांड'],[
+['<b>DDL</b>','टेबलची रचना','CREATE, ALTER, DROP, TRUNCATE'],['<b>DML</b>','आतील माहिती','INSERT, UPDATE, DELETE'],['<b>DCL</b>','परवानगी','GRANT, REVOKE']])}
+<div class="grid2" style="margin-top:.8em">${box('Primary key की Foreign key?',ul(['<b>Primary key</b>: प्रत्येक ओळीची वेगळी ओळख. दोनदा येत नाही, रिकामी (NULL) चालत नाही','<b>Foreign key</b>: दुसऱ्या टेबलच्या primary key शी जोडणारा कॉलम']))}
+${box('सर्वात धोकादायक चूक!',ul(['<b>DELETE FROM student;</b>','WHERE विसरलात तर <b>सगळ्या ओळी</b> जातात','आधी त्याच WHERE ने SELECT करून पाहा']),'tip')}</div>`},
+{t:'क्रम लावा',lab:'कृती',who:'rahul',say:'पहिला डेटाबेस तयार करायचा आहे. <b>क्रम</b> लावा.',type:'order',items:['CREATE DATABASE iti;','USE iti;','CREATE TABLE student (...);','INSERT INTO student VALUES (...);','SELECT * FROM student;','UPDATE student SET marks = 45 WHERE roll = 2;']},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>5 प्रश्न</b>.',type:'quiz',qs:[
+{src:'सराव',q:'Which clause is used to filter rows in a SELECT query?',m:'ओळी गाळण्यासाठी कोणता भाग?',o:['ORDER BY','WHERE','FROM','GROUP BY'],a:1,w:'WHERE नंतर अट लिहितात.'},
+{src:'सराव',q:'Which column can be a primary key in a student table?',m:'विद्यार्थी टेबलमध्ये primary key कोणता कॉलम?',o:[['name','नाव'],['trade','ट्रेड'],['roll','रोल नंबर'],['marks','गुण']],a:2,w:'तो प्रत्येकाचा वेगळा असतो.'},
+{src:'सराव',q:'Which of the following is a DDL statement?',m:'यातील DDL कमांड कोणती?',o:['INSERT','UPDATE','CREATE','DELETE'],a:2,w:'CREATE रचना तयार करते. बाकी DML.'},
+{src:'सराव',q:'What does SELECT AVG(marks) return?',m:'SELECT AVG(marks) काय देते?',o:[['All marks','सगळे गुण'],['The highest marks','सर्वाधिक गुण'],['The average of marks','गुणांची सरासरी'],['Number of rows','ओळींची संख्या']],a:2,w:'एकच उत्तर.'},
+{src:'सराव',q:'What happens if DELETE is run without a WHERE clause?',m:'WHERE शिवाय DELETE चालवले तर?',o:[['An error is shown','चूक दाखवते'],['Only the first row is deleted','पहिली ओळ जाते'],['All rows are deleted','सगळ्या ओळी जातात'],['The table itself is dropped','टेबलच जाते']],a:2,w:'टेबल राहते, पण रिकामे होते.'}]}],
+end:'<b>SELECT</b> काय · <b>FROM</b> कुठून · <b>WHERE</b> कोणते · <b>ORDER BY</b> कोणत्या क्रमाने.<br>DDL = रचना, DML = माहिती, DCL = परवानगी.'};
+
+L.l7_1={t:'कॉम्प्युटर नेटवर्क',steps:[
+{t:'डेटा पॅकेटमधून कसा जातो?',lab:'प्रयोग',who:'sir',say:'तुम्ही पाठवलेला संदेश असा प्रवास करतो. <b>पॅकेट हरवून</b> आणि <b>मार्ग तोडून</b> पाहा.',type:'anim',scene:'packet'},
+{t:'टोपोलॉजी: कोणती भरवशाची?',lab:'प्रयोग',who:'rahul',say:'1 नंबरचा संगणक 4 ला पत्र पाठवतो. <b>केबल तोडा</b> आणि कोण बंद पडते ते पाहा.',type:'anim',scene:'topo'},
+{t:'एका नजरेत',lab:'शिका',who:'priya',say:'Hub, switch आणि router यांत गोंधळ होतो. <b>तुलना</b> करा.',type:'html',html:`${tb(['उपकरण','काय करते','OSI layer'],[
+['<b>Hub</b>','आलेला डेटा <b>सगळ्यांना</b> पाठवतो','1 (Physical)'],['<b>Switch</b>','MAC address पाहून <b>योग्य संगणकालाच</b> पाठवतो','2 (Data link)'],['<b>Router</b>','IP address पाहून <b>वेगळ्या नेटवर्ककडे</b> मार्ग काढतो','3 (Network)']])}
+<div class="grid2" style="margin-top:.8em">${box('प्रोटोकॉल',ul(['<b>HTTP / HTTPS</b>: वेबसाइट','<b>FTP</b>: फाइल पाठवणे','<b>SMTP</b>: मेल पाठवणे, <b>POP / IMAP</b>: मेल घेणे','<b>TCP</b>: खात्रीने पोहोचवतो, <b>UDP</b>: जलद पण खात्री नाही']))}
+${box('नेट चालत नाही? असे शोधा',ul(['केबल व दिवे पाहा','<b>ipconfig</b>: IP मिळाला का?','<b>ping</b> राउटरला, मग वेबसाइटला','दुसरा संगणक चालतो का ते पाहा']),'tip')}</div>`},
+{t:'Hub, Switch की Router?',lab:'खेळ',who:'mistri',say:'प्रत्येक कामासाठी <b>योग्य उपकरण</b> निवडा.',type:'tick',labels:['Switch','Router'],items:[['लॅबमधील 24 संगणक एकमेकांना जोडणे',0],['लॅबचे नेटवर्क इंटरनेटला जोडणे',1],['MAC address वापरून डेटा पाठवणे',0],['IP address पाहून मार्ग निवडणे',1],['OSI च्या layer 2 वर काम',0],['घरात एका कनेक्शनवर अनेक फोनना इंटरनेट देणे',1]]},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>6 प्रश्न</b>.',type:'quiz',qs:[
+{src:'सराव',q:'At which layer of the OSI model does the router operate?',m:'राउटर OSI च्या कोणत्या layer वर काम करतो?',o:['Layer 2','Layer 3','Layer 6','Layer 7'],a:1,w:'Network layer, IP address वापरतो.'},
+{src:'सराव',q:'Which topology combines characteristics of linear bus and star topologies?',m:'बस व स्टार मिळून कोणती टोपोलॉजी?',o:['Bus','Star','Tree','Mesh'],a:2,w:'Tree.'},
+{src:'सराव',q:'Which cable transmits messages in the form of light waves?',m:'प्रकाशाच्या रूपात संदेश नेणारी केबल?',o:['STP cable','UTP cable','Co-axial cable','Optical fibre cable'],a:3,w:'सर्वात जलद व लांब अंतरासाठी.'},
+{src:'सराव',q:'How many pairs of wires does a category 5 UTP cable contain?',m:'Cat 5 UTP केबलमध्ये तारांच्या किती जोड्या?',o:['3','4','5','6'],a:1,w:'4 जोड्या = 8 तारा.'},
+{src:'सराव',q:'Which protocol is used to transfer files from one host to another?',m:'फाइल पाठवण्यासाठी कोणता प्रोटोकॉल?',o:['FTP','SMTP','POP','Telnet'],a:0,w:'File Transfer Protocol.'},
+{src:'सराव',q:'In a star topology, what happens if one computer cable breaks?',m:'स्टारमध्ये एका संगणकाची केबल तुटली तर?',o:[['The whole network stops','सगळे बंद'],['Only that computer is cut off','फक्त तोच बंद'],['The switch stops','स्विच बंद'],['Half the network stops','अर्धे बंद']],a:1,w:'बाकी चालू राहतात.'}]}],
+end:'संदेश <b>पॅकेटमध्ये</b> तुटतो, राउटर मार्ग निवडतो, TCP हरवलेले पुन्हा पाठवतो.<br>स्विच = LAN च्या आत · राउटर = नेटवर्क ते नेटवर्क · लॅबसाठी <b>स्टार</b>.'};
+
+L.l9_1={t:'JavaScript',steps:[
+{t:'प्रोग्राम ओळीने चालवा',lab:'करून पाहा',who:'sir',say:'<b>"पुढची ओळ"</b> दाबत जा. मेमरीत काय बदलते ते पाहा.',type:'anim',scene:'js'},
+{t:'एका नजरेत',lab:'शिका',who:'priya',say:'हे तक्ते CBT च्या आधी नक्की वाचा.',type:'html',html:`<div class="grid2">${box('Array च्या पद्धती',tb(['पद्धत','काय करते'],[['<b>push()</b>','शेवटी जोडते'],['<b>pop()</b>','शेवटचा काढते'],['<b>shift()</b>','पहिला काढते'],['<b>unshift()</b>','सुरुवातीला जोडते'],['<b>join()</b>','सगळे जोडून एक string'],['<b>sort()</b>','क्रम लावते']]))}
+${box('ऑपरेटर',tb(['चिन्ह','अर्थ'],[['<b>=</b>','किंमत ठेवा'],['<b>==</b>','किंमत सारखी?'],['<b>===</b>','किंमत <b>आणि प्रकार</b> सारखा?'],['<b>%</b>','भागाकारातील बाकी'],['<b>+</b>','बेरीज किंवा string जोडणी']]))}</div>
+<div style="margin-top:.8em">${box('for लूपचे 3 भाग',ul(['<b>for (सुरुवात; अट; बदल)</b>','सुरुवात <b>एकदाच</b>, अट <b>प्रत्येक फेरीआधी</b>, बदल <b>प्रत्येक फेरीनंतर</b>','बदल विसरलात तर लूप कधीच थांबत नाही (infinite loop)']),'tip')}</div>`},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>7 प्रश्न</b>. आधी मनात प्रोग्राम चालवा.',type:'quiz',qs:[
+{src:'सराव',q:'What will be the output? var x = 13 + "03"; alert(x);',m:'आउटपुट काय येईल?',o:['16','133','1303','13 03'],a:2,w:'"03" string आहे, म्हणून जोडणी.'},
+{src:'सराव',q:'Which method removes the last element from an array?',m:'शेवटचा घटक कोण काढते?',o:['join()','push()','pop()','shift()'],a:2,w:'pop = शेवटचा, shift = पहिला.'},
+{src:'सराव',q:'Which operator is used to check both value and type?',m:'किंमत व प्रकार दोन्ही तपासणारे चिन्ह?',o:['#','=','==','==='],a:3,w:'5 === "5" हे false.'},
+{src:'सराव',q:'How many parts are there in a for loop?',m:'for लूपचे किती भाग?',o:['2','3','4','5'],a:1,w:'सुरुवात, अट, बदल.'},
+{src:'सराव',q:'What is the purpose of the modulus (%) operator?',m:'% चे काम काय?',o:[['Percentage value','टक्केवारी'],['Product value','गुणाकार'],['Remainder value','बाकी'],['Quotient value','भागाकार']],a:2,w:'17 % 5 = 2.'},
+{src:'सराव',q:'Which brackets are used to write an array in JavaScript?',m:'Array साठी कोणता कंस?',o:[['Round ( )','गोल'],['Square [ ]','चौकोनी'],['Curly { }','महिरपी'],['Angle < >','कोनी']],a:1,w:'{ } हे object साठी.'},
+{src:'सराव',q:'Which error indicates that the variable used is not declared?',m:'व्हेरिएबल तयारच केले नसेल तर कोणती चूक?',o:['Eval Error','Range Error','Reference Error','Syntax Error'],a:2,w:'नाव सापडत नाही = ReferenceError.'}]}],
+end:'संगणक <b>एका वेळी एक ओळ</b> चालवतो. for (सुरुवात; अट; बदल).<br>push/pop = शेवट · shift/unshift = सुरुवात · <b>===</b> प्रकारही तपासतो.'};
+
+L.l14_1={t:'Python',steps:[
+{t:'प्रोग्राम ओळीने चालवा',lab:'करून पाहा',who:'sir',say:'<b>"पुढची ओळ"</b> दाबा. लाल आकडा कोणत्या <b>डब्यात</b> जातो ते पाहा. मग दुसरा प्रोग्राम निवडा.',type:'anim',scene:'python'},
+{t:'एका नजरेत',lab:'शिका',who:'priya',say:'Python मध्ये <b>जागा (indentation)</b> फार महत्त्वाची. कंसाऐवजी जागाच सांगते कोण कोणाच्या आत.',type:'html',html:`${tb(['प्रकार','उदाहरण','खास गोष्ट'],[
+['<b>int, float</b>','5, 3.14','पूर्णांक, दशांश'],['<b>str</b>','"ITI"','अवतरण चिन्हात'],['<b>bool</b>','True, False','पहिले अक्षर मोठे'],['<b>list</b>','[1, 2, 3]','बदलता येते'],['<b>tuple</b>','(1, 2, 3)','बदलता येत <b>नाही</b>'],['<b>dict</b>','{"roll": 5}','नाव : किंमत जोड्या']])}
+<div class="grid2" style="margin-top:.8em">${box('range समजून घ्या',ul(['<b>range(5)</b>: 0, 1, 2, 3, 4','<b>range(1, 6)</b>: 1, 2, 3, 4, 5','<b>range(0, 10, 2)</b>: 0, 2, 4, 6, 8','शेवटचा आकडा <b>कधीच येत नाही</b>']),'tip')}
+${box('नेहमीच्या चुका',ul(['if, for, def नंतर <b>:</b> विसरणे','आतली ओळ पुढे न सरकवणे (IndentationError)','input() नेहमी <b>string</b> देते. आकडा हवा तर int(input())']))}</div>`},
+{t:'क्रम लावा',lab:'कोडे',who:'rahul',say:'मोठा आकडा शोधायचा प्रोग्राम. ओळी <b>विस्कटल्या</b> आहेत, क्रम लावा.',type:'order',items:['a = int(input())','b = int(input())','if a > b:','    print(a, "is bigger")','else:','    print(b, "is bigger")']},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>6 प्रश्न</b>. आधी मनात चालवा, मग उत्तर द्या.',type:'quiz',qs:[
+{src:'सराव',q:'How many times does the loop run? for i in range(1, 6):',m:'लूप किती वेळा चालेल?',o:['4','5','6','7'],a:1,w:'1 ते 5.'},
+{src:'सराव',q:'What is the output? print("5" + "3")',m:'आउटपुट काय?',o:['8','53','5 3',['An error','चूक']],a:1,w:'दोन्ही string, म्हणून जोडणी.'},
+{src:'सराव',q:'What is the index of the first element of a list?',m:'List मधील पहिल्या घटकाचा index?',o:['0','1','-1','2'],a:0,w:'मोजणी 0 पासून.'},
+{src:'सराव',q:'Which data type cannot be changed after it is created?',m:'तयार झाल्यावर बदलता येत नाही असा प्रकार?',o:['list','dict','tuple','set'],a:2,w:'tuple immutable आहे.'},
+{src:'सराव',q:'Which keyword is used to define a function in Python?',m:'फंक्शन तयार करायला कोणता शब्द?',o:['function','def','fun','define'],a:1,w:'def area(l, b):'},
+{src:'सराव',q:'What type of value does input() return?',m:'input() कोणत्या प्रकारची किंमत देते?',o:['int','float','str','bool'],a:2,w:'आकडा हवा असेल तर int() ने बदला.'}]}],
+end:'व्हेरिएबल = <b>नाव दिलेला डबा</b>. for = ठराविक फेऱ्या, if = निर्णय, def = पुन्हा वापरता येणारे काम.<br>जागा (indentation) व <b>:</b> विसरू नका.'};
+
+ClassPage.start({key:'co-done',SYL,L,tag:'DGT · CTS 3.0 · COPA · NSQF 3.5',title:'COPA अभ्यास वर्ग',
+ intro:'मॉड्यूल (LO) निवडा, मग पाठ निवडा. प्रोग्राम ओळीने चालवा, पॅकेट पाठवा आणि क्वेरी चालताना पाहा.',
+ source:'संदर्भ: DGT/CSTARI COPA CTS अभ्यासक्रम (Version 3.0).'});
+}
+</script>
+</body>
+</html>

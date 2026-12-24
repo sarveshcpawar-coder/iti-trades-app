@@ -43,11 +43,15 @@ void main() {
     }
   });
 
-  test('Plumber and Employability have content', () {
-    expect(contentFor('plumber', ModuleKind.interactive, 1), isNotEmpty);
+  test('every trade has moving lessons', () {
+    for (final t in trades.where((t) => t.id != 'employability')) {
+      expect(
+        contentFor(t.id, ModuleKind.interactive, 1),
+        isNotEmpty,
+        reason: t.id,
+      );
+    }
     expect(contentFor('employability', ModuleKind.interactive, 2), isNotEmpty);
-    expect(contentFor('fitter', ModuleKind.interactive, 1), isNotEmpty);
-    expect(contentFor('copa', ModuleKind.interactive, 1), isEmpty);
     expect(contentFor('plumber', ModuleKind.lessonPlans, 1), hasLength(1));
     expect(tradeHasContent('plumber', YearScope.year1), isTrue);
     expect(tradeHasContent('employability', YearScope.both), isTrue);
@@ -90,6 +94,10 @@ void main() {
     for (final (page, drawings) in [
       ('plumber.html', 'anim_valves.js'),
       ('fitter.html', 'anim_lathe.js'),
+      ('welder.html', 'anim_weld.js'),
+      ('electrician.html', 'anim_electric.js'),
+      ('wireman.html', 'anim_electric.js'),
+      ('copa.html', 'anim_copa.js'),
     ]) {
       final html = read(page), js = read(drawings);
       // The engine must come before the drawings.
@@ -99,7 +107,11 @@ void main() {
           RegExp('src="anim.js"></script>\\s*<script src="$drawings"'),
         ),
       );
-      final scenes = RegExp(r"scene:'(\w+)'").allMatches(html).toList();
+      // Electrician and Wireman share their lessons.
+      final lessons = html.contains('lessons_electric.js')
+          ? read('lessons_electric.js')
+          : html;
+      final scenes = RegExp(r"scene:'(\w+)'").allMatches(lessons).toList();
       expect(scenes, isNotEmpty);
       for (final m in scenes) {
         expect(js, contains('SC.${m[1]} = '), reason: m[1]);

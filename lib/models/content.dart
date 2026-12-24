@@ -170,12 +170,28 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ],
   },
   'electrician': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'इलेक्ट्रिशियन अभ्यास वर्ग',
+        subtitle: 'Electrician class · circuits, earthing, motors',
+        asset: 'assets/content/electrician.html',
+        years: {1, 2},
+      ),
+    ],
     ..._plans('Electrician', lessons: [66, 68], demos: [72, 79]),
     ModuleKind.digitalLab: [
       _lab('electrical', years: {1, 2}),
     ],
   },
   'wireman': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'वायरमन अभ्यास वर्ग',
+        subtitle: 'Wireman class · wiring, earthing, machines',
+        asset: 'assets/content/wireman.html',
+        years: {1},
+      ),
+    ],
     ..._plans('Wireman', lessons: [60, 64], demos: [81, 77]),
     ModuleKind.digitalLab: [
       _lab('electrical', years: {1, 2}),
@@ -196,12 +212,30 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ],
   },
   'welder': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'वेल्डर अभ्यास वर्ग',
+        subtitle: 'Welder class · arc welding, gas cutting',
+        asset: 'assets/content/welder.html',
+        years: {1},
+      ),
+    ],
     ..._plans('Welder', lessons: [83], demos: [100]),
     ModuleKind.digitalLab: [
       _lab('welding', years: {1}),
     ],
   },
-  'copa': _plans('COPA', lessons: [93], demos: [120]),
+  'copa': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'COPA अभ्यास वर्ग',
+        subtitle: 'COPA class · Python, JavaScript, SQL, network',
+        asset: 'assets/content/copa.html',
+        years: {1},
+      ),
+    ],
+    ..._plans('COPA', lessons: [93], demos: [120]),
+  },
   'employability': {
     ModuleKind.interactive: [
       ContentItem(
