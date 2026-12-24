@@ -131,6 +131,41 @@ void main() {
     expect(QuestionBank.parse(file)!.fullTests(1).length, 1);
   });
 
+  test('modules follow the 2025 syllabus; moved ones keep their test ids', () {
+    QuestionBank bank(String t) =>
+        QuestionBank.parse(File('assets/tests/$t.json').readAsStringSync())!;
+    List<String> titles(QuestionBank b, int y) => [
+      for (final m in b.modules(TestKind.nimi, y)) m.title,
+    ];
+    final w = bank('wireman');
+    expect(titles(w, 1), containsAll(['DC Motors', 'Transformer']));
+    expect(titles(w, 1), isNot(contains('Computer practice')));
+    expect(titles(w, 2), containsAll(['Illumination', 'Commercial wiring']));
+    expect(titles(w, 2), isNot(contains('Transformer')));
+    for (final y in [1, 2]) {
+      final mods = w.modules(TestKind.nimi, y);
+      expect({for (final m in mods) (m.sem, m.code)}.length, mods.length);
+    }
+    String id(QuestionBank b, int y, String title) => b
+        .modules(TestKind.nimi, y)
+        .firstWhere((m) => m.title == title)
+        .sets
+        .first
+        .id;
+    expect(id(w, 1, 'DC Generator'), 'wireman-y2-nimi-m3-s1');
+    expect(id(w, 2, 'Illumination'), 'wireman-y1-nimi-m14-s1');
+
+    // Hidden modules do not shift the ids after them.
+    final c = bank('copa');
+    expect(titles(c, 1), isNot(contains('Programming with VBA')));
+    expect(id(c, 1, 'E - Commerce'), 'copa-y1-nimi-m14-s1');
+    expect(c.fullTest(1)!.questions.any((q) => q.hidden), isFalse);
+    final p = bank('plumber');
+    expect(titles(p, 1), isNot(contains('Welding')));
+    expect(titles(p, 1), contains('Soldering'));
+    expect(id(p, 1, 'Mason Work'), 'plumber-y1-nimi-m7-s1');
+  });
+
   test('subject tests; employability is shared by every trade', () {
     questionBanks.clear();
     for (final id in ['wireman', 'electrician', 'fitter']) {
@@ -230,7 +265,10 @@ void main() {
             if (!t.full) ...t.questions.map((q) => q.id),
         ];
         expect(inSets.toSet().length, inSets.length);
-        expect(inSets.length, b.questions.where((q) => q.year == y).length);
+        expect(
+          inSets.length,
+          b.questions.where((q) => q.year == y && !q.hidden).length,
+        );
         expect(b.fullTest(y), isNotNull);
       }
     });

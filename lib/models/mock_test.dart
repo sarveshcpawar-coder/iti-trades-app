@@ -70,6 +70,7 @@ class Question {
     this.section = 'TT',
     this.asked = const [],
     this.old = false,
+    this.moduleId = '',
     this.optionImages = const [],
   });
 
@@ -117,8 +118,16 @@ class Question {
   /// Exam years in which a PYQ was asked.
   final List<int> asked;
 
-  /// True for a PYQ on a topic no longer in the syllabus.
+  /// True for a topic no longer in the syllabus. A PYQ stays readable but out
+  /// of the full test; a theory question is not shown at all ([hidden]).
   final bool old;
+
+  /// Fixed id of the theory module's tests, like "y2-nimi-m5", so that saved
+  /// scores stay with a module that moved. Empty: the place in the file.
+  final String moduleId;
+
+  /// Kept in the file but shown nowhere.
+  bool get hidden => old && kind == TestKind.nimi;
 
   String optionImage(int i) => i < optionImages.length ? optionImages[i] : '';
 
@@ -168,6 +177,7 @@ class Question {
           ? (j['asked'] as List).whereType<int>().toList()
           : const [],
       old: j['old'] == true,
+      moduleId: s('module_id'),
       video: s('video'),
       videoAt: parseTime(j['video_at']),
       source: s('source'),
@@ -303,9 +313,12 @@ class QuestionBank {
 
   late final Set<int> years = {for (final q in questions) q.year};
 
+  /// The questions the app shows, without the hidden ones.
+  late final int shown = questions.where((q) => !q.hidden).length;
+
   List<Question> of(TestKind kind, int year) => [
     for (final q in questions)
-      if (q.kind == kind && q.year == year) q,
+      if (q.kind == kind && q.year == year && !q.hidden) q,
   ];
 
   final _modules = <(TestKind, int), List<TestModule>>{};
@@ -314,11 +327,20 @@ class QuestionBank {
   List<TestModule> modules(TestKind kind, int year) =>
       _modules.putIfAbsent((kind, year), () {
         final groups = <(int, String), List<Question>>{};
-        for (final q in of(kind, year)) {
+        for (final q in questions) {
+          if (q.kind != kind || q.year != year) continue;
           (groups[(q.sem, q.chapter)] ??= []).add(q);
         }
         final out = <TestModule>[];
-        for (final qs in groups.values) {
+        // Hidden modules keep their number, so the ids after them stay.
+        var place = 0;
+        for (final all in groups.values) {
+          if (all.first.moduleId.isEmpty) place++;
+          final qs = [
+            for (final q in all)
+              if (!q.hidden) q,
+          ];
+          if (qs.isEmpty) continue;
           final first = qs.first;
           out.add(
             TestModule(
@@ -333,7 +355,9 @@ class QuestionBank {
                 kind: kind,
                 year: year,
                 title: first.chapter,
-                id: '$tradeId-y$year-${kind.name}-m${out.length + 1}',
+                id: first.moduleId.isEmpty
+                    ? '$tradeId-y$year-${kind.name}-m$place'
+                    : '$tradeId-${first.moduleId}',
               ),
             ),
           );
