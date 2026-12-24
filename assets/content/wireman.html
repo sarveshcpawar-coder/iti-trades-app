@@ -26,24 +26,68 @@
 <div id="zoom"></div>
 <script src="anim.js"></script>
 <script src="anim_electric.js"></script>
+<script src="anim_power.js"></script>
+<script src="anim_plumb.js"></script>
+<script src="anim_life.js"></script>
 <script src="class_page.js"></script>
 <script src="lessons_electric.js"></script>
+<script src="lesson_kit.js"></script>
+<script src="lessons_power.js"></script>
 <script>
 {
-/* DGT/CSTARI Wireman CTS v3.0. The lessons themselves are in lessons_electric.js. */
+/* DGT/CSTARI Wireman CTS v3.0. The lessons themselves are in lessons_electric.js and lessons_power.js. */
 const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 3',mods:[
+{n:'LO 1',t:'सुरक्षा',e:'Safe working practices',ls:[
+ ['1.1','विद्युत सुरक्षा','Safe working practices, first aid, fire','p_safe']]},
+{n:'LO 2',t:'वायर जोड',e:'Prepare electrical wire joints, soldering, crimping',ls:[
+ ['2.1','वायर जोड व केबल','Conductors, joints, crimping, underground cable','p_joint']]},
 {n:'LO 3',t:'DC व AC सर्किट',e:'Verify characteristics of DC and AC electrical circuits',ls:[
- ['3.1','ओहमचा नियम, सिरीज व पॅरलल','Ohm’s law, series and parallel circuits','ohm']]},
-{n:'LO 5',t:'अर्थिंग',e:'Plan and prepare plate and pipe earthing installations and ensure safe and effective earthing',h:30,ls:[
+ ['3.1','ओहमचा नियम, सिरीज व पॅरलल','Ohm’s law, series and parallel circuits, open and short circuits','ohm'],
+ ['3.2','AC सर्किट व पॉवर फॅक्टर','AC circuits, power factor, star and delta, balanced loads','p_acpf']]},
+{n:'LO 4',t:'वीज निर्मिती व साधने',e:'Electrical power generation, distribution and measurement',ls:[
+ ['4.1','ट्रान्समिशन व ओव्हरहेड लाइन','Power generation, transmission, distribution, insulators','p_line'],
+ ['4.2','मोजमाप साधने','Indicating instruments, connection and errors','p_meter']]},
+{n:'LO 5',t:'अर्थिंग',e:'Plan and prepare plate and pipe earthing installations and ensure safe and effective earthing',ls:[
  ['5.1','अर्थिंग व RCCB','Importance of earthing, pipe and plate earthing, earth leakage circuit breaker','earth']]},
-{n:'LO 6',t:'DC मशीन',e:'Carry out wiring, testing and maintenance of DC machines',h:10,ls:[
- ['6.1','DC मोटर कशी फिरते','Principle and types of DC motors, commutator, changing the direction of rotation','dc']]},
-{n:'LO 7',t:'ट्रान्सफॉर्मर व AC मोटर',e:'Carry out wiring, testing and maintenance of small transformers, AC motors and alternators',h:15,ls:[
- ['7.1','ट्रान्सफॉर्मर कसे काम करतो','Working principle, construction and testing of transformers','trafo'],
- ['7.2','3-फेज इंडक्शन मोटर','Principle of operation of AC motors, motor starters','ac']]},
-{n:'LO 9',t:'घरगुती वायरिंग',e:'Plan, draw, assemble and perform various domestic wiring',h:10,ls:[
- ['9.1','जिन्याचे वायरिंग व MCB','Staircase wiring, control from three places, MCB, ELCB and RCCB','wiring']]}]}};
-ClassPage.start({key:'wi-done',SYL,L:ELECTRIC,tag:'DGT · CTS 3.0 · Wireman · NSQF 3',title:'वायरमन अभ्यास वर्ग',
+{n:'LO 6',t:'DC मशीन',e:'Carry out wiring, testing and maintenance of DC machines',ls:[
+ ['6.1','DC मोटर कशी फिरते','Principle and types of DC motor, commutator, direction of rotation','dc'],
+ ['6.2','DC मशीन: चाचणी व वेग','Starters, speed control, testing and maintenance','p_dctest']]},
+{n:'LO 7',t:'ट्रान्सफॉर्मर व AC मोटर',e:'Carry out wiring, testing and maintenance of small transformers, AC motors and alternators',ls:[
+ ['7.1','ट्रान्सफॉर्मर कसे काम करतो','Working principle, turn ratio, regulation, losses and parts of a transformer','trafo'],
+ ['7.2','3-फेज इंडक्शन मोटर','Working principle, slip and torque','ac'],
+ ['7.3','अल्टरनेटर व सिंक्रोनायझिंग','Alternator, frequency, synchronising','p_alt']]},
+{n:'LO 8',t:'सर्किट आकृती',e:'Draw and read schematic diagrams of power and control circuits',ls:[
+ ['8.1','सर्किट आकृती वाचणे','Power and control circuit, schematic symbols','p_schem']]},
+{n:'LO 9',t:'घरगुती वायरिंग',e:'Plan, draw, assemble and perform various domestic wiring',ls:[
+ ['9.1','जिन्याचे वायरिंग व MCB','Control of one lamp from two and three places, study of MCB, fuse, RCCB','wiring']]},
+{n:'LO 10',t:'कंट्रोल पॅनेल',e:'Assemble and wire control panels',ls:[
+ ['10.1','स्टार्टर व कंट्रोल पॅनेल','DOL and star-delta starters, control elements','p_start']]},
+{n:'LO 11',t:'बॅटरी व सोलर',e:'Install, test and maintain batteries and solar cells',ls:[
+ ['11.1','बॅटरी','Primary and secondary cells, grouping, charging','p_cell']]}]},
+2:{name:'दुसरे वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 3',mods:[
+{n:'LO 14',t:'व्यावसायिक वायरिंग',e:'Plan and carry out commercial wiring',ls:[
+ ['14.1','व्यावसायिक व औद्योगिक वायरिंग','Commercial and industrial wiring, load calculation, testing','p_comm']]},
+{n:'LO 15',t:'औद्योगिक वायरिंग',e:'Industrial wiring, protection and switchgear',ls:[
+ ['15.1','सर्किट ब्रेकर व रिले','Relays, types of circuit breakers, arc quenching','p_brk'],
+ ['15.2','ड्राइव्हने वेग नियंत्रण','AC and DC drives, VFD parameters','p_drive']]},
+{n:'LO 16',t:'इल्युमिनेशन',e:'Plan and execute illumination system',ls:[
+ ['16.1','दिवे व प्रकाश','Laws of illumination, lamps and circuits','p_light']]},
+{n:'LO 17',t:'इलेक्ट्रॉनिक्स',e:'Electronic circuits, inverter, UPS',ls:[
+ ['17.1','इलेक्ट्रॉनिक्स','Diode, rectifier, transistor, logic gates','p_elec'],
+ ['17.2','इन्व्हर्टर, स्टॅबिलायझर, UPS','Inverter, stabiliser, battery charger, UPS','p_ups']]},
+{n:'LO 18',t:'लहान सोलर प्रकल्प',e:'Install small solar power system',ls:[
+ ['18.1','सोलर सिस्टिम','Solar panel, on-grid and off-grid system','p_solar']]},
+{n:'LO 19',t:'भूमिगत केबल',e:'Underground cables and measurement',ls:[
+ ['19.1','वायर जोड व केबल','Conductors, joints, crimping, underground cable','p_joint']]},
+{n:'LO 20',t:'EV चार्जिंग',e:'Install EV charging station',ls:[
+ ['20.1','EV चार्जिंग स्टेशन','EV chargers, installation and safety','p_ev']]},
+{n:'LO 21',t:'घरगुती उपकरणे',e:'Install and repair domestic appliances',ls:[
+ ['21.1','घरगुती उपकरणे','Heating and motor appliances, fault finding','p_appl']]},
+{n:'LO 22',t:'वाइंडिंग',e:'Winding of small motors and transformers',ls:[
+ ['22.1','वाइंडिंग','Winding terms, coils, testing, varnishing','p_wind']]},
+{n:'LO 23',t:'एस्टिमेशन',e:'Estimate cost of wiring and service connection',ls:[
+ ['23.1','एस्टिमेशन','Estimating and costing of wiring','p_esti']]}]}};
+ClassPage.start({key:'wi-done',SYL,L:{...ELECTRIC,...POWER},tag:'DGT · CTS 3.0 · Wireman · NSQF 3',title:'वायरमन अभ्यास वर्ग',
  intro:'मॉड्यूल (LO) निवडा, मग पाठ निवडा. करंट वाहताना पाहा, दोष निर्माण करा आणि कारण शोधा.',
  source:'संदर्भ: DGT/CSTARI Wireman CTS अभ्यासक्रम (Version 3.0) व मागील CBT प्रश्न.'});
 }

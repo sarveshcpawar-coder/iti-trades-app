@@ -159,7 +159,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: const [
       ContentItem(
         title: 'फिटर अभ्यास वर्ग',
-        subtitle: 'Fitter class · drilling machine, centre lathe',
+        subtitle: 'Fitter class · all topics, year 1 and 2',
         asset: 'assets/content/fitter.html',
         years: {1},
       ),
@@ -173,7 +173,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: const [
       ContentItem(
         title: 'इलेक्ट्रिशियन अभ्यास वर्ग',
-        subtitle: 'Electrician class · circuits, earthing, motors',
+        subtitle: 'Electrician class · all topics, year 1 and 2',
         asset: 'assets/content/electrician.html',
         years: {1, 2},
       ),
@@ -187,9 +187,9 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: const [
       ContentItem(
         title: 'वायरमन अभ्यास वर्ग',
-        subtitle: 'Wireman class · wiring, earthing, machines',
+        subtitle: 'Wireman class · all topics, year 1 and 2',
         asset: 'assets/content/wireman.html',
-        years: {1},
+        years: {1, 2},
       ),
     ],
     ..._plans('Wireman', lessons: [60, 64], demos: [81, 77]),

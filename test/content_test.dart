@@ -113,11 +113,14 @@ void main() {
           RegExp('src="anim.js"></script>\\s*<script src="$drawings"'),
         ),
       );
-      // Electrician and Wireman share their lessons.
-      final lessons = html.contains('lessons_electric.js')
-          ? read('lessons_electric.js')
-          : html;
-      final scenes = RegExp(r"scene:'(\w+)'").allMatches(lessons).toList();
+      // Lessons can be in the page or in its lessons_*.js files.
+      final lessons = RegExp(r'src="(lessons_\w+\.js)"')
+          .allMatches(html)
+          .map((m) => read(m[1]!))
+          .fold(html, (a, b) => a + b);
+      final scenes = RegExp(r"(?:scene:|\bA\()'(\w+)'")
+          .allMatches(lessons)
+          .toList();
       expect(scenes, isNotEmpty);
       for (final m in scenes) {
         expect(js, contains('SC.${m[1]} = '), reason: m[1]);

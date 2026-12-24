@@ -27,18 +27,63 @@
 <script src="anim.js"></script>
 <script src="anim_lathe.js"></script>
 <script src="anim_drill.js"></script>
+<script src="anim_fit.js"></script>
+<script src="anim_weld.js"></script>
+<script src="anim_plumb.js"></script>
+<script src="anim_valves.js"></script>
+<script src="anim_electric.js"></script>
 <script src="class_page.js"></script>
+<script src="lesson_kit.js"></script>
+<script src="lessons_fitter.js"></script>
 <script>
 {
 const {box,ul,tb}=ClassPage;
 /* DGT/CSTARI Fitter CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
 const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
-{n:'LO 6',t:'ड्रिलिंग, रीमिंग, टॅपिंग',e:'Produce components by different operations – drilling, reaming, tapping, dieing',h:37,ls:[
- ['6.1','ड्रिलिंग मशीन व छिद्रावरील क्रिया','Drilling machine, drill point, countersink, counterbore, spot facing, reaming, tapping','l6_1']]},
-{n:'LO 8',t:'लेथवर विविध ऑपरेशन्स',e:'Produce components involving different operations on lathe',h:10,ls:[
- ['8.1','सेंटर लेथ: भाग, चक व ऑपरेशन्स','Centre lathe – main parts, chucks, tool setting, speed and operations','l8_1']]}]}};
+{n:'LO 1',t:'बेसिक फिटिंग व सुरक्षा',e:'Basic fitting operation, safety precautions',ls:[
+ ['1.1','वर्कशॉप सुरक्षा, आग, 5S','Safety, fire extinguishers, first aid, 5S','l1_1'],
+ ['1.2','हॅक्सॉ व छिनी','Hacksaw blades, chisel types and angles','l1_2'],
+ ['1.3','मार्किंग व फाइलिंग','Marking tools, files, cut and grade','l1_3']]},
+{n:'LO 2',t:'शीट मेटल',e:'Manufacture simple sheet metal items',ls:[
+ ['2.1','पत्र्याचे जोड व सोल्डरिंग','Sheets, folded joints, soldering and brazing','l2_1']]},
+{n:'LO 3',t:'रिव्हेटिंग',e:'Join metal components by riveting',ls:[
+ ['3.1','रिव्हेट व जोड','Rivet types, length, tools, defects','l3_1']]},
+{n:'LO 4',t:'आर्क वेल्डिंग',e:'Join metal component by arc welding',ls:[
+ ['4.1','आर्क वेल्डिंगची ओळख','Arc welding machine, electrode, edge preparation','l4_1']]},
+{n:'LO 5',t:'गॅस वेल्डिंग व कटिंग',e:'Cut and join metal component by gas',ls:[
+ ['5.1','ज्योती व गॅस कटिंग','Flames, cylinders, oxy-acetylene cutting','l5_1']]},
+{n:'LO 6',t:'ड्रिलिंग व मोजमाप',e:'Different operations, measuring instruments',ls:[
+ ['6.1','ड्रिलिंग मशीन व छिद्रावरील क्रिया','Drilling machine, drill point, countersink, counterbore, spot facing, reaming, tapping','l6_1'],
+ ['6.2','व्हर्नियर व मायक्रोमीटर','Vernier caliper, micrometer, least count','l6_2']]},
+{n:'LO 7',t:'फिट व टॉलरन्स',e:'Make different fit of components, interchangeability',ls:[
+ ['7.1','लिमिट, फिट व टॉलरन्स','BIS system of limits and fits, limit gauges','l7_1']]},
+{n:'LO 8',t:'लेथवर विविध ऑपरेशन्स',e:'Produce components involving different operations on lathe',ls:[
+ ['8.1','सेंटर लेथ: भाग, चक व ऑपरेशन्स','Centre lathe – main parts, chucks, tool setting, speed and operations','l8_1']]},
+{n:'LO 9',t:'दुरुस्ती व देखभाल',e:'Simple repair, overhauling of different machines',ls:[
+ ['9.1','मशीनची देखभाल','Preventive and corrective maintenance, common faults','l9_1']]}]},
+2:{name:'दुसरे वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
+{n:'LO 12',t:'फास्टनर व की',e:'Surface finishing using different fastening components',ls:[
+ ['12.1','फास्टनर, की व टॉर्क','Screws, bolts, keys, locking devices','l12_1']]},
+{n:'LO 13',t:'स्क्रेपिंग, लॅपिंग, होनिंग',e:'Different mating surfaces and finishing operations',ls:[
+ ['13.1','स्क्रेपिंग व हीट ट्रीटमेंट','Scraping, lapping, honing, heat treatment','l13_1']]},
+{n:'LO 14',t:'गेज बनवणे',e:'Make different gauges',ls:[
+ ['14.1','गेज, स्लिप गेज व साइन बार','Snap gauge, slip gauge, sine bar','l14_1']]},
+{n:'LO 15',t:'पाईप व व्हॉल्व्ह',e:'Pipe joints, valves and fittings',ls:[
+ ['15.1','पाईप फिटिंग व व्हॉल्व्ह','Pipe threading, valves, leak test','l15_1']]},
+{n:'LO 16',t:'ड्रिल जिग',e:'Make drill jig and produce components',ls:[
+ ['16.1','ड्रिल जिग व फिक्स्चर','Drill jig and fixture types','l16_1']]},
+{n:'LO 17',t:'पॉवर ट्रान्समिशन',e:'Repair components used for power transmission',ls:[
+ ['17.1','बेल्ट, गिअर व बेअरिंग','Belts, pulleys, gears, bearings','l17_1']]},
+{n:'LO 18',t:'न्यूमॅटिक घटक',e:'Pneumatics components',ls:[
+ ['18.1','न्यूमॅटिक्स','Compressor, FRL, valves, actuators','l18_1']]},
+{n:'LO 19',t:'न्यूमॅटिक व हायड्रॉलिक सर्किट',e:'Construct circuit of pneumatics and hydraulics',ls:[
+ ['19.1','हायड्रॉलिक्स','Pascal’s law, pumps, valves, cylinders','l19_1']]},
+{n:'LO 20',t:'प्रतिबंधक देखभाल',e:'Day to day preventive maintenance',ls:[
+ ['20.1','देखभाल व वंगण','Lubrication methods, oils, maintenance records','l20_1']]},
+{n:'LO 21',t:'मशीन उभारणी व चाचणी',e:'Erect simple machine and test machine tool accuracy',ls:[
+ ['21.1','मशीन बसवणे व अचूकता','Foundation, levelling, run-out tests','l21_1']]}]}};
 
-const L={};
+const L={...FITTER};
 L.l6_1={t:'ड्रिलिंग मशीन',steps:[
 {t:'पिलर ड्रिलिंग मशीन',lab:'ओळख',who:'sir',say:'<b>फीड हँडल</b> सरकवा आणि छिद्र पाडा. मशीन बंद असताना काय होते तेही पाहा.',type:'anim',scene:'drillm'},
 {t:'छिद्रावरील 6 क्रिया',lab:'करून पाहा',who:'mistri',say:'प्रत्येक टूल <b>वेगळा आकार</b> कापते. बटण दाबून बदल पाहा.',type:'anim',scene:'holes'},
