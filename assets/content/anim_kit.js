@@ -33,5 +33,15 @@ const mk = (en, mr, o) => {
     read: say(o.read), note: say(o.note),
   };
 };
-return { R, C, P, Ln, T, G, Ar, rnd, seg, many, spray, mk, OK: '#1f7a3d', BAD: '#c62828', BLUE: '#2a78d6', W: '#58a9e0' };
+/* Circuit parts: a wire with moving charge, lamp, meter, resistor, coil, motor, graph. */
+const flow = (d, t, sp = 40, c = '#c62828', w = 5) => Ln(d, c, w) + (sp ? Ln(d, '#ffe082', w * .7, `stroke-dasharray="1 17" stroke-dashoffset="${n1(-t * sp)}"`) : '');
+const bulb = (x, y, b, r = 20) => (b > .03 ? C(x, y, r * (1.2 + b), `rgba(255,196,0,${n1(b * .45)})`, 0) : '') + R(x - r * .42, y + r * .8, r * .84, r * .7, '#8b98a3') + C(x, y, r, b > .03 ? `rgba(255,${Math.round(240 - 30 * b)},${Math.round(200 - 140 * b)},1)` : '#f3f6f8') + Ln(`M${n1(x - r * .3)} ${n1(y + r * .8)}L${n1(x - r * .4)} ${n1(y)}l${n1(r * .2)} ${n1(-r * .3)}l${n1(r * .2)} ${n1(r * .3)}l${n1(r * .2)} ${n1(-r * .3)}l${n1(r * .2)} ${n1(r * .3)}L${n1(x + r * .3)} ${n1(y + r * .8)}`, b > .03 ? '#d35400' : '#5d6a75', 2);
+const met = (x, y, l, v = '', r = 24, c = '#fff') => C(x, y, r, c, 3) + T(x, y + 7, l, 20) + (v ? T(x, y + r + 18, v, 15, '#0d4a73') : '');
+const zig = (x, y, w = 70, c = '#fbe3c0') => R(x, y - 11, w, 22, c, { rx: 4 }) + Ln(`M${x} ${y}` + many(6, i => `l${n1(w / 12)} ${i % 2 ? 9 : -9}l${n1(w / 12)} ${i % 2 ? -9 : 9}`), '#7a4a12', 2.5);
+const coil = (x, y, n, w, r = 14, c = '#b8651b') => many(n, i => `<ellipse cx="${n1(x + w * (i + .5) / n)}" cy="${n1(y)}" rx="${n1(w / n * .42)}" ry="${r}" fill="none" stroke="${c}" stroke-width="4"/>`);
+const batt = (x, y, l = '12 V', w = 90, h = 50) => R(x, y, w, h, '#2b3f50', { rx: 5 }) + R(x + 10, y - 9, 16, 9, '#c62828') + R(x + w - 26, y - 9, 16, 9, '#444') + T(x + 18, y + 20, '+', 18, '#fff') + T(x + w - 18, y + 20, '−', 18, '#fff') + T(x + w / 2, y + h - 9, l, 16, '#ffd54a');
+const mot = (x, y, r, a, c = '#2a78d6') => R(x - r * .9, y + r * .8, r * 1.8, r * .4, '#5d6a75') + C(x, y, r, c) + C(x, y, r * .72, '#dfe6ec') + G(x, y, a, many(5, i => G(0, 0, i * 72, P(`M0 0L${n1(-r * .14)} ${n1(-r * .62)}Q0 ${n1(-r * .72)} ${n1(r * .26)} ${n1(-r * .58)}Z`, '#5d6a75', 1)))) + C(x, y, r * .16, '#c62828', 1.5);
+const axes = (x, y, w, h, lx = '', ly = '') => Ar(x, y, x + w, y, INK, 2.5) + Ar(x, y, x, y - h, INK, 2.5) + T(x + w, y + 20, lx, 14, INK, 'end') + T(x + 8, y - h + 4, ly, 14, INK, 'start');
+const curve = (f, x, y, w, c = '#c62828', k = 3.5, n = 60) => Ln(many(n + 1, i => `${i ? 'L' : 'M'}${n1(x + w * i / n)} ${n1(y - f(i / n))}`), c, k);
+return { R, C, P, Ln, T, G, Ar, rnd, seg, many, spray, mk, flow, bulb, met, zig, coil, batt, mot, axes, curve, OK: '#1f7a3d', BAD: '#c62828', BLUE: '#2a78d6', W: '#58a9e0' };
 })();
