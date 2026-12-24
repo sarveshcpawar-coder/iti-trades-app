@@ -83,4 +83,16 @@ void main() {
     }
     expect(contentFor('wireman', ModuleKind.mockPapers, 2), hasLength(1));
   });
+
+  test('the moving valve lesson has its drawings', () {
+    final page = File('assets/content/plumber.html').readAsStringSync();
+    final anim = File('assets/content/anim_valves.js').readAsStringSync();
+    expect(page, contains('<script src="anim_valves.js"></script>'));
+    expect(page, contains('L.l12_4='));
+    final scenes = RegExp(r"scene:'(\w+)'").allMatches(page).toList();
+    expect(scenes, hasLength(7));
+    for (final m in scenes) {
+      expect(anim, contains('SC.${m[1]} = {'), reason: m[1]);
+    }
+  });
 }

@@ -77,6 +77,12 @@ th{color:var(--brown)}
 .crew{display:flex;justify-content:center;align-items:flex-end}
 .crew .who{width:clamp(90px,10vw,190px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw}
+.pills{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none}
+.pills button{flex:none}
+#next,#prev{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#foot{flex-wrap:nowrap}
+@media(max-width:800px){#top{padding:6px 10px;gap:6px}#top #crumb,#top #fs{display:none}#top .pills{order:9;flex:0 0 100%;justify-content:safe center}#foot{padding:6px 10px}#main{padding:14px 12px}#main .who{width:56px}#main .bubble{margin-bottom:.2em;padding:.45em .8em}}
 </style>
 </head>
 <body>
@@ -336,6 +342,7 @@ function endView(){const l=lesson(),Ld=L[l[3]];done.add(lid(S.y,S.m,S.l));save()
 function stepView(){const Ld=L[lesson()[3]],st=Ld.steps[S.i];
  pills.innerHTML=Ld.steps.map((s,i)=>`<button class="${i===S.i?'cur':''}" title="${s.t.replace(/"/g,'')}" data-i="${i}">${i+1}</button>`).join('');
  main.innerHTML=`<h2>${st.t}</h2><div class="head">${W(st.who)}<div class="bubble"><span class="lab">${st.lab}</span>${st.say}</div></div><div id="body"></div>`;
+ const cur=pills.querySelector('.cur');pills.scrollLeft=cur.offsetLeft-pills.offsetLeft-(pills.clientWidth-cur.offsetWidth)/2;
  const body=main.querySelector('#body');(T[st.type]||T.html)(st,body);
  document.getElementById('prev').textContent=S.i===0?'← पाठांची यादी':'← '+Ld.steps[S.i-1].t;
  document.getElementById('next').textContent=S.i===Ld.steps.length-1?'पाठ पूर्ण →':'पुढे: '+Ld.steps[S.i+1].t+' →'}
