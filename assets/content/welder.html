@@ -26,18 +26,53 @@
 <div id="zoom"></div>
 <script src="anim.js"></script>
 <script src="anim_weld.js"></script>
+<script src="anim_weld2.js"></script>
 <script src="class_page.js"></script>
+<script src="lesson_kit.js"></script>
+<script src="lessons_welder.js"></script>
 <script>
 {
 const {box,ul,tb}=ClassPage;
 /* DGT/CSTARI Welder CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
 const SYL={1:{name:'एक वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 2.5',mods:[
+{n:'LO 1',t:'गॅस वेल्डिंग',e:'Set the gas plant and join MS sheet in different positions',ls:[
+ ['1.1','गॅस प्लांट व वेल्डिंग पद्धती','Gas welding plant, cylinders, flames, leftward and rightward techniques','l1_1']]},
 {n:'LO 2',t:'आर्क वेल्डिंग (SMAW)',e:'Set the SMAW machine and perform different types of joints on MS',ls:[
  ['2.1','रॉड वितळून जोड कसा तयार होतो','Principle of arc welding – circuit, polarity, arc length, bead, runs and defects','l2_1']]},
 {n:'LO 3',t:'गॅसची ज्योत व गॅस कटिंग',e:'Set the oxy-acetylene cutting plant and perform different cutting operations',ls:[
- ['3.1','ज्योतीचे प्रकार व गॅस कटिंग','Setting of flame, oxy-acetylene cutting – principle, speed and cutting defects','l3_1']]}]}};
+ ['3.1','ज्योतीचे प्रकार व गॅस कटिंग','Setting of flame, oxy-acetylene cutting – principle, speed and cutting defects','l3_1']]},
+{n:'LO 4',t:'पाईप: गॅस वेल्डिंग',e:'Perform different types of MS pipe joints by gas (OAW)',ls:[
+ ['4.1','पाईप जोड व डेव्हलपमेंट','Pipe development, butt, elbow, T and angle joints','l4_1']]},
+{n:'LO 5',t:'पाईप: आर्क वेल्डिंग',e:'Set the SMAW machine and perform different types of MS pipe joints',ls:[
+ ['5.1','पाईप पोझिशन व इलेक्ट्रोड','Pipe positions 1G to 6G, electrode coding, root to cap','l5_1']]},
+{n:'LO 6',t:'वेगवेगळे धातू',e:'Choose appropriate process and perform joining of different types of metals',ls:[
+ ['6.1','SS, ॲल्युमिनियम, तांबे, पितळ','Weldability of metals, distortion and its control','l6_1']]},
+{n:'LO 7',t:'आर्क गाउजिंग',e:'Demonstrate arc gouging operation to rectify the weld joints',ls:[
+ ['7.1','खराब वेल्ड काढणे','Air carbon arc gouging – principle, current and safety','l7_1']]},
+{n:'LO 8',t:'वेल्डची चाचणी',e:'Test welded joints by different methods of testing',ls:[
+ ['8.1','DPT, MPT, बेंड, निक ब्रेक','Destructive and non-destructive tests','l8_1']]},
+{n:'LO 9',t:'GMAW (CO₂)',e:'Set GMAW machine and perform welding in different types of joints',ls:[
+ ['9.1','CO₂ / MIG वेल्डिंग','Principle, metal transfer, shielding gases, defects','l9_1']]},
+{n:'LO 10',t:'GTAW (TIG)',e:'Set the GTAW plant and perform welding in different types of joints',ls:[
+ ['10.1','TIG वेल्डिंग','Tungsten electrodes, polarity, argon shielding','l10_1']]},
+{n:'LO 11',t:'पाईप: TIG',e:'Perform Aluminium and MS pipe joint by GTAW in flat position',ls:[
+ ['11.1','ॲल्युमिनियम व MS पाईप','Cleaning, filler, purging, root run','l11_1']]},
+{n:'LO 12',t:'प्लाझ्मा कटिंग',e:'Set the Plasma Arc cutting machine and cut ferrous and non-ferrous metals',ls:[
+ ['12.1','प्लाझ्मा कटिंग','Principle, cutting speed, dross, comparison with gas cutting','l12_1']]},
+{n:'LO 13',t:'स्पॉट वेल्डिंग',e:'Set the resistance spot machine and join MS and SS sheet',ls:[
+ ['13.1','स्पॉट वेल्डिंग','Resistance welding – principle, cycle, types','l13_1']]},
+{n:'LO 14',t:'ब्रेझिंग',e:'Perform joining of different similar and dissimilar metals by brazing',ls:[
+ ['14.1','ब्रेझिंग व सोल्डरिंग','Capillary action, joint gap, filler and flux','l14_1']]},
+{n:'LO 15',t:'कास्ट आयर्न',e:'Repair cast iron machine parts by selecting appropriate welding process',ls:[
+ ['15.1','तडा दुरुस्त करणे','Welding of cast iron, preheating, slow cooling','l15_1']]},
+{n:'LO 16',t:'हार्ड फेसिंग',e:'Hard facing of alloy steel components by using hard facing electrode',ls:[
+ ['16.1','झीज थांबवणे','Types of wear, hard facing electrodes, dilution','l16_1']]},
+{n:'LO 17',t:'सिम्युलेटर: जोडणी',e:'Fix the green welding simulator, select the joint design',ls:[
+ ['17.1','वेल्डिंग सिम्युलेटर','Parts of the simulator, setting and safe use','l17_1']]},
+{n:'LO 18',t:'सिम्युलेटर: सराव',e:'Perform repetitive virtual practice, take feedback, track progress',ls:[
+ ['18.1','आभासी सराव व प्रगती','Feedback, analysis and progress tracking','l18_1']]}]}};
 
-const L={};
+const L={...WELDER};
 L.l2_1={t:'आर्क वेल्डिंग',steps:[
 {t:'करंट कसा फिरतो? (Welding circuit)',lab:'ओळख',who:'sir',say:'पिवळे ठिपके म्हणजे <b>करंट</b>. अर्थ क्लॅम्प काढून पाहा, मग <b>पोलॅरिटी बदला</b>.',type:'anim',scene:'circuit'},
 {t:'रॉड वितळतो, बीड तयार होते',lab:'प्रयोग',who:'mistri',say:'आर्क लांबी, वेग आणि करंट <b>चुकीचे लावून पाहा</b>. बीड कशी बिघडते ते बघा.',type:'anim',scene:'smaw'},

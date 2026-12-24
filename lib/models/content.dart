@@ -215,7 +215,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: const [
       ContentItem(
         title: 'वेल्डर अभ्यास वर्ग',
-        subtitle: 'Welder class · arc welding, gas cutting',
+        subtitle: 'Welder class · all topics of the syllabus',
         asset: 'assets/content/welder.html',
         years: {1},
       ),
@@ -229,7 +229,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: const [
       ContentItem(
         title: 'COPA अभ्यास वर्ग',
-        subtitle: 'COPA class · Python, JavaScript, SQL, network',
+        subtitle: 'COPA class · all topics of the syllabus',
         asset: 'assets/content/copa.html',
         years: {1},
       ),

@@ -26,22 +26,47 @@
 <div id="zoom"></div>
 <script src="anim.js"></script>
 <script src="anim_copa.js"></script>
+<script src="anim_copa2.js"></script>
 <script src="class_page.js"></script>
+<script src="lesson_kit.js"></script>
+<script src="lessons_copa.js"></script>
 <script>
 {
 const {box,ul,tb}=ClassPage;
 /* DGT/CSTARI COPA CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
 const SYL={1:{name:'एक वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 3.5',mods:[
+{n:'LO 1',t:'कॉम्प्युटर व ऑपरेटिंग सिस्टिम',e:'Install and setup operating system and related software',ls:[
+ ['1.1','कॉम्प्युटरचे भाग व बूटिंग','Computer components, booting, memory, software','l1_1'],
+ ['1.2','Windows, Linux व इन्स्टॉलेशन','Installation of OS, Windows and Linux commands, shortcuts','l1_2']]},
+{n:'LO 2',t:'Word प्रोसेसिंग',e:'Create, format and edit document using word processing',ls:[
+ ['2.1','पत्र, फॉरमॅटिंग व Mail Merge','Formatting, tables, mail merge, printing','l2_1']]},
+{n:'LO 3',t:'प्रेझेंटेशन',e:'Create and customize slides for presentation',ls:[
+ ['3.1','स्लाइड, Transition, Animation','Slides, animation, transition, slide show','l3_1']]},
+{n:'LO 4',t:'स्प्रेडशीट',e:'Create, format, edit and develop a workbook',ls:[
+ ['4.1','सेल, फॉर्म्युला, संदर्भ','Formulae, functions, relative and absolute reference','l4_1']]},
+{n:'LO 5',t:'प्रगत स्प्रेडशीट',e:'Create workbooks with advanced formulae, macros, charts, pivot tables',ls:[
+ ['5.1','VLOOKUP, चार्ट, Pivot, मॅक्रो','Lookup, sorting, filtering, charts, pivot table, macros','l5_1']]},
 {n:'LO 6',t:'MySQL डेटाबेस',e:'Create and manage database file by using MySQL',h:10,ls:[
  ['6.1','SELECT क्वेरी कशी चालते','Simple select queries, WHERE, ORDER BY, functions, primary key','l6_1']]},
 {n:'LO 7',t:'कॉम्प्युटर नेटवर्क',e:'Install, setup, configure, troubleshoot and secure network including Internet',h:20,ls:[
  ['7.1','पॅकेट, राउटर व टोपोलॉजी','How networks work, routing across networks, network devices, topologies, IP address','l7_1']]},
+{n:'LO 8',t:'HTML व CSS',e:'Develop web pages using HTML and CSS',ls:[
+ ['8.1','HTML पान','Tags, lists, tables, links, forms','l8_1'],
+ ['8.2','CSS व बॉक्स मॉडेल','Selectors, box model, inline, internal and external CSS','l8_2']]},
 {n:'LO 9',t:'JavaScript',e:'Develop web pages using JavaScript',ls:[
  ['9.1','JavaScript ओळीने चालवून पाहा','Loops, arrays, string data type and operators in JavaScript','l9_1']]},
+{n:'LO 10',t:'ई-कॉमर्स',e:'Browse, select and transact using E-commerce websites',ls:[
+ ['10.1','ऑनलाइन खरेदी व पेमेंट','Types of e-commerce, payment, security','l10_1']]},
+{n:'LO 11',t:'क्लाउड',e:'Explain Cloud concepts and services and describe application development',ls:[
+ ['11.1','IaaS, PaaS, SaaS व SDLC','Cloud models and services, application development life cycle','l11_1']]},
+{n:'LO 12',t:'सायबर सुरक्षा',e:'Secure information from Internet by using cyber security concept',ls:[
+ ['12.1','फिशिंग, पासवर्ड, एन्क्रिप्शन','Threats, malware, CIA, encryption, safe practices','l12_1']]},
+{n:'LO 13',t:'AI',e:'Demonstrate AI integration with different applications',ls:[
+ ['13.1','मशीन लर्निंग व Prompt','AI, machine learning, generative AI, prompts','l13_1']]},
 {n:'LO 14',t:'Python',e:'Write programs using Python language',h:20,ls:[
  ['14.1','Python ओळीने चालवून पाहा','Variables, conditional statements, looping, lists and functions','l14_1']]}]}};
 
-const L={};
+const L={...COPAX};
 L.l6_1={t:'SELECT क्वेरी',steps:[
 {t:'क्वेरी टेबलमधून ओळी निवडते',lab:'प्रयोग',who:'sir',say:'नारिंगी चौकट <b>प्रत्येक ओळ तपासते</b>. अट खरी असेल तर ती उत्तरात जाते.',type:'anim',scene:'sql'},
 {t:'एका नजरेत',lab:'शिका',who:'priya',say:'SQL चे तीन गट. CBT मध्ये <b>कोणता कोणत्या गटात</b> हे विचारतात.',type:'html',html:`${tb(['गट','काम','कमांड'],[
