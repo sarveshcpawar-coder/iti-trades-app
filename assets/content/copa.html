@@ -27,44 +27,166 @@
 <script src="anim.js"></script>
 <script src="anim_copa.js"></script>
 <script src="anim_copa2.js"></script>
+<script src="anim_kit.js"></script>
+<script src="anim_copa3.js"></script>
+<script src="anim_copa4.js"></script>
 <script src="class_page.js"></script>
 <script src="lesson_kit.js"></script>
 <script src="lessons_copa.js"></script>
+<script src="lessons_copa2.js"></script>
+<script src="lessons_copa3.js"></script>
 <script>
 {
 const {box,ul,tb}=ClassPage;
 /* DGT/CSTARI COPA CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
 const SYL={1:{name:'एक वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 3.5',mods:[
 {n:'LO 1',t:'कॉम्प्युटर व ऑपरेटिंग सिस्टिम',e:'Install and setup operating system and related software',ls:[
- ['1.1','कॉम्प्युटरचे भाग व बूटिंग','Computer components, booting, memory, software','l1_1'],
- ['1.2','Windows, Linux व इन्स्टॉलेशन','Installation of OS, Windows and Linux commands, shortcuts','l1_2']]},
+ ['1.1','सुरक्षित कामाच्या पद्धती','Safe working practices, safety rules and safety signs','c_safe'],
+ ['1.2','अग्निशामक व आणीबाणी','Types and working of fire extinguishers','c_fire'],
+ ['1.3','COPA ट्रेड: काम व करिअर','Scope of the COPA trade','c_scope'],
+ ['1.4','संगणकाची ओळख','Introduction to computers, generations and units','c_comp'],
+ ['1.5','हार्डवेअर व सॉफ्टवेअर','Concepts of hardware and software','c_hwsw'],
+ ['1.6','मदरबोर्ड व त्याचे भाग','Function of motherboard components','c_mobo'],
+ ['1.7','प्रोसेसर','Processors','c_cpu'],
+ ['1.8','मेमरीचे प्रकार','Types of memories and their features','c_mem'],
+ ['1.9','डेटा साठवणारी साधने','Storage devices: HDD, SSD, optical and flash','c_store'],
+ ['1.10','Input व Output साधने','Input and output devices and their features','c_io'],
+ ['1.11','पोर्ट व जोडणी','Ports, connectors and connecting a computer','c_port'],
+ ['1.12','ऑपरेटिंग सिस्टिमचे काम','Introduction to operating system','c_os'],
+ ['1.13','कॉम्प्युटरचे भाग व बूटिंग','Computer components, booting, memory, software','l1_1'],
+ ['1.14','Windows ची वैशिष्ट्ये','Main features of Windows','c_win'],
+ ['1.15','फाईल, फोल्डर व path','Files, folders, paths and extensions','c_file'],
+ ['1.16','कीबोर्ड शॉर्टकट','Shortcut commands','c_short'],
+ ['1.17','टायपिंग: इंग्रजी व मराठी','Typing in English and regional language','c_type'],
+ ['1.18','Settings, users व सिस्टिम माहिती','Settings, user accounts, system properties, printers','c_ctrl'],
+ ['1.19','ॲप्लिकेशन सॉफ्टवेअर','Usage of application software and licences','c_app'],
+ ['1.20','Antivirus','Antivirus','c_av'],
+ ['1.21','बिघाड व उपाय','Basic hardware and software issues and their solutions','c_trbl'],
+ ['1.22','डिस्कची देखभाल','Disk cleanup, defragmentation and error checking','c_maint'],
+ ['1.23','DOS: internal व external आदेश','DOS internal and external commands','c_dos'],
+ ['1.24','ओपन सोर्स सॉफ्टवेअर','Open source software','c_foss'],
+ ['1.25','Linux ची ओळख','Linux operating system: features, structure, files and processes','c_linux'],
+ ['1.26','Linux चे आदेश व परवानग्या','Basic Linux commands and permissions','c_lincmd'],
+ ['1.27','PowerShell','PowerShell cmdlets','c_psh'],
+ ['1.28','Windows, Linux व इन्स्टॉलेशन','Installation of OS, Windows and Linux commands, shortcuts','l1_2']]},
 {n:'LO 2',t:'Word प्रोसेसिंग',e:'Create, format and edit document using word processing',ls:[
- ['2.1','पत्र, फॉरमॅटिंग व Mail Merge','Formatting, tables, mail merge, printing','l2_1']]},
+ ['2.1','MS Office व Word ची ओळख','Applications in MS Office, Word features','c_office'],
+ ['2.2','Word: फॉरमॅटिंग','Formatting text and paragraphs','c_wfmt'],
+ ['2.3','Word: पान, section, छपाई','Page setup, sections, headers and printing','c_wpage'],
+ ['2.4','Word: टेबल व चित्रे','Tables, pictures and other objects','c_wobj'],
+ ['2.5','Word: styles व अनुक्रमणिका','Styles, table of contents and references','c_toc'],
+ ['2.6','Word: एकत्र काम','Track changes, comments, proofing','c_track'],
+ ['2.7','पत्र, फॉरमॅटिंग व Mail Merge','Formatting, tables, mail merge, printing','l2_1'],
+ ['2.8','Word: template व macro','Templates and macros in Word','c_wmac'],
+ ['2.9','डिजिटल सही','Digital signature','c_dsign']]},
 {n:'LO 3',t:'प्रेझेंटेशन',e:'Create and customize slides for presentation',ls:[
- ['3.1','स्लाइड, Transition, Animation','Slides, animation, transition, slide show','l3_1']]},
+ ['3.1','चित्र: पिक्सेल व एडिटिंग','Properties and editing of images, formats and their uses','c_img'],
+ ['3.2','Open Office / LibreOffice','Introduction to Open Office','c_libre'],
+ ['3.3','PowerPoint ची ओळख','PowerPoint, its advantages and views','c_ppt'],
+ ['3.4','Slide Master, चार्ट, मीडिया','Slide master, charts, media and links','c_master'],
+ ['3.5','स्लाइड, Transition, Animation','Slides, animation, transition, slide show','l3_1'],
+ ['3.6','चांगले सादरीकरण','Fine tuning the presentation and good presentation technique','c_pshow']]},
 {n:'LO 4',t:'स्प्रेडशीट',e:'Create, format, edit and develop a workbook',ls:[
- ['4.1','सेल, फॉर्म्युला, संदर्भ','Formulae, functions, relative and absolute reference','l4_1']]},
+ ['4.1','Excel ची ओळख व data types','Spreadsheet features and data types','c_xl'],
+ ['4.2','सेल, फॉर्म्युला, संदर्भ','Formulae, functions, relative and absolute reference','l4_1'],
+ ['4.3','शीट जोडणे','Cell referencing and linking sheets','c_xlink'],
+ ['4.4','Excel ची फंक्शन','Functions of all categories, errors','c_xfn'],
+ ['4.5','Text व date फंक्शन','Text and date functions','c_xtext'],
+ ['4.6','Sort व filter','Sorting and filtering data','c_sort'],
+ ['4.7','Data validation','Validating data','c_valid'],
+ ['4.8','चार्ट','Analysing data using charts','c_chart'],
+ ['4.9','Pivot table','Pivot tables','c_pivot'],
+ ['4.10','What-If: goal seek, scenario, data table','Goal seek, scenarios and data tables','c_goal']]},
 {n:'LO 5',t:'प्रगत स्प्रेडशीट',e:'Create workbooks with advanced formulae, macros, charts, pivot tables',ls:[
- ['5.1','VLOOKUP, चार्ट, Pivot, मॅक्रो','Lookup, sorting, filtering, charts, pivot table, macros','l5_1']]},
+ ['5.1','स्प्रेडशीट उजळणी','Spreadsheet revision: rows, columns, insert menu, print setup','c_xrev'],
+ ['5.2','VLOOKUP, HLOOKUP, XLOOKUP','Lookup introduction and functions','c_lookup'],
+ ['5.3','सेलला नाव देणे व संदर्भ','Types of references and cell naming','c_xname'],
+ ['5.4','Custom format व protection','Custom format and spreadsheet protection','c_xprot'],
+ ['5.5','Conditional formatting','Conditional formatting','c_condf'],
+ ['5.6','प्रगत आलेख व pivot chart','Advanced graphs and pivot chart','c_xgraph'],
+ ['5.7','Excel macro व फॉर्म','Macros and form controls','c_macro'],
+ ['5.8','Power Query','Power Query','c_pq'],
+ ['5.9','Data model, Power BI, dashboard','Data modelling and visualization, dashboard, Power BI','c_model'],
+ ['5.10','Excel युक्त्या','Tips and tricks','c_tips'],
+ ['5.11','VLOOKUP, चार्ट, Pivot, मॅक्रो','Lookup, sorting, filtering, charts, pivot table, macros','l5_1']]},
 {n:'LO 6',t:'MySQL डेटाबेस',e:'Create and manage database file by using MySQL',h:10,ls:[
- ['6.1','SELECT क्वेरी कशी चालते','Simple select queries, WHERE, ORDER BY, functions, primary key','l6_1']]},
+ ['6.1','DBMS व RDBMS','Concept of DBMS and RDBMS','c_dbms'],
+ ['6.2','Data model, schema, DBA','Data models, database schema, DBA and database users','c_model2'],
+ ['6.3','Primary key व foreign key','Primary key, foreign key and constraints','c_key'],
+ ['6.4','Normalization','Designing database using normalization rules','c_norm'],
+ ['6.5','Data types व DDL','Data types, DDL, DML and DCL statements','c_ddl'],
+ ['6.6','INSERT, UPDATE, DELETE','Insert, update and delete queries','c_dml'],
+ ['6.7','SELECT क्वेरी कशी चालते','Simple select queries, WHERE, ORDER BY, functions, primary key','l6_1'],
+ ['6.8','JOIN','Joining of tables','c_join'],
+ ['6.9','Functions, GROUP BY, subquery','Functions, GROUP BY, HAVING and sub queries','c_group'],
+ ['6.10','Index','Adding indices','c_index'],
+ ['6.11','Transaction व ACID','Concepts of transactions and ACID property','c_acid']]},
 {n:'LO 7',t:'कॉम्प्युटर नेटवर्क',e:'Install, setup, configure, troubleshoot and secure network including Internet',h:20,ls:[
- ['7.1','पॅकेट, राउटर व टोपोलॉजी','How networks work, routing across networks, network devices, topologies, IP address','l7_1']]},
+ ['7.1','नेटवर्क: LAN, MAN, WAN','Computer network, LAN, MAN, WAN and topologies','c_net'],
+ ['7.2','प्रोटोकॉल','Network protocols and principles of communication','c_proto'],
+ ['7.3','UTP केबल व RJ45 crimping','UTP cable, straight and cross, crimping','c_utp'],
+ ['7.4','नेटवर्क व इंटरनेटवर्किंग साधने','LAN and internetworking devices','c_dev'],
+ ['7.5','IP address व subnet mask','IP addressing and subnet masking','c_ip'],
+ ['7.6','पॅकेट, राउटर व टोपोलॉजी','How networks work, routing across networks, network devices, topologies, IP address','l7_1'],
+ ['7.7','घरचे नेटवर्क व Wi-Fi','Home network and how Wi-Fi works','c_home'],
+ ['7.8','इंटरनेट, WWW, ब्राउझर','WWW, internet, web browsers, servers and search engines','c_www'],
+ ['7.9','डोमेन व DNS','Domain naming system','c_dns'],
+ ['7.10','ईमेल','E-mail communication','c_mail'],
+ ['7.11','व्हिडिओ कॉल व सोशल नेटवर्क','Video chatting tools and social networking','c_chat'],
+ ['7.12','Firewall व proxy','Proxy server and firewall','c_fw'],
+ ['7.13','नेटवर्क दुरुस्ती','Network troubleshooting','c_ntrbl']]},
 {n:'LO 8',t:'HTML व CSS',e:'Develop web pages using HTML and CSS',ls:[
- ['8.1','HTML पान','Tags, lists, tables, links, forms','l8_1'],
- ['8.2','CSS व बॉक्स मॉडेल','Selectors, box model, inline, internal and external CSS','l8_2']]},
+ ['8.1','Static व dynamic पाने','Concepts of static and dynamic web pages','c_static'],
+ ['8.2','HTML पान','Tags, lists, tables, links, forms','l8_1'],
+ ['8.3','HTML फॉर्म व controls','Controls used in web pages','c_form'],
+ ['8.4','CSS व बॉक्स मॉडेल','Selectors, box model, inline, internal and external CSS','l8_2'],
+ ['8.5','CSS: layout व responsive','CSS layout and responsive pages','c_flex'],
+ ['8.6','CMS व web authoring tools','Open source CMS and web authoring tools','c_cms']]},
 {n:'LO 9',t:'JavaScript',e:'Develop web pages using JavaScript',ls:[
- ['9.1','JavaScript ओळीने चालवून पाहा','Loops, arrays, string data type and operators in JavaScript','l9_1']]},
+ ['9.1','Scripting भाषा व JavaScript','Scripting languages and JavaScript','c_jsint'],
+ ['9.2','Variables, data types, operators','Data types, variables, constants and operators','c_jsvar'],
+ ['9.3','if, switch, while','Program control statements and loops','c_jsctl'],
+ ['9.4','JavaScript ओळीने चालवून पाहा','Loops, arrays, string data type and operators in JavaScript','l9_1'],
+ ['9.5','JavaScript: functions व strings','String data type and functions in JavaScript','c_jsfn'],
+ ['9.6','Events व form validation','Events and form validation','c_jsdom'],
+ ['9.7','वेब पानात animation व multimedia','Animations and multimedia files in web pages','c_media'],
+ ['9.8','Git व GitHub','Introduction to GitHub','c_git']]},
 {n:'LO 10',t:'ई-कॉमर्स',e:'Browse, select and transact using E-commerce websites',ls:[
- ['10.1','ऑनलाइन खरेदी व पेमेंट','Types of e-commerce, payment, security','l10_1']]},
+ ['10.1','ई-कॉमर्सचे प्रकार','Types of e-commerce and advantages','c_ecom'],
+ ['10.2','वेबवर व्यवसाय उभारणे','Building business on the net','c_ebiz'],
+ ['10.3','पेमेंट, order व chargeback','Payment and order processing, chargeback and other payment methods','c_pay'],
+ ['10.4','ऑनलाइन खरेदी व पेमेंट','Types of e-commerce, payment, security','l10_1']]},
 {n:'LO 11',t:'क्लाउड',e:'Explain Cloud concepts and services and describe application development',ls:[
- ['11.1','IaaS, PaaS, SaaS व SDLC','Cloud models and services, application development life cycle','l11_1']]},
+ ['11.1','क्लाउडचे फायदे व auto scaling','Benefits of cloud services, different categories','c_cben'],
+ ['11.2','IaaS, PaaS, SaaS व SDLC','Cloud models and services, application development life cycle','l11_1'],
+ ['11.3','ॲप बनवण्याचे टप्पे व भूमिका','Phases of application development and roles','c_sdlc'],
+ ['11.4','OpenStack व क्लाउड सेवा','OpenStack and resources available in cloud','c_ostack']]},
 {n:'LO 12',t:'सायबर सुरक्षा',e:'Secure information from Internet by using cyber security concept',ls:[
- ['12.1','फिशिंग, पासवर्ड, एन्क्रिप्शन','Threats, malware, CIA, encryption, safe practices','l12_1']]},
+ ['12.1','माहिती सुरक्षा, SSL, HTTPS','Overview of information security, SSL, HTTPS','c_info'],
+ ['12.2','Malware','Security threats: malware','c_malw'],
+ ['12.3','फिशिंग, पासवर्ड, एन्क्रिप्शन','Threats, malware, CIA, encryption, safe practices','l12_1'],
+ ['12.4','पासवर्ड','Passwords and two factor authentication','c_pass'],
+ ['12.5','Access control, directory, audit','Directory services, access control and audit','c_dir'],
+ ['12.6','Backup व Wi-Fi सुरक्षा','Back-ups and Wi-Fi network security','c_back'],
+ ['12.7','IT Act व डेटा गोपनीयता','IT Act, penalties and privacy','c_itact']]},
 {n:'LO 13',t:'AI',e:'Demonstrate AI integration with different applications',ls:[
- ['13.1','मशीन लर्निंग व Prompt','AI, machine learning, generative AI, prompts','l13_1']]},
+ ['13.1','AI ची संकल्पना','Concept of AI','c_ai'],
+ ['13.2','Generative AI कसे लिहिते','Concept of generative AI','c_gen'],
+ ['13.3','Prompt लिहिणे','How to write prompts for various tasks','c_prompt'],
+ ['13.4','मशीन लर्निंग व Prompt','AI, machine learning, generative AI, prompts','l13_1'],
+ ['13.5','AI ने code व Office काम','Prompts for code and office work','c_aicode'],
+ ['13.6','AI चा नैतिक व जबाबदार वापर','Ethical use of AI, responsible AI','c_resp']]},
 {n:'LO 14',t:'Python',e:'Write programs using Python language',h:20,ls:[
- ['14.1','Python ओळीने चालवून पाहा','Variables, conditional statements, looping, lists and functions','l14_1']]}]}};
+ ['14.1','Python ची ओळख','Python features, setting up path, basic syntax','c_pyint'],
+ ['14.2','Data types व casting','Different data types and casting','c_pytyp'],
+ ['14.3','Operators','Python operators','c_pyop'],
+ ['14.4','Python ओळीने चालवून पाहा','Variables, conditional statements, looping, lists and functions','l14_1'],
+ ['14.5','String हाताळणे','String manipulation','c_pystr'],
+ ['14.6','List, tuple, set, dictionary','Lists, tuple, sets and dictionaries','c_pyset'],
+ ['14.7','while, break व iterators','Loops and iterators','c_pyloop'],
+ ['14.8','Python functions','Functions in Python','c_pyfn'],
+ ['14.9','Modules, dates, math','Modules, dates and math','c_pymod'],
+ ['14.10','Input, output, files, errors','Input and output, files and errors','c_pyio']]}]}};
 
 const L={...COPAX};
 L.l6_1={t:'SELECT क्वेरी',steps:[
