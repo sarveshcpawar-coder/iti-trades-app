@@ -32,56 +32,184 @@
 <script src="anim_plumb.js"></script>
 <script src="anim_valves.js"></script>
 <script src="anim_electric.js"></script>
+<script src="anim_weld2.js"></script>
+<script src="anim_plumb2.js"></script>
+<script src="anim_kit.js"></script>
+<script src="anim_fit2.js"></script>
+<script src="anim_fit3.js"></script>
 <script src="class_page.js"></script>
 <script src="lesson_kit.js"></script>
 <script src="lessons_fitter.js"></script>
+<script src="lessons_fitter2.js"></script>
+<script src="lessons_fitter3.js"></script>
+<script src="lessons_fitter4.js"></script>
+<script src="lessons_fitter5.js"></script>
 <script>
 {
 const {box,ul,tb}=ClassPage;
 /* DGT/CSTARI Fitter CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
 const SYL={1:{name:'पहिले वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
 {n:'LO 1',t:'बेसिक फिटिंग व सुरक्षा',e:'Basic fitting operation, safety precautions',ls:[
- ['1.1','वर्कशॉप सुरक्षा, आग, 5S','Safety, fire extinguishers, first aid, 5S','l1_1'],
- ['1.2','हॅक्सॉ व छिनी','Hacksaw blades, chisel types and angles','l1_2'],
- ['1.3','मार्किंग व फाइलिंग','Marking tools, files, cut and grade','l1_3']]},
+ ['1.1','ITI आणि फिटर ट्रेड','ITI, scope of the Fitter trade, workshop','l1_4'],
+ ['1.2','वर्कशॉप सुरक्षा, आग, 5S','Safety, fire extinguishers, first aid, 5S','l1_1'],
+ ['1.3','PPE आणि प्रथमोपचार','PPE, first aid, CPR','l1_5'],
+ ['1.4','आणीबाणी व विद्युत मेन','Emergencies, power failure, electrical mains','l1_6'],
+ ['1.5','आरोग्य, सुरक्षा व पर्यावरण (OSH)','Occupational safety, health and environment','l1_7'],
+ ['1.6','मार्किंगची साधने व पंच','Linear measurement, dividers, callipers, punches','l1_8'],
+ ['1.7','व्हाइस, हॅमर व इतर हँड टूल','Bench vice, hammers, spanners, screwdrivers','l1_9'],
+ ['1.8','हॅक्सॉ व छिनी','Hacksaw blades, chisel types and angles','l1_2'],
+ ['1.9','पॉवर सॉ','Power saw, band saw, circular saw','l1_10'],
+ ['1.10','मार्किंग व फाइलिंग','Marking tools, files, cut and grade','l1_3'],
+ ['1.11','मार्किंग टेबल व आधाराची साधने','Marking off table, V-block, height gauge','l1_11'],
+ ['1.12','धातूंचे गुणधर्म','Physical and mechanical properties of metals','l1_12'],
+ ['1.13','डेप्थ मायक्रोमीटर','Outside and depth micrometer','l1_13'],
+ ['1.14','व्हर्नियर बेव्हल प्रोट्रॅक्टर','Vernier bevel protractor','l1_14'],
+ ['1.15','ड्रिलिंग मशीनचे प्रकार व टॅप ड्रिल','Pillar and radial drilling machines, tap drill size','l1_15']]},
 {n:'LO 2',t:'शीट मेटल',e:'Manufacture simple sheet metal items',ls:[
- ['2.1','पत्र्याचे जोड व सोल्डरिंग','Sheets, folded joints, soldering and brazing','l2_1']]},
+ ['2.1','पत्रे, SWG व शिअरिंग','Metal sheets, SWG, shearing','l2_2'],
+ ['2.2','मार्किंग, मॅलेट व स्टेक','Marking, mallets, stakes, notches','l2_3'],
+ ['2.3','पत्र्याचे जोड व सोल्डरिंग','Sheets, folded joints, soldering and brazing','l2_1'],
+ ['2.4','सेल्फ सिक्युअर्ड जोड व वायर्ड एज','Self secured joints, hem, wired edge','l2_4'],
+ ['2.5','सॉफ्ट सोल्डरिंग','Solder, flux, soldering iron, blow lamp','l2_5'],
+ ['2.6','ब्रेझिंग व हार्ड सोल्डरिंग','Brazing, hard soldering, dip soldering','l2_6']]},
 {n:'LO 3',t:'रिव्हेटिंग',e:'Join metal components by riveting',ls:[
- ['3.1','रिव्हेट व जोड','Rivet types, length, tools, defects','l3_1']]},
+ ['3.1','रिव्हेट व जोड','Rivet types, length, tools, defects','l3_1'],
+ ['3.2','रिव्हेटमधील अंतर व जोड','Pitch, margin, riveted joints','l3_2'],
+ ['3.3','पॉप रिव्हेट, हॉट-कोल्ड रिव्हेटिंग व हक बोल्ट','Pop, hot and cold riveting, huck bolting','l3_3']]},
 {n:'LO 4',t:'आर्क वेल्डिंग',e:'Join metal component by arc welding',ls:[
- ['4.1','आर्क वेल्डिंगची ओळख','Arc welding machine, electrode, edge preparation','l4_1']]},
+ ['4.1','वेल्डिंगमधील सुरक्षा','Safety in arc and gas welding, PPE','l4_2'],
+ ['4.2','आर्क वेल्डिंगची ओळख','Arc welding machine, electrode, edge preparation','l4_1'],
+ ['4.3','वेल्डिंग मशीन व साहित्य','AC and DC machines, accessories, electrodes','l4_3']]},
 {n:'LO 5',t:'गॅस वेल्डिंग व कटिंग',e:'Cut and join metal component by gas',ls:[
- ['5.1','ज्योती व गॅस कटिंग','Flames, cylinders, oxy-acetylene cutting','l5_1']]},
+ ['5.1','ज्योती व गॅस कटिंग','Flames, cylinders, oxy-acetylene cutting','l5_1'],
+ ['5.2','HP व LP गॅस प्लांट','High and low pressure plant, acetylene generator','l5_2'],
+ ['5.3','वेल्डिंगचे जोड','Types of joints, fillet and butt, positions','l5_3'],
+ ['5.4','इलेक्ट्रोड निवड व सेटिंग','Electrode selection, current, defects','l5_4'],
+ ['5.5','CO₂ वेल्डिंग (MAG)','CO₂ welding equipment, metal transfer','l5_5'],
+ ['5.6','ऑक्सि-ॲसिटिलीन कटिंग मशीन','Oxy-acetylene cutting machine, burner, pressure','l5_6']]},
 {n:'LO 6',t:'ड्रिलिंग व मोजमाप',e:'Different operations, measuring instruments',ls:[
  ['6.1','ड्रिलिंग मशीन व छिद्रावरील क्रिया','Drilling machine, drill point, countersink, counterbore, spot facing, reaming, tapping','l6_1'],
- ['6.2','व्हर्नियर व मायक्रोमीटर','Vernier caliper, micrometer, least count','l6_2']]},
+ ['6.2','ड्रिलचे प्रकार व पकडणे','Drill types, parts, sleeve, socket, chuck','l6_3'],
+ ['6.3','कटिंग स्पीड, RPM व फीड','Cutting speed, feed, RPM','l6_4'],
+ ['6.4','ड्रिलचे दोष व घासणे','Drill angles, grinding, faults','l6_5'],
+ ['6.5','काउंटरसिंक, काउंटरबोर, स्पॉट फेसिंग','Countersinking, counterboring, spot facing','l6_6'],
+ ['6.6','रीमर व रीमिंग','Hand and machine reamers, hole size','l6_7'],
+ ['6.7','स्क्रू थ्रेडचे शब्द व आकार','Thread elements, BSW, metric, BA, square','l6_8'],
+ ['6.8','टॅप व टॅप रेंच','Tap set, tap wrench, tapping','l6_9'],
+ ['6.9','तुटलेला टॅप व स्टड काढणे','Removing a broken tap or stud','l6_10'],
+ ['6.10','डाय व डाय स्टॉक','Dies, die stock, blank size','l6_11'],
+ ['6.11','ग्राइंडिंग व्हील','Grinding wheel: abrasive, grit, grade, bond','l6_12'],
+ ['6.12','बेंच ग्राइंडर व व्हील बसवणे','Bench grinder, mounting and dressing the wheel','l6_13'],
+ ['6.13','गेज: फीलर, थ्रेड, वायर, लिमिट','Feeler, screw pitch, wire and limit gauges','l6_14'],
+ ['6.14','व्हर्नियर व मायक्रोमीटर','Vernier caliper, micrometer, least count','l6_2']]},
 {n:'LO 7',t:'फिट व टॉलरन्स',e:'Make different fit of components, interchangeability',ls:[
- ['7.1','लिमिट, फिट व टॉलरन्स','BIS system of limits and fits, limit gauges','l7_1']]},
+ ['7.1','लिमिट, फिट व टॉलरन्स','BIS system of limits and fits, limit gauges','l7_1'],
+ ['7.2','होल बेसिस, शाफ्ट बेसिस व 25 H7/g6','Hole basis, shaft basis, 25 H7/g6','l7_2'],
+ ['7.3','व्हर्नियर हाइट गेज','Vernier height gauge','l7_3'],
+ ['7.4','पिग आयर्न व कास्ट आयर्न','Pig iron, blast furnace, cast iron','l7_4'],
+ ['7.5','रॉट आयर्न व स्टील','Wrought iron, carbon and alloy steels','l7_5'],
+ ['7.6','नॉन-फेरस धातू','Copper, brass, bronze, aluminium, lead, zinc','l7_6'],
+ ['7.7','स्क्रेपर व स्क्रेपिंग','Scrapers and scraping','l7_7'],
+ ['7.8','इनसाइड मायक्रोमीटर व कॅलिब्रेशन','Inside micrometer, calibration','l7_8'],
+ ['7.9','डायल इंडिकेटर व कंपॅरेटर','Dial test indicator, comparators','l7_9']]},
 {n:'LO 8',t:'लेथवर विविध ऑपरेशन्स',e:'Produce components involving different operations on lathe',ls:[
- ['8.1','सेंटर लेथ: भाग, चक व ऑपरेशन्स','Centre lathe – main parts, chucks, tool setting, speed and operations','l8_1']]},
+ ['8.1','सेंटर लेथ: भाग, चक व ऑपरेशन्स','Centre lathe – main parts, chucks, tool setting, speed and operations','l8_1'],
+ ['8.2','लेथचे मापन, बेड व फीड','Lathe size, bed, tailstock, carriage, feeds','l8_2'],
+ ['8.3','जॉब पकडण्याची साधने','Chucks, centres, dogs, mandrel, rests','l8_3'],
+ ['8.4','कटिंग टूलचे कोन','Tool nomenclature, rake and clearance angles','l8_4'],
+ ['8.5','टूलचे धातू, वेग व कूलंट','Tool materials, speed, feed, depth, coolant','l8_5'],
+ ['8.6','टेपर टर्निंग','Taper turning methods and calculations','l8_6'],
+ ['8.7','नर्लिंग, ग्रूव्हिंग, बोरिंग','Knurling, grooving, boring, parting','l8_7'],
+ ['8.8','लेथवर थ्रेड कटिंग','Screw cutting, change gears','l8_8']]},
 {n:'LO 9',t:'दुरुस्ती व देखभाल',e:'Simple repair, overhauling of different machines',ls:[
- ['9.1','मशीनची देखभाल','Preventive and corrective maintenance, common faults','l9_1']]}]},
+ ['9.1','मशीनची देखभाल','Preventive and corrective maintenance, common faults','l9_1'],
+ ['9.2','TPM व ऑटोनॉमस देखभाल','Total productive and autonomous maintenance','l9_2'],
+ ['9.3','तपासणी, वंगण तक्ता व हँडबुक','Inspection types, lubrication survey, hand book','l9_3'],
+ ['9.4','कंडिशन मॉनिटरिंग','Noise, vibration, temperature checks','l9_4'],
+ ['9.5','डॉवेल पिन व जुळणीतील चुका','Dowel pins, assembly errors','l9_5'],
+ ['9.6','मशीन जोडणी, सीलिंग व टॉर्किंग','Assembly, sealing, torquing','l9_6']]}]},
 2:{name:'दुसरे वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 4',mods:[
 {n:'LO 12',t:'फास्टनर व की',e:'Surface finishing using different fastening components',ls:[
- ['12.1','फास्टनर, की व टॉर्क','Screws, bolts, keys, locking devices','l12_1']]},
+ ['12.1','फास्टनर, की व टॉर्क','Screws, bolts, keys, locking devices','l12_1'],
+ ['12.2','स्क्रू, designation व property class','Machine screws, designation, property class','l12_2'],
+ ['12.3','टॉर्क रेंच व हिशोब','Power tools, torque wrench, calculations','l12_3'],
+ ['12.4','पॉवर टूल्स','Power tools: construction, care and use','l12_4'],
+ ['12.5','लॉकिंग नट व साधने','Lock nut, castle nut, sawn nut, locking devices','l12_5'],
+ ['12.6','की व की पुलर','Keys, clearances, tapers, key pullers','l12_6'],
+ ['12.7','स्पेशल फाइल, टेम्प्लेट व रेडियस गेज','Special files, templates, radius and fillet gauges','l12_7'],
+ ['12.8','स्लिप गेज','Slip gauges, grades, wringing','l12_8'],
+ ['12.9','साइन बार','Sine bar, checking an angle','l12_9']]},
 {n:'LO 13',t:'स्क्रेपिंग, लॅपिंग, होनिंग',e:'Different mating surfaces and finishing operations',ls:[
- ['13.1','स्क्रेपिंग व हीट ट्रीटमेंट','Scraping, lapping, honing, heat treatment','l13_1']]},
+ ['13.1','स्क्रेपिंग व हीट ट्रीटमेंट','Scraping, lapping, honing, heat treatment','l13_1'],
+ ['13.2','लॅपिंग','Lapping, lap materials, abrasives','l13_2'],
+ ['13.3','पृष्ठभागाची फिनिश','Surface finish, Ra values, testing','l13_3'],
+ ['13.4','होनिंग व फ्रॉस्टिंग','Honing, frosting','l13_4'],
+ ['13.5','हीट ट्रीटमेंट','Annealing, normalising, hardening, tempering','l13_5'],
+ ['13.6','केस हार्डनिंग व कार्बुरायझिंग','Case hardening and carburising methods','l13_6'],
+ ['13.7','टेपर की व कॉटर','Tapers on keys and cotters','l13_7'],
+ ['13.8','संरक्षक व चकचकीत थर','Galvanising, tinning, electroplating','l13_8']]},
 {n:'LO 14',t:'गेज बनवणे',e:'Make different gauges',ls:[
- ['14.1','गेज, स्लिप गेज व साइन बार','Snap gauge, slip gauge, sine bar','l14_1']]},
+ ['14.1','गेज, स्लिप गेज व साइन बार','Snap gauge, slip gauge, sine bar','l14_1'],
+ ['14.2','GO / NO-GO व सिलेक्टिव्ह असेंब्ली','Go and No-Go system, selective assembly','l14_2'],
+ ['14.3','बेअरिंगचे वर्गीकरण व बॉल बेअरिंग','Bearings, single and double row ball bearings','l14_3'],
+ ['14.4','रोलर व नीडल बेअरिंग','Roller and needle bearings','l14_4'],
+ ['14.5','बेअरिंग बसवणे व काढणे','Fitting and removing bearings','l14_5'],
+ ['14.6','बेअरिंगचे धातू व प्लास्टिक','Bearing metals and synthetic materials','l14_6'],
+ ['14.7','गंजापासून संरक्षण','Prevention of rust and corrosion','l14_7']]},
 {n:'LO 15',t:'पाईप व व्हॉल्व्ह',e:'Pipe joints, valves and fittings',ls:[
- ['15.1','पाईप फिटिंग व व्हॉल्व्ह','Pipe threading, valves, leak test','l15_1']]},
+ ['15.1','पाईप फिटिंग व व्हॉल्व्ह','Pipe threading, valves, leak test','l15_1'],
+ ['15.2','पाईपचे प्रकार व शेड्यूल','Pipes, schedule numbers, uses','l15_2'],
+ ['15.3','पाईप वाकवणे','Pipe bending methods, fixtures','l15_3'],
+ ['15.4','पाईप थ्रेड व टूल्स','Pipe threads, cutters, die stock, wrenches','l15_4'],
+ ['15.5','फिटिंग बदलणे, नळ व पावसाचे पाईप','Standard fittings, household taps, rain pipes','l15_5'],
+ ['15.6','तपासणी, SPC व गुणवत्ता','Visual inspection, quality control, basic SPC','l15_6']]},
 {n:'LO 16',t:'ड्रिल जिग',e:'Make drill jig and produce components',ls:[
- ['16.1','ड्रिल जिग व फिक्स्चर','Drill jig and fixture types','l16_1']]},
+ ['16.1','ड्रिल जिग व फिक्स्चर','Drill jig and fixture types','l16_1'],
+ ['16.2','फिक्स्चर','Fixtures, 3-2-1 location, types','l16_2']]},
 {n:'LO 17',t:'पॉवर ट्रान्समिशन',e:'Repair components used for power transmission',ls:[
- ['17.1','बेल्ट, गिअर व बेअरिंग','Belts, pulleys, gears, bearings','l17_1']]},
+ ['17.1','बेल्ट, गिअर व बेअरिंग','Belts, pulleys, gears, bearings','l17_1'],
+ ['17.2','ॲल्युमिनियम व नॉन-फेरस मिश्रधातू','Aluminium and its alloys, brass, bronze','l17_2'],
+ ['17.3','बेल्ट: माप, धातू, जोड','Belt types, sizes, fastening, open and cross belts','l17_3'],
+ ['17.4','V-बेल्ट, स्लिप व क्रीप','V-belts, slip, creep','l17_4'],
+ ['17.5','पुली, शाफ्ट, कपलिंग व क्लच','Pulleys, shafts, couplings, clutches','l17_5'],
+ ['17.6','चेन ड्राइव्ह','Chains, sprockets, comparison of drives','l17_6'],
+ ['17.7','गिअरचे प्रकार','Spur, helical, bevel, worm, rack','l17_7'],
+ ['17.8','गिअरची मापे व वेग','Gear terms, module, gear ratio','l17_8'],
+ ['17.9','गिअरची झीज व दुरुस्ती','Gear wear, repair, fixing, care','l17_9']]},
 {n:'LO 18',t:'न्यूमॅटिक घटक',e:'Pneumatics components',ls:[
- ['18.1','न्यूमॅटिक्स','Compressor, FRL, valves, actuators','l18_1']]},
+ ['18.1','न्यूमॅटिक्स','Compressor, FRL, valves, actuators','l18_1'],
+ ['18.2','फ्लुइड पॉवर व बॉइलचा नियम','Pneumatics and hydraulics compared, Boyle, Pascal','l18_2'],
+ ['18.3','कॉम्प्रेसर, रिसीव्हर व ड्रायर','Compressors, receiver, dryers','l18_3'],
+ ['18.4','FRL युनिट व एअर लाइन','FRL unit, air lines','l18_4'],
+ ['18.5','न्यूमॅटिक सिलिंडर','Pneumatic actuators, force calculation','l18_5'],
+ ['18.6','हायड्रॉलिक तेल, फिल्टर व कॅव्हिटेशन','Hydraulic oils, contamination, filters, cavitation','l18_6'],
+ ['18.7','रिझर्व्हायर व पंप','Reservoir, gear, vane and piston pumps','l18_7'],
+ ['18.8','प्रेशर रिलीफ व्हॉल्व्ह','Pressure relief valves, direct and pilot','l18_8'],
+ ['18.9','पाईप, होज व फिटिंग','Pipes, tubing, hoses and fittings','l18_9']]},
 {n:'LO 19',t:'न्यूमॅटिक व हायड्रॉलिक सर्किट',e:'Construct circuit of pneumatics and hydraulics',ls:[
- ['19.1','हायड्रॉलिक्स','Pascal’s law, pumps, valves, cylinders','l19_1']]},
+ ['19.1','हायड्रॉलिक्स','Pascal’s law, pumps, valves, cylinders','l19_1'],
+ ['19.2','न्यूमॅटिक व्हॉल्व्ह व खुणा','3/2, 5/2 valves, symbols','l19_2'],
+ ['19.3','फ्लो कंट्रोल, रोलर, शटल, टू-प्रेशर','Flow control, roller, shuttle, two-pressure valves','l19_3'],
+ ['19.4','इलेक्ट्रो-न्यूमॅटिक्स','Solenoids, relay, 5/2 single and double solenoid','l19_4'],
+ ['19.5','हायड्रॉलिक सिलिंडर व मोटर','Hydraulic cylinders and motors','l19_5'],
+ ['19.6','4/3 व्हॉल्व्ह व मधली स्थिती','2/2, 4/2, 4/3 valves, centre positions','l19_6'],
+ ['19.7','चेक व पायलट चेक व्हॉल्व्ह','Check and pilot operated check valves','l19_7'],
+ ['19.8','मीटर-इन व मीटर-आउट','Flow control valves, meter-in, meter-out','l19_8'],
+ ['19.9','सिस्टिमची देखभाल व बिघाड शोध','Maintenance, troubleshooting, oil sampling','l19_9']]},
 {n:'LO 20',t:'प्रतिबंधक देखभाल',e:'Day to day preventive maintenance',ls:[
- ['20.1','देखभाल व वंगण','Lubrication methods, oils, maintenance records','l20_1']]},
+ ['20.1','देखभाल व वंगण','Lubrication methods, oils, maintenance records','l20_1'],
+ ['20.2','उद्योगातील इंग्रजी शब्द व फॉर्म','Technical terms, job cards, logs, forms','l20_2'],
+ ['20.3','अंदाज, सायकल टाइम व उत्पादकता','Estimation, cycle time, productivity','l20_3'],
+ ['20.4','तेल देण्याच्या पद्धती','Gravity, force and splash lubrication','l20_4'],
+ ['20.5','कटिंग फ्लुइड','Cutting fluids and additives','l20_5'],
+ ['20.6','वॉशर, गॅस्केट व पॅकिंग','Washers, gaskets, packing materials','l20_6']]},
 {n:'LO 21',t:'मशीन उभारणी व चाचणी',e:'Erect simple machine and test machine tool accuracy',ls:[
- ['21.1','मशीन बसवणे व अचूकता','Foundation, levelling, run-out tests','l21_1']]}]}};
+ ['21.1','मशीन बसवणे व अचूकता','Foundation, levelling, run-out tests','l21_1'],
+ ['21.2','वंगण, viscosity व तेलाचा थर','Lubricants, viscosity, oil film','l21_2'],
+ ['21.3','फाउंडेशन बोल्ट','Rag, Lewis, cotter and hook bolts','l21_3'],
+ ['21.4','उभारणीची साधने व लेव्हलिंग','Crowbars, rollers, jacks, levelling','l21_4'],
+ ['21.5','उचलण्याची साधने व यांत्रिक फायदा','Lifting appliances, mechanical advantage','l21_5'],
+ ['21.6','स्लिंग व जड भाग हाताळणे','Rope slings, handling heavy machinery','l21_6']]}]}};
 
 const L={...FITTER};
 L.l6_1={t:'ड्रिलिंग मशीन',steps:[
