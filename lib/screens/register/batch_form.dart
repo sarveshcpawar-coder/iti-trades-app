@@ -79,6 +79,42 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
         ),
       );
 
+  Future<void> _delete(Batch b) async {
+    final app = AppScope.read(context);
+    final nav = Navigator.of(context);
+    final n = b.trainees.length;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: K.cream,
+        title: Text('Delete ${b.name}?'),
+        content: Text(
+          'All attendance and the diary of this batch '
+          '($n ${n == 1 ? 'trainee' : 'trainees'}) are deleted from all your '
+          'devices. Linked trainees no longer see their part. It cannot be '
+          'undone.\n\nTo keep a copy, first print the monthly sheets and '
+          'download the diary.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep it'),
+          ),
+          FilledButton(
+            key: const Key('confirmDeleteBatch'),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final problem = await app.removeBatch(b);
+    if (!mounted) return;
+    problem == null ? nav.pop() : setState(() => _error = problem);
+  }
+
   Future<void> _save() async {
     final names = _trainees.text
         .split('\n')
@@ -240,6 +276,19 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                   color: K.green,
                   onPressed: _save,
                 ),
+                if (widget.batch case final b?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: TextButton.icon(
+                      key: const Key('deleteBatch'),
+                      icon: const Icon(Icons.delete_outline, color: Colors.red),
+                      label: const Text(
+                        'Delete this batch',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                      onPressed: () => _delete(b),
+                    ),
+                  ),
               ],
             ),
           ),

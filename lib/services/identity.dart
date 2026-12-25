@@ -15,16 +15,28 @@ class SignedIn {
   final String name;
 }
 
+/// The Google login has ended: the person has to log in again.
+class LoginEnded implements Exception {
+  const LoginEnded();
+  @override
+  String toString() => 'LoginEnded';
+}
+
 /// The login itself, separate from the profile kept online.
 abstract class Identity {
   /// Lets the person choose an account. Null if they went back.
   Future<SignedIn?> signIn();
   Future<void> signOut();
 
-  /// The signed-in account's token for the online store.
+  /// The signed-in account's token for the online store. Throws [LoginEnded]
+  /// when there is none any more.
   Future<String> token();
 
-  /// Deletes the login. May ask the person to choose the account again.
+  /// Asks for a fresh login if Google needs one before [delete]. False if the
+  /// person went back or chose another account.
+  Future<bool> confirm();
+
+  /// Deletes the login. Call [confirm] first.
   Future<void> delete();
 }
 
@@ -82,8 +94,35 @@ class GoogleIdentity implements Identity {
   @override
   Future<String> token() async {
     final u = await firebaseUser();
-    if (u == null || u.isAnonymous) throw StateError('Not logged in');
-    return (await u.getIdToken())!;
+    if (u == null || u.isAnonymous) throw const LoginEnded();
+    try {
+      return (await u.getIdToken())!;
+    } on FirebaseAuthException catch (e) {
+      if (const {
+        'user-token-expired',
+        'user-disabled',
+        'user-not-found',
+        'invalid-user-token',
+        'invalid-credential',
+        'no-current-user',
+      }.contains(e.code)) {
+        throw const LoginEnded();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> confirm() async {
+    final u = await firebaseUser();
+    if (u == null) return false;
+    // Google accepts a login of the last 5 minutes; ask a little before.
+    final last = u.metadata.lastSignInTime;
+    if (last != null &&
+        DateTime.now().difference(last) < const Duration(minutes: 3)) {
+      return true;
+    }
+    return (await signIn())?.uid == u.uid;
   }
 
   @override
@@ -117,6 +156,8 @@ class PreviewIdentity implements Identity {
   Future<void> signOut() async {}
   @override
   Future<String> token() async => '';
+  @override
+  Future<bool> confirm() async => who != null;
   @override
   Future<void> delete() async {}
 }

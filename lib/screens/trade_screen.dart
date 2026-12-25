@@ -73,8 +73,7 @@ class _TradeScreenState extends State<TradeScreen> {
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: 28),
         child: Text(
-          'Prices include GST. Pay once, keep it: no yearly '
-          'rebuying.',
+          'Pay once, keep it: no yearly rebuying.',
           textAlign: TextAlign.center,
           style: TextStyle(color: K.muted, fontSize: 13),
         ),

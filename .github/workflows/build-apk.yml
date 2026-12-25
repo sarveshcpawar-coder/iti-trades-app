@@ -3,7 +3,7 @@ name: Test and build APK
 on:
   push:
     branches: [main]
-    paths-ignore: [videos.json, VIDEOS.md]
+    paths-ignore: [videos.json, VIDEOS.md, online/index.json]
   pull_request:
   workflow_dispatch:
 
@@ -32,7 +32,7 @@ jobs:
       - run: flutter test
       # Test APK: signed with the debug key, installs on any phone. Leaves out
       # x86_64, which only emulators and some Chromebooks use.
-      - run: flutter build apk --release --target-platform android-arm,android-arm64 --android-project-arg=small-apk=true --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --target-platform android-arm,android-arm64 --android-project-arg=small-apk=true --build-number=${{ github.run_number }} --dart-define=CONTENT_REF=${{ github.sha }}
       - run: cp build/app/outputs/flutter-apk/app-release.apk Kaushalya-test.apk
       # Play Store bundle: only when the upload key is saved in the
       # repository's secrets (Settings > Secrets and variables > Actions).
@@ -46,7 +46,7 @@ jobs:
         run: |
           echo "$KEYSTORE_B64" | base64 -d > android/app/upload.jks
           printf 'storeFile=upload.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' "$STORE_PW" "$KEY_PW" "$KEY_ALIAS" > android/key.properties
-          flutter build appbundle --release --build-number=${{ github.run_number }}
+          flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=CONTENT_REF=${{ github.sha }}
           cp build/app/outputs/bundle/release/app-release.aab Kaushalya-play.aab
       # Puts the newest test APK on the repository's Releases page, so it can
       # be downloaded straight to a phone.

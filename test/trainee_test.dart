@@ -70,7 +70,8 @@ Future<void> tab(WidgetTester tester, AppState state, int i) async {
 void main() {
   test('the task list matches the lab page', () {
     for (final lab in labs) {
-      final page = File(lab.asset).readAsStringSync();
+      final page = File('online/${lab.asset.substring(5)}.html')
+          .readAsStringSync();
       for (final t in lab.tasks) {
         expect(
           page,

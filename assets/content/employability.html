@@ -57,6 +57,7 @@ button.on{background:var(--brown);color:var(--paper)}
 .opts button.right{background:var(--green);border-color:var(--green);color:#fff}
 .opts button.wrong{background:var(--red);border-color:var(--red);color:#fff}
 table{width:100%;border-collapse:collapse}
+@media(max-width:560px){table{display:block;overflow-x:auto}}
 th,td{border-bottom:1px solid var(--line);padding:.45em .5em;text-align:left;vertical-align:top}
 th{color:var(--brown)}
 .sec{cursor:pointer;border-radius:6px;padding:.1em .4em;margin:.1em 0;line-height:1.6em}
@@ -295,8 +296,7 @@ end:'<b>आजचे 3 नियम:</b> 1) एकही अर्ज कव्�
 
 /* ================= state ================= */
 const main=document.getElementById('main'),top=document.getElementById('top'),foot=document.getElementById('foot'),pills=document.getElementById('pills'),crumb=document.getElementById('crumb');
-let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('es-done')||'[]'))}catch(e){}
-const save=()=>{try{localStorage.setItem('es-done',JSON.stringify([...done]))}catch(e){}};
+const ticks=KTicks('es-done');let done=ticks.load();const save=()=>ticks.save(done);
 let S={scr:'home',y:2,m:0,l:0,i:0};let timers=[];
 const clearT=()=>{timers.forEach(t=>clearInterval(t));timers=[]};
 const lesson=()=>SYL[S.y].mods[S.m].ls[S.l];

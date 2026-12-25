@@ -35,7 +35,7 @@ const en=t=>`<span class="en">${t}</span>`;
 /* ================= state ================= */
 const main=document.getElementById('main'),top=document.getElementById('top'),foot=document.getElementById('foot'),pills=document.getElementById('pills'),crumb=document.getElementById('crumb');
 let done=new Set();
-const save=()=>{try{localStorage.setItem(C.key,JSON.stringify([...done]))}catch(e){}};
+let ticks;const save=()=>ticks.save(done);
 let S={scr:'home',y:1,m:0,l:0,i:0};let timers=[];
 const clearT=()=>{timers.forEach(t=>clearInterval(t));timers=[]};
 const lesson=()=>SYL[S.y].mods[S.m].ls[S.l];
@@ -175,6 +175,6 @@ T.anim=(s,b)=>KAnim.step(b,s.scene);
 T.guess=(s,b)=>KAnim.guess(b,s);
 T.minis=(s,b)=>{b.innerHTML=`${s.before||''}<div class="kv-minis">${s.items.map(x=>`<div class="nbox"><h3>${x[1]}</h3><div></div><p>${x[2]}</p></div>`).join('')}</div>`;b.querySelectorAll('.kv-minis>div>div').forEach((d,i)=>KAnim.mini(d,s.items[i][0]))};
 
-window.ClassPage={box,ul,ol,tb,start(c){C=c;SYL=c.SYL;L=c.L;try{done=new Set(JSON.parse(localStorage.getItem(C.key)||'[]'))}catch(e){}
+window.ClassPage={box,ul,ol,tb,start(c){C=c;SYL=c.SYL;L=c.L;ticks=KTicks(C.key);done=ticks.load();
  S.y=+Object.keys(SYL)[0];window.__T={SYL,L,S,render};render()}};
 })();

@@ -5,7 +5,7 @@ import '../models/content.dart';
 import '../models/videos.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/html_view.dart';
+import '../widgets/online_page.dart';
 import '../widgets/pdf_view.dart';
 import 'mock_test/tests_screen.dart';
 import 'video_screen.dart';
@@ -76,7 +76,7 @@ class ContentScreen extends StatelessWidget {
                 Expanded(
                   child: item.isPdf
                       ? PdfView(path: item.asset, title: item.title)
-                      : HtmlView(asset: item.asset),
+                      : OnlinePage(name: pageName(item)),
                 ),
               ],
             ),

@@ -335,7 +335,9 @@ class _RegisterTabState extends State<RegisterTab> {
         if (app.profile != null) ...[
           const SizedBox(height: 18),
           Text(
-            app.offline
+            app.loginEnded
+                ? 'Saved only on this phone. Log in again to save it online.'
+                : app.offline
                 ? 'Saved on this phone. It goes online when the internet is '
                       'back.'
                 : 'Saved online. Linked trainees see their own part.',

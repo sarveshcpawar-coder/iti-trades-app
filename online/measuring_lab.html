@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measuring &amp; Fitting Lab</title>
+<meta name="author" content="Government ITI Gevrai, Beed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as the other labs: dark work-board, safety-yellow accent, Barlow + Noto Devanagari */
+:root{
+  --bg:#e8ecef; --panel:#fbfcfc; --ink:#1b2328; --muted:#5a6770; --line:#d2d9dd; --chip:#eef2f4;
+  --accent:#f2b705; --accent-ink:#1b2328;
+  --err:#d63a3a; --warn:#c07c00; --tip:#2f78b7; --ok:#2a9360;
+  --board:#22303a;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mr{font-family:"Noto Sans Devanagari","Barlow",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.home{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);text-decoration:none;font-size:18px;flex-shrink:0}
+.brand h1{margin:0;font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-weight:700;font-size:19px;line-height:1.05;white-space:nowrap}
+.brand .mr{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.brand .by{display:block;font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.hb{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:7px 11px;font-weight:600;font-size:14px;line-height:1}
+.btn small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px;line-height:1.2;margin-top:2px;opacity:.85}
+.btn.primary{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.on{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+.dots{display:flex;gap:4px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:5px;background:var(--line);display:block}
+.dots i.cur{background:var(--accent)}.dots i.ok{background:var(--ok)}.dots i.half{background:var(--warn)}.dots i.no{background:var(--err)}
+#goal{padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;line-height:1.38;color:var(--muted)}
+#goal b{color:var(--ink)}
+#goal .mr{display:block;font-size:12.5px}
+#goal .more{border:none;background:none;padding:0 2px;text-decoration:underline;color:var(--ink);font-weight:600}
+#goal .gs{display:none}
+#stage{position:relative;flex:1;min-height:0;background:var(--board);overflow:hidden}
+#board{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#zoom button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(20,28,34,.8);color:#e6edf1;font-size:19px;font-weight:600;display:grid;place-items:center;padding:0}
+#hint{position:absolute;left:8px;bottom:8px;right:60px;pointer-events:none;color:#dfe7ec;font-size:12px;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#panel{background:var(--panel);border-top:1px solid var(--line);padding:9px 12px 10px;max-height:48%;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.q{font-size:14px;line-height:1.42}
+.q .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.q b{font-variant-numeric:tabular-nums}
+.fields{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:12px;font-weight:600;color:var(--muted)}
+.fld label .mr{font-weight:400}
+.fld .in{display:flex;align-items:center;gap:4px}
+.fld input,.fld select{width:110px;border:1.5px solid var(--line);background:var(--chip);border-radius:8px;padding:7px 8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.fld input.sm{width:62px}
+.fld .u{font-size:13px;color:var(--muted)}
+.fld.good input,.fld.good select{border-color:var(--ok);background:rgba(42,147,96,.1)}
+.fld.bad input,.fld.bad select{border-color:var(--err);background:rgba(214,58,58,.08)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fb{font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:9px}
+.fb.ok{background:rgba(42,147,96,.12)}.fb.no{background:rgba(214,58,58,.09)}.fb.info{background:var(--chip)}
+.fb .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl .lbl{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px}
+.chipb{border:1.5px solid var(--line);background:var(--chip);border-radius:8px;padding:6px 9px;font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:40px}
+.chipb.on{border-color:var(--ink);background:var(--accent);color:var(--accent-ink)}
+.chipb:disabled{opacity:.35}
+.grp{display:flex;flex-direction:column;gap:4px}
+.grp>span{font-size:11.5px;color:var(--muted);font-weight:600}
+.grp>div{display:flex;flex-wrap:wrap;gap:4px}
+.sgs .chipb{padding:4px 5px;font-size:12.5px;min-width:0}
+input[type=range]{width:100%;accent-color:#f2b705}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:80%;background:var(--panel);border-top-left-radius:16px;border-top-right-radius:16px;box-shadow:0 -10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;z-index:20;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);transition:transform .22s ease}
+#sheet.open{transform:none}
+@media (min-width:900px){#sheet{left:auto;top:0;width:420px;max-height:none;border-radius:0;transform:translateX(105%)}#sheet.open{transform:none}}
+.sh{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{border:none;background:none;padding:7px 10px;border-radius:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tab small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px}
+.tab.on{background:var(--chip);color:var(--ink)}
+.sb{overflow-y:auto;padding:12px 14px 20px}
+.score{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.score svg{width:74px;height:74px;flex-shrink:0}
+.score h2{margin:0;font-size:21px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+.score .mr{color:var(--muted);font-size:13px}
+.task{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--chip);border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.task b{display:block;font-size:15px}
+.task small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.35}
+.task .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:2px}
+.task .meta .pass{color:var(--ok);font-weight:700}
+.task.cur{border-color:var(--accent)}
+.note{font-size:13px;color:var(--muted);line-height:1.45}
+h3{font-size:15px;margin:16px 0 6px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+h3:first-child{margin-top:0}
+.credit{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:rgba(242,183,5,.1);font-size:13.5px;line-height:1.4}
+.credit small{display:block;color:var(--muted);font-size:11.5px}
+.credit .mr{display:block;font-size:12.5px;margin-top:3px}
+.guide{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(242,183,5,.14);font-size:13.5px;line-height:1.45}
+.guide .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.guide ul{margin:6px 0 0;padding-left:18px}
+.rr{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4}
+.rr .n{flex-shrink:0;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12.5px}
+.n.ok{background:var(--ok)}.n.half{background:var(--warn)}.n.no{background:var(--err)}.n.todo{background:var(--line);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:5px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#1b2328;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;max-width:92%;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.show{opacity:1}
+text.s{font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}
+@media (max-width:700px){
+  header{padding:5px 8px 5px 6px}
+  .home{width:30px;height:30px;font-size:16px}
+  .brand h1{font-size:17px}.brand .mr{font-size:10.5px}.brand .by{font-size:9.5px}
+  .hb .btn{padding:5px 8px;font-size:13px}.hb .btn small{font-size:9.5px}
+  #goal{padding:5px 10px;font-size:12.5px}
+  #goal .gf{display:none}#goal .gs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #goal.open .gf{display:block}#goal.open .gs{display:none}
+  #zoom button{width:38px;height:38px}
+  #panel{padding-top:7px;gap:6px}
+  .fld input,.fld select{width:96px;font-size:15px;padding:6px 7px}
+}
+@media (max-width:420px){.brand .by{display:none}.brand h1{font-size:16px}.brand>svg{display:none}}
+
+
+#goal .gs .gt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goal .more{flex-shrink:0;padding:4px 6px!important;min-height:28px}
+@media (max-width:700px){#goal .gs{display:flex!important;gap:6px;align-items:center}#goal.open .gs{display:none!important}}
+#goal .less{display:none}
+@media (max-width:700px){#goal .less{display:inline}}
+.brand{min-width:0}.brand>div{min-width:0}.brand h1{overflow:hidden;text-overflow:ellipsis}
+
+.acts{position:sticky;bottom:-10px;background:var(--panel);padding-block:6px 4px;margin-bottom:-4px;z-index:2;box-shadow:0 -6px 10px -6px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="7" width="26" height="7" rx="1.5" fill="#a9b2ba"/><rect x="9" y="14" width="10" height="6" rx="1" fill="#f2b705"/><path d="M5 7V3M9 7V5M13 7V3M17 7V5M21 7V3M25 7V5" stroke="#a9b2ba" stroke-width="1.5"/><path d="M4 14v12M26 14v8" stroke="#a9b2ba" stroke-width="3"/></svg>
+      <div><h1>Measuring &amp; Fitting Lab</h1><span class="mr">मापन व फिटिंग प्रयोगशाळा</span><span class="by">Govt ITI Gevrai, Beed</span></div>
+    </div>
+    <div class="hb">
+      <div class="dots" id="dots" aria-label="Rounds"></div>
+      <button class="btn" id="menuBtn">Tasks<small>कार्ये</small></button>
+    </div>
+  </header>
+  <div id="goal"></div>
+  <main id="stage">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Work board">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.2" fill="rgba(255,255,255,.12)"/></pattern>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#c9d1d7"/><stop offset="1" stop-color="#aeb8c0"/></linearGradient>
+        <linearGradient id="steelV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#c9d1d7"/><stop offset="1" stop-color="#aeb8c0"/></linearGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d98a"/><stop offset="1" stop-color="#c8a443"/></linearGradient>
+      </defs>
+      <rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)"/>
+      <g id="world"></g>
+    </svg>
+    <div id="hint"></div>
+    <div id="zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit" aria-label="Fit to screen" style="font-size:15px">⤢</button>
+    </div>
+  </main>
+  <section id="panel" aria-live="polite"></section>
+</div>
+<div id="sheet" aria-hidden="true">
+  <div class="sh">
+    <div class="tabs">
+      <button class="tab" data-tab="check">Result<small>निकाल</small></button>
+      <button class="tab" data-tab="tasks">Tasks &amp; guide<small>कार्ये व माहिती</small></button>
+    </div>
+    <button class="btn" id="closeSheet">Close<small>बंद</small></button>
+  </div>
+  <div class="sb" id="sheetBody"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f2=x=>x.toFixed(2),f3=x=>x.toFixed(3);
+const DEG=Math.PI/180;
+const dm=a=>{let d=Math.floor(a+1e-9),m=Math.round((a-d)*60);if(m===60){d++;m=0;}return `${d}° ${m}′`;};
+const txt=(x,y,t,o='')=>`<text class="s" x="${x}" y="${y}" ${o}>${t}</text>`;
+const line=(x1,y1,x2,y2,c='#1b2328',w=1.2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);}
+const fx=(n,lab,mr,unit,o)=>Object.assign({id:n,lab,mr,unit},o||{});
+
+/* ===================== instrument drawings ===================== */
+// Horizontal vernier caliper scale (LC 0.02). Local origin = main-scale reading edge line, x in px.
+function vernierScale(R,s,opt){
+  opt=opt||{};const a=Math.max(0,Math.floor(R)-6),b=a+(opt.span||70),X=m=>(m-a)*s;
+  let h=`<rect x="${-20}" y="-74" width="${X(b)+40}" height="74" rx="4" fill="url(#steel)" stroke="#6b7782"/>`;
+  for(let m=a;m<=b;m++){const L=m%10===0?24:m%5===0?16:10;h+=line(X(m),0,X(m),-L,'#1b2328',m%5===0?1.4:1);if(m%10===0)h+=txt(X(m),-30,m/10,`text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1b2328"`);}
+  h+=txt(X(b)-6,-56,opt.unit||'cm',`text-anchor="end" style="font-size:12px;fill:#4c5963"`);
+  const v0=X(R);
+  h+=`<rect x="${v0-26}" y="0" width="${49*s+52}" height="62" rx="4" fill="url(#steel)" stroke="#6b7782"/>`;
+  for(let k=0;k<=50;k++){const x=X(R+k*0.98),L=k%10===0?20:k%5===0?16:10;h+=line(x,0,x,L,'#1b2328',k%5===0?1.4:1);if(k%5===0)h+=txt(x,34,k/5,`text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1b2328"`);}
+  h+=txt(v0+49*s+18,54,'0.02 mm',`text-anchor="end" style="font-size:11px;fill:#4c5963"`);
+  return {svg:h,x0:X(0),xR:v0,w:X(b)};
+}
+
+function vernierV(R,s,span){const a=Math.max(0,Math.floor(R)-8),b=a+span,Y=m=>-(m-a)*s;
+  let h=`<rect x="-74" y="${Y(b)-20}" width="74" height="${Y(a)-Y(b)+40}" rx="4" fill="url(#steelV)" stroke="#6b7782"/>`;
+  for(let m=a;m<=b;m++){const L=m%10===0?24:m%5===0?16:10;h+=line(0,Y(m),-L,Y(m),'#1b2328',m%5===0?1.4:1);if(m%10===0)h+=txt(-30,Y(m)+5,m/10,`text-anchor="end" style="font-size:15px;font-weight:700;fill:#1b2328"`);}
+  h+=`<rect x="0" y="${Y(R+49)-26}" width="62" height="${49*s+52}" rx="4" fill="url(#steelV)" stroke="#6b7782"/>`;
+  for(let k=0;k<=50;k++){const y=Y(R+k*0.98),L=k%10===0?20:k%5===0?16:10;h+=line(0,y,L,y,'#1b2328',k%5===0?1.4:1);if(k%5===0)h+=txt(34,y+5,k/5,`style="font-size:13px;font-weight:700;fill:#1b2328"`);}
+  return {svg:h,top:Y(b)-20,yR:Y(R)};}
+/* ===================== TASKS ===================== */
+const TASKS=[];
+const T=o=>{TASKS.push(Object.assign({rounds:5},o));};
+
+/* 1 Vernier caliper */
+T({key:'m1',n:1,title:'Vernier caliper reading',mr:'व्हर्निअर कॅलिपर वाचन',tag:'Measuring',refs:'F 33–37 · T 35–36 · M LO 6',
+ goal:'Read the vernier caliper (least count 0.02 mm). Zoom in to find the vernier line that meets a main-scale line exactly.',
+ goalMr:'व्हर्निअर कॅलिपर वाचा (लघुतम माप 0.02 mm). झूम करून मुख्य स्केलशी जुळणारी व्हर्निअर रेषा शोधा.',
+ guide:['Main scale reading (MSR) = last mm line before the vernier zero.','Find the vernier line that meets a main-scale line: that number × 0.02 = vernier reading.','Reading = MSR + vernier reading. The vernier labels 1, 2 … mean 0.1, 0.2 … mm.'],
+ guideMr:'MSR = व्हर्निअर शून्यापूर्वीची mm रेषा. जुळणारी व्हर्निअर रेषा × 0.02 = व्हर्निअर वाचन. एकूण = MSR + व्हर्निअर वाचन.',
+ gen(){return {R:rnd(250,7000)*0.02};},
+ q:r=>['What does the caliper read?','कॅलिपर किती वाचतो?'],
+ fields:()=>[fx('v','Reading','वाचन','mm',{tol:0.001})],
+ ans:r=>({v:+r.R.toFixed(2)}),
+ explain:r=>{const m=Math.floor(r.R+1e-9),k=Math.round((r.R-m)/0.02);return [`Main scale ${m} mm + vernier line ${k} × 0.02 = ${f2(k*0.02)} mm → ${f2(r.R)} mm.`,`मुख्य स्केल ${m} mm + व्हर्निअर रेषा ${k} × 0.02 = ${f2(k*0.02)} mm → ${f2(r.R)} mm.`];},
+ draw(r){const v=vernierScale(r.R,14);return {svg:`<g transform="translate(40 120)">${v.svg}${txt(-14,-84,'Main scale (mm)',`style="font-size:13px;fill:#dfe7ec"`)}${txt(v.xR-20,84,'Vernier scale',`style="font-size:13px;fill:#dfe7ec"`)}</g>`,vb:[0,10,v.w+80,220],focus:[40+v.xR+150,120]};}});
+
+/* 2 Micrometer */
+T({key:'m2',n:2,title:'Outside micrometer reading',mr:'आउटसाइड मायक्रोमीटर वाचन',tag:'Measuring',refs:'F 33 · T 37 · M LO 6',
+ goal:'Read the 0–25 mm outside micrometer (least count 0.01 mm). Check whether the half-millimetre line below the datum is showing.',
+ goalMr:'0–25 mm मायक्रोमीटर वाचा (लघुतम माप 0.01 mm). डेटमखालील अर्धा mm रेषा दिसते का ते तपासा.',
+ guide:['Sleeve: count whole mm above the datum line.','Add 0.5 mm if a half-mm line below the datum is visible.','Add the thimble line on the datum × 0.01 mm.'],
+ guideMr:'स्लीव्ह: डेटमवरील पूर्ण mm. डेटमखाली अर्धा mm दिसल्यास 0.5 mm जोडा. थिंबलची डेटमवरील रेषा × 0.01 mm जोडा.',
+ gen(){return {R:rnd(100,2450)*0.01};},
+ q:()=>['What does the micrometer read?','मायक्रोमीटर किती वाचतो?'],
+ fields:()=>[fx('v','Reading','वाचन','mm',{tol:0.001})],
+ ans:r=>({v:+r.R.toFixed(2)}),
+ explain:r=>{const mm=Math.floor(r.R+1e-9),half=(r.R-mm)>=0.5-1e-9?0.5:0,t=Math.round((r.R-mm-half)*100);return [`Sleeve ${mm} mm${half?' + 0.50 (half line showing)':''} + thimble ${t} × 0.01 = ${f2(r.R)} mm.`,`स्लीव्ह ${mm} mm${half?' + 0.50':''} + थिंबल ${t} × 0.01 = ${f2(r.R)} mm.`];},
+ draw(r){const s=22,X=m=>60+m*s,xe=X(r.R),dy=90;let h='';
+  h+=`<path d="M10 60 h30 v-40 h-40 v180 h40 v-40 h-30" fill="none" stroke="#7a8790" stroke-width="10"/>`;
+  h+=`<rect x="40" y="62" width="${Math.max(0,xe-40)}" height="56" fill="url(#steel)" stroke="#6b7782"/>`;
+  h+=line(40,dy,xe,dy,'#1b2328',1.6);
+  for(let m=0;m<=25;m++){if(X(m)>xe+0.1)break;h+=line(X(m),dy,X(m),dy-(m%5===0?20:13),'#1b2328',1.3);if(m%5===0)h+=txt(X(m),dy-24,m,`text-anchor="middle" style="font-size:14px;font-weight:700;fill:#1b2328"`);
+    if(X(m+0.5)<=xe+0.1)h+=line(X(m+0.5),dy,X(m+0.5),dy+12,'#1b2328',1.3);}
+  const t=Math.round(((r.R*100)%50));
+  h+=`<rect x="${xe}" y="34" width="150" height="112" rx="8" fill="url(#steel)" stroke="#6b7782"/><rect x="${xe+150}" y="50" width="60" height="80" rx="6" fill="#9aa4ac" stroke="#6b7782"/>`;
+  for(let j=t-6;j<=t+6;j++){const y=dy-(j-t)*9;const v=((j%50)+50)%50;h+=line(xe,y,xe+(v%5===0?20:13),y,'#1b2328',1.3);if(v%5===0)h+=txt(xe+26,y+5,v,`style="font-size:13px;font-weight:700;fill:#1b2328"`);}
+  h+=txt(40,170,'0–25 mm · 0.01 mm',`style="font-size:13px;fill:#dfe7ec"`);
+  return {svg:`<g transform="translate(10 20)">${h}</g>`,vb:[0,0,Math.max(xe+240,420),210]};}});
+
+/* 3 Height gauge setting */
+T({key:'m3',n:3,title:'Vernier height gauge marking',mr:'व्हर्निअर हाईट गेज मार्किंग',tag:'Marking',refs:'F 84 · T 58 · M LO 6',
+ goal:'Set the height gauge to the marking height, reading the vernier yourself, then press Check to scribe the line.',
+ goalMr:'मार्किंग उंचीवर हाईट गेज सेट करा (व्हर्निअर स्वतः वाचा), मग Check दाबून रेषा मारा.',
+ guide:['Work out the height from the base first.','Coarse-set with the slider, then use the fine-adjust screw (0.02 mm steps).','Lock the slider before scribing. Height = MSR + vernier line × 0.02.'],
+ guideMr:'आधी बेसपासून उंची काढा. स्लायडरने ढोबळ सेट, मग फाईन ॲडजस्ट (0.02 mm). लॉक करून मार्किंग करा.',
+ gen(){const a=rnd(400,1500)*0.02,b=rnd(250,1200)*0.02;return {a,b,H:+(a+b).toFixed(2),v:rnd(500,4000)*0.02};},
+ q:r=>[`The step is <b>${f2(r.a)} mm</b> above the base. The hole centre is <b>${f2(r.b)} mm</b> above the step. Set the gauge and scribe.`,`स्टेप बेसपासून ${f2(r.a)} mm, होल सेंटर स्टेपपासून ${f2(r.b)} mm. गेज सेट करून मार्किंग करा.`],
+ fields:()=>[],
+ controls:r=>`<div class="ctl"><span class="lbl">Slider</span>${[[-10,'−10'],[-1,'−1'],[1,'+1'],[10,'+10']].map(([d,l])=>`<button class="chipb" data-mv="${d}">${l}</button>`).join('')}<span class="lbl" style="margin-left:8px">Fine screw</span><button class="chipb" data-mv="-0.02">−0.02</button><button class="chipb" data-mv="0.02">+0.02</button><button class="chipb" data-mv="-0.1">−0.10</button><button class="chipb" data-mv="0.1">+0.10</button></div>`,
+ onCtl(r,b){const d=+b.dataset.mv;if(!d)return;r.v=Math.max(0,Math.min(298,+(r.v+d).toFixed(2)));return true;},
+ check(r){return {ok:Math.abs(r.v-r.H)<0.001,msg:Math.abs(r.v-r.H)<0.001?null:[`The gauge is set to ${f2(r.v)} mm, but it should be ${f2(r.H)} mm.`,`गेज ${f2(r.v)} mm वर आहे, ${f2(r.H)} mm हवे.`]};},
+ showAns(r){r.v=r.H;},
+ explain:r=>[`${f2(r.a)} + ${f2(r.b)} = ${f2(r.H)} mm from the base.`,`${f2(r.a)} + ${f2(r.b)} = ${f2(r.H)} mm.`],
+ draw(r,done){const v=vernierV(r.v,14,56),sy=v.yR;
+  let g=`<g transform="translate(260 860)">${v.svg}<path d="M62 ${sy-7}H250l14 7-14 7H62z" fill="#9aa4ac" stroke="#4c5963"/><rect x="280" y="${sy-150}" width="170" height="300" fill="#8a96a0" stroke="#4c5963"/>${done?`<line x1="276" y1="${sy}" x2="454" y2="${sy}" stroke="#f2b705" stroke-width="3"/>`:''}${txt(365,sy+180,'Job',`text-anchor="middle" style="font-size:13px;fill:#dfe7ec"`)}</g>`;
+  return {svg:g,vb:[150,860+v.top-20,520,-v.top+60]};}});
+
+/* 4 Bevel protractor */
+T({key:'m4',n:4,title:'Vernier bevel protractor reading',mr:'व्हर्निअर बेव्हल प्रोट्रॅक्टर वाचन',tag:'Measuring',refs:'F 84 · T 52 · M 54',
+ goal:'Read the vernier bevel protractor (least count 5 minutes). Find the vernier line that meets a degree line.',
+ goalMr:'बेव्हल प्रोट्रॅक्टर वाचा (लघुतम माप 5 मिनिटे). अंश रेषेशी जुळणारी व्हर्निअर रेषा शोधा.',
+ guide:['Main scale: whole degrees passed by the vernier zero.','Vernier: 12 divisions = 23°, so each division is 5′ less than 2°.','The matching vernier line × 5′ = minutes. Reading = degrees + minutes.'],
+ guideMr:'मुख्य स्केल: पूर्ण अंश. व्हर्निअरचे 12 भाग = 23°, एक भाग = 1° 55′. जुळणारी रेषा × 5′ = मिनिटे.',
+ gen(){return {D:rnd(5,80),m:rnd(0,11)*5};},
+ q:()=>['What angle does the protractor read?','प्रोट्रॅक्टर किती कोन वाचतो?'],
+ fields:()=>[fx('d','Degrees','अंश','°',{tol:0,sm:1}),fx('m','Minutes','मिनिटे','′',{tol:0,sm:1})],
+ ans:r=>({d:r.D,m:r.m}),
+ explain:r=>[`Vernier zero passed ${r.D}°. Vernier line ${r.m/5} meets a degree line → ${r.m/5} × 5′ = ${r.m}′. Reading ${r.D}° ${r.m}′.`,`${r.D}° + व्हर्निअर रेषा ${r.m/5} × 5′ = ${r.D}° ${r.m}′.`],
+ draw(r){const A=r.D+r.m/60,cx=420,cy=760,R1=640,c=A+12,P=(a,rr)=>{const t=(-90+(a-c))*DEG;return [cx+rr*Math.cos(t),cy+rr*Math.sin(t)];};let h='';
+  const arc=(r1,r2,a1,a2,fill)=>{const p1=P(a1,r1),p2=P(a2,r1),p3=P(a2,r2),p4=P(a1,r2);return `<path d="M${p1} A${r1} ${r1} 0 0 1 ${p2} L${p3} A${r2} ${r2} 0 0 0 ${p4}Z" fill="${fill}" stroke="#6b7782"/>`;};
+  h+=arc(R1+70,R1,A-14,A+38,'url(#steel)');
+  for(let a=Math.ceil(A-13);a<=A+37;a++){const L=a%10===0?26:a%5===0?18:11,p=P(a,R1),q=P(a,R1+L);h+=line(p[0],p[1],q[0],q[1],'#1b2328',a%5===0?1.6:1.1);if(a%10===0){const t=P(a,R1+44);h+=txt(t[0],t[1]+5,a,`text-anchor="middle" style="font-size:16px;font-weight:700;fill:#1b2328"`);}}
+  h+=arc(R1,R1-62,A-3,A+26,'url(#brass)');
+  for(let k=0;k<=12;k++){const a=A+k*23/12,L=k%3===0?20:12,p=P(a,R1),q=P(a,R1-L);h+=line(p[0],p[1],q[0],q[1],'#1b2328',k%3===0?1.6:1.1);if(k%3===0){const t=P(a,R1-36);h+=txt(t[0],t[1]+5,k*5,`text-anchor="middle" style="font-size:14px;font-weight:700;fill:#1b2328"`);}}
+  const lb=P(A+28,R1-50);h+=txt(lb[0],lb[1],'minutes',`style="font-size:12px;fill:#4c5963"`);
+  const fc=P(A+8,R1);return {svg:h,vb:[0,40,840,290],focus:fc};}});
+
+/* 5 Dial test indicator - TIR */
+T({key:'m5',n:5,title:'Dial test indicator: run-out',mr:'डायल टेस्ट इंडिकेटर: रन-आउट',tag:'Measuring',refs:'F 92 · T 48 · M LO 6',
+ goal:'Rotate the job in the chuck and watch the dial (0.01 mm per division). Find the total indicator reading (TIR = highest − lowest).',
+ goalMr:'चकमधील जॉब फिरवा व डायल पहा (एक भाग 0.01 mm). TIR = जास्तीत जास्त − कमीत कमी वाचन शोधा.',
+ guide:['Set the plunger on the job with a little preload.','Turn the job one full revolution slowly.','Note the highest and lowest readings: TIR = high − low. Eccentricity = TIR ÷ 2.'],
+ guideMr:'प्लंजर थोडे दाबून लावा. जॉब एक पूर्ण फेरा हळू फिरवा. TIR = जास्त − कमी. विकेंद्रता = TIR ÷ 2.',
+ gen(){return {e:rnd(2,24)*0.005,ph:rnd(0,359),th:0};},
+ q:()=>['Turn the job with the slider. What is the TIR?','स्लायडरने जॉब फिरवा. TIR किती?'],
+ controls:r=>`<div class="grp"><span>Rotate job · जॉब फिरवा: <b id="thv">${r.th}°</b></span><input type="range" id="rot" min="0" max="360" step="5" value="${r.th}"></div>`,
+ onInput(r,el){if(el.id==='rot'){r.th=+el.value;$('#thv').textContent=r.th+'°';return true;}},
+ fields:()=>[fx('v','TIR','TIR','mm',{tol:0.006})],
+ ans:r=>({v:+(2*r.e).toFixed(3)}),
+ explain:r=>[`The job is ${f3(r.e)} mm off centre. The dial swings ±${f3(r.e)}, so TIR = ${f3(2*r.e)} mm (${Math.round(r.e*200)} divisions).`,`जॉब ${f3(r.e)} mm बाजूला. TIR = ${f3(2*r.e)} mm.`],
+ draw(r){const th=r.th*DEG,ph=r.ph*DEG,ex=r.e*Math.cos(th+ph),ey=r.e*Math.sin(th+ph),k=400,cx=250,cy=230,jr=110;
+  const rd=ex,needle=(rd/0.01)*3.6*DEG;let h='';
+  h+=`<circle cx="${cx}" cy="${cy}" r="190" fill="#4c5963" stroke="#2b343a" stroke-width="4"/>`;
+  for(let j=0;j<4;j++){h+=`<g transform="rotate(${r.th+j*90} ${cx} ${cy})"><rect x="${cx+130}" y="${cy-22}" width="58" height="44" rx="4" fill="#8a96a0" stroke="#2b343a"/></g>`;}
+  h+=`<circle cx="${cx+ex*k}" cy="${cy+ey*k}" r="${jr}" fill="url(#steel)" stroke="#6b7782" stroke-width="2"/>`;
+  h+=`<g transform="rotate(${r.th} ${cx} ${cy})"><circle cx="${cx+ex*0}" cy="${cy}" r="0"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-jr+10}" stroke="#d63a3a" stroke-width="3"/></g>`;
+  const px=cx+jr+ex*k;h+=`<rect x="${px}" y="${cy-4}" width="${560-px}" height="8" fill="#9aa4ac"/>`;
+  const dx=640,dy=cy;h+=`<circle cx="${dx}" cy="${dy}" r="110" fill="#fbfcfc" stroke="#2b343a" stroke-width="8"/>`;
+  for(let i=0;i<100;i++){const a=(i*3.6-90)*DEG,L=i%10===0?16:i%5===0?11:7;h+=line(dx+96*Math.cos(a),dy+96*Math.sin(a),dx+(96-L)*Math.cos(a),dy+(96-L)*Math.sin(a),'#1b2328',i%10===0?1.6:1);if(i%10===0){const v=i<=50?i:100-i;h+=txt(dx+70*Math.cos(a),dy+70*Math.sin(a)+5,v,`text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1b2328"`);}}
+  h+=`<line x1="${dx}" y1="${dy}" x2="${dx+88*Math.cos(needle-90*DEG)}" y2="${dy+88*Math.sin(needle-90*DEG)}" stroke="#d63a3a" stroke-width="3"/><circle cx="${dx}" cy="${dy}" r="7" fill="#1b2328"/>`+txt(dx,dy+40,'0.01 mm',`text-anchor="middle" style="font-size:12px;fill:#4c5963"`);
+  return {svg:h,vb:[40,20,740,430]};}});
+
+/* 6 Slip gauges */
+const SG=(()=>{const a=[{v:10005,l:'1.0005'}];for(let i=1;i<=9;i++)a.push({v:10000+i*10,l:(1+i/1000).toFixed(3)});for(let i=1;i<=49;i++)a.push({v:10000+i*100,l:(1+i/100).toFixed(2)});for(let i=1;i<=19;i++)a.push({v:i*5000,l:(i/2).toFixed(1)});for(let i=1;i<=9;i++)a.push({v:i*100000,l:''+i*10});return a;})();
+T({key:'m6',n:6,title:'Building a size with slip gauges',mr:'स्लिप गेजने माप तयार करणे',tag:'Gauges',refs:'F 127 · T 52 · M 54',
+ goal:'Pick blocks from the M87 slip gauge set to build the exact size, using as few blocks as possible.',
+ goalMr:'M87 स्लिप गेज सेटमधून ब्लॉक निवडून अचूक माप तयार करा, कमीत कमी ब्लॉक वापरा.',
+ guide:['Remove the last decimal first: 0.0005 → 1.0005, third decimal → 1.00x block.','Then make two decimals with a 1.xx block, then 0.5-step blocks, then tens.','Wring the blocks together; each block can be used once.'],
+ guideMr:'आधी शेवटचा दशांश काढा: 1.0005, 1.00x. मग 1.xx ब्लॉक, मग 0.5 च्या पटीतील, मग दहाचे. प्रत्येक ब्लॉक एकदाच.',
+ gen(){let parts=[],t=0;if(Math.random()<.3){parts.push(10005);}const d=rnd(1,9);parts.push(10000+d*10);const c=rnd(1,49);parts.push(10000+c*100);if(Math.random()<.8)parts.push(rnd(1,19)*5000);parts.push(rnd(1,7)*100000);t=parts.reduce((a,b)=>a+b,0);return {T:t,ref:parts.length,sel:[]};},
+ q:r=>[`Build <b>${(r.T/10000).toFixed(4).replace(/0$/,'')} mm</b>.`,`${(r.T/10000).toFixed(4).replace(/0$/,'')} mm तयार करा.`],
+ controls:r=>{const g=[['1.0005',a=>a.v===10005],['1.001–1.009',a=>a.v>10000&&a.v<10100&&a.v%10===0&&a.v!==10005],['1.01–1.49',a=>a.v>=10100&&a.v<15000],['0.5–9.5',a=>a.v%5000===0&&a.v<100000],['10–90',a=>a.v>=100000]];
+   return g.map(([n,f])=>`<div class="grp sgs"><span>${n}</span><div>${SG.filter(f).map(a=>`<button class="chipb${r.sel.includes(a.v)?' on':''}" data-sg="${a.v}">${a.l}</button>`).join('')}</div></div>`).join('')+`<div class="ctl"><span class="lbl">Stack: ${r.sel.length} blocks = <b>${(r.sel.reduce((a,b)=>a+b,0)/10000).toFixed(4)}</b> mm</span><button class="chipb" data-clr="1">Clear</button></div>`;},
+ onCtl(r,b){if(b.dataset.clr){r.sel=[];return true;}const v=+b.dataset.sg;if(!v)return;const i=r.sel.indexOf(v);if(i>=0)r.sel.splice(i,1);else r.sel.push(v);return true;},
+ fields:()=>[],
+ check(r){const s=r.sel.reduce((a,b)=>a+b,0);if(s!==r.T)return {ok:false,msg:[`The stack is ${(s/10000).toFixed(4)} mm. It must be exactly ${(r.T/10000).toFixed(4)} mm.`,`स्टॅक ${(s/10000).toFixed(4)} mm आहे. अचूक ${(r.T/10000).toFixed(4)} mm हवे.`]};
+   if(r.sel.length>r.ref)return {ok:true,partial:true,msg:[`Correct size, but you used ${r.sel.length} blocks. It can be done with ${r.ref}. Fewer blocks = less wringing error.`,`माप बरोबर, पण ${r.sel.length} ब्लॉक वापरले. ${r.ref} ब्लॉक पुरेसे.`]};return {ok:true};},
+ showAns(r){const s=[];let t=r.T;if(t%10===5){s.push(10005);t-=10005;}const d3=Math.round(t/10)%10;if(d3){s.push(10000+d3*10);t-=10000+d3*10;}const d2=Math.round(t/100)%50;let c=d2;if(c===0){}else{s.push(10000+c*100);t-=10000+c*100;}
+   const rem=t;const hal=rem%100000;if(hal){s.push(hal);}const tens=rem-hal;if(tens)s.push(tens);r.sel=s;},
+ explain:r=>[`Standard method: take the 1.0005 block if needed, then 1.00x, then 1.xx, then a 0.5-step block, then tens. Minimum here: ${r.ref} blocks.`,`पद्धत: 1.0005, 1.00x, 1.xx, 0.5 च्या पटीत, मग दहाचे. येथे किमान ${r.ref} ब्लॉक.`],
+ draw(r){let h='',y=520;const W=160;h+=`<rect x="80" y="${y}" width="380" height="16" fill="#3b4750"/>`;
+  [...r.sel].sort((a,b)=>b-a).forEach(v=>{const H=Math.max(14,Math.min(160,v/10000*3));y-=H;h+=`<rect x="190" y="${y}" width="${W}" height="${H}" fill="url(#steelV)" stroke="#4c5963"/>`+txt(270,y+H/2+5,(v/10000).toString(),`text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#1b2328"`);});
+  if(!r.sel.length)h+=txt(270,440,'Tap blocks below to wring them into a stack',`text-anchor="middle" style="font-size:15px;fill:#dfe7ec"`)+txt(270,466,'ब्लॉकवर टॅप करा',`text-anchor="middle" style="font-size:14px;fill:#a9b7c1"`);
+  h+=txt(270,560,'Wrung stack · Target '+(r.T/10000).toFixed(4)+' mm',`text-anchor="middle" style="font-size:14px;fill:#dfe7ec"`);
+  return {svg:h,vb:[40,Math.min(40,y-30),460,560-Math.min(40,y-30)+20]};}});
+
+/* 7 Sine bar */
+T({key:'m7',n:7,title:'Sine bar setting',mr:'साइन बार सेटिंग',tag:'Gauges',refs:'F 128 · T 52 · M 54',
+ goal:'Work out the slip gauge height for a 100 mm sine bar, or the angle from a given height. sin θ = h ÷ L.',
+ goalMr:'100 mm साइन बारसाठी स्लिप गेज उंची काढा, किंवा दिलेल्या उंचीवरून कोन. sin θ = h ÷ L.',
+ guide:['L is the distance between roller centres (100 mm).','h = L × sin θ. Convert minutes to decimal degrees first (÷ 60).','θ = sin⁻¹(h ÷ L).'],
+ guideMr:'L = रोलर केंद्रांतील अंतर (100 mm). h = L × sin θ. मिनिटे ÷ 60 करून दशांश अंश. θ = sin⁻¹(h ÷ L).',
+ gen(){const mode=Math.random()<.6?'h':'a';const d=rnd(5,40),m=rnd(0,11)*5;const A=d+m/60;const h=100*Math.sin(A*DEG);return mode==='h'?{mode,d,m,A,h}:{mode,hh:+h.toFixed(3),A:Math.asin(+h.toFixed(3)/100)/DEG};},
+ q:r=>r.mode==='h'?[`Set the sine bar (L = 100 mm) to <b>${r.d}° ${r.m}′</b>. What slip gauge height is needed?`,`साइन बार ${r.d}° ${r.m}′ वर सेट करा. स्लिप गेज उंची किती?`]:[`The slip gauge stack is <b>${f3(r.hh)} mm</b> under a 100 mm sine bar. What angle is set?`,`100 mm साइन बारखाली ${f3(r.hh)} mm स्टॅक. कोन किती?`],
+ fields:r=>r.mode==='h'?[fx('v','Height h','उंची h','mm',{tol:0.006})]:[fx('d','Degrees','अंश','°',{tol:0,sm:1}),fx('m','Minutes','मिनिटे','′',{tol:1,sm:1})],
+ ans:r=>{if(r.mode==='h')return {v:+r.h.toFixed(3)};let d=Math.floor(r.A),m=Math.round((r.A-d)*60);if(m===60){d++;m=0;}return {d,m};},
+ check(r,v){if(r.mode==='h')return null;const tot=v.d*60+v.m,ref=r.A*60;return {ok:Math.abs(tot-ref)<=1.5,fields:{d:Math.abs(tot-ref)<=1.5,m:Math.abs(tot-ref)<=1.5}};},
+ explain:r=>r.mode==='h'?[`${r.d}° ${r.m}′ = ${r.A.toFixed(4)}°. h = 100 × sin ${r.A.toFixed(4)}° = ${f3(r.h)} mm.`,`h = 100 × sin θ = ${f3(r.h)} mm.`]:[`sin θ = ${f3(r.hh)} ÷ 100 = ${(r.hh/100).toFixed(5)} → θ = ${r.A.toFixed(3)}° = ${dm(r.A)}.`,`θ = sin⁻¹(${(r.hh/100).toFixed(5)}) = ${dm(r.A)}.`],
+ draw(r){const A=(r.A||0)*DEG,s=4,L=100*s,x0=120,y0=420,h=L*Math.sin(A);let g='';
+  g+=`<rect x="40" y="${y0}" width="640" height="18" fill="#3b4750"/>`;
+  g+=`<rect x="${x0+L-20}" y="${y0-h}" width="40" height="${h}" fill="url(#steelV)" stroke="#4c5963"/>`;
+  g+=`<g transform="rotate(${-r.A} ${x0} ${y0-14})"><circle cx="${x0}" cy="${y0-14}" r="14" fill="#9aa4ac" stroke="#4c5963"/><circle cx="${x0+L}" cy="${y0-14}" r="14" fill="#9aa4ac" stroke="#4c5963"/><rect x="${x0-30}" y="${y0-58}" width="${L+60}" height="32" rx="3" fill="url(#steel)" stroke="#4c5963"/>${txt(x0+L/2,y0-37,'L = 100 mm',`text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1b2328"`)}</g>`;
+  g+=txt(x0+L+30,y0-h/2,r.mode==='h'?'h = ?':'h = '+f3(r.hh),`style="font-size:14px;fill:#ffd23f;font-weight:700"`)+txt(x0+40,y0-6,r.mode==='h'?`${r.d}° ${r.m}′`:'θ = ?',`style="font-size:14px;fill:#ffd23f;font-weight:700"`);
+  return {svg:g,vb:[30,150,680,310]};}});
+
+/* 8 Limits & fits */
+const ISO={25:{H7:[21,0],f7:[-20,-41],g6:[-7,-20],h6:[0,-13],k6:[15,2],n6:[28,15],p6:[35,22],s6:[48,35]},40:{H7:[25,0],f7:[-25,-50],g6:[-9,-25],h6:[0,-16],k6:[18,2],n6:[33,17],p6:[42,26],s6:[59,43]},60:{H7:[30,0],f7:[-30,-60],g6:[-10,-29],h6:[0,-19],k6:[21,2],n6:[39,20],p6:[51,32],s6:[72,53]}};
+T({key:'m8',n:8,title:'Limits and fits',mr:'लिमिट्स व फिट्स',tag:'Fitting',refs:'F 83–85 · M 36–38',
+ goal:'For the hole and shaft shown, work out the maximum and minimum clearance (negative = interference) and the type of fit.',
+ goalMr:'दिलेल्या होल व शाफ्टसाठी कमाल व किमान क्लिअरन्स (उणे = इंटरफिअरन्स) व फिटचा प्रकार काढा.',
+ guide:['Max clearance = largest hole − smallest shaft.','Min clearance = smallest hole − largest shaft.','Both ≥ 0: clearance fit. Both < 0: interference fit. One + one −: transition fit.','1 µm = 0.001 mm.'],
+ guideMr:'कमाल क्लिअरन्स = मोठे होल − लहान शाफ्ट. किमान = लहान होल − मोठा शाफ्ट. दोन्ही ≥ 0 क्लिअरन्स, दोन्ही < 0 इंटरफिअरन्स, एक +/एक − ट्रान्झिशन.',
+ gen(){const D=pick([25,40,60]),s=pick(['f7','g6','h6','k6','n6','p6','s6']);const H=ISO[D].H7,S=ISO[D][s];const max=(H[0]-S[1])/1000,min=(H[1]-S[0])/1000;return {D,s,H,S,max,min,type:min>=0?'clearance':max<0?'interference':'transition'};},
+ q:r=>[`Hole <b>Ø${r.D} H7</b> (+${r.H[0]} / ${r.H[1]} µm), shaft <b>Ø${r.D} ${r.s}</b> (${r.S[0]>0?'+':''}${r.S[0]} / ${r.S[1]>0?'+':''}${r.S[1]} µm).`,`होल Ø${r.D} H7, शाफ्ट Ø${r.D} ${r.s}.`],
+ fields:()=>[fx('max','Max clearance','कमाल क्लिअरन्स','mm',{tol:0.0004}),fx('min','Min clearance','किमान क्लिअरन्स','mm',{tol:0.0004}),fx('type','Type of fit','फिटचा प्रकार','',{opts:[['','— choose —'],['clearance','Clearance'],['transition','Transition'],['interference','Interference']]})],
+ ans:r=>({max:+r.max.toFixed(3),min:+r.min.toFixed(3),type:r.type}),
+ explain:r=>[`Hole ${(r.D+r.H[1]/1000).toFixed(3)}–${(r.D+r.H[0]/1000).toFixed(3)}, shaft ${(r.D+r.S[1]/1000).toFixed(3)}–${(r.D+r.S[0]/1000).toFixed(3)}. Max ${f3(r.max)}, min ${f3(r.min)} → ${r.type} fit.`,`कमाल ${f3(r.max)}, किमान ${f3(r.min)} → ${r.type==='clearance'?'क्लिअरन्स':r.type==='interference'?'इंटरफिअरन्स':'ट्रान्झिशन'} फिट.`],
+ draw(r){const k=4,y0=300,Z=v=>y0-v*k;let g=`<line x1="40" y1="${y0}" x2="620" y2="${y0}" stroke="#dfe7ec" stroke-width="2" stroke-dasharray="8 5"/>`+txt(44,y0-8,'Zero line (basic size Ø'+r.D+')',`style="font-size:13px;fill:#dfe7ec"`);
+  g+=`<rect x="160" y="${Z(r.H[0])}" width="140" height="${(r.H[0]-r.H[1])*k}" fill="rgba(47,120,183,.55)" stroke="#5aa2e0" stroke-width="2"/>`+txt(230,Z(r.H[0])-8,'Hole H7',`text-anchor="middle" style="font-size:14px;font-weight:700;fill:#9fd2ff"`);
+  g+=`<rect x="360" y="${Z(r.S[0])}" width="140" height="${(r.S[0]-r.S[1])*k}" fill="rgba(242,183,5,.5)" stroke="#f2b705" stroke-width="2"/>`+txt(430,Z(r.S[1])+20,'Shaft '+r.s,`text-anchor="middle" style="font-size:14px;font-weight:700;fill:#ffe08a"`);
+  [[r.H[0],160],[r.H[1],160],[r.S[0],500],[r.S[1],500]].forEach(([v,x])=>{g+=txt(x===160?150:510,Z(v)+5,(v>0?'+':'')+v,`text-anchor="${x===160?'end':'start'}" style="font-size:12px;fill:#dfe7ec"`);});
+  return {svg:g,vb:[30,y0-90*k,600,180*k]};}});
+
+/* 9 Tap drill & rpm */
+const MTH=[[6,1],[8,1.25],[10,1.5],[12,1.75],[16,2],[20,2.5]];
+const MATS=[['Mild steel','माईल्ड स्टील',25],['Cast iron','कास्ट आयर्न',20],['Brass','पितळ',45],['Aluminium','ॲल्युमिनियम',60]];
+T({key:'m9',n:9,title:'Tap drill size and drilling speed',mr:'टॅप ड्रिल साईज व ड्रिलिंग स्पीड',tag:'Fitting',refs:'F 40, 70–71 · M 26–30',
+ goal:'Find the tap drill size for the metric thread, then the drill spindle speed: N = 1000 V ÷ (π d).',
+ goalMr:'मेट्रिक थ्रेडसाठी टॅप ड्रिल साईज काढा, मग ड्रिल स्पीड: N = 1000 V ÷ (π d).',
+ guide:['Tap drill ≈ major diameter − pitch (D − P).','V = cutting speed in m/min for an HSS drill. d in mm.','N = 1000 × V ÷ (3.14 × d) rpm.'],
+ guideMr:'टॅप ड्रिल ≈ D − P. V = कटिंग स्पीड (m/min), d mm मध्ये. N = 1000 × V ÷ (3.14 × d).',
+ gen(){const [D,P]=pick(MTH),m=pick(MATS),d=+(D-P).toFixed(2);return {D,P,m,d,N:1000*m[2]/(Math.PI*d)};},
+ q:r=>[`Tap <b>M${r.D} × ${r.P}</b> in <b>${r.m[0].toLowerCase()}</b>. HSS drill cutting speed <b>${r.m[2]} m/min</b>.`,`${r.m[1]} मध्ये M${r.D} × ${r.P} टॅप. कटिंग स्पीड ${r.m[2]} m/min.`],
+ fields:()=>[fx('d','Tap drill','टॅप ड्रिल','mm',{tol:0.06}),fx('n','Drill speed','ड्रिल स्पीड','rpm',{rel:0.03})],
+ ans:r=>({d:r.d,n:Math.round(r.N)}),
+ explain:r=>[`Tap drill = ${r.D} − ${r.P} = ${r.d} mm. N = 1000 × ${r.m[2]} ÷ (3.14 × ${r.d}) ≈ ${Math.round(r.N)} rpm.`,`टॅप ड्रिल ${r.d} mm. N ≈ ${Math.round(r.N)} rpm.`],
+ draw(r){const s=10,D=r.D*s,d=r.d*s,x=200,y=80;let g=`<rect x="${x}" y="${y}" width="${D+120}" height="300" fill="#8a96a0" stroke="#4c5963"/>`;
+  g+=`<rect x="${x+60}" y="${y}" width="${D}" height="200" fill="#22303a"/>`;for(let i=0;i<200;i+=r.P*s){g+=`<path d="M${x+60} ${y+i}l${(D-d)/2} ${r.P*s/2}l-${(D-d)/2} ${r.P*s/2}M${x+60+D} ${y+i}l-${(D-d)/2} ${r.P*s/2}l${(D-d)/2} ${r.P*s/2}" fill="none" stroke="#c9d1d7" stroke-width="1.5"/>`;}
+  g+=txt(x+60+D/2,y+240,`M${r.D} × ${r.P}`,`text-anchor="middle" style="font-size:16px;font-weight:700;fill:#1b2328"`)+txt(x+60+D/2,y-12,'Drill d = ?',`text-anchor="middle" style="font-size:14px;fill:#ffd23f;font-weight:700"`);
+  return {svg:g,vb:[x-40,y-40,D+200,360]};}});
+
+/* 10 Cutting speed / rpm / time */
+const LSP=[45,70,110,180,280,450,710,1120];
+T({key:'m10',n:10,title:'Cutting speed, rpm and machining time',mr:'कटिंग स्पीड, rpm व मशिनिंग वेळ',tag:'Lathe',refs:'T 35–37 · M lathe LO',
+ goal:'Work out the spindle rpm, choose the nearest lower speed on the lathe, then the time for one cut: T = L ÷ (f × N).',
+ goalMr:'स्पिंडल rpm काढा, लेथवरील जवळचा कमी स्पीड निवडा, मग एका कटची वेळ: T = L ÷ (f × N).',
+ guide:['N = 1000 V ÷ (π D).','Choose the nearest available speed below N (never above, or the tool burns).','Time (min) = length ÷ (feed × chosen rpm).'],
+ guideMr:'N = 1000 V ÷ (π D). N पेक्षा कमी जवळचा उपलब्ध स्पीड निवडा. वेळ = लांबी ÷ (फीड × rpm).',
+ gen(){const D=pick([20,25,32,40,50,63,80]),m=pick([['Mild steel','माईल्ड स्टील',30],['Cast iron','कास्ट आयर्न',22],['Brass','पितळ',60],['Aluminium','ॲल्युमिनियम',90]]),f=pick([0.1,0.15,0.2,0.25]),L=pick([60,80,100,120,150]);const N=1000*m[2]/(Math.PI*D);const sel=[...LSP].reverse().find(v=>v<=N)||LSP[0];return {D,m,f,L,N,sel,T:L/(f*sel)};},
+ q:r=>[`Turn <b>Ø${r.D} ${r.m[0].toLowerCase()}</b>, HSS tool, V = <b>${r.m[2]} m/min</b>, feed <b>${r.f} mm/rev</b>, length <b>${r.L} mm</b>. Lathe speeds: ${LSP.join(', ')} rpm.`,`Ø${r.D} ${r.m[1]}, V = ${r.m[2]} m/min, फीड ${r.f}, लांबी ${r.L} mm.`],
+ fields:()=>[fx('n','Calculated N','काढलेला N','rpm',{rel:0.03}),fx('s','Set speed','सेट स्पीड','rpm',{opts:LSP.map(v=>[v,v])}),fx('t','Time','वेळ','min',{rel:0.04})],
+ ans:r=>({n:Math.round(r.N),s:r.sel,t:+r.T.toFixed(2)}),
+ explain:r=>[`N = 1000 × ${r.m[2]} ÷ (3.14 × ${r.D}) = ${Math.round(r.N)} rpm → set ${r.sel}. T = ${r.L} ÷ (${r.f} × ${r.sel}) = ${r.T.toFixed(2)} min.`,`N = ${Math.round(r.N)} → ${r.sel} rpm. वेळ = ${r.T.toFixed(2)} min.`],
+ draw(r){const s=3,D=r.D*s,L=r.L*s;let g=`<rect x="40" y="${200-D/2-30}" width="80" height="${D+60}" fill="#4c5963"/><rect x="120" y="${200-D/2}" width="${L+60}" height="${D}" fill="url(#steel)" stroke="#6b7782"/>`;
+  g+=`<path d="M${120+L} ${200-D/2-40}l20 0l10 30l-30 0z" fill="#f2b705"/>`+txt(120+L/2,200+D/2+28,`L = ${r.L} mm`,`text-anchor="middle" style="font-size:14px;fill:#dfe7ec"`)+txt(130,200+5,`Ø${r.D}`,`style="font-size:14px;font-weight:700;fill:#1b2328"`);
+  return {svg:g,vb:[20,200-D/2-80,L+240,D+170]};}});
+
+/* 11 Taper turning */
+T({key:'m11',n:11,title:'Taper turning: compound angle and tailstock offset',mr:'टेपर टर्निंग: कंपाऊंड कोन व टेलस्टॉक ऑफसेट',tag:'Lathe',refs:'F 107 · T 49–50 · M 52–53',
+ goal:'For the taper shown, find the compound slide setting angle and the tailstock offset.',
+ goalMr:'दाखवलेल्या टेपरसाठी कंपाऊंड स्लाईड कोन व टेलस्टॉक ऑफसेट काढा.',
+ guide:['tan α = (D − d) ÷ (2 l), where l is the taper length. Set the compound slide to α.','Tailstock offset = (D − d) × L ÷ (2 l), where L is the whole job length between centres.','If the taper runs the full length (l = L), offset = (D − d) ÷ 2.'],
+ guideMr:'tan α = (D − d) ÷ 2l. टेलस्टॉक ऑफसेट = (D − d) × L ÷ 2l (L = एकूण लांबी).',
+ gen(){const D=pick([30,32,36,40,45,50]),d=D-pick([2,3,4,5,6,8]),l=pick([40,50,60,75,80,100]),L=l+pick([20,40,50,60,80]);const a=Math.atan((D-d)/(2*l))/DEG;return {D,d,l,L,a,off:(D-d)*L/(2*l)};},
+ q:r=>[`D = <b>${r.D}</b>, d = <b>${r.d}</b>, taper length l = <b>${r.l}</b>, job length L = <b>${r.L}</b> mm.`,`D = ${r.D}, d = ${r.d}, टेपर लांबी ${r.l}, एकूण लांबी ${r.L} mm.`],
+ fields:()=>[fx('ad','Angle °','कोन °','°',{tol:0,sm:1}),fx('am','Angle ′','कोन ′','′',{tol:3,sm:1}),fx('o','Tailstock offset','टेलस्टॉक ऑफसेट','mm',{tol:0.05})],
+ ans:r=>{let d=Math.floor(r.a),m=Math.round((r.a-d)*60);if(m===60){d++;m=0;}return {ad:d,am:m,o:+r.off.toFixed(2)};},
+ check(r,v){const tot=v.ad*60+v.am,ok1=Math.abs(tot-r.a*60)<=3,ok2=Math.abs(v.o-r.off)<=0.05;return {ok:ok1&&ok2,fields:{ad:ok1,am:ok1,o:ok2}};},
+ explain:r=>[`tan α = (${r.D} − ${r.d}) ÷ (2 × ${r.l}) = ${((r.D-r.d)/(2*r.l)).toFixed(4)} → α = ${dm(r.a)}. Offset = ${r.D-r.d} × ${r.L} ÷ (2 × ${r.l}) = ${r.off.toFixed(2)} mm.`,`α = ${dm(r.a)}, ऑफसेट = ${r.off.toFixed(2)} mm.`],
+ draw(r){const s=4,x=60,y=220,Ls=(r.L-r.l)*s,ls=r.l*s,D=r.D*s,d=r.d*s;let g=`<path d="M${x} ${y-D/2}h${Ls}l${ls} ${(D-d)/2}v${d}l-${ls} ${(D-d)/2}h-${Ls}z" fill="url(#steel)" stroke="#6b7782" stroke-width="1.5"/>`;
+  const dim=(x1,x2,yy,t)=>`<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="#ffd23f" stroke-width="1.4"/>`+txt((x1+x2)/2,yy-6,t,`text-anchor="middle" style="font-size:14px;font-weight:700;fill:#ffd23f"`);
+  g+=dim(x+Ls,x+Ls+ls,y-D/2-24,'l = '+r.l)+dim(x,x+Ls+ls,y+D/2+40,'L = '+r.L)+txt(x+10,y+5,'D '+r.D,`style="font-size:14px;font-weight:700;fill:#1b2328"`)+txt(x+Ls+ls+10,y+5,'d '+r.d,`style="font-size:14px;font-weight:700;fill:#ffd23f"`);
+  return {svg:g,vb:[x-20,y-D/2-60,Ls+ls+120,D+130]};}});
+
+/* 12 Change gears */
+const GEARS=[20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,127];
+const PITCHES=[{p:'1',num:100,den:100},{p:'1.25',num:125,den:100},{p:'1.5',num:150,den:100},{p:'1.75',num:175,den:100},{p:'2',num:200,den:100},{p:'2.5',num:250,den:100},{p:'3',num:300,den:100},{p:'0.75',num:75,den:100,c:1},{p:'0.5',num:50,den:100,c:1},{p:'8 TPI',num:254,den:80,c:1},{p:'10 TPI',num:254,den:100,c:1}];
+T({key:'m12',n:12,title:'Thread cutting: change gears',mr:'थ्रेड कटिंग: चेंज गिअर्स',tag:'Lathe',refs:'T 61–66 · M 87–89 · F 109',
+ goal:'Lead screw pitch is 6 mm. Choose change gears so that driver ÷ driven = pitch to cut ÷ 6. Use a compound train when one pair is not enough.',
+ goalMr:'लीड स्क्रू पिच 6 mm. ड्रायव्हर ÷ ड्रिव्हन = कापायचा पिच ÷ 6 होईल असे गिअर निवडा. गरज असल्यास कंपाऊंड ट्रेन.',
+ guide:['Ratio = pitch to cut ÷ lead screw pitch. Multiply top and bottom to reach gears in the set (20 to 120 in steps of 5, plus 127).','Compound: (A ÷ B) × (C ÷ D). B and C are on the same stud.','Inch thread on a metric lathe: pitch = 25.4 ÷ TPI, so the 127 gear is needed.'],
+ guideMr:'गुणोत्तर = कापायचा पिच ÷ 6. सेटमध्ये 20–120 (5 च्या पटीत) व 127. कंपाऊंड: (A÷B)×(C÷D). इंच थ्रेडसाठी 127 गिअर.',
+ gen(){const k=pick(PITCHES);return {k,mode:k.c?'c':'s',A:null,B:null,C:null,D:null,slot:'A'};},
+ q:r=>[`Cut a pitch of <b>${r.k.p}${r.k.p.includes('TPI')?'':' mm'}</b> on a lathe with a <b>6 mm</b> lead screw.`,`6 mm लीड स्क्रूवर ${r.k.p}${r.k.p.includes('TPI')?'':' mm'} पिच कापा.`],
+ controls:r=>{const slots=r.mode==='c'?['A','B','C','D']:['A','B'];const nm={A:'Driver A',B:'Driven B',C:'Driver C',D:'Driven D'};
+   return `<div class="ctl"><button class="chipb${r.mode==='s'?' on':''}" data-mode="s">Simple train</button><button class="chipb${r.mode==='c'?' on':''}" data-mode="c">Compound train</button></div><div class="ctl">${slots.map(s=>`<button class="chipb${r.slot===s?' on':''}" data-slot="${s}">${nm[s]}: ${r[s]||'—'}</button>`).join('')}</div><div class="ctl"><span class="lbl">Gear for ${r.slot}:</span>${GEARS.map(g=>{const used=['A','B','C','D'].some(s=>s!==r.slot&&r[s]===g);return `<button class="chipb" data-g="${g}" ${used?'disabled':''}>${g}</button>`;}).join('')}</div>`;},
+ onCtl(r,b){if(b.dataset.mode){r.mode=b.dataset.mode;if(r.mode==='s'){r.C=r.D=null;if('CD'.includes(r.slot))r.slot='A';}return true;}if(b.dataset.slot){r.slot=b.dataset.slot;return true;}const g=+b.dataset.g;if(g){r[r.slot]=g;const order=r.mode==='c'?'ABCD':'AB';const i=order.indexOf(r.slot);r.slot=order[(i+1)%order.length];return true;}},
+ fields:()=>[],
+ check(r){const need=r.mode==='c'?['A','B','C','D']:['A','B'];if(need.some(s=>!r[s]))return {ok:false,msg:['Fill every gear slot first.','आधी सर्व गिअर निवडा.']};
+   const top=r.A*(r.mode==='c'?r.C:1),bot=r.B*(r.mode==='c'?r.D:1);const ok=top*6*r.k.den===bot*r.k.num;
+   return {ok,msg:ok?null:[`Your ratio ${top}/${bot} = ${(top/bot).toFixed(4)}, needed ${(r.k.num/r.k.den/6).toFixed(4)}.`,`तुमचे गुणोत्तर ${(top/bot).toFixed(4)}, हवे ${(r.k.num/r.k.den/6).toFixed(4)}.`]};},
+ showAns(r){const S={'1':[20,120],'1.25':[25,120],'1.5':[20,80],'1.75':[35,120],'2':[20,60],'2.5':[50,120],'3':[20,40],'0.75':[20,80,25,50],'0.5':[20,60,25,100],'8 TPI':[127,120,20,40],'10 TPI':[127,100,20,60]}[r.k.p];r.mode=S.length===4?'c':'s';[r.A,r.B,r.C,r.D]=[S[0],S[1],S[2]||null,S[3]||null];},
+ explain:r=>{const S={'1':'20/120','1.25':'25/120','1.5':'20/80','1.75':'35/120','2':'20/60','2.5':'50/120','3':'20/40','0.75':'20/80 × 25/50','0.5':'20/60 × 25/100','8 TPI':'127/120 × 20/40','10 TPI':'127/100 × 20/60'}[r.k.p];
+   const rt=r.k.p.includes('TPI')?`25.4 ÷ ${parseInt(r.k.p)} ÷ 6 = 127 ÷ ${parseInt(r.k.p)*30}`:`${r.k.p} ÷ 6`;return [`Ratio = ${rt}. One answer: ${S}.`,`गुणोत्तर = ${rt}. उत्तर: ${S}.`];},
+ draw(r){const R=t=>t*1.1;let g='',x=80;const y=230;const gear=(cx,cy,t,lab,col)=>{const rr=R(t||40);return `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${t?col:'none'}" stroke="${t?'#2b343a':'#9aa7b0'}" stroke-width="2" ${t?'':'stroke-dasharray="6 5"'}/>`+txt(cx,cy+5,t?`${lab} ${t}`:lab,`text-anchor="middle" style="font-size:14px;font-weight:700;fill:${t?'#1b2328':'#dfe7ec'}"`);};
+  const ra=R(r.A||40);g+=txt(40,40,'Spindle',`style="font-size:13px;fill:#dfe7ec"`)+gear(x+ra,y-80,r.A,'A','#c9d1d7');
+  const xb=x+ra+R(r.A||40)+R(r.B||40);g+=gear(xb,y-80+20,r.B,'B','#f1d98a');
+  if(r.mode==='c'){g+=gear(xb,y+130,r.C,'C','#c9d1d7');const xd=xb+R(r.C||40)+R(r.D||40);g+=gear(xd,y+150,r.D,'D','#f1d98a')+`<rect x="${xd-6}" y="${y+150}" width="${700-xd}" height="12" fill="#9aa4ac"/>`+txt(600,y+190,'Lead screw 6 mm',`style="font-size:13px;fill:#dfe7ec"`);}
+  else g+=`<rect x="${xb-6}" y="${y-66}" width="${700-xb}" height="12" fill="#9aa4ac"/>`+txt(560,y-30,'Lead screw 6 mm',`style="font-size:13px;fill:#dfe7ec"`);
+  return {svg:g,vb:[20,10,720,480]};}});
+
+/* 13 Three-wire */
+T({key:'m13',n:13,title:'Thread measurement: three-wire method',mr:'थ्रेड मापन: थ्री-वायर पद्धत',tag:'Lathe',refs:'M 55–57 · T 64–66',
+ goal:'Use the three-wire formulas for a metric 60° thread: best wire d = 0.577 P; measurement over wires M = E + 3d − 0.866 P.',
+ goalMr:'मेट्रिक 60° थ्रेडसाठी थ्री-वायर सूत्र: बेस्ट वायर d = 0.577 P; M = E + 3d − 0.866 P.',
+ guide:['Best wire touches the flanks at the pitch line: d = 0.577 × P.','Effective (pitch) diameter E = M − 3d + 0.866 P.','Measure M over the three wires with a micrometer.'],
+ guideMr:'बेस्ट वायर d = 0.577 × P. इफेक्टिव्ह डायामीटर E = M − 3d + 0.866 P.',
+ gen(){const [D,P]=pick(MTH),E=D-0.6495*P,d=0.57735*P,M=E+3*d-0.866*P,mode=pick(['E','M','d']);return {D,P,E,d,M,mode};},
+ q:r=>r.mode==='E'?[`Thread <b>M${r.D} × ${r.P}</b>. Best-size wires (${f3(r.d)} mm) give <b>M = ${f3(r.M)} mm</b>. Find the effective diameter E.`,`M${r.D} × ${r.P}, M = ${f3(r.M)} mm. E काढा.`]:r.mode==='M'?[`Thread <b>M${r.D} × ${r.P}</b>, effective diameter <b>E = ${f3(r.E)} mm</b>. What should the micrometer read over best-size wires?`,`M${r.D} × ${r.P}, E = ${f3(r.E)}. वायरवरील M किती?`]:[`Thread <b>M${r.D} × ${r.P}</b>. What is the best wire size?`,`M${r.D} × ${r.P} साठी बेस्ट वायर साईज?`],
+ fields:r=>[fx('v',r.mode==='E'?'E':r.mode==='M'?'M':'Wire d',r.mode==='E'?'E':r.mode==='M'?'M':'वायर d','mm',{tol:0.006})],
+ ans:r=>({v:+(r.mode==='E'?r.E:r.mode==='M'?r.M:r.d).toFixed(3)}),
+ explain:r=>[`d = 0.577 × ${r.P} = ${f3(r.d)}. M = E + 3d − 0.866P → ${f3(r.E)} + ${f3(3*r.d)} − ${f3(0.866*r.P)} = ${f3(r.M)} mm.`,`d = ${f3(r.d)}, E = ${f3(r.E)}, M = ${f3(r.M)} mm.`],
+ draw(r){const s=40,P=r.P*s,yb=300,h=0.866*P;let p=`M40 ${yb}`;for(let i=0;i<5;i++){p+=` l${P/2} ${-h} l${P/2} ${h}`;}let g=`<path d="${p} V${yb+60} H40 Z" fill="url(#steel)" stroke="#6b7782" stroke-width="1.5"/>`;
+  const wr=r.d*s/2;[0,2].forEach(i=>{g+=`<circle cx="${40+P*(i+1)}" cy="${yb-wr*2+wr*0.0}" r="${wr}" fill="#f1d98a" stroke="#8a6a00"/>`;});
+  g+=`<rect x="40" y="${yb-2*wr-60}" width="${P*5}" height="36" fill="#9aa4ac" stroke="#4c5963"/>`+txt(40+P*2.5,yb-2*wr-36,'Micrometer anvil · M over wires',`text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1b2328"`)+txt(44,yb+90,`P = ${r.P} mm · 60° thread`,`style="font-size:14px;fill:#dfe7ec"`);
+  return {svg:g,vb:[20,yb-2*wr-90,P*5+60,2*wr+200]};}});
+
+/* 14 Indexing */
+const PLATES=[[15,16,17,18,19,20],[21,23,27,29,31,33],[37,39,41,43,47,49]];
+const HOLES=PLATES.flat();
+const IDX=[5,6,7,9,11,12,13,14,17,18,21,23,26,27,29,33,34,37,39,41,43,47,49,52,60];
+T({key:'m14',n:14,title:'Indexing on a dividing head',mr:'डिव्हायडिंग हेडवर इंडेक्सिंग',tag:'Milling',refs:'M 80–83',
+ goal:'Dividing head ratio 40 : 1. Find the crank movement for each division: full turns plus holes in a hole circle. Some rounds use direct indexing on a 24-slot plate.',
+ goalMr:'डिव्हायडिंग हेड 40 : 1. प्रत्येक भागासाठी क्रँक फेरे व होल सर्कलमधील छिद्रे काढा. काही फेऱ्या 24-स्लॉट डायरेक्ट इंडेक्सिंग.',
+ guide:['Simple indexing: crank turns = 40 ÷ N.','Write the fraction with a denominator that is a hole circle on the plates.','Direct indexing (24 slots): slots to move = 24 ÷ N.','Plates: 15 16 17 18 19 20 · 21 23 27 29 31 33 · 37 39 41 43 47 49.'],
+ guideMr:'साधे इंडेक्सिंग: फेरे = 40 ÷ N. अपूर्णांकाचा छेद प्लेटवरील होल सर्कल करा. डायरेक्ट: 24 ÷ N स्लॉट.',
+ gen(){if(Math.random()<.25){const N=pick([2,3,4,6,8,12]);return {mode:'d',N};}return {mode:'s',N:pick(IDX)};},
+ q:r=>r.mode==='d'?[`Cut <b>${r.N}</b> equal divisions by <b>direct indexing</b> (24-slot plate). How many slots per division?`,`24-स्लॉट डायरेक्ट इंडेक्सिंगने ${r.N} भाग. प्रत्येक भागाला किती स्लॉट?`]:[`Cut <b>${r.N}</b> equal divisions by <b>simple indexing</b>.`,`साध्या इंडेक्सिंगने ${r.N} भाग.`],
+ fields:r=>r.mode==='d'?[fx('v','Slots','स्लॉट','',{tol:0,sm:1})]:[fx('t','Full turns','पूर्ण फेरे','',{tol:0,sm:1}),fx('c','Hole circle','होल सर्कल','',{opts:[['','—'],...HOLES.map(h=>[h,h])]}),fx('h','Holes','छिद्रे','',{tol:0,sm:1})],
+ ans:r=>{if(r.mode==='d')return {v:24/r.N};const t=Math.floor(40/r.N),rem=40-t*r.N;if(!rem)return {t,c:'',h:0};const c=HOLES.find(c=>(c*rem)%r.N===0);return {t,c,h:c*rem/r.N};},
+ check(r,v){if(r.mode==='d')return null;const okT=v.t===Math.floor(40/r.N),rem=40-Math.floor(40/r.N)*r.N;
+   if(!rem){const ok=okT&&(!v.h);return {ok,fields:{t:okT,c:true,h:!v.h}};}
+   const c=+v.c,okC=HOLES.includes(c),okH=okC&&v.h*r.N===rem*c;return {ok:okT&&okC&&okH,fields:{t:okT,c:okC&&okH,h:okH}};},
+ explain:r=>{if(r.mode==='d')return [`24 ÷ ${r.N} = ${24/r.N} slots.`,`24 ÷ ${r.N} = ${24/r.N} स्लॉट.`];const a=this&&0;const t=Math.floor(40/r.N),rem=40-t*r.N;if(!rem)return [`40 ÷ ${r.N} = ${t} full turns.`,`${t} पूर्ण फेरे.`];const c=HOLES.find(c=>(c*rem)%r.N===0);return [`40 ÷ ${r.N} = ${t} ${rem}/${r.N} = ${t} turns + ${c*rem/r.N} holes in the ${c}-hole circle.`,`${t} फेरे + ${c}-होल सर्कलमध्ये ${c*rem/r.N} छिद्रे.`];},
+ draw(r){const cx=300,cy=260;let g=`<circle cx="${cx}" cy="${cy}" r="210" fill="url(#steel)" stroke="#6b7782" stroke-width="2"/>`;
+  [190,150,110].forEach((rr,i)=>{const n=[33,27,19][i];for(let k=0;k<n;k++){const a=k/n*2*Math.PI;g+=`<circle cx="${cx+rr*Math.cos(a)}" cy="${cy+rr*Math.sin(a)}" r="4" fill="#4c5963"/>`;}g+=txt(cx,cy-rr+20,n+' holes',`text-anchor="middle" style="font-size:11px;fill:#4c5963"`);});
+  g+=`<line x1="${cx}" y1="${cy}" x2="${cx+200}" y2="${cy-60}" stroke="#d63a3a" stroke-width="8" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="18" fill="#2b343a"/>`+txt(cx+130,cy-80,'Crank',`style="font-size:13px;font-weight:700;fill:#1b2328"`);
+  g+=txt(cx,cy+250,r.mode==='d'?'Direct indexing plate: 24 slots':'Ratio 40 : 1 · N = '+r.N,`text-anchor="middle" style="font-size:14px;fill:#dfe7ec"`);
+  return {svg:g,vb:[70,30,460,500]};}});
+
+/* 15 Eccentric setup */
+T({key:'m15',n:15,title:'Eccentric turning setup (4-jaw chuck)',mr:'एक्सेन्ट्रिक टर्निंग सेटअप (4-जॉ चक)',tag:'Lathe',refs:'T 56–60 · M 92',rounds:2,
+ goal:'First make the job run true (TIR under 0.02 mm), then shift it towards jaw 1 by exactly the throw, using the plunger dial (1 mm per turn, 0.01 per division).',
+ goalMr:'आधी जॉब सरळ फिरेल असा सेट करा (TIR 0.02 mm पेक्षा कमी), मग डायल वापरून जॉ 1 कडे अचूक थ्रो इतका सरकवा.',
+ guide:['Rotate and find the high and low points. Move the job half the difference towards the low side using opposite jaws (1–3 for X, 2–4 for Y).','When true, set the dial to zero with jaw 1 facing it.','Move jaw 1 out and jaw 3 in until the dial reads the throw.'],
+ guideMr:'फिरवून उंच व खोल बिंदू शोधा. फरकाच्या अर्ध्याने जॉब सरकवा (X: जॉ 1–3, Y: जॉ 2–4). सरळ झाल्यावर जॉ 1 डायलसमोर ठेवून शून्य करा. मग डायलवर थ्रो येईपर्यंत सरकवा.',
+ gen(){return {thr:pick([3,4,5,6]),jx:rnd(-30,30)/100,jy:rnd(-30,30)/100,th:0,z:0,step:0.1};},
+ q:r=>[`Throw required: <b>${r.thr}.00 mm</b> towards jaw 1.`,`आवश्यक थ्रो: जॉ 1 कडे ${r.thr}.00 mm.`],
+ controls:r=>`<div class="grp"><span>Rotate chuck · चक फिरवा: <b id="thv">${r.th}°</b></span><input type="range" id="rot" min="0" max="360" step="15" value="${r.th}"></div>
+  <div class="ctl"><span class="lbl">Step</span>${[1,0.1,0.01].map(s=>`<button class="chipb${r.step===s?' on':''}" data-st="${s}">${s} mm</button>`).join('')}<button class="chipb" data-zero="1">Zero dial</button></div>
+  <div class="ctl"><span class="lbl">Jaws 1–3</span><button class="chipb" data-jx="1">towards 1</button><button class="chipb" data-jx="-1">towards 3</button><span class="lbl" style="margin-left:6px">Jaws 2–4</span><button class="chipb" data-jy="1">towards 2</button><button class="chipb" data-jy="-1">towards 4</button></div>`,
+ onInput(r,el){if(el.id==='rot'){r.th=+el.value;$('#thv').textContent=r.th+'°';return true;}},
+ onCtl(r,b){if(b.dataset.st){r.step=+b.dataset.st;return true;}if(b.dataset.zero){r.z=-this.rd(r);toast('Dial set to zero.<br><span class="mr">डायल शून्य केला.</span>');return true;}
+   if(b.dataset.jx){r.jx=+(r.jx+(+b.dataset.jx)*r.step).toFixed(2);return true;}if(b.dataset.jy){r.jy=+(r.jy+(+b.dataset.jy)*r.step).toFixed(2);return true;}},
+ rd(r){const t=r.th*DEG;return r.jx*Math.cos(t)-r.jy*Math.sin(t);},
+ fields:()=>[],
+ check(r){const ok=Math.abs(r.jx-r.thr)<=0.02&&Math.abs(r.jy)<=0.02;return {ok,msg:ok?null:[`The job centre is ${r.jx.toFixed(2)} mm towards jaw 1 and ${r.jy.toFixed(2)} mm towards jaw 2. It must be ${r.thr}.00 and 0.00 (±0.02).`,`जॉब सेंटर जॉ 1 कडे ${r.jx.toFixed(2)} व जॉ 2 कडे ${r.jy.toFixed(2)} mm. ${r.thr}.00 व 0.00 हवे.`]};},
+ showAns(r){r.jx=r.thr;r.jy=0;},
+ explain:r=>[`True the job first so the dial does not move over one turn, then move ${r.thr} mm towards jaw 1: the dial turns ${r.thr} full revolutions. TIR on the original diameter becomes ${r.thr*2} mm.`,`आधी सरळ करा, मग जॉ 1 कडे ${r.thr} mm: डायल ${r.thr} पूर्ण फेरे.`],
+ draw(r){const t=r.th*DEG,k=14,cx=260,cy=250,R=v=>[v[0]*Math.cos(t)-v[1]*Math.sin(t),v[0]*Math.sin(t)+v[1]*Math.cos(t)];let g=`<circle cx="${cx}" cy="${cy}" r="200" fill="#4c5963" stroke="#2b343a" stroke-width="4"/>`;
+  const rd=this.rd(r)+r.z;const px=cx+90+(r.jx*Math.cos(t)-r.jy*Math.sin(t))*k;g+=`<rect x="${px}" y="${cy-4}" width="${600-px}" height="8" fill="#9aa4ac"/>`;
+  const jc=R([r.jx,-r.jy]);g+=`<circle cx="${cx+jc[0]*k}" cy="${cy+jc[1]*k}" r="90" fill="url(#steel)" stroke="#6b7782" stroke-width="2"/>`;
+  [[1,0,'1'],[0,-1,'2'],[-1,0,'3'],[0,1,'4']].forEach(([a,b,n])=>{const p=R([a,b]);g+=`<g transform="translate(${cx+p[0]*150} ${cy+p[1]*150}) rotate(${r.th+(n==='2'||n==='4'?90:0)})"><rect x="-28" y="-22" width="56" height="44" rx="4" fill="#8a96a0" stroke="#2b343a"/></g>`+txt(cx+p[0]*178,cy+p[1]*178+5,n,`text-anchor="middle" style="font-size:16px;font-weight:700;fill:#fff"`);});
+  const dx=680,dy=cy,frac=((rd%1)+1)%1,turns=Math.floor(rd+1e-9);g+=`<circle cx="${dx}" cy="${dy}" r="110" fill="#fbfcfc" stroke="#2b343a" stroke-width="8"/>`;
+  for(let i=0;i<100;i++){const a=(i*3.6-90)*DEG,L=i%10===0?16:i%5===0?11:7;g+=line(dx+96*Math.cos(a),dy+96*Math.sin(a),dx+(96-L)*Math.cos(a),dy+(96-L)*Math.sin(a),'#1b2328',i%10===0?1.6:1);if(i%10===0)g+=txt(dx+72*Math.cos(a),dy+72*Math.sin(a)+5,i,`text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1b2328"`);}
+  const sa=((turns%10)*36-90)*DEG;g+=`<circle cx="${dx}" cy="${dy+38}" r="22" fill="#eef1f3" stroke="#4c5963"/><line x1="${dx}" y1="${dy+38}" x2="${dx+18*Math.cos(sa)}" y2="${dy+38+18*Math.sin(sa)}" stroke="#1b2328" stroke-width="2.5"/>`+txt(dx,dy+76,'turns',`text-anchor="middle" style="font-size:10px;fill:#4c5963"`);
+  const na=(frac*360-90)*DEG;g+=`<line x1="${dx}" y1="${dy}" x2="${dx+88*Math.cos(na)}" y2="${dy+88*Math.sin(na)}" stroke="#d63a3a" stroke-width="3"/><circle cx="${dx}" cy="${dy}" r="7" fill="#1b2328"/>`+txt(dx,dy-128,'1 mm / turn · 0.01 mm',`text-anchor="middle" style="font-size:12px;fill:#dfe7ec"`);
+  return {svg:g,vb:[40,30,780,450]};}});
+
+/* ===================== ENGINE ===================== */
+let tk='m1',task=null,round=null,ri=0,att=0,pts=[],log=[],stage='ask',sheetTab='tasks';
+const view={x:0,y:0,s:1};let vb=[0,0,100,100];
+const world=$('#world'),svg=$('#board');
+const PER=()=>100/task.rounds;
+function getBest(){try{return JSON.parse(localStorage.getItem('mfl-best')||'{}')||{};}catch(e){return {};}}
+function setBest(v){const b=getBest();if(v>(b[tk]??-1)){b[tk]=v;try{localStorage.setItem('mfl-best',JSON.stringify(b));}catch(e){}}}
+/* Kaushalya app: a finished task (all rounds) goes back to the trainee side. */
+function tellApp(r){const P=PER(),t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
+  const m=JSON.stringify({task:r.key,score:r.sc,issues:r.log.map((l,i)=>({sev:l.p>0?'warn':'err',p:l.p,en:`Round ${i+1}: ${t(l.q)} ${t(l.fb.en)}`,mr:t(l.fb.mr)})).filter(i=>i.p<P-0.01)});
+  try{if(window.KLab)KLab.postMessage(m);else if(parent!==window)parent.postMessage({kaushalyaLab:m},'*');}catch(e){}
+}
+function startTask(k){tk=k;task=TASKS.find(t=>t.key===k);ri=0;pts=[];log=[];try{localStorage.setItem('mfl-cur',k);}catch(e){}renderGoal();newRound();}
+function newRound(){round=task.gen();att=0;stage='ask';renderPanel();draw(true);renderDots();}
+let focus=null;
+function draw(refit){const d=task.draw.call(task,round,stage!=='ask');world.innerHTML=d.svg;vb=d.vb;focus=d.focus||null;if(refit)fit(true);}
+function applyView(){world.setAttribute('transform',`translate(${view.x.toFixed(1)} ${view.y.toFixed(1)}) scale(${view.s.toFixed(4)})`);}
+function fit(auto){const r=svg.getBoundingClientRect();if(!r.width)return;let s=Math.min((r.width-56)/vb[2],(r.height-16)/vb[3]);view.s=s;view.x=(r.width-48-vb[2]*s)/2-vb[0]*s;view.y=(r.height-vb[3]*s)/2-vb[1]*s;
+  if(auto===true&&focus&&s<0.8){view.s=0.85;view.x=(r.width-48)/2-focus[0]*view.s;view.y=r.height/2-focus[1]*view.s;}applyView();}
+function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect(),s=Math.max(.15,Math.min(8,view.s*f)),wx=(cx-r.left-view.x)/view.s,wy=(cy-r.top-view.y)/view.s;view.s=s;view.x=cx-r.left-wx*s;view.y=cy-r.top-wy*s;applyView();}
+$('#zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.4);};
+$('#zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.4);};
+$('#zfit').onclick=()=>fit();
+const ptrs=new Map();let drag=null;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={pinch:1,d0:Math.hypot(a.x-b.x,a.y-b.y),s0:view.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:view.x,vy:view.y};}
+  else drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(drag.pinch){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],r=svg.getBoundingClientRect(),s=Math.max(.15,Math.min(8,drag.s0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0)),wx=(drag.mx-r.left-drag.vx)/drag.s0,wy=(drag.my-r.top-drag.vy)/drag.s0;view.s=s;view.x=(a.x+b.x)/2-r.left-wx*s;view.y=(a.y+b.y)/2-r.top-wy*s;applyView();return;}
+  view.x=drag.vx+e.clientX-drag.sx;view.y=drag.vy+e.clientY-drag.sy;applyView();});
+const endP=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)drag=null;};
+svg.addEventListener('pointerup',endP);svg.addEventListener('pointercancel',endP);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15);},{passive:false});
+window.addEventListener('resize',()=>fit(true));
+
+function renderGoal(){const g=$('#goal');g.classList.remove('open');g.innerHTML=`<div class="gs"><span class="gt"><b>Task ${task.n}:</b> ${task.title}</span><button class="more" id="gMore">More</button></div><div class="gf"><b>Task ${task.n}: ${task.title}.</b> ${task.goal}<span class="mr">${task.goalMr}</span><button class="more less" id="gLess">Less</button></div>`;$('#gMore').onclick=()=>{g.classList.add('open');fit();};$('#gLess').onclick=()=>{g.classList.remove('open');fit();};
+  $('#hint').textContent=task.key==='m1'||task.key==='m4'?'Pinch or + to zoom into the scales. Drag to move. · झूम करून स्केल पहा.':'Drag to move, pinch or + to zoom. · ओढून हलवा, झूम करा.';}
+function renderDots(){$('#dots').innerHTML=Array.from({length:task.rounds},(_,i)=>{const p=pts[i];return `<i class="${i===ri&&p===undefined?'cur':p===undefined?'':p>=PER()-0.01?'ok':p>0?'half':'no'}"></i>`;}).join('');}
+function fieldHTML(f){const st=f.state?` ${f.state}`:'';const lab=`<label for="f_${f.id}">${f.lab} <span class="mr">${f.mr}</span></label>`;
+  if(f.opts)return `<div class="fld${st}" data-f="${f.id}">${lab}<div class="in"><select id="f_${f.id}">${f.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></div>`;
+  return `<div class="fld${st}" data-f="${f.id}">${lab}<div class="in"><input id="f_${f.id}" type="text" inputmode="decimal" autocomplete="off" class="${f.sm?'sm':''}"><span class="u">${f.unit||''}</span></div></div>`;}
+function renderPanel(fb){const q=task.q(round),fs=task.fields(round)||[];const keep={};fs.forEach(f=>{const el=$('#f_'+f.id);if(el)keep[f.id]=el.value;});
+  let h=`<div class="q">${q[0]}<span class="mr">${q[1]}</span></div>`;
+  if(task.controls&&stage==='ask')h+=task.controls(round);
+  if(fs.length)h+=`<div class="fields">${fs.map(fieldHTML).join('')}</div>`;
+  if(fb)h+=`<div class="fb ${fb.cls}">${fb.en}<span class="mr">${fb.mr}</span></div>`;
+  h+=`<div class="acts">${stage==='ask'?`<button class="btn primary" id="chkB">Check<small>तपासा</small></button><button class="btn" id="ansB">Show answer<small>उत्तर दाखवा</small></button>`:`<button class="btn primary" id="nextB">${ri+1<task.rounds?'Next round':'See result'}<small>${ri+1<task.rounds?'पुढील फेरी':'निकाल पहा'}</small></button>`}<span class="note">Round ${ri+1} of ${task.rounds}</span></div>`;
+  $('#panel').innerHTML=h;fs.forEach(f=>{const el=$('#f_'+f.id);if(el&&keep[f.id]!==undefined)el.value=keep[f.id];});
+  if(stage!=='ask')fs.forEach(f=>{const el=$('#f_'+f.id);if(el)el.disabled=true;});
+}
+const num=s=>{if(s===undefined||s===null||String(s).trim()==='')return NaN;return parseFloat(String(s).replace(',','.').replace('−','-'));};
+function doCheck(){const fs=task.fields(round)||[],v={};fs.forEach(f=>{const el=$('#f_'+f.id);v[f.id]=f.opts?el.value:num(el.value);});
+  if(fs.some(f=>!f.opts&&isNaN(v[f.id]))){toast('Fill in every answer first.<br><span class="mr">आधी सर्व उत्तरे भरा.</span>');return;}
+  let res=task.check?task.check.call(task,round,v):null;
+  if(!res){const A=task.ans(round),fr={};fs.forEach(f=>{const a=A[f.id];if(f.opts)fr[f.id]=String(v[f.id])===String(a);else if(f.rel)fr[f.id]=Math.abs(v[f.id]-a)<=f.rel*Math.abs(a);else fr[f.id]=Math.abs(v[f.id]-a)<=(f.tol||0)+1e-9;});res={ok:Object.values(fr).every(Boolean),fields:fr};}
+  const ex=task.explain.call(task,round);
+  if(res.ok){const p=res.partial?PER()/2:att===0?PER():PER()/2;finish(p,{cls:'ok',en:'✓ Correct. '+(res.msg?res.msg[0]+' ':'')+ex[0],mr:'बरोबर. '+(res.msg?res.msg[1]+' ':'')+ex[1]},res.fields);}
+  else{att++;if(att>=2){if(task.showAns)task.showAns.call(task,round);finish(0,{cls:'no',en:'✗ Not correct. '+(res.msg?res.msg[0]+' ':'')+'Answer: '+ex[0],mr:'चूक. '+ex[1]},res.fields,true);}
+    else{renderPanel({cls:'no',en:'✗ Not correct yet. '+(res.msg?res.msg[0]+' ':'')+'Try once more.',mr:'अजून बरोबर नाही. '+(res.msg?res.msg[1]+' ':'')+'पुन्हा प्रयत्न करा.'});markFields(res.fields);}}
+}
+function markFields(fr){if(!fr)return;Object.entries(fr).forEach(([k,ok])=>{const el=document.querySelector(`.fld[data-f="${k}"]`);if(el){el.classList.toggle('good',ok);el.classList.toggle('bad',!ok);}});}
+function finish(p,fb,fr,reveal){pts[ri]=p;stage='done';log[ri]={q:task.q(round)[0],fb,p};
+  const fs=task.fields(round)||[];const A=task.ans?task.ans(round):{};const vals={};fs.forEach(f=>{const el=$('#f_'+f.id);vals[f.id]=el?el.value:'';});
+  draw(false);renderPanel(fb);fs.forEach(f=>{const el=$('#f_'+f.id);if(el){el.value=reveal&&A[f.id]!==undefined?A[f.id]:vals[f.id];}});markFields(fr);renderDots();}
+function revealAns(){if(task.showAns)task.showAns.call(task,round);const ex=task.explain.call(task,round);finish(0,{cls:'info',en:'Answer: '+ex[0],mr:'उत्तर: '+ex[1]},null,true);}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='chkB')return doCheck();if(b.id==='ansB')return revealAns();
+  if(b.id==='nextB'){ri++;if(ri>=task.rounds){const sc=Math.round(pts.reduce((a,b)=>a+b,0));setBest(sc);openSheet('check');ri=0;pts=[];const L=log;log=[];lastLog={log:L,sc,key:tk};newRound();renderSheet();tellApp(lastLog);return;}newRound();return;}
+  if(task.onCtl&&stage==='ask'&&task.onCtl.call(task,round,b)){draw(false);renderPanel();}
+});
+$('#panel').addEventListener('input',e=>{if(task.onInput&&stage==='ask'&&task.onInput.call(task,round,e.target))draw(false);});
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')&&stage==='ask')doCheck();});
+
+/* ---------- sheet ---------- */
+let lastLog=null;
+function openSheet(t){sheetTab=t;$('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');renderSheet();}
+function closeSheet(){$('#sheet').classList.remove('open');$('#sheet').setAttribute('aria-hidden','true');}
+function ring(score,col){const c=2*Math.PI*30;return `<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*score/100} ${c}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" style="font:700 19px Barlow,sans-serif;fill:var(--ink)">${score}</text></svg>`;}
+function renderSheet(){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===sheetTab));
+  let h='';
+  if(sheetTab==='check'){
+    if(!lastLog)h='<p class="note">Finish all rounds of a task to see the result here.</p>';
+    else{const T0=TASKS.find(t=>t.key===lastLog.key),pass=lastLog.sc>=90,col=pass?'var(--ok)':lastLog.sc>=60?'var(--warn)':'var(--err)';
+      h+=`<div class="score">${ring(lastLog.sc,col)}<div><h2>${pass?'Passed':'Practise again'}</h2><div class="mr">${pass?'उत्तीर्ण':'पुन्हा सराव करा'}</div><div class="note">Task ${T0.n}: ${T0.title}</div></div></div>`;
+      lastLog.log.forEach((l,i)=>{const P=100/T0.rounds;h+=`<div class="rr"><span class="n ${l.p>=P-0.01?'ok':l.p>0?'half':'no'}">${i+1}</span><div>${l.q}<div class="note">${l.fb.en}</div></div></div>`;});
+      h+=`<p class="note" style="margin-top:10px">Full marks for a first-try answer, half for a second try. A task passes at 90 or more. A new set of rounds has started.</p>`;}
+  }else{
+    const best=getBest(),done=TASKS.filter(t=>best[t.key]>=90).length;
+    h+=`<div class="credit"><small>Developed at</small><b>Government ITI Gevrai, Beed</b><span class="mr">निर्मिती: शासकीय औद्योगिक प्रशिक्षण संस्था, गेवराई, जि. बीड</span></div>`;
+    h+=`<div class="guide"><b>Task ${task.n} guide</b><ul>${task.guide.map(g=>`<li>${g}</li>`).join('')}</ul><span class="mr">${task.guideMr}</span><div class="note" style="margin-top:6px">Syllabus: ${task.refs} (F Fitter, T Turner, M Machinist)</div></div>`;
+    h+=`<h3>Practice tasks <span class="mr" style="font-weight:400;color:var(--muted);display:inline">सराव</span></h3><p class="note" style="margin:0 0 8px">For Fitter, Turner and Machinist. ${done} of ${TASKS.length} passed. Each task gives fresh random rounds every time.</p>`;
+    TASKS.forEach(t=>{const b=best[t.key];h+=`<button class="task${t.key===tk?' cur':''}" data-k="${t.key}"><span class="meta"><span>${t.tag}</span>${b!=null?`<span class="${b>=90?'pass':''}">${b>=90?'✓ Passed':'Best'} ${b}</span>`:''}</span><b>Task ${t.n}: ${t.title}</b><small class="mr">कार्य ${t.n}: ${t.mr}</small></button>`;});
+  }
+  $('#sheetBody').innerHTML=h;$('#sheetBody').scrollTop=0;}
+$('#sheetBody').addEventListener('click',e=>{const t=e.target.closest('.task[data-k]');if(t){startTask(t.dataset.k);closeSheet();}});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{sheetTab=t.dataset.tab;renderSheet();});
+$('#menuBtn').onclick=()=>openSheet('tasks');$('#closeSheet').onclick=closeSheet;
+
+let start='m1';try{const s=localStorage.getItem('mfl-cur');if(s&&TASKS.some(t=>t.key===s))start=s;}catch(e){}
+{const h=location.hash.slice(1);if(TASKS.some(t=>t.key===h))start=h;}
+startTask(start);requestAnimationFrame(()=>fit(true));
+</script>
+</body>
+</html>
