@@ -215,11 +215,11 @@ List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
     ContentItem(
       title: 'Full tests, subject tests and old papers',
       subtitle:
-          '${questionBanks[tradeId]!.questions.length} questions · '
+          '${questionBanks[tradeId]!.shown} questions · '
           'module-wise and full paper',
       asset: 'tests:$tradeId',
       years: questionBanks[tradeId]!.years,
-      count: questionBanks[tradeId]!.questions.length,
+      count: questionBanks[tradeId]!.shown,
     ),
 ].where((c) => c.years.contains(year)).toList();
 

@@ -43,6 +43,10 @@ sets of at most 50 (146 = 49 + 49 + 48), so every question is covered.
 - PYQs also have `asked` (exam years), `section` (`TT`, `WCS`, `ED`, `ES`),
   `explain_mr`, and `old: true` for topics no longer in the syllabus, which
   stay out of the full mock test.
+- `old: true` on a `nimi` question hides it everywhere. It stays in the file, so
+  removing the line brings it back.
+- `module_id` (optional, `nimi` only) fixes the id of the module's tests, so
+  that saved scores survive when a module moves to another place or year.
 - `image` is a file name in `assets/tests/img` without `.png`.
   `option_images` holds one per option, `""` where the option is text.
 - `video` (a Bunny video id) and `video_at` ("2:15") add an explanation video.

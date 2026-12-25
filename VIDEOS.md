@@ -36,6 +36,13 @@ opens. You never need to rebuild the APK for a new video.
 Put a comma between blocks. Do not leave a comma after the last block.
 If the file is broken, apps keep the last good list, so nothing disappears.
 
+## Taken out of the list
+
+- Plumber, year 1, `1.4 Gas Welding`: "1.4 Gas welding for plumbers" (LO
+  1.4.18–20), id `40a0c8b0-f154-4378-9082-34ab650227ff`. Gas welding is not in
+  the August 2025 syllabus. The video is still on Bunny; add the block again to
+  show it.
+
 Easiest way: send Claude the trade, year, title, Bunny video ID and
 timestamps, and ask it to add them to `videos.json`.
 
