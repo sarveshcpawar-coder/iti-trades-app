@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 /// The most questions one set may hold. A bigger module is shared into equal
 /// sets, so every question gets a place and no set is left with a few.
@@ -91,7 +92,7 @@ class Question {
   final String explainMr;
 
   /// Optional picture (diagram): a file name in assets/tests/img, without
-  /// .png.
+  /// .png. See [questionPicture].
   final String image;
 
   /// Pictures for options that are drawings or formulas; '' where the option
@@ -283,9 +284,13 @@ class QuestionBank {
     required this.tradeId,
     required this.questions,
     this.minutesPerQuestion = 1.2,
+    this.pictures = const {},
   });
   final String tradeId;
   final List<Question> questions;
+
+  /// The PNG pictures of the questions as base64 text, by name.
+  final Map<String, String> pictures;
 
   /// Time allowed per question in a set.
   final double minutesPerQuestion;
@@ -308,6 +313,9 @@ class QuestionBank {
         tradeId: j['trade'] as String,
         questions: qs,
         minutesPerQuestion: mpq is num && mpq > 0 ? mpq.toDouble() : 1.2,
+        pictures: j['pictures'] is Map
+            ? (j['pictures'] as Map).cast<String, String>()
+            : const {},
       );
     } catch (_) {
       return null;
@@ -517,8 +525,29 @@ List<Question> paperFor(MockTest t, [Random? rnd]) {
   ];
 }
 
-/// Question banks by trade id.
+/// Question banks by trade id. A trade's bank is here once it is downloaded.
 final Map<String, QuestionBank> questionBanks = {};
+
+/// The employability questions of all trades' past papers, which every trade
+/// uses. Null until downloaded.
+QuestionBank? employabilityBank;
+
+/// What is known of a trade's bank before it is downloaded: the number of
+/// questions and their years.
+final Map<String, (int, Set<int>)> bankInfo = {};
+
+final _pictures = <String, Uint8List>{};
+
+/// The PNG picture [name] of a question, or null.
+Uint8List? questionPicture(String name) {
+  if (_pictures[name] case final p?) return p;
+  for (final b in [...questionBanks.values, ?employabilityBank]) {
+    if (b.pictures[name] case final text?) {
+      return _pictures[name] = base64Decode(text);
+    }
+  }
+  return null;
+}
 
 /// The questions of [ids] that belong to [tradeId] and [year], in the order
 /// of [ids]. Employability counts for every trade.
@@ -589,6 +618,7 @@ final _shared = <int, (int, List<Question>)>{};
 /// The employability questions of [year] from every trade's past papers, each
 /// one once.
 List<Question> sharedEmployability(int year) {
+  if (employabilityBank case final b?) return b.of(TestKind.pyq, year);
   String plain(String s) => s.toLowerCase().replaceAll(RegExp(r'[\W_]+'), '');
   final total = questionBanks.values.fold(0, (n, b) => n + b.questions.length);
   if (_shared[year] case (final n, final qs) when n == total) return qs;

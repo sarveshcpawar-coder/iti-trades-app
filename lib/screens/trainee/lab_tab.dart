@@ -5,7 +5,7 @@ import '../../models/labs.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/html_view.dart';
+import '../../widgets/online_page.dart';
 import '../../widgets/layout.dart';
 import 'trainee_common.dart';
 
@@ -226,8 +226,8 @@ class LabScreenState extends State<LabScreen> {
           Container(height: 2, color: K.ink),
           Expanded(
             child: LabScreen.usePage
-                ? HtmlView(
-                    asset: widget.lab.asset,
+                ? OnlinePage(
+                    name: widget.lab.asset.substring('page:'.length),
                     task: widget.task.key,
                     onLab: onLab,
                   )

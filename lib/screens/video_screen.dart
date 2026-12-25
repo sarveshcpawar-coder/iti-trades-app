@@ -218,6 +218,10 @@ class _VideoScreenState extends State<VideoScreen> {
       ),
     );
 
+    // On phones the Bunny player's own corner button does it: it turns into
+    // "exit" in full screen, so a second button would only confuse.
+    final ownButton = !kIsWeb && _bunny != null;
+
     // In a browser the video takes every click, so the buttons sit below it.
     final stage = kIsWeb
         ? Column(
@@ -276,7 +280,8 @@ class _VideoScreenState extends State<VideoScreen> {
               : Stack(
                   children: [
                     Positioned.fill(child: stage),
-                    if (!kIsWeb) Positioned(top: 8, right: 8, child: exit),
+                    if (!kIsWeb && !ownButton)
+                      Positioned(top: 8, right: 8, child: exit),
                   ],
                 ),
         ),
@@ -305,7 +310,8 @@ class _VideoScreenState extends State<VideoScreen> {
                       style: K.serifStyle(20, color: Colors.white),
                     ),
                   ),
-                  FullscreenButton(dark: true, onTap: () => _setFull(true)),
+                  if (!ownButton)
+                    FullscreenButton(dark: true, onTap: () => _setFull(true)),
                 ],
               ),
             ),

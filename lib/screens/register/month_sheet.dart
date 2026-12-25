@@ -93,7 +93,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   month: _m,
                   onTapDay: (d) {
                     final b = widget.batch;
-                    if (b.kindOf(d) == DayKind.working && !b.isMarked(d)) {
+                    if (b.kindOf(d) == DayKind.working &&
+                        !b.isMarked(d) &&
+                        !d.isAfter(dateOnly(DateTime.now()))) {
                       b.markAllPresent(d);
                       AppScope.of(context).saveRegister();
                     } else {
@@ -103,6 +105,19 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   onTapCell: (d, t) {
                     final b = widget.batch;
                     final now = b.mark(d, t.id);
+                    if (d.isAfter(dateOnly(DateTime.now()))) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'This day has not come yet. Attendance can be '
+                              'marked on the day itself.',
+                            ),
+                          ),
+                        );
+                      return;
+                    }
                     if (!b.isMarked(d)) {
                       b.markAllPresent(d);
                     } else {
@@ -252,7 +267,9 @@ class MonthSheet extends StatelessWidget {
                     bold: true,
                     bg: off(d)
                         ? R.offBg
-                        : onTapDay != null && !b.isMarked(d)
+                        : onTapDay != null &&
+                              !b.isMarked(d) &&
+                              !d.isAfter(dateOnly(DateTime.now()))
                         ? const Color(0xFFFFF3C4)
                         : null,
                   ),

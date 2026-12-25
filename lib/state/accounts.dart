@@ -37,8 +37,17 @@ class Accounts {
     return d == null ? null : Profile.fromJson(d.data);
   }
 
-  Future<void> save(Profile p) =>
-      store.commit([CloudWrite.set('users/${p.uid}', p.toJson())]);
+  /// Saves [p]. An instructor's class code shows the same name.
+  Future<void> save(Profile p) => store.commit([
+    CloudWrite.set('users/${p.uid}', p.toJson()),
+    if (p.role == Role.instructor && p.code.isNotEmpty) _code(p),
+  ]);
+
+  static CloudWrite _code(Profile p, {String? ifVersion}) => CloudWrite.set(
+    'classes/${p.code}',
+    {'uid': p.uid, 'name': p.fullName},
+    ifVersion: ifVersion,
+  );
 
   /// Saves a new account. An instructor also gets a class code nobody has.
   Future<Profile> create(Profile p) async {
@@ -50,10 +59,7 @@ class Accounts {
       final withCode = p.copyWith(code: newClassCode());
       try {
         await store.commit([
-          CloudWrite.set('classes/${withCode.code}', {
-            'uid': p.uid,
-            'name': p.fullName,
-          }, ifVersion: ''),
+          _code(withCode, ifVersion: ''),
           CloudWrite.set('users/${p.uid}', withCode.toJson()),
         ]);
         return withCode;
@@ -187,8 +193,11 @@ class Accounts {
   Future<void> deleteBatch(String uid, String id) =>
       store.commit([CloudWrite.delete(_batch(uid, id))]);
 
-  /// Deletes everything kept online for [p], then the login itself.
-  Future<void> delete(Profile p) async {
+  /// Deletes everything kept online for [p], then the login itself. False,
+  /// with nothing deleted, if Google asked for the login again and the person
+  /// went back.
+  Future<bool> delete(Profile p) async {
+    if (!await identity.confirm()) return false;
     final paths = <String>[
       if (p.role == Role.instructor) ...[
         for (final c in [
@@ -211,5 +220,6 @@ class Accounts {
       ]);
     }
     await identity.delete();
+    return true;
   }
 }

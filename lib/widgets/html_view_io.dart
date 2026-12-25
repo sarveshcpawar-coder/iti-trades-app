@@ -1,14 +1,24 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-/// Shows a bundled HTML page on Android and iPhone. A lab page opens on
-/// [task] and sends what its Check found to [onLab].
+/// Shows [html] on Android and iPhone. A lab page opens on [task]. What the
+/// page posts to `KLab` comes to [onMessage].
 class HtmlView extends StatefulWidget {
-  const HtmlView({super.key, required this.asset, this.task, this.onLab});
-  final String asset;
+  const HtmlView({
+    super.key,
+    required this.name,
+    required this.html,
+    required this.onMessage,
+    this.task,
+  });
+  final String name;
+  final String html;
   final String? task;
-  final void Function(String message)? onLab;
+  final void Function(String message) onMessage;
 
   @override
   State<HtmlView> createState() => _HtmlViewState();
@@ -29,13 +39,11 @@ class _HtmlViewState extends State<HtmlView> {
         AndroidWebViewInsets.displayCutout,
       ]);
     }
-    if (widget.onLab != null) {
-      c.addJavaScriptChannel(
+    c
+      ..addJavaScriptChannel(
         'KLab',
-        onMessageReceived: (m) => widget.onLab?.call(m.message),
-      );
-    }
-    return c
+        onMessageReceived: (m) => widget.onMessage(m.message),
+      )
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (_) {
@@ -50,8 +58,19 @@ class _HtmlViewState extends State<HtmlView> {
               ? NavigationDecision.navigate
               : NavigationDecision.prevent,
         ),
-      )
-      ..loadFlutterAsset(widget.asset);
+      );
+    _show(c);
+    return c;
+  }
+
+  /// Opens the page as a file, as before, so that what its labs saved on this
+  /// phone is still found.
+  Future<void> _show(WebViewController c) async {
+    final f = File(
+      '${(await getTemporaryDirectory()).path}/${widget.name}.html',
+    );
+    await f.writeAsString(widget.html, flush: true);
+    if (mounted) await c.loadFile(f.path);
   }
 
   @override

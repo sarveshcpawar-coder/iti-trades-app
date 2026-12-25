@@ -70,7 +70,10 @@ class TraineeProgressTab extends StatelessWidget {
     final labDone = mine.fold(0, (n, l) => n + app.labTasksDone(l));
     final tried = triedTests(app);
     final chapters = chapterScores(tried);
-    final full = tried.where((t) => t.$1.full).firstOrNull;
+    // The best of Full Test 1, 2, 3 and the random test.
+    final full = tried
+        .where((t) => t.$1.full)
+        .fold<int?>(null, (m, t) => m == null || t.$2 > m ? t.$2 : m);
     final weak = chapters.entries.where((c) => c.value < weakBelow).toList()
       ..sort((a, b) => a.value.compareTo(b.value));
     void openTests() => Navigator.of(context).push(
@@ -225,7 +228,7 @@ class TraineeProgressTab extends StatelessWidget {
                   size: 44,
                 ),
                 title: 'Full mock test',
-                sub: full == null ? 'Not tried yet' : 'Best score ${full.$2}%',
+                sub: full == null ? 'Not tried yet' : 'Best score $full%',
                 onTap: openTests,
               ),
             ],

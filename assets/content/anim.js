@@ -152,4 +152,22 @@ function guess(host, { scenes: keys, good, bad }) {
   show();
 }
 window.KAnim = { step, mini, guess, SC, h: { INK, WATER, EMPTY, clamp, lerp, n1, el, lines, pipe, text, arrow, thread, setFlow, move, turnWheel, wheel } };
+/* Which lessons are ticked. The app gives the person's own list in KDONE and
+   keeps it with their account; a page opened alone keeps it here. */
+window.KTicks = key => {
+  const mine = window.KDONE;
+  const kept = () => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } };
+  const tell = d => { const m = 'done:' + JSON.stringify([...d]); try { window.KLab ? KLab.postMessage(m) : parent.postMessage({ kaushalyaLab: m }, '*'); } catch (e) {} };
+  return {
+    load() {
+      const old = kept();
+      if (!mine) return new Set(old);
+      const d = new Set([...mine, ...old]);
+      // Ticks from an older app go to the first person who opens the page.
+      if (old.length) { localStorage.removeItem(key); tell(d); }
+      return d;
+    },
+    save(d) { if (mine) tell(d); else try { localStorage.setItem(key, JSON.stringify([...d])); } catch (e) {} },
+  };
+};
 })();

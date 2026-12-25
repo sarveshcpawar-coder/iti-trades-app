@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iti_trades/widgets/online_page.dart' show pageName;
 import 'package:iti_trades/models/catalog.dart';
 import 'package:iti_trades/models/content.dart';
 
 void main() {
-  test('every lesson page is in the app and every PDF is online', () {
+  test('every lesson page and every PDF is online', () {
     final online = File('firebase/docs.txt').readAsLinesSync().toSet();
     for (final byModule in contentLibrary.values) {
       for (final items in byModule.values) {
@@ -16,7 +17,7 @@ void main() {
             expect(online, contains(c.asset), reason: c.asset);
             continue;
           }
-          final f = File(c.asset);
+          final f = File('online/${pageName(c)}.html');
           expect(f.existsSync(), isTrue, reason: c.asset);
           expect(
             f.readAsStringSync().trimLeft().toLowerCase(),

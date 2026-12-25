@@ -19,14 +19,7 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final _promo = TextEditingController();
   bool _paying = false;
-
-  @override
-  void dispose() {
-    _promo.dispose();
-    super.dispose();
-  }
 
   Future<void> _pay() async {
     final app = AppScope.of(context);
@@ -95,49 +88,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 for (final line in _whatYouGet(cart))
                   _Check(line.$1, ready: line.$2),
                 const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('promo'),
-                        controller: _promo,
-                        textCapitalization: TextCapitalization.characters,
-                        decoration: InputDecoration(
-                          hintText: tr(context, 'Have a promo code?'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 92,
-                      child: InkButton(
-                        label: 'Apply',
-                        color: K.paper,
-                        textColor: K.ink,
-                        height: 52,
-                        onPressed: () {
-                          FocusScope.of(context).unfocus();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                _promo.text.trim().isEmpty
-                                    ? 'Type a promo code first.'
-                                    : 'That promo code is not valid.',
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
                 InkBox(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
                       _Line('Price', rupees(total)),
-                      const _Line('GST', 'included'),
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Divider(color: K.muted, thickness: 1),

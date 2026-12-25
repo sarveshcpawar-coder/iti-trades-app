@@ -1,0 +1,124 @@
+{
+ "format": 1,
+ "serial": 1,
+ "latest_build": 0,
+ "files": {
+  "copa": {
+   "file": "copa.html",
+   "sha1": "60963dcb538bcd15fdff378a6e615143cff904b7",
+   "size": 453303
+  },
+  "electrical_lab": {
+   "file": "electrical_lab.html",
+   "sha1": "3131ec6bc2ebd445684e6e66e11e375aaf718385",
+   "size": 182092
+  },
+  "electrician": {
+   "file": "electrician.html",
+   "sha1": "e439386997be7cf9e5d776ccf2d100a52a269b11",
+   "size": 1112173
+  },
+  "employability": {
+   "file": "employability.html",
+   "sha1": "d519cf004cd84ff3ed656123c32b06a89fd4eef1",
+   "size": 821782
+  },
+  "fitter": {
+   "file": "fitter.html",
+   "sha1": "46b3d0598805f2988f197487f06114ce4d13715e",
+   "size": 940285
+  },
+  "measuring_lab": {
+   "file": "measuring_lab.html",
+   "sha1": "6b46d2ed92817a933ca1764fd789ba79214884f9",
+   "size": 81018
+  },
+  "plumber": {
+   "file": "plumber.html",
+   "sha1": "5b219950dac9fcb59a92e55c929874719038958a",
+   "size": 2712428
+  },
+  "plumber_lab": {
+   "file": "plumber_lab.html",
+   "sha1": "027c3bde50acf398a57438be7da22e688ec82a1b",
+   "size": 111389
+  },
+  "welder": {
+   "file": "welder.html",
+   "sha1": "034f6541acc12262d07b806d284adf2a705089d6",
+   "size": 685836
+  },
+  "welding_lab": {
+   "file": "welding_lab.html",
+   "sha1": "946787cab58b3ad6a61b22449f77f072e2bf4706",
+   "size": 87522
+  },
+  "wireman": {
+   "file": "wireman.html",
+   "sha1": "70edf7bad7678a22113954591f4a5a63d99122c1",
+   "size": 1113478
+  },
+  "tests-copa": {
+   "file": "tests-copa.json",
+   "sha1": "b2d66ceee5742400690f30a2f308c44b7fc6e211",
+   "size": 303107,
+   "shown": 358,
+   "years": [
+    1
+   ]
+  },
+  "tests-electrician": {
+   "file": "tests-electrician.json",
+   "sha1": "1cd4064b7ad40e05bf0636e89a8d00fe86cc5b6d",
+   "size": 1132936,
+   "shown": 1027,
+   "years": [
+    1,
+    2
+   ]
+  },
+  "tests-fitter": {
+   "file": "tests-fitter.json",
+   "sha1": "1f9139160108e5e149e7a25b271e72c38af8adae",
+   "size": 2875023,
+   "shown": 2147,
+   "years": [
+    1,
+    2
+   ]
+  },
+  "tests-plumber": {
+   "file": "tests-plumber.json",
+   "sha1": "b0b9302018e51f215211451e6a4c8762a5f2d17f",
+   "size": 2391059,
+   "shown": 1176,
+   "years": [
+    1
+   ]
+  },
+  "tests-welder": {
+   "file": "tests-welder.json",
+   "sha1": "98f1abc1b0f457d72357c7b40f65a06a01352794",
+   "size": 402498,
+   "shown": 460,
+   "years": [
+    1
+   ]
+  },
+  "tests-wireman": {
+   "file": "tests-wireman.json",
+   "sha1": "44753aa6761bdb8ef34925d77d5ba3d3a703657c",
+   "size": 3846556,
+   "shown": 2378,
+   "years": [
+    1,
+    2
+   ]
+  },
+  "tests-employability": {
+   "file": "tests-employability.json",
+   "sha1": "b9ac8efdaca55a796f9cb1db5e5ccb0e8eb62b38",
+   "size": 464605
+  }
+ }
+}

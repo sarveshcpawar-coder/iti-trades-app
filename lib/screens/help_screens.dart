@@ -24,6 +24,13 @@ Future<void> openPrivacyPolicy(BuildContext context) => _open(
   'Could not open the page. Check your internet.',
 );
 
+/// The app's page on Google Play.
+Future<void> openPlayStore(BuildContext context) => _open(
+  context,
+  Uri.parse('https://play.google.com/store/apps/details?id=com.kaushalya.iti'),
+  'Could not open Google Play. Check your internet.',
+);
+
 /// Opens the phone's mail app with a message to support, started with what
 /// is needed to find a problem. The person sees it all before sending.
 Future<void> mailSupport(

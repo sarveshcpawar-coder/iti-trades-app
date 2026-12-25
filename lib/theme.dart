@@ -15,6 +15,11 @@ class K {
       '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: 'test')} '
       '(${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: 'local')})';
 
+  /// The build number, or null in a build made by hand.
+  static final build = int.tryParse(
+    const String.fromEnvironment('FLUTTER_BUILD_NUMBER'),
+  );
+
   static const notGovt =
       'Kaushalya is an independent app. It is not a government app and is '
       'not linked to DGT or any government body.';

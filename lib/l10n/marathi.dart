@@ -106,10 +106,6 @@ const marathi = <String, String>{
   'Remove': 'काढा',
   'Price': 'किंमत',
   'Total': 'एकूण',
-  'Have a promo code?': 'प्रोमो कोड आहे का?',
-  'Apply': 'लागू करा',
-  'Type a promo code first.': 'आधी प्रोमो कोड लिहा.',
-  'That promo code is not valid.': 'हा प्रोमो कोड चालत नाही.',
   'Payment did not go through. Nothing was charged.':
       'पेमेंट झाले नाही. पैसे कापले गेले नाहीत.',
   'Testing period: no money is taken. Tap Unlock to open these items free. '
@@ -127,6 +123,8 @@ const marathi = <String, String>{
   'Free (testing)': 'मोफत (चाचणी)',
   'Order': 'ऑर्डर',
   'Date': 'तारीख',
+  'Pay once, keep it: no yearly rebuying.':
+      'एकदाच पैसे द्या: दरवर्षी घ्यावे लागत नाही.',
   'Free while the app is being tested': 'चाचणी चालू असेपर्यंत मोफत',
   'Open my library': 'माझी लायब्ररी उघडा',
   'Back to trades': 'ट्रेड्सकडे परत',
@@ -156,6 +154,16 @@ const marathi = <String, String>{
   'Try again': 'पुन्हा प्रयत्न करा',
   'Back': 'मागे',
   'Close': 'बंद करा',
+  'Later': 'नंतर',
+  'Getting the lesson…': 'पाठ येत आहे…',
+  'Getting the questions…': 'प्रश्न येत आहेत…',
+  'Could not get the lesson': 'पाठ आणता आला नाही',
+  'Could not get the questions': 'प्रश्न आणता आले नाहीत',
+  'It needs internet only the first time.': 'इंटरनेट फक्त पहिल्या वेळी लागते.',
+  'A new version of the app is ready.': 'ॲपची नवीन आवृत्ती आली आहे.',
+  'Update': 'अपडेट करा',
+  'Could not open Google Play. Check your internet.':
+      'Google Play उघडले नाही. इंटरनेट तपासा.',
   'Skip': 'पुढे जा',
   'Cancel': 'रद्द करा',
   'Save': 'सेव्ह करा',
@@ -350,6 +358,19 @@ const marathi = <String, String>{
       'आजपर्यंत #%\nकिमान #% हजेरी H# आणि H# मध्ये लागते.\nहे फक्त तुम्हाला '
       'आणि इन्स्ट्रक्टरला दिसते.',
   'Please log in again': 'पुन्हा लॉग इन करा',
+  'Log in again': 'पुन्हा लॉग इन',
+  'Your Google login has ended. Please log in again.':
+      'तुमचे Google लॉग इन संपले आहे. पुन्हा लॉग इन करा.',
+  'Your Google login has ended. New changes stay only on this phone.':
+      'तुमचे Google लॉग इन संपले आहे. नवीन बदल फक्त या फोनवर राहतील.',
+  'Saved only on this phone. Log in again to save it online.':
+      'फक्त या फोनवर सेव्ह झाले. ऑनलाइन सेव्ह करण्यासाठी पुन्हा लॉग इन करा.',
+  'Please choose the same Google account as before.':
+      'आधीचेच Google अकाउंट निवडा.',
+  'Nothing was deleted. To delete the account, log in to Google when it '
+          'asks.':
+      'काहीही डिलीट झाले नाही. अकाउंट डिलीट करण्यासाठी Google विचारेल तेव्हा '
+      'लॉग इन करा.',
   'Enter the class code from your instructor':
       'इन्स्ट्रक्टरने दिलेला वर्गाचा कोड टाका',
   'That name is no longer in the batch': 'हे नाव आता बॅचमध्ये नाही',
@@ -477,6 +498,30 @@ const marathi = <String, String>{
       'एम्प्लॉयबिलिटीची दिवसनिहाय विभागणी अजून नाही, म्हणून दैनंदिनीत फक्त '
       'सुट्ट्या, रजा आणि इतर कामे दिसतात.',
   'Save batch': 'बॅच सेव्ह करा',
+  'Delete this batch': 'ही बॅच डिलीट करा',
+  'All attendance and the diary of this batch (# trainees) are deleted from '
+          'all your devices. Linked trainees no longer see their part. It '
+          'cannot be undone.':
+      'या बॅचची (# प्रशिक्षणार्थी) सर्व हजेरी आणि दैनंदिनी तुमच्या सर्व '
+      'फोन व लॅपटॉपवरून डिलीट होईल. जोडलेल्या प्रशिक्षणार्थींना त्यांचा भाग '
+      'दिसणार नाही. हे परत आणता येणार नाही.',
+  'All attendance and the diary of this batch (# trainee) are deleted from '
+          'all your devices. Linked trainees no longer see their part. It '
+          'cannot be undone.':
+      'या बॅचची (# प्रशिक्षणार्थी) सर्व हजेरी आणि दैनंदिनी तुमच्या सर्व '
+      'फोन व लॅपटॉपवरून डिलीट होईल. जोडलेल्या प्रशिक्षणार्थींना त्यांचा भाग '
+      'दिसणार नाही. हे परत आणता येणार नाही.',
+  'To keep a copy, first print the monthly sheets and download the diary.':
+      'प्रत ठेवायची असेल तर आधी मासिक पत्रके प्रिंट करा आणि दैनंदिनी डाउनलोड '
+      'करा.',
+  'Keep it': 'राहू द्या',
+  'This day has not come yet. Attendance can be marked on the day itself. A '
+          'holiday or your leave can be set now.':
+      'हा दिवस अजून आला नाही. हजेरी त्याच दिवशी घेता येते. सुट्टी किंवा '
+      'तुमची रजा आता लावता येते.',
+  'This day has not come yet. Attendance can be marked on the day itself.':
+      'हा दिवस अजून आला नाही. हजेरी त्याच दिवशी घेता येते.',
+  'An earlier month': 'आधीचा महिना',
   'Same trainee?': 'तोच प्रशिक्षणार्थी?',
   'Same trainees?': 'तेच प्रशिक्षणार्थी?',
   'New trainee': 'नवीन प्रशिक्षणार्थी',
@@ -726,6 +771,7 @@ const marathiStarts = <String, String>{
   'Continue with ': 'पुढे जा: ',
   'Continue ': 'पुढे चालू ठेवा: ',
   'Watch ': 'पाहा: ',
+  'Delete ': 'डिलीट: ',
   'app: ': 'ॲप: ',
   'Asked in ': 'विचारले: ',
 };

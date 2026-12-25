@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/tr.dart' show tr;
 import '../theme.dart';
 
 /// The official register look: ruled ledger paper, a red margin, a green
@@ -88,7 +89,7 @@ class RegisterHeader extends StatelessWidget {
               children: [
                 if (onBack != null) ...[
                   IconButton(
-                    tooltip: 'Back',
+                    tooltip: tr(context, 'Back'),
                     onPressed: onBack,
                     icon: const Icon(Icons.arrow_back, color: Colors.white),
                   ),
