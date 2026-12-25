@@ -80,7 +80,8 @@ void main() {
       expect(drawn, contains(177));
       expect(drawn.length, lessThan(25));
 
-      await tester.tap(find.byKey(const Key('pdfPage-177')));
+      // On a laptop the middle of the page is above the screen.
+      await tester.tapAt(Offset(size.width / 2, size.height / 2));
       await settle();
       expect(find.text('Page 178'), findsOneWidget);
     });

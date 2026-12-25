@@ -21,6 +21,7 @@ import '../services/documents.dart';
 import '../services/cloud_store.dart' show CloudConflict;
 import '../services/fetch_text.dart';
 import '../services/identity.dart' show SignedIn;
+import '../services/reminders.dart';
 import 'accounts.dart';
 
 export '../models/account.dart' show Role;
@@ -101,12 +102,16 @@ class AppState extends ChangeNotifier {
     Documents? documents,
     this.prices = const PriceList(),
     this.syncDelay = const Duration(seconds: 3),
+    this.reminders,
   }) : store = store ?? PreviewStore(),
        accounts = accounts ?? Accounts.preview(),
        documents = documents ?? Documents();
 
   final PurchaseStore store;
   final Accounts accounts;
+
+  /// Null where the device cannot show reminders.
+  final Reminders? reminders;
 
   /// The PDFs, downloaded when first opened.
   final Documents documents;
@@ -322,6 +327,7 @@ class AppState extends ChangeNotifier {
     await _loadClass(prefs);
     loaded = true;
     notifyListeners();
+    unawaited(planReminders());
     await refreshLinks();
   }
 
@@ -353,6 +359,7 @@ class AppState extends ChangeNotifier {
     await _loadClass(prefs);
     homeTab = 0;
     notifyListeners();
+    unawaited(planReminders());
     await refreshLinks();
   }
 
@@ -614,6 +621,8 @@ class AppState extends ChangeNotifier {
       await accounts.identity.signOut();
     } catch (_) {}
     user = null;
+    remindAt = null;
+    await planReminders();
     homeTab = 0;
     cart.clear();
     entitlements = Entitlements(const []);
@@ -854,6 +863,7 @@ class AppState extends ChangeNotifier {
   static const _syncKey = 'register_sync';
   static const _sharedKey = 'register_shared';
   static const _myClassKey = 'my_class';
+  static const _remindKey = 'remind_at';
 
   /// Class data is kept per account, as a phone may be shared.
   String _scoped(String key) =>
@@ -875,8 +885,64 @@ class AppState extends ChangeNotifier {
   static String _print(Batch b) =>
       sha1.convert(utf8.encode(jsonEncode(b.toJson()))).toString();
 
+  /// When to remind the instructor on a day whose attendance is not marked,
+  /// in minutes after midnight. Null: no reminder. Kept per phone, because
+  /// each phone must allow notifications itself.
+  int? remindAt;
+
+  Future<void> setRemindAt(int? minutes) async {
+    remindAt = minutes;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    if (minutes == null) {
+      await prefs.remove(_scoped(_remindKey));
+    } else {
+      await prefs.setInt(_scoped(_remindKey), minutes);
+    }
+    await planReminders();
+  }
+
+  /// The coming days that need a reminder, as far as the register knows:
+  /// a working day, the instructor not on leave, and a class not marked.
+  List<DateTime> reminderTimes(DateTime now, {int days = 30}) {
+    final at = remindAt;
+    if (at == null || user?.role != Role.instructor) return const [];
+    return [
+      for (var i = 0; i < days; i++)
+        if (DateTime(now.year, now.month, now.day + i) case final d
+            when batches.any(
+              (b) =>
+                  b.trainees.isNotEmpty &&
+                  !d.isBefore(b.start) &&
+                  b.kindOf(d) == DayKind.working &&
+                  !b.statusOf(d).away &&
+                  !b.isMarked(d),
+            ))
+          if (DateTime(d.year, d.month, d.day, at ~/ 60, at % 60) case final t
+              when t.isAfter(now))
+            t,
+    ];
+  }
+
+  String? _planned;
+
+  /// Gives the phone the reminders for the coming days, if they changed.
+  /// Runs when the app opens and when it is put away.
+  Future<void> planReminders() async {
+    if (reminders == null) return;
+    final times = reminderTimes(DateTime.now());
+    if ('$times' == _planned) return;
+    try {
+      await reminders!.plan(times);
+      _planned = '$times';
+    } catch (_) {
+      // No reminder is better than an app that stops here.
+    }
+  }
+
   /// Reads what this phone keeps of the class for the person logged in.
   Future<void> _loadClass(SharedPreferences prefs) async {
+    remindAt = prefs.getInt(_scoped(_remindKey));
     batches.clear();
     _synced = {};
     _shared = {};
@@ -973,6 +1039,7 @@ class AppState extends ChangeNotifier {
 
   /// Saves waiting changes now, when the app is put away.
   Future<void> flush() async {
+    await planReminders();
     if (profile != null) {
       try {
         await _syncPersonal(await SharedPreferences.getInstance());
