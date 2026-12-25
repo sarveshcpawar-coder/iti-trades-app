@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>वेल्डर अभ्यास वर्ग</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class_page.css">
+</head>
+<body>
+<header class="bar" id="top" hidden>
+<button id="bHome">⌂ मुख्य पान</button>
+<button id="bMod">← पाठ यादी</button>
+<b id="crumb"></b>
+<div class="pills" id="pills"></div>
+<button id="fs">पूर्ण स्क्रीन</button>
+</header>
+<main id="main"></main>
+<footer class="bar" id="foot" hidden>
+<button id="prev">← मागे</button>
+<span style="flex:1"></span>
+<button id="next" style="background:#fff;color:var(--band)">पुढे →</button>
+</footer>
+<div id="zoom"></div>
+<script src="anim.js"></script>
+<script src="anim_weld.js"></script>
+<script src="anim_weld2.js"></script>
+<script src="anim_kit.js"></script>
+<script src="anim_fit.js"></script>
+<script src="anim_fit2.js"></script>
+<script src="anim_fit3.js"></script>
+<script src="anim_weld3.js"></script>
+<script src="anim_weld4.js"></script>
+<script src="class_page.js"></script>
+<script src="lesson_kit.js"></script>
+<script src="lessons_welder.js"></script>
+<script src="lessons_welder2.js"></script>
+<script src="lessons_welder3.js"></script>
+<script>
+{
+const {box,ul,tb}=ClassPage;
+/* DGT/CSTARI Welder CTS v3.0. Add a lesson: a row in ls, and its steps in L. */
+const SYL={1:{name:'एक वर्ष',sub:'Professional Knowledge · CTS 3.0 · NSQF 2.5',mods:[
+{n:'LO 1',t:'गॅस वेल्डिंग',e:'Set the gas plant and join MS sheet in different positions',ls:[
+ ['1.1','वेल्डर ट्रेड व वेल्डिंगचे महत्त्व','Importance of trade training, importance of welding in industry','w_trade'],
+ ['1.2','वेल्डिंगमधील सुरक्षा व PPE','Safety precautions in SMAW and oxy-acetylene welding and cutting','w_safe'],
+ ['1.3','प्रथमोपचार','Elementary first aid','w_aid'],
+ ['1.4','धातू जोडण्याच्या पद्धती','Metal joining methods: bolting, riveting, soldering, brazing, seaming','w_joinm'],
+ ['1.5','वेल्डिंगचे वर्गीकरण','Different processes of welding and their applications','w_class'],
+ ['1.6','जोडांचे प्रकार','Types of welding joints and applications','w_joints'],
+ ['1.7','कडेची तयारी','Edge preparation and fit up for different thicknesses','w_edge'],
+ ['1.8','पृष्ठभाग साफ करणे','Surface cleaning','w_clean'],
+ ['1.9','गॅस वेल्डिंगचा संच','Oxy-acetylene equipment, accessories and flashback arrestor','w_oawkit'],
+ ['1.10','गॅस प्लांट व वेल्डिंग पद्धती','Gas welding plant, cylinders, flames, leftward and rightward techniques','l1_1']]},
+{n:'LO 2',t:'आर्क वेल्डिंग (SMAW)',e:'Set the SMAW machine and perform different types of joints on MS',ls:[
+ ['2.1','वेल्डिंगसाठी वीज','Basic electricity applicable to arc welding, OCV and arc voltage','w_elec'],
+ ['2.2','उष्णता व तापमान','Heat and temperature and related terms','w_heat'],
+ ['2.3','आर्कची वैशिष्ट्ये','Principle of arc welding and characteristics of arc','w_arc'],
+ ['2.4','रॉड वितळून जोड कसा तयार होतो','Principle of arc welding – circuit, polarity, arc length, bead, runs and defects','l2_1'],
+ ['2.5','वेल्डिंग मशीनचे प्रकार','Arc welding power sources: transformer, rectifier, inverter; care','w_src'],
+ ['2.6','AC आणि DC मशीन; ड्यूटी सायकल','AC and DC welding machines, advantages and disadvantages, duty cycle','w_acdc'],
+ ['2.7','वेल्डिंग पोझिशन','Welding positions as per EN and ASME','w_pos'],
+ ['2.8','Slope व rotation','Weld slope and rotation','w_slope'],
+ ['2.9','वेल्डिंग चिन्हे','Welding symbols as per BIS and AWS','w_symb'],
+ ['2.10','आर्कची लांबी','Arc length, types and effects','w_arclen'],
+ ['2.11','पोलॅरिटी','Polarity, types and applications','w_pol'],
+ ['2.12','वेल्डची पाहणी व गेज','Weld quality inspection, visual inspection, weld gauges','w_insp'],
+ ['2.13','आर्क ब्लो','Arc blow, causes and methods of controlling','w_blow'],
+ ['2.14','Distortion व त्याचा बंदोबस्त','Distortion in arc and gas welding and methods to minimise it','w_dist'],
+ ['2.15','SMAW चे दोष','Arc welding defects, causes and remedies','w_defect']]},
+{n:'LO 3',t:'गॅसची ज्योत व गॅस कटिंग',e:'Set the oxy-acetylene cutting plant and perform different cutting operations',ls:[
+ ['3.1','वेल्डिंगचे वायू','Common gases used for welding and cutting, flame temperatures','w_gases'],
+ ['3.2','ज्योतीचे प्रकार व गॅस कटिंग','Setting of flame, oxy-acetylene cutting – principle, speed and cutting defects','l3_1'],
+ ['3.3','गॅस कटिंगचे तत्त्व','Oxy-acetylene cutting equipment, principle and parameters','w_cutp'],
+ ['3.4','कटिंगमधील दोष','Cutting defects, drag lines and kerf','w_cutdef'],
+ ['3.5','ॲसिटिलीन तयार करणे','Acetylene gas: properties and generating methods','w_acet'],
+ ['3.6','कॅल्शियम कार्बाइड','Calcium carbide: uses and hazards','w_carb'],
+ ['3.7','ऑक्सिजन तयार करणे','Oxygen gas and its properties, production from air','w_oxy'],
+ ['3.8','सिलिंडर: रचना व भरणे','Oxygen and dissolved acetylene cylinders, charging process','w_cyl'],
+ ['3.9','गॅस रेग्युलेटर','Oxygen and DA gas regulators and uses','w_reg'],
+ ['3.10','ब्लोपाईप','Oxy-acetylene blowpipes: low and high pressure types','w_pipe1'],
+ ['3.11','Leftward आणि rightward','Gas welding techniques: leftward and rightward','w_tech'],
+ ['3.12','मॅनिफोल्ड सिस्टिम','Gas manifold system','w_manif']]},
+{n:'LO 4',t:'पाईप: गॅस वेल्डिंग',e:'Perform different types of MS pipe joints by gas (OAW)',ls:[
+ ['4.1','पाईपचे माप व जोड','Specification of pipes, types of pipe joints, pipe and plate welding','w_pipes'],
+ ['4.2','पाईप डेव्हलपमेंट','Pipe development for elbow, T, Y and branch joints','w_pdev'],
+ ['4.3','पाईप जोड व डेव्हलपमेंट','Pipe development, butt, elbow, T and angle joints','l4_1'],
+ ['4.4','गॅस फिलर रॉड व फ्लक्स','Gas welding filler rods and fluxes, types and functions','w_filler'],
+ ['4.5','गॅस वेल्डिंगचे दोष','Gas welding defects, causes and remedies','w_gdef']]},
+{n:'LO 5',t:'पाईप: आर्क वेल्डिंग',e:'Set the SMAW machine and perform different types of MS pipe joints',ls:[
+ ['5.1','इलेक्ट्रोड: कोटिंगची कामे','Electrode types, functions of flux, coating factor and sizes','w_rod'],
+ ['5.2','इलेक्ट्रोडचे कोडिंग','Coding of electrodes as per BIS and AWS','w_code'],
+ ['5.3','रॉड साठवणे व बेकिंग','Effects of moisture pick up, storage and baking of electrodes','w_bake'],
+ ['5.4','पाईप पोझिशन व इलेक्ट्रोड','Pipe positions 1G to 6G, electrode coding, root to cap','l5_1'],
+ ['5.5','पाईप वेल्डिंगची पद्धत','Pipe welding procedure, root, hot, fill and cap runs','w_pvp']]},
+{n:'LO 6',t:'वेगवेगळे धातू',e:'Choose appropriate process and perform joining of different types of metals',ls:[
+ ['6.1','वेल्डेबिलिटी','Weldability of metals; low, medium, high carbon and alloy steels','w_weldab'],
+ ['6.2','प्रीहीट, इंटरपास, पोस्टहीट','Importance of preheating, post heating and interpass temperature','w_pre'],
+ ['6.3','स्टेनलेस स्टील','Stainless steel types, weld decay and weldability','w_ss'],
+ ['6.4','पितळ','Brass: types, properties and welding methods','w_brass'],
+ ['6.5','तांबे','Copper: types, properties and welding methods, brazing copper pipe','w_cu'],
+ ['6.6','ॲल्युमिनियम','Aluminium: properties, weldability and welding methods','w_al'],
+ ['6.7','कटिंग टूल ब्रेझिंग','Brazing of cutting tools','w_ttip'],
+ ['6.8','SS, ॲल्युमिनियम, तांबे, पितळ','Weldability of metals, distortion and its control','l6_1']]},
+{n:'LO 7',t:'आर्क गाउजिंग',e:'Demonstrate arc gouging operation to rectify the weld joints',ls:[
+ ['7.1','खराब वेल्ड काढणे','Air carbon arc gouging – principle, current and safety','l7_1'],
+ ['7.2','आर्क कटिंगच्या पद्धती','Arc cutting and gouging methods and applications','w_acut']]},
+{n:'LO 8',t:'वेल्डची चाचणी',e:'Test welded joints by different methods of testing',ls:[
+ ['8.1','तपासणी: आधी, दरम्यान, नंतर','Inspection before, during and after welding','w_stage'],
+ ['8.2','DPT, MPT, बेंड, निक ब्रेक','Destructive and non-destructive tests','l8_1'],
+ ['8.3','मॅग्नेटिक पार्टिकल चाचणी','Magnetic particle test','w_mpt'],
+ ['8.4','अल्ट्रासॉनिक चाचणी','Ultrasonic test','w_ut'],
+ ['8.5','रेडियोग्राफी','Radiographic test','w_rt'],
+ ['8.6','तोडून चाचण्या (DT)','Destructive tests: tensile, bend, nick break, impact, macro','w_dt'],
+ ['8.7','वेल्डिंगचा खर्च','Welding economics and cost estimation','w_cost']]},
+{n:'LO 9',t:'GMAW (CO₂)',e:'Set GMAW machine and perform welding in different types of joints',ls:[
+ ['9.1','GMAW व GTAW मधील सुरक्षा','Safety precautions in GMAW and GTAW','w_migsaf'],
+ ['9.2','CO₂ / MIG वेल्डिंग','Principle, metal transfer, shielding gases, defects','l9_1'],
+ ['9.3','GMAW चा संच व नावे','GMAW equipment, accessories and names of the process','w_migset'],
+ ['9.4','GMAW चे फायदे व मर्यादा','Advantages and limitations of GMAW over SMAW, applications','w_migadv'],
+ ['9.5','GMAW ची सेटिंग','Process variables of GMAW','w_var'],
+ ['9.6','मेटल ट्रान्सफर','Modes of metal transfer','w_trans'],
+ ['9.7','वायर फीडर व देखभाल','Wire feed system, types, care and maintenance','w_feed'],
+ ['9.8','GMAW वायर व कोडिंग','Welding wires used in GMAW, sizes and coding','w_wirec'],
+ ['9.9','शील्डिंग गॅस','Types of shielding gases for GMAW and applications','w_gas'],
+ ['9.10','फ्लक्स कोअर्ड (FCAW)','Flux cored arc welding, advantages and wire coding','w_fcaw'],
+ ['9.11','GMAW साठी कडेची तयारी','Edge preparation for different thicknesses in GMAW','w_medge'],
+ ['9.12','GMAW चे दोष','GMAW defects, causes and remedies','w_mdef'],
+ ['9.13','हीट इनपुट','Heat input and techniques of controlling heat input','w_heatin'],
+ ['9.14','उष्णता पसरणे व झटपट थंड होणे','Heat distribution, effect of faster cooling, post heating','w_haz'],
+ ['9.15','सबमर्ज्ड आर्क वेल्डिंग','Submerged arc welding: principle, equipment, applications','w_saw'],
+ ['9.16','थर्मिट वेल्डिंग','Thermit welding: principle, types and applications','w_therm'],
+ ['9.17','बॅकिंग स्ट्रिप व बार','Backing strips and backing bars','w_back']]},
+{n:'LO 10',t:'GTAW (TIG)',e:'Set the GTAW plant and perform welding in different types of joints',ls:[
+ ['10.1','TIG वेल्डिंग','Tungsten electrodes, polarity, argon shielding','l10_1'],
+ ['10.2','TIG: AC की DC?','GTAW power sources AC and DC, polarity and applications','w_tigpol'],
+ ['10.3','टंगस्टन इलेक्ट्रोड','Tungsten electrodes: types, sizes, colour code and preparation','w_tung'],
+ ['10.4','TIG टॉर्च','GTAW torches: types, parts and functions','w_torch'],
+ ['10.5','TIG फिलर व कडेची तयारी','GTAW filler rods and edge preparation','w_tfill'],
+ ['10.6','TIG ची सेटिंग','GTAW process parameters and technique','w_tpar'],
+ ['10.7','Argon व Helium','Argon and helium gas properties and uses','w_argon'],
+ ['10.8','पल्स TIG व MIG','Pulsed TIG and pulsed MIG welding','w_pulse'],
+ ['10.9','TIG चे दोष','GTAW defects, causes and remedies','w_tdef']]},
+{n:'LO 11',t:'पाईप: TIG',e:'Perform Aluminium and MS pipe joint by GTAW in flat position',ls:[
+ ['11.1','ॲल्युमिनियम व MS पाईप','Cleaning, filler, purging, root run','l11_1'],
+ ['11.2','पर्जिंग','Purging of pipe with argon','w_purge'],
+ ['11.3','फ्रिक्शन वेल्डिंग','Friction welding: process, equipment and application','w_fric'],
+ ['11.4','लेसर बीम वेल्डिंग','Laser beam welding','w_laser']]},
+{n:'LO 12',t:'प्लाझ्मा कटिंग',e:'Set the Plasma Arc cutting machine and cut ferrous and non-ferrous metals',ls:[
+ ['12.1','प्लाझ्मा आर्कचे प्रकार','Plasma arc welding and cutting, types of plasma arc','w_ptype'],
+ ['12.2','प्लाझ्मा कटिंग','Principle, cutting speed, dross, comparison with gas cutting','l12_1'],
+ ['12.3','प्लाझ्मा कटिंगची साधने','Plasma cutting equipment, advantages and applications','w_pac']]},
+{n:'LO 13',t:'स्पॉट वेल्डिंग',e:'Set the resistance spot machine and join MS and SS sheet',ls:[
+ ['13.1','स्पॉट वेल्डिंग','Resistance welding – principle, cycle, types','l13_1'],
+ ['13.2','Seam, projection, butt','Seam, projection, butt and flash butt welding','w_rtype'],
+ ['13.3','स्पॉट वेल्डिंग: सेटिंग व दोष','Resistance welding parameters, limitations and defects','w_rpar']]},
+{n:'LO 14',t:'ब्रेझिंग',e:'Perform joining of different similar and dissimilar metals by brazing',ls:[
+ ['14.1','ब्रेझिंग व सोल्डरिंग','Capillary action, joint gap, filler and flux','l14_1'],
+ ['14.2','मेटलायझिंग (मेटल स्प्रे)','Metalizing: types, principle, equipment, advantages','w_metz'],
+ ['14.3','पावडर कोटिंग (oxy-acetylene)','Manual oxy-acetylene powder coating process','w_powder'],
+ ['14.4','असेंब्ली ड्रॉइंग वाचणे','Reading of assembly drawing','w_draw'],
+ ['14.5','WPS व PQR','Welding procedure specification (WPS) and procedure qualification record (PQR)','w_wps']]},
+{n:'LO 15',t:'कास्ट आयर्न',e:'Repair cast iron machine parts by selecting appropriate welding process',ls:[
+ ['15.1','कास्ट आयर्नचे प्रकार','Cast iron: types, properties and identification','w_ci'],
+ ['15.2','तडा दुरुस्त करणे','Welding of cast iron, preheating, slow cooling','l15_1'],
+ ['15.3','कास्ट आयर्न वेल्ड करण्याच्या पद्धती','Methods of welding cast iron','w_cim']]},
+{n:'LO 16',t:'हार्ड फेसिंग',e:'Hard facing of alloy steel components by using hard facing electrode',ls:[
+ ['16.1','हार्ड फेसिंग: अलॉय व तयारी','Hard facing: surface preparation, alloys and advantages','w_hfal'],
+ ['16.2','झीज थांबवणे','Types of wear, hard facing electrodes, dilution','l16_1'],
+ ['16.3','प्लास्टिक वेल्डिंग','Plastic welding by hot air','w_plas']]},
+{n:'LO 17',t:'सिम्युलेटर: जोडणी',e:'Fix the green welding simulator, select the joint design',ls:[
+ ['17.1','वेल्डिंग सिम्युलेटर','Parts of the simulator, setting and safe use','l17_1'],
+ ['17.2','सिम्युलेटर: जोड, पोझिशन, कडा','Simulator: process, joint design, position and edge preparation','w_simj'],
+ ['17.3','सिम्युलेटर: पॅरामीटर','Simulator: welding parameters and torch angles','w_simp']]},
+{n:'LO 18',t:'सिम्युलेटर: सराव',e:'Perform repetitive virtual practice, take feedback, track progress',ls:[
+ ['18.1','आभासी सराव व प्रगती','Feedback, analysis and progress tracking','l18_1'],
+ ['18.2','सिम्युलेटरचे फायदे','Benefits of virtual welding practice','w_simb'],
+ ['18.3','AR, VR व आभासी वातावरण','Augmented and virtual reality, welding environments','w_ar'],
+ ['18.4','प्रगती व फीडबॅक','Feedback, discussion and progress tracking','w_track']]}]}};
+
+const L={...WELDER};
+L.l2_1={t:'आर्क वेल्डिंग',steps:[
+{t:'करंट कसा फिरतो? (Welding circuit)',lab:'ओळख',who:'sir',say:'पिवळे ठिपके म्हणजे <b>करंट</b>. अर्थ क्लॅम्प काढून पाहा, मग <b>पोलॅरिटी बदला</b>.',type:'anim',scene:'circuit'},
+{t:'रॉड वितळतो, बीड तयार होते',lab:'प्रयोग',who:'mistri',say:'आर्क लांबी, वेग आणि करंट <b>चुकीचे लावून पाहा</b>. बीड कशी बिघडते ते बघा.',type:'anim',scene:'smaw'},
+{t:'जाड प्लेट: एकावर एक रन',lab:'करून पाहा',who:'sir',say:'V भरताना प्रत्येक रननंतर <b>प्लेट थोडी वाकते</b>. लक्ष ठेवा.',type:'anim',scene:'vbutt'},
+{t:'वेल्डिंगचे दोष (Weld defects)',lab:'दोष',who:'priya',say:'जोड <b>आतून कापून</b> पाहिला तर दोष असे दिसतात.',type:'minis',items:[
+ ['df_undercut','Undercut · अंडरकट','कडेला खाच. करंट किंवा आर्क लांबी कमी करा.'],['df_overlap','Overlap · ओव्हरलॅप','धातू वरून सांडला. करंट वाढवा, वेग बरोबर ठेवा.'],['df_porosity','Porosity · पोरोसिटी','वायूची छिद्रे. रॉड सुकवा, प्लेट स्वच्छ करा.'],['df_slag','Slag inclusion · स्लॅग आत','प्रत्येक रननंतर स्लॅग पूर्ण काढा.'],['df_lack','Lack of penetration · अपुरे पेनिट्रेशन','रूट गॅप व करंट योग्य ठेवा.'],['df_crack','Crack · तडा','योग्य रॉड वापरा, हळू थंड होऊ द्या.']]},
+{t:'दोष ओळखा',lab:'खेळ',who:'rahul',say:'नाव लपवले आहे. जोडाचा <b>छेद पाहून</b> दोष सांगा.',type:'guess',scenes:['df_good','df_undercut','df_overlap','df_porosity','df_slag','df_lack','df_crack'],good:'उत्कृष्ट! आता तुम्ही वेल्ड इन्स्पेक्टर 👏',bad:'मागे जाऊन दोषांची चित्रे पुन्हा पाहा.'},
+{t:'एका नजरेत',lab:'शिका',who:'sir',say:'वहीत उतरवा. सरावाच्या बीडसोबत <b>तुलना करा</b>.',type:'html',html:`${tb(['सेटिंग','कमी असेल तर','जास्त असेल तर'],[
+['<b>करंट</b>','धातू वरच बसतो, fusion कमी','खोल जाते, spatter, अंडरकट'],
+['<b>आर्क लांबी</b>','रॉड चिकटतो, फट-फट आवाज','रुंद वेडीवाकडी बीड, spatter, penetration कमी'],
+['<b>वेग</b>','बीड जाड व रुंद','बीड बारीक, penetration कमी']])}
+<div class="grid2" style="margin-top:.8em">${box('DCEN की DCEP?',tb(['Straight (DCEN)','Reverse (DCEP)'],[['इलेक्ट्रोड −','इलेक्ट्रोड +'],['जॉबकडे 2/3 उष्णता','इलेक्ट्रोडकडे 2/3 उष्णता'],['बेअर वायर व हलक्या कोटिंगचे रॉड','जाड कोटिंगचे रॉड, नॉन-फेरस, कास्ट आयर्न']]))}
+${box('वाकणे (distortion) कसे कमी करायचे?',ul(['प्लेट आधीच उलट दिशेने <b>प्रीसेट</b> करा. 10 mm साठी साधारण 183°','क्लॅम्प किंवा फिक्स्चरमध्ये घट्ट पकडा','<b>Skip</b> किंवा <b>back-step</b> पद्धतीने वेल्ड करा','गरजेपेक्षा जास्त धातू भरू नका']),'tip')}</div>`},
+{t:'सुरक्षित की धोकादायक?',lab:'सुरक्षा',who:'mistri',say:'आर्कचा प्रकाश डोळे जाळतो. प्रत्येक गोष्ट <b>बरोबर की चूक</b>?',type:'tick',labels:['सुरक्षित','धोकादायक'],items:[['योग्य काळी काच असलेली हेल्मेट वापरणे',0],['ओल्या हातांनी रॉड बदलणे',1,'विजेचा धक्का बसू शकतो'],['लेदर ग्लोव्हज व एप्रन घालणे',0],['गॉगल न घालता स्लॅग फोडणे',1,'गरम स्लॅग डोळ्यात उडते'],['धूर बाहेर जाईल अशी हवा खेळती ठेवणे',0],['बंद ड्रम न तपासता वेल्ड करणे',1,'आत पेट्रोलची वाफ असेल तर स्फोट होतो'],['इतरांना आर्कचा प्रकाश लागू नये म्हणून पडदा लावणे',0],['शर्टच्या बाह्या वर करून वेल्ड करणे',1,'UV किरणांनी त्वचा भाजते']]},
+{t:'योग्य क्रम लावा',lab:'कृती',who:'rahul',say:'V बट जोडाचे काम आहे. <b>कामाचा क्रम</b> लावा.',type:'order',items:['प्लेटच्या कडा बेव्हल करून स्वच्छ करा','रूट गॅप ठेवून टॅक करा व प्रीसेट द्या','करंट व पोलॅरिटी सेट करा','रूट रन घाला','स्लॅग काढून ब्रशने साफ करा','फिलिंग रन घाला','कॅप रन घाला','स्लॅग काढून बीड तपासा']},
+{t:'शब्दकोश',lab:'शब्द',who:'priya',say:'CBT मधील इंग्रजी शब्द. <b>"मराठी लपवा"</b> दाबून सराव करा.',type:'gloss',rows:[
+['Arc length','आर्क लांबी','रॉडचे टोक व पूलमधील अंतर. साधारण कोअर वायरच्या व्यासाइतके'],['Polarity','पोलॅरिटी','DC मध्ये इलेक्ट्रोड + आहे की −'],['Bead','बीड','एका रनमध्ये तयार झालेली धातूची पट्टी'],['Penetration','पेनिट्रेशन','धातू प्लेटमध्ये किती खोल मिसळला'],['Root run','रूट रन','V मधील पहिली, सर्वात खालची रन'],['Slag','स्लॅग','फ्लक्सपासून तयार होणारा कडक थर'],['Spatter','स्पॅटर','उडून चिकटलेले धातूचे थेंब'],['Weaving','विव्हिंग','रॉड दोन्ही बाजूंना हलवणे'],['Distortion','डिस्टॉर्शन','उष्णतेमुळे जॉब वाकणे'],['Arc blow','आर्क ब्लो','DC मध्ये चुंबकत्वामुळे आर्क बाजूला वळणे']]},
+{t:'चाचणी',lab:'चाचणी',who:'mistri',say:'<b>8 प्रश्न</b>. चुकलात तर मागे जाऊन पुन्हा वेल्ड करून पाहा.',type:'quiz',qs:[
+{src:'सराव',q:'What is polarity?',m:'पोलॅरिटी म्हणजे काय?',o:[['Circuit of current','करंटचे सर्किट'],['Direction of current','करंटची दिशा'],['Open circuit of current','खुले सर्किट'],['Voltage of current','व्होल्टेज']],a:1,w:'DC मध्ये करंट कोणत्या दिशेने जातो ते.'},
+{src:'सराव',q:'What is the main function of the flux coating on electrodes?',m:'इलेक्ट्रोडवरील फ्लक्स कोटिंगचे मुख्य काम काय?',o:[['To prevent rusting','गंज रोखणे'],['To stabilize the arc','आर्क स्थिर ठेवणे'],['To cool the electrode','रॉड थंड करणे'],['To increase welding current','करंट वाढवणे']],a:1,w:'शिवाय संरक्षक वायू व स्लॅगही तयार करते.'},
+{src:'सराव',q:'Which arc length produces a popping sound?',m:'कोणत्या आर्क लांबीने फट-फट आवाज येतो?',o:[['Long arc','लांब'],['Short arc','लहान'],['Normal arc','योग्य'],['Too long arc','फार लांब']],a:1,w:'आर्क फार लहान असेल तर रॉड चिकटतोही.'},
+{src:'सराव',q:'What is the root run?',m:'रूट रन म्हणजे काय?',o:[['The backing run','मागची रन'],['The first run','पहिली रन'],['The third run','तिसरी रन'],['The last run','शेवटची रन']],a:1,w:'V च्या तळाशी घातलेली पहिली रन.'},
+{src:'सराव',q:'What is the purpose of root gap?',m:'रूट गॅप कशासाठी?',o:[['To avoid porosity','पोरोसिटी टाळणे'],['To control distortion','वाकणे रोखणे'],['To get good penetration','चांगले पेनिट्रेशन मिळवणे'],['To save electrode','रॉड वाचवणे']],a:2,w:'फटीमुळे धातू तळापर्यंत जातो.'},
+{src:'सराव',q:'What is the cause of porosity in arc welding?',m:'पोरोसिटीचे कारण कोणते?',o:[['Damp electrodes','ओले रॉड'],['Carbon electrodes','कार्बन रॉड'],['Correct arc length','योग्य आर्क लांबी'],['Low hydrogen electrodes','लो हायड्रोजन रॉड']],a:0,w:'ओलाव्यातून वायू तयार होऊन आत अडकतो.'},
+{src:'सराव',q:'Which welding system is free from arc blow?',m:'कोणत्या वेल्डिंगमध्ये arc blow होत नाही?',o:[['AC welding','AC वेल्डिंग'],['DC reverse polarity','DC रिव्हर्स'],['DC straight polarity','DC स्ट्रेट'],['Welding with long arc','लांब आर्क']],a:0,w:'AC मध्ये चुंबकीय क्षेत्राची दिशा सतत बदलते.'},
+{src:'सराव',q:'Which type of transformer is used in arc welding?',m:'आर्क वेल्डिंगमध्ये कोणता ट्रान्सफॉर्मर वापरतात?',o:[['Step up','स्टेप अप'],['Step down','स्टेप डाउन'],['One to one','वन टू वन'],['Auto transformer step up','ऑटो स्टेप अप']],a:1,w:'व्होल्टेज कमी, करंट जास्त.'}]}],
+end:'<b>करंट, आर्क लांबी, वेग</b>: तिन्ही योग्य तरच चांगली बीड.<br>DCEN: जॉब जास्त गरम · DCEP: रॉड जास्त गरम · प्रत्येक रननंतर <b>स्लॅग काढा</b> · आकसण्यामुळे वाकते, म्हणून <b>प्रीसेट</b>.'};
+
+L.l3_1={t:'ज्योत व गॅस कटिंग',steps:[
+{t:'ज्योतीचे तीन प्रकार (Types of flame)',lab:'प्रयोग',who:'sir',say:'<b>ऑक्सिजन वाल्व</b> हळू फिरवा. ज्योत आणि खालचा वितळलेला पूल दोन्ही पाहा.',type:'anim',scene:'flame'},
+{t:'स्टील कसे कापले जाते?',lab:'करून पाहा',who:'mistri',say:'स्टील लाल होण्याआधी <b>लिव्हर दाबून पाहा</b>. मग वेग बदलून कट पाहा.',type:'anim',scene:'gascut'},
+{t:'एका नजरेत',lab:'शिका',who:'priya',say:'कोणत्या धातूला कोणती ज्योत? हे CBT मध्ये नक्की येते.',type:'html',html:`${tb(['ज्योत','कशी दिसते','पूल','कुठे वापरतात'],[
+['<b>Carburising</b>','कोन + feather + बाहेरची ज्योत','उकळतो, धुरकट','स्टेलाइट (हार्ड फेसिंग), flame cleaning'],
+['<b>Neutral</b>','स्वच्छ गोल कोन','शांत, स्वच्छ','माइल्ड स्टील, SS, कॉपर, कास्ट आयर्न'],
+['<b>Oxidising</b>','लहान टोकदार कोन, सू-सू आवाज','ठिणग्या व फेस','ब्रास वेल्डिंग, ब्रेझिंग']])}
+<div class="grid2" style="margin-top:.8em">${box('कट असा का दिसतो?',tb(['दिसते','कारण'],[['वरची कड गोल, स्लॅग घट्ट','वेग फार कमी किंवा ज्योत मोठी'],['ड्रॅग लाइन खूप मागे, कट अपूर्ण','वेग फार जास्त'],['खाचा-खळगे','नोझल घाण किंवा हात हलला']]))}
+${box('गॅस कटिंग कोणत्या धातूला?',ul(['माइल्ड स्टील सहज कापते, कारण तिचा <b>ऑक्साइड आधी वितळतो</b>','स्टेनलेस स्टील व अ‍ॅल्युमिनियम या पद्धतीने नीट कापत नाहीत','त्यासाठी <b>प्लाझ्मा कटिंग</b> वापरतात (LO 12)']),'tip')}</div>`},
+{t:'सुरक्षित की धोकादायक?',lab:'सुरक्षा',who:'mistri',say:'गॅस सिलिंडर म्हणजे <b>झोपलेला वाघ</b>. काळजी घ्या.',type:'tick',labels:['सुरक्षित','धोकादायक'],items:[['सिलिंडर उभा साखळीने बांधणे',0],['ऑक्सिजनच्या जोडाला तेल किंवा ग्रीस लावणे',1,'ऑक्सिजन व तेल मिळून स्फोट होऊ शकतो'],['साबणाच्या पाण्याने गळती तपासणे',0],['काडी पेटवून गळती तपासणे',1],['फ्लॅशबॅक अरेस्टर बसवणे',0],['अ‍ॅसिटिलीन सिलिंडर आडवा ठेवून वापरणे',1,'आतील अ‍ॅसिटोन बाहेर येते'],['स्पार्क लायटरने ज्योत पेटवणे',0],['सिमेंटच्या फरशीवर थेट ठेवून कापणे',1,'फरशी तडकून तुकडे उडतात']]},
+{t:'योग्य क्रम लावा',lab:'कृती',who:'rahul',say:'10 mm प्लेट कापायची आहे. <b>क्रम</b> लावा.',type:'order',items:['रेषा मार्क करून पंच करा','नोझल निवडा व गॅसचे दाब सेट करा','अ‍ॅसिटिलीन वाल्व उघडून ज्योत पेटवा','ऑक्सिजन देऊन न्यूट्रल ज्योत करा','कड चेरी-लाल होईपर्यंत तापवा','कटिंग ऑक्सिजन लिव्हर दाबा','सारख्या वेगाने रेषेवरून पुढे जा','स्लॅग काढून कड तपासा']},
+{t:'चाचणी',lab:'चाचणी',who:'priya',say:'<b>6 प्रश्न</b>.',type:'quiz',qs:[
+{src:'सराव',q:'What is the use of oxidising flame?',m:'ऑक्सिडायझिंग ज्योत कशासाठी?',o:[['Cast iron welding','कास्ट आयर्न'],['Brass welding','ब्रास वेल्डिंग'],['Mild steel welding','माइल्ड स्टील'],['Stainless steel welding','स्टेनलेस स्टील']],a:1,w:'जादा ऑक्सिजन ब्रासमधील झिंक उडणे कमी करतो.'},
+{src:'सराव',q:'What benefit do we get out of a carburising flame?',m:'कार्ब्युरायझिंग ज्योतीचा उपयोग?',o:[['Brass and copper welding','ब्रास, कॉपर'],['Stellite, flame cleaning','स्टेलाइट, flame cleaning'],['Mild steel welding','माइल्ड स्टील'],['Stainless steel welding','स्टेनलेस स्टील']],a:1,w:'जादा कार्बन हार्ड फेसिंगला चालतो.'},
+{src:'सराव',q:'Which is the hottest point temperature in an oxy-acetylene flame?',m:'ऑक्सी-अ‍ॅसिटिलीन ज्योतीचे सर्वोच्च तापमान?',o:['2000 - 2200°C','2500 - 2700°C','2700 - 3000°C','3000 - 3200°C'],a:3,w:'आतील कोनाच्या टोकासमोर.'},
+{src:'सराव',q:'What is the thickness of the plate that can be cut by using a 0.8 mm cutting nozzle?',m:'0.8 mm नोझलने किती जाड प्लेट कापता येते?',o:['Up to 6 mm','Up to 19 mm','Up to 100 mm','Up to 150 mm'],a:0,w:'जाडी वाढली की मोठी नोझल.'},
+{src:'सराव',q:'What is the result of the inner cone touching the molten metal while welding?',m:'आतील कोन पूलला लागला तर काय होते?',o:[['Overlap','ओव्हरलॅप'],['Backfire','बॅकफायर'],['Porosity','पोरोसिटी'],['Undercut','अंडरकट']],a:1,w:'ज्योत फट्कन विझते. म्हणून 2 ते 3 mm अंतर ठेवा.'},
+{src:'सराव',q:'How is acetylene gas stored safely in a cylinder?',m:'सिलिंडरमध्ये अ‍ॅसिटिलीन सुरक्षित कसा ठेवतात?',o:[['In gaseous form','वायू स्वरूपात'],['In solid form','घन स्वरूपात'],['In water','पाण्यात'],['Dissolved in liquid acetone','द्रव अ‍ॅसिटोनमध्ये विरघळवून']],a:3,w:'म्हणूनच त्याला DA (dissolved acetylene) सिलिंडर म्हणतात.'}]}],
+end:'<b>Neutral</b> = स्टील · <b>Oxidising</b> = ब्रास · <b>Carburising</b> = हार्ड फेसिंग.<br>कटिंग: आधी <b>लाल होऊ द्या</b>, मग लिव्हर. ऑक्सिजन स्टीलला जाळतो व उडवतो.'};
+
+ClassPage.start({key:'we-done',SYL,L,tag:'DGT · CTS 3.0 · Welder · NSQF 2.5',title:'वेल्डर अभ्यास वर्ग',
+ intro:'मॉड्यूल (LO) निवडा, मग पाठ निवडा. स्वतः वेल्ड करून पाहा, चुका करा आणि कारण शोधा.',
+ source:'संदर्भ: DGT/CSTARI Welder CTS अभ्यासक्रम (Version 3.0).'});
+}
+</script>
+</body>
+</html>

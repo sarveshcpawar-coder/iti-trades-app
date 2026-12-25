@@ -43,10 +43,15 @@ void main() {
     }
   });
 
-  test('Plumber and Employability have content', () {
-    expect(contentFor('plumber', ModuleKind.interactive, 1), isNotEmpty);
+  test('every trade has moving lessons', () {
+    for (final t in trades.where((t) => t.id != 'employability')) {
+      expect(
+        contentFor(t.id, ModuleKind.interactive, 1),
+        isNotEmpty,
+        reason: t.id,
+      );
+    }
     expect(contentFor('employability', ModuleKind.interactive, 2), isNotEmpty);
-    expect(contentFor('fitter', ModuleKind.interactive, 1), isEmpty);
     expect(contentFor('plumber', ModuleKind.lessonPlans, 1), hasLength(1));
     expect(tradeHasContent('plumber', YearScope.year1), isTrue);
     expect(tradeHasContent('employability', YearScope.both), isTrue);
@@ -82,5 +87,44 @@ void main() {
       expect(contentFor(t, ModuleKind.digitalLab, 1), hasLength(1), reason: t);
     }
     expect(contentFor('wireman', ModuleKind.mockPapers, 2), hasLength(1));
+  });
+
+  test('the moving lessons have their drawings', () {
+    String read(String f) => File('assets/content/$f').readAsStringSync();
+    for (final (page, drawings) in [
+      ('plumber.html', 'anim_valves.js'),
+      ('employability.html', 'anim_life.js'),
+      ('fitter.html', 'anim_lathe.js'),
+      ('welder.html', 'anim_weld.js'),
+      ('electrician.html', 'anim_electric.js'),
+      ('wireman.html', 'anim_electric.js'),
+      ('copa.html', 'anim_copa.js'),
+    ]) {
+      final html = read(page);
+      // A page can use several drawing files.
+      final js = RegExp(r'src="(anim_\w+\.js)"')
+          .allMatches(html)
+          .map((m) => read(m[1]!))
+          .join();
+      // The engine must come before the drawings.
+      expect(
+        html,
+        matches(
+          RegExp('src="anim.js"></script>\\s*<script src="$drawings"'),
+        ),
+      );
+      // Lessons can be in the page or in its lessons_*.js files.
+      final lessons = RegExp(r'src="(lessons_\w+\.js)"')
+          .allMatches(html)
+          .map((m) => read(m[1]!))
+          .fold(html, (a, b) => a + b);
+      final scenes = RegExp(r"(?:scene:|\bA\()'(\w+)'")
+          .allMatches(lessons)
+          .toList();
+      expect(scenes, isNotEmpty);
+      for (final m in scenes) {
+        expect(js, contains('SC.${m[1]} = '), reason: m[1]);
+      }
+    }
   });
 }

@@ -115,7 +115,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ModuleKind.interactive: [
       ContentItem(
         title: 'प्लंबर अभ्यास वर्ग',
-        subtitle: 'Plumber class · LO 1–23',
+        subtitle: 'Plumber class · all trade theory topics',
         asset: 'assets/content/plumber.html',
         years: {1},
       ),
@@ -156,18 +156,42 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ],
   },
   'fitter': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'फिटर अभ्यास वर्ग',
+        subtitle: 'Fitter class · all topics, year 1 and 2',
+        asset: 'assets/content/fitter.html',
+        years: {1, 2},
+      ),
+    ],
     ..._plans('Fitter', lessons: [63, 65], demos: [72, 70]),
     ModuleKind.digitalLab: [
       _lab('measuring', years: {1, 2}),
     ],
   },
   'electrician': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'इलेक्ट्रिशियन अभ्यास वर्ग',
+        subtitle: 'Electrician class · all topics, year 1 and 2',
+        asset: 'assets/content/electrician.html',
+        years: {1, 2},
+      ),
+    ],
     ..._plans('Electrician', lessons: [66, 68], demos: [72, 79]),
     ModuleKind.digitalLab: [
       _lab('electrical', years: {1, 2}),
     ],
   },
   'wireman': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'वायरमन अभ्यास वर्ग',
+        subtitle: 'Wireman class · all topics, year 1 and 2',
+        asset: 'assets/content/wireman.html',
+        years: {1, 2},
+      ),
+    ],
     ..._plans('Wireman', lessons: [60, 64], demos: [81, 77]),
     ModuleKind.digitalLab: [
       _lab('electrical', years: {1, 2}),
@@ -188,17 +212,35 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
     ],
   },
   'welder': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'वेल्डर अभ्यास वर्ग',
+        subtitle: 'Welder class · all topics of the syllabus',
+        asset: 'assets/content/welder.html',
+        years: {1},
+      ),
+    ],
     ..._plans('Welder', lessons: [83], demos: [100]),
     ModuleKind.digitalLab: [
       _lab('welding', years: {1}),
     ],
   },
-  'copa': _plans('COPA', lessons: [93], demos: [120]),
+  'copa': {
+    ModuleKind.interactive: const [
+      ContentItem(
+        title: 'COPA अभ्यास वर्ग',
+        subtitle: 'COPA class · all topics of the syllabus',
+        asset: 'assets/content/copa.html',
+        years: {1},
+      ),
+    ],
+    ..._plans('COPA', lessons: [93], demos: [120]),
+  },
   'employability': {
     ModuleKind.interactive: [
       ContentItem(
         title: 'रोजगारक्षमता कौशल्ये वर्ग',
-        subtitle: 'Employability class · Year 1 and 2',
+        subtitle: 'Employability class · all topics, year 1 and 2',
         asset: 'assets/content/employability.html',
         years: {1, 2},
       ),
