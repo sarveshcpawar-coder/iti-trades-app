@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
@@ -37,7 +38,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
           onBack: () => Navigator.of(context).pop(),
           actions: [
             IconButton(
-              tooltip: 'Previous month',
+              tooltip: tr(context, 'Previous month'),
               onPressed: () =>
                   setState(() => _m = DateTime(_m.year, _m.month - 1)),
               icon: const Icon(Icons.chevron_left, color: Colors.white),
@@ -50,7 +51,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               ),
             ),
             IconButton(
-              tooltip: 'Next month',
+              tooltip: tr(context, 'Next month'),
               onPressed: () =>
                   setState(() => _m = DateTime(_m.year, _m.month + 1)),
               icon: const Icon(Icons.chevron_right, color: Colors.white),
@@ -92,7 +93,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   month: _m,
                   onTapDay: (d) {
                     final b = widget.batch;
-                    if (b.kindOf(d) == DayKind.working && !b.isMarked(d)) {
+                    if (b.kindOf(d) == DayKind.working &&
+                        !b.isMarked(d) &&
+                        !d.isAfter(dateOnly(DateTime.now()))) {
                       b.markAllPresent(d);
                       AppScope.of(context).saveRegister();
                     } else {
@@ -102,6 +105,19 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   onTapCell: (d, t) {
                     final b = widget.batch;
                     final now = b.mark(d, t.id);
+                    if (d.isAfter(dateOnly(DateTime.now()))) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'This day has not come yet. Attendance can be '
+                              'marked on the day itself.',
+                            ),
+                          ),
+                        );
+                      return;
+                    }
                     if (!b.isMarked(d)) {
                       b.markAllPresent(d);
                     } else {
@@ -251,7 +267,9 @@ class MonthSheet extends StatelessWidget {
                     bold: true,
                     bg: off(d)
                         ? R.offBg
-                        : onTapDay != null && !b.isMarked(d)
+                        : onTapDay != null &&
+                              !b.isMarked(d) &&
+                              !d.isAfter(dateOnly(DateTime.now()))
                         ? const Color(0xFFFFF3C4)
                         : null,
                   ),

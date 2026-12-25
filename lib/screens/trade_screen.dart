@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../l10n/tr.dart';
 import '../models/catalog.dart';
 import '../models/content.dart';
 import '../state/app_state.dart';
@@ -73,8 +74,7 @@ class _TradeScreenState extends State<TradeScreen> {
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: 28),
         child: Text(
-          'Prices include GST. Pay once, keep it: no yearly '
-          'rebuying.',
+          'Pay once, keep it: no yearly rebuying.',
           textAlign: TextAlign.center,
           style: TextStyle(color: K.muted, fontSize: 13),
         ),

@@ -1,6 +1,6 @@
 /// The catalogue: which trades exist, how many years each has, which
-/// modules are sold, and what each costs. Prices are in whole rupees and
-/// include GST. Change prices here, in one place.
+/// modules are sold, and what each costs. Prices are in whole rupees. Change
+/// them here, in one place.
 library;
 
 enum ModuleKind {
@@ -75,7 +75,7 @@ extension YearScopeInfo on YearScope {
   };
 }
 
-/// Default prices (GST included). Single modules are priced per year; both
+/// Default prices. Single modules are priced per year; both
 /// years cost twice the yearly price. The Jumbo opens every module.
 class PriceList {
   const PriceList({

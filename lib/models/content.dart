@@ -3,8 +3,8 @@ import 'labs.dart';
 import 'mock_test.dart';
 import 'video_manifest.dart';
 
-/// One piece of teaching content: an interactive HTML page bundled with the
-/// app, or a printable PDF kept online in Firestore.
+/// One piece of teaching content: an interactive HTML page or a printable
+/// PDF, both kept online.
 class ContentItem {
   const ContentItem({
     required this.title,
@@ -23,7 +23,7 @@ class ContentItem {
   final String title;
   final String subtitle;
 
-  /// Path of the file: inside the app (`assets/...`) or, for a PDF, in
+  /// The file: a page of online/ (`page:plumber`) or, for a PDF, its path in
   /// Firestore (`docs/...`).
   final String asset;
 
@@ -116,7 +116,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'प्लंबर अभ्यास वर्ग',
         subtitle: 'Plumber class · all trade theory topics',
-        asset: 'assets/content/plumber.html',
+        asset: 'page:plumber',
         years: {1},
       ),
     ],
@@ -150,7 +150,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'Pipe Fitting Lab',
         subtitle: 'Interactive pipe-fitting practicals',
-        asset: 'assets/content/plumber_lab.html',
+        asset: 'page:plumber_lab',
         years: {1},
       ),
     ],
@@ -160,7 +160,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'फिटर अभ्यास वर्ग',
         subtitle: 'Fitter class · all topics, year 1 and 2',
-        asset: 'assets/content/fitter.html',
+        asset: 'page:fitter',
         years: {1, 2},
       ),
     ],
@@ -174,7 +174,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'इलेक्ट्रिशियन अभ्यास वर्ग',
         subtitle: 'Electrician class · all topics, year 1 and 2',
-        asset: 'assets/content/electrician.html',
+        asset: 'page:electrician',
         years: {1, 2},
       ),
     ],
@@ -188,7 +188,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'वायरमन अभ्यास वर्ग',
         subtitle: 'Wireman class · all topics, year 1 and 2',
-        asset: 'assets/content/wireman.html',
+        asset: 'page:wireman',
         years: {1, 2},
       ),
     ],
@@ -216,7 +216,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'वेल्डर अभ्यास वर्ग',
         subtitle: 'Welder class · all topics of the syllabus',
-        asset: 'assets/content/welder.html',
+        asset: 'page:welder',
         years: {1},
       ),
     ],
@@ -230,7 +230,7 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'COPA अभ्यास वर्ग',
         subtitle: 'COPA class · all topics of the syllabus',
-        asset: 'assets/content/copa.html',
+        asset: 'page:copa',
         years: {1},
       ),
     ],
@@ -241,11 +241,17 @@ final contentLibrary = <String, Map<ModuleKind, List<ContentItem>>>{
       ContentItem(
         title: 'रोजगारक्षमता कौशल्ये वर्ग',
         subtitle: 'Employability class · all topics, year 1 and 2',
-        asset: 'assets/content/employability.html',
+        asset: 'page:employability',
         years: {1, 2},
       ),
     ],
   },
+};
+
+/// How many questions trade [tradeId] has, and of which years; null if none.
+(int, Set<int>)? testInfo(String tradeId) => switch (questionBanks[tradeId]) {
+  final b? => (b.shown, b.years),
+  _ => bankInfo[tradeId],
 };
 
 List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
@@ -253,16 +259,17 @@ List<ContentItem> contentFor(String tradeId, ModuleKind module, int year) => [
   if (module == ModuleKind.videos) ...?manifestVideos[tradeId],
   // Videos for every trade, such as safety.
   if (module == ModuleKind.videos) ...?manifestVideos['all'],
-  if (module == ModuleKind.mockPapers && questionBanks[tradeId] != null)
-    ContentItem(
-      title: 'Full tests, subject tests and old papers',
-      subtitle:
-          '${questionBanks[tradeId]!.shown} questions · '
-          'module-wise and full paper',
-      asset: 'tests:$tradeId',
-      years: questionBanks[tradeId]!.years,
-      count: questionBanks[tradeId]!.shown,
-    ),
+  if (module == ModuleKind.mockPapers)
+    if (testInfo(tradeId) case (final shown, final years))
+      ContentItem(
+        title: 'Full tests, subject tests and old papers',
+        subtitle:
+            '$shown questions · '
+            'module-wise and full paper',
+        asset: 'tests:$tradeId',
+        years: years,
+        count: shown,
+      ),
 ].where((c) => c.years.contains(year)).toList();
 
 /// True if the module has content for at least one year of [scope].

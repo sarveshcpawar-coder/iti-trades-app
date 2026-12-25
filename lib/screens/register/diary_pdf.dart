@@ -1,15 +1,17 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../models/split_up.dart';
 import '../../theme.dart';
+import '../../widgets/packed_image.dart';
+import 'day_settings.dart' show monthsEn;
 import 'diary_page.dart';
 
 /// Asks which weeks, then makes the diary PDF and hands it to the phone to
@@ -21,8 +23,18 @@ Future<void> downloadDiary(
   required DateTime week,
 }) async {
   final today = dateOnly(DateTime.now());
+  // The months before this one, newest first.
+  final months = [
+    for (
+      var m = DateTime(today.year, today.month - 1);
+      !m.isBefore(DateTime(b.start.year, b.start.month));
+      m = DateTime(m.year, m.month - 1)
+    )
+      m,
+  ];
   final weeks = await showModalBottomSheet<List<DateTime>>(
     context: context,
+    isScrollControlled: true,
     backgroundColor: K.cream,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (ctx) {
@@ -63,6 +75,37 @@ Future<void> downloadDiary(
                 DateTime(today.year, today.month),
                 today,
               ),
+              if (months.isNotEmpty) ...[
+                const Text(
+                  'An earlier month',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final m in months)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: InkChip(
+                            '${monthsEn[m.month - 1]} ${m.year}',
+                            key: Key('pdf_${m.year}_${m.month}'),
+                            onTap: () => Navigator.of(ctx).pop(
+                              diaryWeeks(
+                                b,
+                                m,
+                                DateTime(m.year, m.month + 1, 0),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               choice('pdfAll', 'From the start till today', b.start, today),
             ],
           ),
@@ -150,23 +193,13 @@ class _MakerState extends State<_Maker> {
       final box =
           _page.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await box.toImage(pixelRatio: 2);
-      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final (w, h) = (image.width, image.height);
-      image.dispose();
+      final packed = await PackedImage.of(image);
       doc.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
           margin: const pw.EdgeInsets.all(18),
-          build: (_) => pw.Center(
-            child: pw.Image(
-              pw.RawImage(
-                bytes: data!.buffer.asUint8List(),
-                width: w,
-                height: h,
-              ),
-              fit: pw.BoxFit.contain,
-            ),
-          ),
+          build: (_) =>
+              pw.Center(child: pw.Image(packed, fit: pw.BoxFit.contain)),
         ),
       );
     }

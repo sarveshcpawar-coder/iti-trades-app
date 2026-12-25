@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
@@ -32,6 +33,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final absent = b.count(_d, 'A');
     final present = b.count(_d, 'P');
     final beforeStart = _d.isBefore(b.start);
+    final future = _d.isAfter(dateOnly(DateTime.now()));
     return Scaffold(
       backgroundColor: R.paper,
       body: RegisterPaper(
@@ -55,7 +57,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         children: [
                           IconButton(
                             key: const Key('prevDay'),
-                            tooltip: 'Previous day',
+                            tooltip: tr(context, 'Previous day'),
                             onPressed: () => _go(-1),
                             icon: const Icon(Icons.chevron_left),
                           ),
@@ -83,7 +85,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           ),
                           IconButton(
                             key: const Key('nextDay'),
-                            tooltip: 'Next day',
+                            tooltip: tr(context, 'Next day'),
                             onPressed: () => _go(1),
                             icon: const Icon(Icons.chevron_right),
                           ),
@@ -102,7 +104,18 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                       padding: const EdgeInsets.fromLTRB(28, 10, 20, 0),
                       child: DaySettings(batch: b, date: _d),
                     ),
-                    if (working) ...[
+                    if (working && future)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(28, 22, 20, 0),
+                        child: Text(
+                          'This day has not come yet. Attendance can be '
+                          'marked on the day itself. A holiday or your leave '
+                          'can be set now.',
+                          key: Key('futureDay'),
+                          style: TextStyle(color: K.muted),
+                        ),
+                      )
+                    else if (working) ...[
                       RegisterSection(
                         'प्रशिक्षणार्थी (Trainees)',
                         trailing: Text(

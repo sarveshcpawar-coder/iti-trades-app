@@ -1,7 +1,7 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -9,6 +9,7 @@ import 'package:printing/printing.dart';
 
 import '../models/mock_test.dart';
 import '../theme.dart';
+import 'packed_image.dart';
 
 /// What stands at the top of the answer paper besides the marks.
 class PaperDetails {
@@ -40,15 +41,16 @@ Future<void> printAnswerPaper(Result r, PaperDetails d) async {
 
 Future<Uint8List> answerPaperPdf(Result r, PaperDetails d) async {
   final doc = pw.Document(title: r.test.title);
-  for (final page in await answerPaperPages(r, d)) {
+  await _draw(r, d, (page) async {
+    final packed = await PackedImage.of(page);
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: pw.EdgeInsets.zero,
-        build: (_) => pw.Image(pw.MemoryImage(page), fit: pw.BoxFit.fill),
+        build: (_) => pw.Image(packed, fit: pw.BoxFit.fill),
       ),
     );
-  }
+  });
   return doc.save();
 }
 
@@ -58,18 +60,30 @@ const _scale = 2.0;
 const _inner = _w - 2 * _side;
 const _red = Color(0xFFB3261E);
 
-/// The pages as PNG pictures. Drawing them keeps Marathi text exactly as on
-/// screen, which PDF fonts do not.
+/// The pages as PNG pictures.
 Future<List<Uint8List>> answerPaperPages(Result r, PaperDetails d) async {
+  final out = <Uint8List>[];
+  await _draw(r, d, (page) async {
+    final png = await page.toByteData(format: ui.ImageByteFormat.png);
+    page.dispose();
+    out.add(png!.buffer.asUint8List());
+  });
+  return out;
+}
+
+/// Draws the pages one by one for [each], which disposes them. Drawing them
+/// keeps Marathi text exactly as on screen, which PDF fonts do not.
+Future<void> _draw(
+  Result r,
+  PaperDetails d,
+  Future<void> Function(ui.Image page) each,
+) async {
   final pictures = <String, ui.Image>{};
   for (final q in r.questions) {
     for (final n in [q.image, ...q.optionImages]) {
       if (n.isEmpty || pictures.containsKey(n)) continue;
       try {
-        final data = await rootBundle.load('assets/tests/img/$n.png');
-        final codec = await ui.instantiateImageCodec(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        );
+        final codec = await ui.instantiateImageCodec(questionPicture(n)!);
         pictures[n] = (await codec.getNextFrame()).image;
         codec.dispose();
       } catch (_) {
@@ -93,7 +107,6 @@ Future<List<Uint8List>> answerPaperPages(Result r, PaperDetails d) async {
     y += b.height;
   }
 
-  final out = <Uint8List>[];
   for (final (n, page) in pages.indexed) {
     final rec = ui.PictureRecorder();
     final c = Canvas(rec)
@@ -120,14 +133,11 @@ Future<List<Uint8List>> answerPaperPages(Result r, PaperDetails d) async {
     final pic = rec.endRecording();
     final img = await pic.toImage((_w * _scale).round(), (_h * _scale).round());
     pic.dispose();
-    final png = await img.toByteData(format: ui.ImageByteFormat.png);
-    img.dispose();
-    out.add(png!.buffer.asUint8List());
+    await each(img);
   }
   for (final p in pictures.values) {
     p.dispose();
   }
-  return out;
 }
 
 class _Block {

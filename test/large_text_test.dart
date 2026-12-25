@@ -22,9 +22,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Opens the pages with the phone's letters set larger: nothing may be cut
 /// off or run over its box.
 void main() {
-  for (final scale in [1.3, 2.0]) {
+  for (final (language, scale) in [('en', 1.3), ('en', 2.0), ('mr', 1.3)]) {
     for (final role in ['trainee', 'instructor']) {
-      testWidgets('$role pages fit with letters at $scale', (tester) async {
+      testWidgets('$role pages fit in $language with letters at $scale', (
+        tester,
+      ) async {
         tester.view.physicalSize = const Size(360, 760);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -36,6 +38,7 @@ void main() {
           'user_name': 'Rahul Suresh More',
           'user_phone': '9876543210',
           'user_role': role,
+          'menu_language': language,
         });
 
         final cut = <String>[];

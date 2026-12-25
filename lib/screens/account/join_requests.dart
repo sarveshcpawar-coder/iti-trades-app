@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/account.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
@@ -38,7 +39,7 @@ class JoinBar extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    const TextSpan(text: 'Class code '),
+                    TextSpan(text: tr(context, 'Class code ')),
                     TextSpan(
                       text: code,
                       style: const TextStyle(
@@ -47,9 +48,12 @@ class JoinBar extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: waiting == 0
-                          ? '  ·  trainees join with this'
-                          : '  ·  $waiting waiting to join',
+                      text: tr(
+                        context,
+                        waiting == 0
+                            ? '  ·  trainees join with this'
+                            : '  ·  $waiting waiting to join',
+                      ),
                     ),
                   ],
                 ),
@@ -145,7 +149,7 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Copy',
+                      tooltip: tr(context, 'Copy'),
                       color: Colors.white,
                       icon: const Icon(Icons.copy),
                       onPressed: () {

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
@@ -146,8 +147,8 @@ class _DaySettingsState extends State<DaySettings> {
           TextField(
             key: const Key('holidayName'),
             controller: _name,
-            decoration: const InputDecoration(
-              hintText: 'सुट्टीचे नाव, e.g. दिवाळी',
+            decoration: InputDecoration(
+              hintText: tr(context, 'सुट्टीचे नाव, e.g. दिवाळी'),
               isDense: true,
             ),
             onChanged: (v) {
@@ -213,8 +214,8 @@ Future<void> showDaySettings(
             key: Key('other_${isoDate(d)}'),
             initialValue: b.recordOf(d)?.otherWork ?? '',
             maxLines: null,
-            decoration: const InputDecoration(
-              labelText: 'इतर कामे (Other work)',
+            decoration: InputDecoration(
+              labelText: tr(context, 'इतर कामे (Other work)'),
             ),
             onChanged: (v) {
               b.edit(d).otherWork = v;

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
@@ -79,6 +80,42 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
         ),
       );
 
+  Future<void> _delete(Batch b) async {
+    final app = AppScope.read(context);
+    final nav = Navigator.of(context);
+    final n = b.trainees.length;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: K.cream,
+        title: Text('Delete ${b.name}?'),
+        content: Text(
+          'All attendance and the diary of this batch '
+          '($n ${n == 1 ? 'trainee' : 'trainees'}) are deleted from all your '
+          'devices. Linked trainees no longer see their part. It cannot be '
+          'undone.\n\nTo keep a copy, first print the monthly sheets and '
+          'download the diary.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep it'),
+          ),
+          FilledButton(
+            key: const Key('confirmDeleteBatch'),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final problem = await app.removeBatch(b);
+    if (!mounted) return;
+    problem == null ? nav.pop() : setState(() => _error = problem);
+  }
+
   Future<void> _save() async {
     final names = _trainees.text
         .split('\n')
@@ -142,22 +179,25 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                 TextField(
                   key: const Key('batchName'),
                   controller: _name,
-                  decoration: const InputDecoration(
-                    labelText: 'Batch name',
-                    hintText: 'e.g. Plumber 2026-27',
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Batch name'),
+                    hintText: tr(context, 'e.g. Plumber 2026-27'),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _inst,
-                  decoration: const InputDecoration(
-                    labelText: 'Institute name (printed on the register)',
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      context,
+                      'Institute name (printed on the register)',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _trade,
-                  decoration: const InputDecoration(labelText: 'Trade'),
+                  decoration: InputDecoration(labelText: tr(context, 'Trade')),
                   items: [
                     for (final t in trades)
                       DropdownMenuItem(value: t.id, child: Text(t.name)),
@@ -188,8 +228,8 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                       child: TextField(
                         controller: _day,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Split-up day',
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'Split-up day'),
                         ),
                       ),
                     ),
@@ -224,8 +264,8 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                   controller: _trainees,
                   minLines: 8,
                   maxLines: 20,
-                  decoration: const InputDecoration(
-                    labelText: 'Trainees: one name per line',
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Trainees: one name per line'),
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -240,6 +280,19 @@ class _BatchFormScreenState extends State<BatchFormScreen> {
                   color: K.green,
                   onPressed: _save,
                 ),
+                if (widget.batch case final b?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: TextButton.icon(
+                      key: const Key('deleteBatch'),
+                      icon: const Icon(Icons.delete_outline, color: Colors.red),
+                      label: const Text(
+                        'Delete this batch',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                      onPressed: () => _delete(b),
+                    ),
+                  ),
               ],
             ),
           ),

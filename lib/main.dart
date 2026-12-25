@@ -1,11 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import 'firebase_options.dart';
+import 'l10n/tr.dart';
 import 'screens/account/trade_picker.dart';
 import 'screens/home_shell.dart';
 import 'screens/welcome_screen.dart';
 import 'services/cloud_store.dart';
+import 'services/crash_reports.dart';
 import 'services/identity.dart';
+import 'services/reminders.dart';
 import 'state/accounts.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
@@ -14,10 +17,12 @@ import 'widgets/fullscreen.dart';
 void main() {
   // The loaders below read bundled files, which needs the binding.
   WidgetsFlutterBinding.ensureInitialized();
+  startCrashReports();
   // `--dart-define=PREVIEW=true`: try the app without logging in to Google.
   // Everything then stays in memory.
   final identity = GoogleIdentity();
   final state = AppState(
+    reminders: PhoneReminders.orNone,
     accounts: const bool.fromEnvironment('PREVIEW')
         ? null
         : Accounts(
@@ -30,7 +35,7 @@ void main() {
   );
   state.load();
   state.loadVideoManifest();
-  state.loadQuestionBanks();
+  state.openOnline();
   runApp(KaushalyaApp(state: state));
 }
 
@@ -49,7 +54,10 @@ class KaushalyaApp extends StatelessWidget {
         builder: (context, child) {
           final side = MediaQuery.sizeOf(context).shortestSide;
           if (side > 0) keepUpright(phone: side < 600);
-          return child!;
+          return MenuLanguage(
+            marathi: AppScope.of(context).marathiMenus,
+            child: child!,
+          );
         },
         home: const _Root(),
       ),

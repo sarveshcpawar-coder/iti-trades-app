@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/account.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
@@ -98,7 +99,7 @@ class _JoinCardState extends State<JoinCard> {
             ),
             IconButton(
               key: const Key('refreshJoin'),
-              tooltip: 'Try again',
+              tooltip: tr(context, 'Try again'),
               icon: const Icon(Icons.refresh),
               onPressed: app.refreshLinks,
             ),
@@ -144,7 +145,7 @@ class _JoinCardState extends State<JoinCard> {
             ),
             IconButton(
               key: const Key('refreshJoin'),
-              tooltip: 'Check again',
+              tooltip: tr(context, 'Check again'),
               icon: const Icon(Icons.refresh),
               onPressed: app.refreshLinks,
             ),
@@ -192,8 +193,8 @@ class _JoinCardState extends State<JoinCard> {
                   key: const Key('joinCode'),
                   controller: _code,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    hintText: 'Class code, e.g. K7Q4MA',
+                  decoration: InputDecoration(
+                    hintText: tr(context, 'Class code, e.g. K7Q4MA'),
                   ),
                   onSubmitted: (_) => _send(),
                 ),
@@ -455,7 +456,7 @@ class _MyAttendanceScreenState extends State<MyAttendanceScreen> {
                               children: [
                                 IconButton(
                                   key: const Key('prevMonth'),
-                                  tooltip: 'Previous month',
+                                  tooltip: tr(context, 'Previous month'),
                                   onPressed: _m.isAfter(first)
                                       ? () => go(-1)
                                       : null,
@@ -470,7 +471,7 @@ class _MyAttendanceScreenState extends State<MyAttendanceScreen> {
                                 ),
                                 IconButton(
                                   key: const Key('nextMonth'),
-                                  tooltip: 'Next month',
+                                  tooltip: tr(context, 'Next month'),
                                   onPressed: () => go(1),
                                   icon: const Icon(Icons.chevron_right),
                                 ),

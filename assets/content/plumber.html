@@ -56,6 +56,7 @@ button.on{background:var(--brown);color:var(--paper)}
 .opts .om{font-weight:400;font-size:.9em}
 button.wrong{background:var(--red);border-color:var(--red);color:#fff}
 table{width:100%;border-collapse:collapse}
+@media(max-width:560px){table{display:block;overflow-x:auto}}
 th,td{border-bottom:1px solid var(--line);padding:.45em .5em;text-align:left;vertical-align:top}
 th{color:var(--brown)}
 .info{border-left:5px solid var(--green);background:var(--sand);border-radius:0 12px 12px 0;padding:.7em 1em;min-height:6em}
@@ -208,8 +209,7 @@ const en=t=>`<span class="en">${t}</span>`;
 
 /* ================= state ================= */
 const main=document.getElementById('main'),top=document.getElementById('top'),foot=document.getElementById('foot'),pills=document.getElementById('pills'),crumb=document.getElementById('crumb');
-let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('pl-done')||'[]'))}catch(e){}
-const save=()=>{try{localStorage.setItem('pl-done',JSON.stringify([...done]))}catch(e){}};
+const ticks=KTicks('pl-done');let done=ticks.load();const save=()=>ticks.save(done);
 let S={scr:'home',y:1,m:0,l:0,i:0};let timers=[];
 const clearT=()=>{timers.forEach(t=>clearInterval(t));timers=[]};
 const lesson=()=>SYL[S.y].mods[S.m].ls[S.l];

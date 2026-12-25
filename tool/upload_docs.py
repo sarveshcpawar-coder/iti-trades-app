@@ -9,6 +9,7 @@
 2. In Firebase console > Firestore > Rules, put its localId and tomorrow's
    date in the `allow write` line of firebase/firestore.rules and publish.
 3. Run this script, then add the names to firebase/docs.txt.
+4. For a long PDF, run tool/pdf_index.py so the app can jump to its parts.
 
 Never upload a corrected PDF under an old name: phones keep their first copy.
 Shrink new PDFs before uploading.

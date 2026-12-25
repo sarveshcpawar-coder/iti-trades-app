@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Welding &amp; Fabrication Lab</title>
+<meta name="author" content="Government ITI Gevrai, Beed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as the other labs: dark work-board, safety-yellow accent, Barlow + Noto Devanagari */
+:root{
+  --bg:#e8ecef; --panel:#fbfcfc; --ink:#1b2328; --muted:#5a6770; --line:#d2d9dd; --chip:#eef2f4;
+  --accent:#f2b705; --accent-ink:#1b2328;
+  --err:#d63a3a; --warn:#c07c00; --tip:#2f78b7; --ok:#2a9360;
+  --board:#22303a;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171b;--panel:#192126;--ink:#e5ebee;--muted:#95a3ac;--line:#2a353c;--chip:#212b31;--board:#18232b;--warn:#e0a020;--tip:#5aa2e0;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.mr{font-family:"Noto Sans Devanagari","Barlow",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.home{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);text-decoration:none;font-size:18px;flex-shrink:0}
+.brand h1{margin:0;font-family:"Barlow Semi Condensed","Barlow",sans-serif;font-weight:700;font-size:19px;line-height:1.05;white-space:nowrap}
+.brand .mr{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.brand .by{display:block;font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.hb{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:7px 11px;font-weight:600;font-size:14px;line-height:1}
+.btn small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px;line-height:1.2;margin-top:2px;opacity:.85}
+.btn.primary{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.on{background:var(--accent);border-color:#c99700;color:var(--accent-ink)}
+.dots{display:flex;gap:4px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:5px;background:var(--line);display:block}
+.dots i.cur{background:var(--accent)}.dots i.ok{background:var(--ok)}.dots i.half{background:var(--warn)}.dots i.no{background:var(--err)}
+#goal{padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;line-height:1.38;color:var(--muted)}
+#goal b{color:var(--ink)}
+#goal .mr{display:block;font-size:12.5px}
+#goal .more{border:none;background:none;padding:0 2px;text-decoration:underline;color:var(--ink);font-weight:600}
+#goal .gs{display:none}
+#stage{position:relative;flex:1;min-height:0;background:var(--board);overflow:hidden}
+#board{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+#zoom button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(20,28,34,.8);color:#e6edf1;font-size:19px;font-weight:600;display:grid;place-items:center;padding:0}
+#hint{position:absolute;left:8px;bottom:8px;right:60px;pointer-events:none;color:#dfe7ec;font-size:12px;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#panel{background:var(--panel);border-top:1px solid var(--line);padding:9px 12px 10px;max-height:48%;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.q{font-size:14px;line-height:1.42}
+.q .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.q b{font-variant-numeric:tabular-nums}
+.fields{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:12px;font-weight:600;color:var(--muted)}
+.fld label .mr{font-weight:400}
+.fld .in{display:flex;align-items:center;gap:4px}
+.fld input,.fld select{width:110px;border:1.5px solid var(--line);background:var(--chip);border-radius:8px;padding:7px 8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.fld input.sm{width:62px}
+.fld .u{font-size:13px;color:var(--muted)}
+.fld.good input,.fld.good select{border-color:var(--ok);background:rgba(42,147,96,.1)}
+.fld.bad input,.fld.bad select{border-color:var(--err);background:rgba(214,58,58,.08)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fb{font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:9px}
+.fb.ok{background:rgba(42,147,96,.12)}.fb.no{background:rgba(214,58,58,.09)}.fb.info{background:var(--chip)}
+.fb .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl .lbl{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px}
+.chipb{border:1.5px solid var(--line);background:var(--chip);border-radius:8px;padding:6px 9px;font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:40px}
+.chipb.on{border-color:var(--ink);background:var(--accent);color:var(--accent-ink)}
+.chipb:disabled{opacity:.35}
+.grp{display:flex;flex-direction:column;gap:4px}
+.grp>span{font-size:11.5px;color:var(--muted);font-weight:600}
+.grp>div{display:flex;flex-wrap:wrap;gap:4px}
+.sgs .chipb{padding:4px 5px;font-size:12.5px;min-width:0}
+input[type=range]{width:100%;accent-color:#f2b705}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:80%;background:var(--panel);border-top-left-radius:16px;border-top-right-radius:16px;box-shadow:0 -10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;z-index:20;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);transition:transform .22s ease}
+#sheet.open{transform:none}
+@media (min-width:900px){#sheet{left:auto;top:0;width:420px;max-height:none;border-radius:0;transform:translateX(105%)}#sheet.open{transform:none}}
+.sh{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{border:none;background:none;padding:7px 10px;border-radius:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tab small{display:block;font-family:"Noto Sans Devanagari",sans-serif;font-weight:400;font-size:10.5px}
+.tab.on{background:var(--chip);color:var(--ink)}
+.sb{overflow-y:auto;padding:12px 14px 20px}
+.score{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.score svg{width:74px;height:74px;flex-shrink:0}
+.score h2{margin:0;font-size:21px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+.score .mr{color:var(--muted);font-size:13px}
+.task{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--chip);border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.task b{display:block;font-size:15px}
+.task small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.35}
+.task .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:2px}
+.task .meta .pass{color:var(--ok);font-weight:700}
+.task.cur{border-color:var(--accent)}
+.note{font-size:13px;color:var(--muted);line-height:1.45}
+h3{font-size:15px;margin:16px 0 6px;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+h3:first-child{margin-top:0}
+.credit{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:rgba(242,183,5,.1);font-size:13.5px;line-height:1.4}
+.credit small{display:block;color:var(--muted);font-size:11.5px}
+.credit .mr{display:block;font-size:12.5px;margin-top:3px}
+.guide{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(242,183,5,.14);font-size:13.5px;line-height:1.45}
+.guide .mr{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.guide ul{margin:6px 0 0;padding-left:18px}
+.rr{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4}
+.rr .n{flex-shrink:0;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12.5px}
+.n.ok{background:var(--ok)}.n.half{background:var(--warn)}.n.no{background:var(--err)}.n.todo{background:var(--line);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:5px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#1b2328;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;max-width:92%;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.show{opacity:1}
+text.s{font-family:"Barlow Semi Condensed","Barlow",sans-serif}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}
+@media (max-width:700px){
+  header{padding:5px 8px 5px 6px}
+  .home{width:30px;height:30px;font-size:16px}
+  .brand h1{font-size:17px}.brand .mr{font-size:10.5px}.brand .by{font-size:9.5px}
+  .hb .btn{padding:5px 8px;font-size:13px}.hb .btn small{font-size:9.5px}
+  #goal{padding:5px 10px;font-size:12.5px}
+  #goal .gf{display:none}#goal .gs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #goal.open .gf{display:block}#goal.open .gs{display:none}
+  #zoom button{width:38px;height:38px}
+  #panel{padding-top:7px;gap:6px}
+  .fld input,.fld select{width:96px;font-size:15px;padding:6px 7px}
+}
+@media (max-width:420px){.brand .by{display:none}.brand h1{font-size:16px}.brand>svg{display:none}}
+
+
+#goal .gs .gt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goal .more{flex-shrink:0;padding:4px 6px!important;min-height:28px}
+@media (max-width:700px){#goal .gs{display:flex!important;gap:6px;align-items:center}#goal.open .gs{display:none!important}}
+#goal .less{display:none}
+@media (max-width:700px){#goal .less{display:inline}}
+.brand{min-width:0}.brand>div{min-width:0}.brand h1{overflow:hidden;text-overflow:ellipsis}
+
+.acts{position:sticky;bottom:-10px;background:var(--panel);padding-block:6px 4px;margin-bottom:-4px;z-index:2;box-shadow:0 -6px 10px -6px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 18 12l3 3L8 28z" fill="#a9b2ba"/><path d="M20 6l4 4" stroke="#a9b2ba" stroke-width="3"/><circle cx="22" cy="8" r="3" fill="#f2b705"/><path d="M14 4l1 3M26 16l-3 1M24 2l-1 3" stroke="#f2b705" stroke-width="1.6"/></svg>
+      <div><h1>Welding &amp; Fabrication Lab</h1><span class="mr">वेल्डिंग व फॅब्रिकेशन प्रयोगशाळा</span><span class="by">Govt ITI Gevrai, Beed</span></div>
+    </div>
+    <div class="hb">
+      <div class="dots" id="dots" aria-label="Rounds"></div>
+      <button class="btn" id="menuBtn">Tasks<small>कार्ये</small></button>
+    </div>
+  </header>
+  <div id="goal"></div>
+  <main id="stage">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Work board">
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.2" fill="rgba(255,255,255,.12)"/></pattern>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#c9d1d7"/><stop offset="1" stop-color="#aeb8c0"/></linearGradient>
+        <linearGradient id="steelV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#c9d1d7"/><stop offset="1" stop-color="#aeb8c0"/></linearGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d98a"/><stop offset="1" stop-color="#c8a443"/></linearGradient>
+      </defs>
+      <rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)"/>
+      <g id="world"></g>
+    </svg>
+    <div id="hint"></div>
+    <div id="zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit" aria-label="Fit to screen" style="font-size:15px">⤢</button>
+    </div>
+  </main>
+  <section id="panel" aria-live="polite"></section>
+</div>
+<div id="sheet" aria-hidden="true">
+  <div class="sh">
+    <div class="tabs">
+      <button class="tab" data-tab="check">Result<small>निकाल</small></button>
+      <button class="tab" data-tab="tasks">Tasks &amp; guide<small>कार्ये व माहिती</small></button>
+    </div>
+    <button class="btn" id="closeSheet">Close<small>बंद</small></button>
+  </div>
+  <div class="sb" id="sheetBody"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f2=x=>x.toFixed(2),f3=x=>x.toFixed(3);
+const DEG=Math.PI/180;
+const dm=a=>{let d=Math.floor(a+1e-9),m=Math.round((a-d)*60);if(m===60){d++;m=0;}return `${d}° ${m}′`;};
+const txt=(x,y,t,o='')=>`<text class="s" x="${x}" y="${y}" ${o}>${t}</text>`;
+const line=(x1,y1,x2,y2,c='#1b2328',w=1.2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);}
+const fx=(n,lab,mr,unit,o)=>Object.assign({id:n,lab,mr,unit},o||{});
+
+/* ===================== instrument drawings ===================== */
+// Horizontal vernier caliper scale (LC 0.02). Local origin = main-scale reading edge line, x in px.
+function vernierScale(R,s,opt){
+  opt=opt||{};const a=Math.max(0,Math.floor(R)-6),b=a+(opt.span||70),X=m=>(m-a)*s;
+  let h=`<rect x="${-20}" y="-74" width="${X(b)+40}" height="74" rx="4" fill="url(#steel)" stroke="#6b7782"/>`;
+  for(let m=a;m<=b;m++){const L=m%10===0?24:m%5===0?16:10;h+=line(X(m),0,X(m),-L,'#1b2328',m%5===0?1.4:1);if(m%10===0)h+=txt(X(m),-30,m/10,`text-anchor="middle" style="font-size:15px;font-weight:700;fill:#1b2328"`);}
+  h+=txt(X(b)-6,-56,opt.unit||'cm',`text-anchor="end" style="font-size:12px;fill:#4c5963"`);
+  const v0=X(R);
+  h+=`<rect x="${v0-26}" y="0" width="${49*s+52}" height="62" rx="4" fill="url(#steel)" stroke="#6b7782"/>`;
+  for(let k=0;k<=50;k++){const x=X(R+k*0.98),L=k%10===0?20:k%5===0?16:10;h+=line(x,0,x,L,'#1b2328',k%5===0?1.4:1);if(k%5===0)h+=txt(x,34,k/5,`text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1b2328"`);}
+  h+=txt(v0+49*s+18,54,'0.02 mm',`text-anchor="end" style="font-size:11px;fill:#4c5963"`);
+  return {svg:h,x0:X(0),xR:v0,w:X(b)};
+}
+
+function vernierV(R,s,span){const a=Math.max(0,Math.floor(R)-8),b=a+span,Y=m=>-(m-a)*s;
+  let h=`<rect x="-74" y="${Y(b)-20}" width="74" height="${Y(a)-Y(b)+40}" rx="4" fill="url(#steelV)" stroke="#6b7782"/>`;
+  for(let m=a;m<=b;m++){const L=m%10===0?24:m%5===0?16:10;h+=line(0,Y(m),-L,Y(m),'#1b2328',m%5===0?1.4:1);if(m%10===0)h+=txt(-30,Y(m)+5,m/10,`text-anchor="end" style="font-size:15px;font-weight:700;fill:#1b2328"`);}
+  h+=`<rect x="0" y="${Y(R+49)-26}" width="62" height="${49*s+52}" rx="4" fill="url(#steelV)" stroke="#6b7782"/>`;
+  for(let k=0;k<=50;k++){const y=Y(R+k*0.98),L=k%10===0?20:k%5===0?16:10;h+=line(0,y,L,y,'#1b2328',k%5===0?1.4:1);if(k%5===0)h+=txt(34,y+5,k/5,`style="font-size:13px;font-weight:700;fill:#1b2328"`);}
+  return {svg:h,top:Y(b)-20,yR:Y(R)};}
+/* ===================== TASKS ===================== */
+const TASKS=[];
+const T=o=>{TASKS.push(Object.assign({rounds:5},o));};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const lbl=(x,y,t,c='#dfe7ec',sz=14,o='')=>txt(x,y,t,`style="font-size:${sz}px;fill:${c};font-weight:700" ${o}`);
+const plate=(x,y,w,h,f='#8a96a0')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#4c5963" stroke-width="1.5"/>`;
+/* ordering helper */
+const ORD={
+  controls(r){const L=r.steps;return `<div class="grp"><span>Tap the steps in the correct order · योग्य क्रमाने टॅप करा</span><div style="flex-direction:column;align-items:stretch">${r.sh.map(i=>`<button class="chipb" style="text-align:left" data-o="${i}" ${r.pick.includes(i)?'disabled':''}>${L[i][0]}<span class="mr" style="display:block;font-weight:400;font-size:12px">${L[i][1]}</span></button>`).join('')}</div></div><div class="ctl"><button class="chipb" data-ou="1">Undo last</button><button class="chipb" data-oc="1">Clear</button></div>`;},
+  ctl(r,b){if(b.dataset.o!==undefined){r.pick.push(+b.dataset.o);return true;}if(b.dataset.ou){r.pick.pop();return true;}if(b.dataset.oc){r.pick=[];return true;}},
+  check(r){if(r.pick.length<r.steps.length)return {ok:false,msg:['Put all the steps in order first.','आधी सर्व पायऱ्या क्रमाने लावा.']};const bad=r.pick.findIndex((v,i)=>v!==i);return {ok:bad<0,msg:bad<0?null:[`Step ${bad+1} is wrong: “${r.steps[r.pick[bad]][0]}” does not come there.`,`पायरी ${bad+1} चुकीची आहे.`]};},
+  draw(r,title){let g=lbl(20,30,title,'#ffd23f',16);const n=r.steps.length;for(let i=0;i<n;i++){const y=60+i*58,s=r.pick[i];g+=`<rect x="20" y="${y}" width="620" height="48" rx="8" fill="${s===undefined?'rgba(255,255,255,.06)':'#2b3a45'}" stroke="${s===undefined?'rgba(255,255,255,.25)':'#f2b705'}" stroke-dasharray="${s===undefined?'6 5':'0'}"/>`+lbl(40,y+30,(i+1)+'.','#ffd23f',16)+(s!==undefined?txt(70,y+30,r.steps[s][0],`style="font-size:14.5px;fill:#fff"`):'');}return {svg:g,vb:[0,0,660,80+n*58]};}
+};
+
+/* 1 SMAW machine setup */
+const ED=[2.5,3.15,4,5];
+T({key:'w1',n:1,title:'Arc welding setup: electrode and current',mr:'आर्क वेल्डिंग सेटअप: इलेक्ट्रोड व करंट',tag:'Arc welding',refs:'Ex 7, 8, 11',
+ goal:'Choose the electrode size for the plate and set the welding current. Rule of thumb: 35–45 A per mm of core wire in the flat position; about 10–15% less in vertical and overhead.',
+ goalMr:'प्लेटनुसार इलेक्ट्रोड साईज निवडा व करंट सेट करा. सपाट स्थितीत कोअर वायरच्या प्रत्येक mm साठी 35–45 A; उभ्या व ओव्हरहेडमध्ये 10–15% कमी.',
+ guide:['Up to 3 mm plate: 2.5 mm electrode. 4–6 mm: 3.15 mm. 8–10 mm: 4 mm.','Current ≈ 40 × electrode diameter (flat).','Vertical and overhead: lower current so the pool does not fall.'],
+ guideMr:'3 mm पर्यंत: 2.5 mm इलेक्ट्रोड. 4–6 mm: 3.15. 8–10 mm: 4. करंट ≈ 40 × व्यास. उभे/ओव्हरहेड: करंट कमी.',
+ gen(){const t=pick([2,3,5,6,8,10]),pos=pick(['flat','flat','horizontal','vertical','overhead']);const d=t<=3?2.5:t<=6?3.15:4;const k=pos==='flat'||pos==='horizontal'?[35,45]:[30,40];return {t,pos,d,lo:Math.round(k[0]*d),hi:Math.round(k[1]*d)};},
+ q:r=>[`MS plate <b>${r.t} mm</b>, ${r.pos} position, rutile electrode (E6013).`,`${r.t} mm MS प्लेट, ${{flat:'सपाट',horizontal:'आडवी',vertical:'उभी',overhead:'ओव्हरहेड'}[r.pos]} स्थिती, E6013.`],
+ fields:()=>[fx('d','Electrode Ø','इलेक्ट्रोड Ø','mm',{opts:[['','—'],...ED.map(v=>[v,v])]}),fx('a','Current','करंट','A')],
+ ans:r=>({d:r.d,a:Math.round((r.lo+r.hi)/2)}),
+ check(r,v){const okD=+v.d===r.d,okA=v.a>=r.lo&&v.a<=r.hi;return {ok:okD&&okA,fields:{d:okD,a:okA},msg:okD&&!okA?[`For a ${r.d} mm electrode in the ${r.pos} position use ${r.lo}–${r.hi} A.`,`${r.lo}–${r.hi} A वापरा.`]:null};},
+ explain:r=>[`${r.t} mm plate → ${r.d} mm electrode. ${r.pos==='flat'||r.pos==='horizontal'?'35–45':'30–40'} A × ${r.d} = ${r.lo}–${r.hi} A.`,`${r.d} mm इलेक्ट्रोड, ${r.lo}–${r.hi} A.`],
+ draw(r,done){let g=`<rect x="40" y="40" width="260" height="300" rx="12" fill="#2f5fa8" stroke="#1d3f73" stroke-width="3"/>`+lbl(60,74,'ARC WELDING SET','#fff',15)+`<circle cx="170" cy="190" r="70" fill="#eef1f3" stroke="#1b2328" stroke-width="3"/>`;
+  for(let a=50;a<=250;a+=25){const t=(-225+(a-50)/200*270)*DEG;g+=line(170+60*Math.cos(t),190+60*Math.sin(t),170+50*Math.cos(t),190+50*Math.sin(t),'#1b2328',2)+txt(170+38*Math.cos(t),190+38*Math.sin(t)+4,a,`text-anchor="middle" style="font-size:10px;fill:#1b2328"`);}
+  const cur=done?(r.lo+r.hi)/2:150,t=(-225+(cur-50)/200*270)*DEG;g+=`<line x1="170" y1="190" x2="${170+55*Math.cos(t)}" y2="${190+55*Math.sin(t)}" stroke="#d63a3a" stroke-width="4"/>`+lbl(150,300,'AMPS','#fff',13);
+  g+=plate(380,250,300,24)+lbl(380,310,`${r.t} mm MS plate · ${r.pos}`,'#dfe7ec',14)+`<rect x="520" y="70" width="10" height="170" fill="#c9a443" transform="rotate(20 525 240)"/>`;
+  return {svg:g,vb:[20,20,700,340]};}});
+
+/* 2 Bead simulator */
+function beadState(r){const p=[];
+  if(r.I<95)p.push(['Lack of fusion: bead sits on top (current too low)','करंट कमी: फ्युजन नाही']);
+  if(r.I>135)p.push(['Undercut and spatter (current too high)','करंट जास्त: अंडरकट व स्पॅटर']);
+  if(r.L>4)p.push(['Porosity and spatter (arc too long)','आर्क लांब: पोरोसिटी']);
+  if(r.L<2)p.push(['Electrode sticks (arc too short)','आर्क आखूड: इलेक्ट्रोड चिकटतो']);
+  if(r.V<110)p.push(['Wide heavy bead, overlap (travel too slow)','स्पीड कमी: ओव्हरलॅप']);
+  if(r.V>210)p.push(['Narrow thin bead, undercut (travel too fast)','स्पीड जास्त: पातळ बीड']);
+  return p;}
+T({key:'w2',n:2,title:'Bead simulator',mr:'बीड सिम्युलेटर',tag:'Arc welding',refs:'Ex 8, 12, 29',rounds:3,
+ goal:'A 3.15 mm E6013 bead on 6 mm plate shows faults. Adjust current, arc length and travel speed until the bead is sound, then press Check.',
+ goalMr:'6 mm प्लेटवरील 3.15 mm E6013 बीडमध्ये दोष आहेत. करंट, आर्क लांबी व ट्रॅव्हल स्पीड बदलून चांगला बीड करा.',
+ guide:['Current for 3.15 mm: about 100–130 A.','Arc length ≈ electrode core diameter (about 3 mm).','Travel speed about 120–200 mm/min gives a bead 2–3 × the electrode diameter wide.'],
+ guideMr:'3.15 mm साठी 100–130 A. आर्क लांबी ≈ 3 mm. स्पीड 120–200 mm/min.',
+ gen(){const s=pick([{I:80,L:3,V:150},{I:155,L:3,V:160},{I:115,L:5.5,V:150},{I:115,L:3,V:80},{I:120,L:3,V:260},{I:150,L:5,V:90},{I:85,L:4.5,V:240}]);return Object.assign({},s);},
+ q:()=>['Make a sound bead.','चांगला बीड तयार करा.'],
+ controls:r=>`<div class="grp"><span>Current · करंट: <b id="vI">${r.I} A</b></span><input type="range" id="sI" min="60" max="180" step="5" value="${r.I}"></div><div class="grp"><span>Arc length · आर्क लांबी: <b id="vL">${r.L} mm</b></span><input type="range" id="sL" min="1" max="6" step="0.5" value="${r.L}"></div><div class="grp"><span>Travel speed · स्पीड: <b id="vV">${r.V} mm/min</b></span><input type="range" id="sV" min="60" max="300" step="10" value="${r.V}"></div>`,
+ onInput(r,el){const m={sI:['I','vI',' A'],sL:['L','vL',' mm'],sV:['V','vV',' mm/min']}[el.id];if(!m)return;r[m[0]]=+el.value;$('#'+m[1]).textContent=el.value+m[2];return true;},
+ fields:()=>[],
+ check(r){const p=beadState(r);return {ok:!p.length,msg:p.length?[p.map(x=>x[0]).join('; ')+'.',p.map(x=>x[1]).join('; ')+'.']:null};},
+ showAns(r){r.I=115;r.L=3;r.V=150;},
+ explain:()=>['A sound bead: about 115 A, 3 mm arc, 150 mm/min. Even ripples, width about 8 mm, smooth toes.','115 A, 3 mm आर्क, 150 mm/min.'],
+ draw(r){const p=beadState(r);let w=8+(r.I-115)/8+(150-r.V)/25+(r.L-3)*0.8;w=Math.max(3,Math.min(18,w));const s=10,y0=150,W=w*s;
+  let g=plate(40,60,620,180,'#9aa4ac');
+  g+=`<rect x="80" y="${y0-W/2}" width="520" height="${W}" rx="${W/2}" fill="#c3a26a" stroke="#7a5a2b" stroke-width="${r.V<110?4:1.5}"/>`;
+  for(let x=95;x<590;x+=Math.max(6,r.V/12))g+=`<path d="M${x} ${y0-W/2+3} q8 ${W/2-3} 0 ${W-6}" fill="none" stroke="#7a5a2b" stroke-width="1.2"/>`;
+  if(r.I>135||r.V>210)g+=`<path d="M80 ${y0-W/2-4}H600M80 ${y0+W/2+4}H600" stroke="#2b343a" stroke-width="3" stroke-dasharray="14 6"/>`;
+  if(r.L>4)for(let i=0;i<14;i++)g+=`<circle cx="${100+i*36+(i%3)*7}" cy="${y0+((i*37)%(W||1))-W/2+2}" r="3" fill="#1b2328"/>`;
+  if(r.L>4||r.I>135)for(let i=0;i<30;i++)g+=`<circle cx="${90+((i*53)%500)}" cy="${y0+(i%2?-1:1)*(W/2+10+((i*17)%40))}" r="2.2" fill="#3b4750"/>`;
+  if(r.I<95)g+=`<path d="M80 ${y0-W/2}H600M80 ${y0+W/2}H600" stroke="#1b2328" stroke-width="2.5"/>`;
+  g+=lbl(40,280,p.length?'Faults: '+p.map(x=>x[0].split(' (')[0]).join(' · '):'Sound bead ✓',p.length?'#ffb3b3':'#9cf09c',14);
+  return {svg:g,vb:[20,40,660,260]};}});
+
+/* 3 Electrode coding */
+const ELS={E6010:[60,'all','cellulose','Deep penetration root runs on pipe (DCEP)'],E6011:[60,'all','cellulose','Deep penetration on AC sets'],E6013:[60,'all','rutile','General fabrication, easy to use on AC/DC'],E7016:[70,'all','lowh','Crack-free welds in high-strength steel'],E7018:[70,'all','lowh','X-ray quality structural welds (low hydrogen)'],E7024:[70,'fh','ironrut','Fast flat fillet welds, high deposition']};
+const COV={cellulose:'Cellulose',rutile:'Rutile (titania)',lowh:'Low hydrogen',ironrut:'Iron powder + rutile'};
+T({key:'w3',n:3,title:'Electrode coding and selection',mr:'इलेक्ट्रोड कोडिंग व निवड',tag:'Arc welding',refs:'Ex 7, 19 (AWS A5.1)',
+ goal:'Read the AWS electrode code: first two digits = tensile strength (×1000 psi), third digit = position, last two digits = covering and current. Pick the right electrode for the job.',
+ goalMr:'AWS इलेक्ट्रोड कोड वाचा: पहिले दोन अंक = तन्यता (×1000 psi), तिसरा = स्थिती, शेवटचे दोन = कोटिंग व करंट.',
+ guide:['E60xx = 60,000 psi, E70xx = 70,000 psi.','Third digit 1 = all positions, 2 = flat and horizontal fillet only.','10/11 cellulose, 12/13 rutile, 16/18 low hydrogen, 24 iron powder rutile.','Bake low-hydrogen electrodes before use.'],
+ guideMr:'E60 = 60,000 psi. तिसरा अंक 1 = सर्व स्थिती, 2 = सपाट/आडवी फिलेट. 10/11 सेल्युलोज, 13 रुटाईल, 16/18 लो हायड्रोजन, 24 आयर्न पावडर.',
+ gen(){const k=pick(Object.keys(ELS));return {k,mode:Math.random()<.55?'read':'pick'};},
+ q:r=>r.mode==='read'?[`Read the code <b>${r.k}</b>.`,`${r.k} कोड वाचा.`]:[`Job: <b>${ELS[r.k][3]}</b>. Which electrode?`,`कामासाठी कोणता इलेक्ट्रोड?`],
+ fields:r=>r.mode==='read'?[fx('ts','Tensile','तन्यता','×1000 psi',{opts:[['','—'],['60','60'],['70','70']]}),fx('pos','Positions','स्थिती','',{opts:[['','—'],['all','All positions'],['fh','Flat & horizontal fillet']]}),fx('cov','Covering','कोटिंग','',{opts:[['','—'],...Object.entries(COV)]})]:[fx('e','Electrode','इलेक्ट्रोड','',{opts:[['','—'],...Object.keys(ELS).map(k=>[k,k])]})],
+ ans:r=>r.mode==='read'?{ts:String(ELS[r.k][0]),pos:ELS[r.k][1],cov:ELS[r.k][2]}:{e:r.k},
+ explain:r=>[`${r.k}: ${ELS[r.k][0]},000 psi, ${ELS[r.k][1]==='all'?'all positions':'flat & horizontal fillet'}, ${COV[ELS[r.k][2]].toLowerCase()} covering. Use: ${ELS[r.k][3].toLowerCase()}.`,`${r.k}: ${ELS[r.k][0]},000 psi, ${COV[ELS[r.k][2]]}.`],
+ draw(r){let g=`<rect x="80" y="140" width="460" height="34" rx="6" fill="#e6dcc4" stroke="#8a7a5a"/><rect x="540" y="146" width="90" height="22" fill="#9aa4ac" stroke="#4c5963"/>`;
+  g+=r.mode==='read'?lbl(310,165,r.k,'#1b2328',22,'text-anchor="middle"'):lbl(310,165,'E????','#1b2328',22,'text-anchor="middle"');
+  g+=lbl(80,120,'Covered electrode · grip end on right','#dfe7ec',13);return {svg:g,vb:[50,90,600,120]};}});
+
+/* 4 Edge preparation */
+T({key:'w4',n:4,title:'Joint types and edge preparation',mr:'जॉईंट प्रकार व एज प्रिपरेशन',tag:'Arc welding',refs:'Ex 18, 25, 35, 43',
+ goal:'Choose the edge preparation for an MS butt joint by SMAW: type, groove angle, root gap and root face.',
+ goalMr:'SMAW ने MS बट जॉईंटसाठी एज प्रिपरेशन निवडा: प्रकार, ग्रूव्ह कोन, रूट गॅप व रूट फेस.',
+ guide:['Up to 5 mm: square butt, root gap about 1.5–2.5 mm.','6–16 mm: single V, 60–70° included angle, root face 1–2 mm, gap 2–3 mm.','Above 16 mm: double V (less weld metal and less distortion).'],
+ guideMr:'5 mm पर्यंत: स्क्वेअर बट, गॅप 1.5–2.5. 6–16 mm: सिंगल V, 60–70°, रूट फेस 1–2, गॅप 2–3. 16 mm पेक्षा जास्त: डबल V.',
+ gen(){const t=pick([3,4,5,8,10,12,16,20,25]);return {t,type:t<=5?'sq':t<=16?'v':'dv'};},
+ q:r=>[`MS plate <b>${r.t} mm</b> thick, butt joint, full penetration.`,`${r.t} mm MS प्लेट, बट जॉईंट, पूर्ण पेनिट्रेशन.`],
+ fields:()=>[fx('type','Preparation','प्रिपरेशन','',{opts:[['','—'],['sq','Square butt'],['v','Single V'],['dv','Double V']]}),fx('ang','Included angle','कोन','°',{sm:1}),fx('gap','Root gap','रूट गॅप','mm',{sm:1}),fx('face','Root face','रूट फेस','mm',{sm:1})],
+ ans:r=>r.type==='sq'?{type:'sq',ang:0,gap:2,face:r.t}:{type:r.type,ang:60,gap:2.5,face:1.5},
+ check(r,v){const okT=v.type===r.type;let okA,okG,okF;if(r.type==='sq'){okA=v.ang===0;okG=v.gap>=1.5&&v.gap<=2.5;okF=v.face===r.t||v.face===0;}else{okA=v.ang>=60&&v.ang<=70;okG=v.gap>=2&&v.gap<=3;okF=v.face>=1&&v.face<=2;}
+   return {ok:okT&&okA&&okG&&okF,fields:{type:okT,ang:okA,gap:okG,face:okF}};},
+ explain:r=>r.type==='sq'?[`${r.t} mm: square butt, no bevel (angle 0°), root gap 1.5–2.5 mm. Root face is the full thickness (${r.t} mm, or enter 0).`,`स्क्वेअर बट, कोन 0°, गॅप 1.5–2.5 mm.`]:[`${r.t} mm: ${r.type==='v'?'single':'double'} V, 60–70° included angle, root face 1–2 mm, root gap 2–3 mm.`,`${r.type==='v'?'सिंगल':'डबल'} V, 60–70°, रूट फेस 1–2, गॅप 2–3 mm.`],
+ draw(r,done){const s=12,t=r.t*s,y=200-t/2,gp=(done?(r.type==='sq'?2:2.5):2.5)*s/2;let g='';
+  if(!done||r.type==='sq'){g+=plate(60,y,300-gp,t)+plate(360+gp,y,300-gp,t);}
+  else{const f=1.5*s,h=r.type==='v'?t-f:(t-f)/2,b=h*Math.tan(30*DEG);
+    const L=r.type==='v'?`M60 ${y}H${360-gp-b}L${360-gp} ${y+h}V${y+t}H60Z`:`M60 ${y}H${360-gp-b}L${360-gp} ${y+h}V${y+h+f}L${360-gp-b} ${y+t}H60Z`;
+    const Rr=r.type==='v'?`M660 ${y}H${360+gp+b}L${360+gp} ${y+h}V${y+t}H660Z`:`M660 ${y}H${360+gp+b}L${360+gp} ${y+h}V${y+h+f}L${360+gp+b} ${y+t}H660Z`;
+    g+=`<path d="${L}" fill="#8a96a0" stroke="#4c5963" stroke-width="1.5"/><path d="${Rr}" fill="#8a96a0" stroke="#4c5963" stroke-width="1.5"/>`;}
+  g+=lbl(60,y-14,`${r.t} mm plate${done?'':' · preparation = ?'}`,'#ffd23f',14);return {svg:g,vb:[40,y-60,640,t+120]};}});
+
+/* 5 Welding positions */
+const isoP=(x,y,z)=>[300+(x-y)*0.866,260+(x+y)*0.5-z];
+const poly=(pts,f)=>`<path d="M${pts.map(p=>isoP(...p).map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="${f}" stroke="#2b343a" stroke-width="1.5"/>`;
+const seg=(a,b,c='#f2b705',w=5)=>{const p=isoP(...a),q=isoP(...b);return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;};
+const arrow=(a,b)=>{const p=isoP(...a),q=isoP(...b);const ang=Math.atan2(q[1]-p[1],q[0]-p[0]);return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#ff7a1a" stroke-width="4"/><path d="M${q[0]} ${q[1]}l${-14*Math.cos(ang-0.4)} ${-14*Math.sin(ang-0.4)}M${q[0]} ${q[1]}l${-14*Math.cos(ang+0.4)} ${-14*Math.sin(ang+0.4)}" stroke="#ff7a1a" stroke-width="4"/>`;};
+const POS={
+ '1G':()=>poly([[-130,-60,0],[-4,-60,0],[-4,60,0],[-130,60,0]],'#9aa4ac')+poly([[4,-60,0],[130,-60,0],[130,60,0],[4,60,0]],'#9aa4ac')+seg([0,-60,0],[0,60,0])+arrow([0,0,150],[0,0,15]),
+ '2G':()=>poly([[-120,0,4],[120,0,4],[120,0,100],[-120,0,100]],'#9aa4ac')+poly([[-120,0,-100],[120,0,-100],[120,0,-4],[-120,0,-4]],'#8a96a0')+seg([-120,0,0],[120,0,0])+arrow([0,-170,0],[0,-15,0]),
+ '3G':()=>poly([[-100,0,-110],[-4,0,-110],[-4,0,110],[-100,0,110]],'#9aa4ac')+poly([[4,0,-110],[100,0,-110],[100,0,110],[4,0,110]],'#8a96a0')+seg([0,0,-110],[0,0,110])+arrow([0,-170,0],[0,-15,0]),
+ '4G':()=>`<rect x="140" y="40" width="320" height="16" fill="#3b4750"/>`+poly([[-130,-60,90],[-4,-60,90],[-4,60,90],[-130,60,90]],'#9aa4ac')+poly([[4,-60,90],[130,-60,90],[130,60,90],[4,60,90]],'#9aa4ac')+seg([0,-60,90],[0,60,90])+arrow([0,0,-80],[0,0,75]),
+ '1F':()=>poly([[-120,0,0],[120,0,0],[120,-90,90],[-120,-90,90]],'#9aa4ac')+poly([[-120,0,0],[120,0,0],[120,90,90],[-120,90,90]],'#8a96a0')+seg([-120,0,0],[120,0,0])+arrow([0,0,170],[0,0,20]),
+ '2F':()=>poly([[-120,-110,0],[120,-110,0],[120,0,0],[-120,0,0]],'#9aa4ac')+poly([[-120,0,0],[120,0,0],[120,0,110],[-120,0,110]],'#8a96a0')+seg([-120,0,0],[120,0,0])+arrow([0,-150,110],[0,-14,14]),
+ '3F':()=>poly([[-110,0,-110],[110,0,-110],[110,0,110],[-110,0,110]],'#8a96a0')+poly([[0,0,-110],[0,-110,-110],[0,-110,110],[0,0,110]],'#9aa4ac')+seg([0,0,-110],[0,0,110])+arrow([110,-150,0],[12,-12,0]),
+ '4F':()=>`<rect x="140" y="30" width="320" height="16" fill="#3b4750"/>`+poly([[-120,-110,100],[120,-110,100],[120,110,100],[-120,110,100]],'#9aa4ac')+poly([[-120,0,100],[120,0,100],[120,0,-10],[-120,0,-10]],'#8a96a0')+seg([-120,0,100],[120,0,100])+arrow([0,-150,-60],[0,-14,86]),
+ 'P1G':()=>`<rect x="120" y="210" width="360" height="90" rx="10" fill="#9aa4ac" stroke="#2b343a"/><ellipse cx="300" cy="255" rx="10" ry="45" fill="none" stroke="#f2b705" stroke-width="5"/><path d="M500 220a50 50 0 1 1 0 70" fill="none" stroke="#9fd2ff" stroke-width="4"/>`+lbl(520,320,'rotates','#9fd2ff',13)+`<path d="M300 120v80" stroke="#ff7a1a" stroke-width="4"/>`,
+ 'P2G':()=>`<rect x="255" y="90" width="90" height="340" rx="10" fill="#9aa4ac" stroke="#2b343a"/><ellipse cx="300" cy="260" rx="45" ry="10" fill="none" stroke="#f2b705" stroke-width="5"/><path d="M160 260h80" stroke="#ff7a1a" stroke-width="4"/>`+lbl(380,140,'fixed','#9fd2ff',13),
+ 'P5G':()=>`<rect x="120" y="210" width="360" height="90" rx="10" fill="#9aa4ac" stroke="#2b343a"/><ellipse cx="300" cy="255" rx="10" ry="45" fill="none" stroke="#f2b705" stroke-width="5"/><path d="M300 140v60M300 370v-60M190 255h90" stroke="#ff7a1a" stroke-width="4" stroke-dasharray="8 6"/>`+lbl(500,240,'fixed','#9fd2ff',13),
+ 'P6G':()=>`<g transform="rotate(-45 300 260)"><rect x="120" y="215" width="360" height="90" rx="10" fill="#9aa4ac" stroke="#2b343a"/><ellipse cx="300" cy="260" rx="10" ry="45" fill="none" stroke="#f2b705" stroke-width="5"/></g>`+lbl(430,420,'fixed at 45°','#9fd2ff',13)
+};
+const PNAME={'1G':'1G flat groove','2G':'2G horizontal groove','3G':'3G vertical groove','4G':'4G overhead groove','1F':'1F flat fillet','2F':'2F horizontal fillet','3F':'3F vertical fillet','4F':'4F overhead fillet','P1G':'Pipe 1G (rotated)','P2G':'Pipe 2G (axis vertical)','P5G':'Pipe 5G (axis horizontal, fixed)','P6G':'Pipe 6G (45°, fixed)'};
+T({key:'w5',n:5,title:'Welding positions',mr:'वेल्डिंग स्थिती',tag:'Arc welding',refs:'Ex 19–51',
+ goal:'Look at the job and the torch direction (orange arrow) and name the welding position. Gravity acts downward.',
+ goalMr:'जॉब व टॉर्चची दिशा (नारिंगी बाण) पाहून वेल्डिंग स्थिती ओळखा. गुरुत्व खालच्या दिशेने.',
+ guide:['G = groove (butt), F = fillet.','1 flat, 2 horizontal, 3 vertical, 4 overhead.','Pipe: 1G rotated, 2G axis vertical, 5G axis horizontal fixed, 6G at 45° fixed.'],
+ guideMr:'G = ग्रूव्ह (बट), F = फिलेट. 1 सपाट, 2 आडवी, 3 उभी, 4 ओव्हरहेड. पाईप: 1G फिरवलेला, 2G उभा अक्ष, 5G आडवा स्थिर, 6G 45° स्थिर.',
+ gen(){return {k:pick(Object.keys(POS))};},
+ q:()=>['Which welding position is this?','ही कोणती वेल्डिंग स्थिती?'],
+ fields:()=>[fx('p','Position','स्थिती','',{opts:[['','—'],...Object.entries(PNAME)]})],
+ ans:r=>({p:r.k}),
+ explain:r=>[`This is ${PNAME[r.k]}.`,`ही ${PNAME[r.k]} स्थिती आहे.`],
+ draw(r,done){return {svg:POS[r.k]()+lbl(30,40,'↓ gravity','#a9b7c1',13)+(done?lbl(30,480,PNAME[r.k],'#9cf09c',16):''),vb:[10,10,580,490]};}});
+
+/* 6 Gas plant sequence */
+const GSEQ={
+ light:{t:['Lighting up','पेटवणे'],s:[['Fit regulators and flashback arrestors; leak-test with soap water','रेग्युलेटर व फ्लॅशबॅक अरेस्टर लावा; साबण पाण्याने गळती तपासा'],['Open cylinder valves slowly (acetylene ¼–½ turn, key left on)','सिलेंडर व्हॉल्व्ह हळू उघडा (ॲसिटिलीन ¼–½ फेरा)'],['Set working pressures on both regulators','दोन्ही रेग्युलेटरवर दाब सेट करा'],['Open blowpipe acetylene valve slightly and light with a spark lighter','ब्लोपाईप ॲसिटिलीन व्हॉल्व्ह थोडा उघडून स्पार्क लायटरने पेटवा'],['Increase acetylene until the flame stops smoking','धूर थांबेपर्यंत ॲसिटिलीन वाढवा'],['Open blowpipe oxygen valve and set a neutral flame','ऑक्सिजन व्हॉल्व्ह उघडून न्यूट्रल फ्लेम करा']]},
+ shut:{t:['Shutting down','बंद करणे'],s:[['Close blowpipe acetylene valve','ब्लोपाईप ॲसिटिलीन व्हॉल्व्ह बंद करा'],['Close blowpipe oxygen valve','ब्लोपाईप ऑक्सिजन व्हॉल्व्ह बंद करा'],['Close both cylinder valves','दोन्ही सिलेंडर व्हॉल्व्ह बंद करा'],['Open blowpipe valves one at a time to drain the hoses','एक-एक ब्लोपाईप व्हॉल्व्ह उघडून होज रिकामे करा'],['Release the regulator pressure screws','रेग्युलेटर स्क्रू सैल करा'],['Close blowpipe valves and coil the hoses','व्हॉल्व्ह बंद करून होज गुंडाळा']]},
+ flash:{t:['Flashback (hissing, blowpipe getting hot)','फ्लॅशबॅक (शिट्टी, ब्लोपाईप गरम)'],s:[['Close blowpipe oxygen valve at once','लगेच ब्लोपाईप ऑक्सिजन व्हॉल्व्ह बंद करा'],['Close blowpipe acetylene valve','ब्लोपाईप ॲसिटिलीन व्हॉल्व्ह बंद करा'],['Close both cylinder valves','दोन्ही सिलेंडर व्हॉल्व्ह बंद करा'],['Cool the blowpipe in water','ब्लोपाईप पाण्यात थंड करा'],['Find and correct the cause before relighting','पुन्हा पेटवण्यापूर्वी कारण शोधून दुरुस्त करा']]}};
+T({key:'w6',n:6,title:'Oxy-acetylene plant: setup and shut-down',mr:'ऑक्सि-ॲसिटिलीन प्लांट: सेटअप व बंद करणे',tag:'Gas welding',refs:'Ex 5',rounds:3,
+ goal:'Put the steps in the safe order. A wrong order can cause a backfire, flashback or cylinder fire.',
+ goalMr:'पायऱ्या सुरक्षित क्रमाने लावा. चुकीच्या क्रमामुळे बॅकफायर, फ्लॅशबॅक किंवा आग होऊ शकते.',
+ guide:['Light acetylene first, then add oxygen.','Shut acetylene first, then oxygen.','In a flashback, cut the oxygen first, then acetylene, then the cylinders.','Oxygen cylinder black, acetylene cylinder maroon. Never use oil or grease on oxygen fittings.'],
+ guideMr:'आधी ॲसिटिलीन पेटवा, मग ऑक्सिजन. बंद करताना आधी ॲसिटिलीन. फ्लॅशबॅकमध्ये आधी ऑक्सिजन बंद. ऑक्सिजन फिटिंगवर तेल/ग्रीस कधीही नको.',
+ gen(){const done=(this._d=(this._d||[]));let k=['light','shut','flash'].find(x=>!done.includes(x));if(!k){this._d=[];k='light';}this._d.push(k);const s=GSEQ[k].s;return {k,steps:s,sh:shuffle(s.map((_,i)=>i)),pick:[]};},
+ q:r=>[`<b>${GSEQ[r.k].t[0]}</b>`,GSEQ[r.k].t[1]],
+ controls:r=>ORD.controls(r),onCtl:(r,b)=>ORD.ctl(r,b),fields:()=>[],check:r=>ORD.check(r),showAns(r){r.pick=r.steps.map((_,i)=>i);},
+ explain:r=>[r.steps.map((s,i)=>`${i+1}. ${s[0]}`).join(' · '),r.steps.map((s,i)=>`${i+1}. ${s[1]}`).join(' · ')],
+ draw(r){return ORD.draw(r,GSEQ[r.k].t[0]);}});
+
+/* 7 Flame setting */
+const FMAT=[['Mild steel','माईल्ड स्टील','neutral'],['Copper','तांबे','neutral'],['Cast iron','कास्ट आयर्न','neutral'],['Stainless steel','स्टेनलेस स्टील','neutral'],['Brass','पितळ','oxid'],['Bronze welding','ब्रॉन्झ वेल्डिंग','oxid'],['Hard facing (stellite)','हार्ड फेसिंग','carb'],['Nickel / Monel','निकेल / मोनेल','carb']];
+const FN={neutral:'Neutral',oxid:'Oxidising',carb:'Carburising'};
+const flameType=o=>{const r=o/50;return r<0.95?'carb':r>1.1?'oxid':'neutral';};
+T({key:'w7',n:7,title:'Flame setting',mr:'फ्लेम सेटिंग',tag:'Gas welding',refs:'Ex 5, 6, 58',
+ goal:'Acetylene is already set. Adjust the oxygen valve to get the right flame for the metal, then press Check.',
+ goalMr:'ॲसिटिलीन सेट आहे. धातूसाठी योग्य फ्लेम मिळेपर्यंत ऑक्सिजन व्हॉल्व्ह बदला, मग Check दाबा.',
+ guide:['Carburising: white feather around the inner cone (excess acetylene).','Neutral: feather just disappears, smooth rounded inner cone (1 : 1).','Oxidising: short, pointed, bluish cone and a hissing sound (excess oxygen).'],
+ guideMr:'कार्ब्युरायझिंग: इनर कोनभोवती पांढरा फेदर. न्यूट्रल: फेदर नुकताच नाहीसा, गोल कोन. ऑक्सिडायझिंग: आखूड टोकदार कोन, शिट्टीचा आवाज.',
+ gen(){return {m:pick(FMAT),o:rnd(10,40)};},
+ q:r=>[`Set the flame for <b>${r.m[0].toLowerCase()}</b>.`,`${r.m[1]} साठी फ्लेम सेट करा.`],
+ controls:r=>`<div class="grp"><span>Oxygen valve · ऑक्सिजन व्हॉल्व्ह</span><input type="range" id="sO" min="0" max="80" step="1" value="${r.o}"></div>`,
+ onInput(r,el){if(el.id==='sO'){r.o=+el.value;return true;}},
+ fields:()=>[],
+ check(r){const f=flameType(r.o);return {ok:f===r.m[2],msg:f===r.m[2]?null:[`This is a ${FN[f].toLowerCase()} flame. ${r.m[0]} needs a ${FN[r.m[2]].toLowerCase()} flame.`,`ही ${FN[f]} फ्लेम आहे; ${FN[r.m[2]]} हवी.`]};},
+ showAns(r){r.o=r.m[2]==='carb'?38:r.m[2]==='neutral'?51:62;},
+ explain:r=>[`${r.m[0]}: ${FN[r.m[2]].toLowerCase()} flame. ${r.m[2]==='oxid'?'Extra oxygen forms an oxide film that stops zinc fuming.':r.m[2]==='carb'?'Extra acetylene adds carbon and avoids oxidation of the alloy.':'Equal gases: no chemical effect on the weld metal.'}`,`${r.m[1]}: ${FN[r.m[2]]} फ्लेम.`],
+ draw(r){if(r.o<6)return {svg:lbl(300,200,'Oxygen too low: smoky yellow acetylene flame','#ffd23f',15,'text-anchor="middle"')+`<path d="M80 200 q200 -80 420 -10 q-200 70 -420 10" fill="#ffb000" opacity=".8"/>`,vb:[40,80,560,240]};
+  const f=flameType(r.o),ratio=r.o/50,x0=80,y=200;const cone=f==='oxid'?40:f==='neutral'?60:60,feather=f==='carb'?Math.min(220,(1-ratio)*500+40):0,env=f==='oxid'?300:380;
+  let g=`<rect x="20" y="${y-14}" width="${x0-20}" height="28" fill="#9aa4ac"/>`;
+  g+=`<path d="M${x0} ${y-16} Q${x0+env*0.5} ${y-44} ${x0+env} ${y} Q${x0+env*0.5} ${y+44} ${x0} ${y+16}Z" fill="${f==='oxid'?'#7d5bd6':'#4d7cff'}" opacity=".55"/>`;
+  if(feather)g+=`<path d="M${x0} ${y-12} Q${x0+feather*0.5} ${y-22} ${x0+feather} ${y} Q${x0+feather*0.5} ${y+22} ${x0} ${y+12}Z" fill="#f4f7ff" opacity=".75"/>`;
+  g+=f==='oxid'?`<path d="M${x0} ${y-9} L${x0+cone} ${y} L${x0} ${y+9}Z" fill="#cfe0ff"/>`:`<path d="M${x0} ${y-10} Q${x0+cone} ${y-10} ${x0+cone} ${y} Q${x0+cone} ${y+10} ${x0} ${y+10}Z" fill="#ffffff"/>`;
+  g+=lbl(40,330,f==='oxid'?'hissing sound':'','#c8b6ff',13);
+  return {svg:g,vb:[10,60,560,290]};}});
+
+/* 8 Nozzle and pressure */
+const NZ=[[0.9,1,0.14],[1.2,2,0.14],[2,3,0.14],[2.6,5,0.14],[3.2,7,0.14],[4,10,0.21],[5,13,0.28],[6.5,18,0.28],[8.2,25,0.42]];
+T({key:'w8',n:8,title:'Nozzle size and gas pressure',mr:'नोझल साईज व गॅस दाब',tag:'Gas welding',refs:'Ex 9, 18, 34',
+ goal:'Use the high-pressure system chart to choose the nozzle number and the working pressure (same for oxygen and acetylene) for the sheet thickness.',
+ goalMr:'हाय प्रेशर सिस्टीम चार्टवरून शीट जाडीसाठी नोझल नंबर व दाब (ऑक्सिजन व ॲसिटिलीन सारखा) निवडा.',
+ guide:['Chart: 0.9 mm → 1 · 1.2 → 2 · 2 → 3 · 2.6 → 5 · 3.2 → 7 (0.14 kg/cm²).','4 mm → 10 (0.21) · 5 mm → 13 (0.28) · 6.5 → 18 (0.28) · 8.2 → 25 (0.42).','Nozzle number = gas consumption in cubic feet per hour.'],
+ guideMr:'चार्ट: 0.9 → 1, 1.2 → 2, 2 → 3, 2.6 → 5, 3.2 → 7 (0.14). 4 → 10 (0.21), 5 → 13 (0.28), 6.5 → 18 (0.28), 8.2 → 25 (0.42).',
+ gen(){return {row:pick(NZ)};},
+ q:r=>[`Gas weld MS sheet <b>${r.row[0]} mm</b> thick (leftward technique).`,`${r.row[0]} mm MS शीट गॅस वेल्डिंग.`],
+ fields:()=>[fx('n','Nozzle no.','नोझल नं.','',{opts:[['','—'],...NZ.map(x=>[x[1],x[1]])]}),fx('p','Pressure','दाब','kg/cm²',{opts:[['','—'],['0.14','0.14'],['0.21','0.21'],['0.28','0.28'],['0.42','0.42']]})],
+ ans:r=>({n:r.row[1],p:r.row[2].toFixed(2)}),
+ explain:r=>[`${r.row[0]} mm → nozzle ${r.row[1]}, ${r.row[2]} kg/cm² on both regulators.`,`${r.row[0]} mm → नोझल ${r.row[1]}, ${r.row[2]} kg/cm².`],
+ draw(r){let g=`<rect x="60" y="60" width="70" height="260" rx="30" fill="#1b1b1b" stroke="#555"/><rect x="160" y="60" width="70" height="260" rx="30" fill="#7a1f2b" stroke="#555"/>`+lbl(66,345,'Oxygen','#dfe7ec',13)+lbl(160,345,'Acetylene','#dfe7ec',13);
+  [95,195].forEach(x=>{g+=`<circle cx="${x}" cy="44" r="24" fill="#eef1f3" stroke="#2b343a" stroke-width="2"/><line x1="${x}" y1="44" x2="${x+12}" y2="30" stroke="#d63a3a" stroke-width="2.5"/>`;});
+  g+=`<path d="M95 70 C150 140 300 120 380 170M195 70 C230 130 320 140 380 176" fill="none" stroke="#2f6fe0" stroke-width="5"/><rect x="380" y="160" width="160" height="22" rx="6" fill="#c9a443"/><rect x="540" y="165" width="50" height="12" fill="#9aa4ac"/>`+lbl(540,150,'Nozzle ?','#ffd23f',14)+plate(420,300,220,10)+lbl(420,290,`${r.row[0]} mm sheet`,'#dfe7ec',13);
+  return {svg:g,vb:[40,10,620,350]};}});
+
+/* 9 Gas cutting defects */
+const CUTS={good:['Good cut','चांगला कट','Correct speed, pressure and nozzle height'],fast:['Speed too fast','स्पीड जास्त','Drag lines curve back; cut may not go through'],slow:['Speed too slow','स्पीड कमी','Irregular gouged face, heavy slag at the bottom'],heat:['Preheat flame too strong','प्रीहिट फ्लेम जास्त','Top edge melted and rounded with beads'],o2:['Cutting oxygen pressure too high','कटिंग ऑक्सिजन दाब जास्त','Wavy fluted face, wide kerf'],high:['Nozzle too high above the plate','नोझल प्लेटपासून उंच','Top edge rounded, face bevelled']};
+T({key:'w9',n:9,title:'Gas cutting: reading the cut face',mr:'गॅस कटिंग: कट फेस वाचन',tag:'Gas cutting',refs:'Ex 13–17',
+ goal:'Look at the cut edge (top edge, drag lines, bottom slag) and name the cause.',
+ goalMr:'कट केलेली कडा (वरची कडा, ड्रॅग लाईन, खालचा स्लॅग) पाहून कारण ओळखा.',
+ guide:['Good cut: sharp top edge, straight near-vertical drag lines, little slag.','Too fast: lines curve backwards. Too slow: gouges and heavy slag.','Melted beaded top edge: preheat too strong. Fluted wavy face: oxygen pressure too high.'],
+ guideMr:'चांगला कट: धारदार कडा, सरळ ड्रॅग लाईन. जास्त स्पीड: लाईन मागे वाकतात. कमी स्पीड: खड्डे व स्लॅग. वितळलेली कडा: प्रीहिट जास्त. लहरी फेस: ऑक्सिजन दाब जास्त.',
+ gen(){return {k:pick(Object.keys(CUTS))};},
+ q:()=>['What does this cut face show?','हा कट फेस काय दाखवतो?'],
+ fields:()=>[fx('c','Cause','कारण','',{opts:[['','—'],...Object.entries(CUTS).map(([k,v])=>[k,v[0]])]})],
+ ans:r=>({c:r.k}),
+ explain:r=>[`${CUTS[r.k][0]}: ${CUTS[r.k][2].toLowerCase()}.`,`${CUTS[r.k][1]}.`],
+ draw(r){const k=r.k,x0=60,x1=620,yt=120,yb=260;let g=`<rect x="${x0}" y="${yt}" width="${x1-x0}" height="${yb-yt}" fill="#8f99a2" stroke="#4c5963"/>`;
+  for(let x=x0+20;x<x1;x+=k==='o2'?22:16){let d;if(k==='fast')d=`M${x} ${yt}Q${x+10} ${(yt+yb)/2} ${x+42} ${yb}`;else if(k==='slow')d=`M${x} ${yt}L${x+((x*7)%9)-4} ${yt+50}L${x+((x*13)%11)-5} ${yb}`;else if(k==='o2')d=`M${x} ${yt}q14 35 0 70q-14 35 0 70`;else d=`M${x} ${yt}L${x+(k==='high'?6:2)} ${yb}`;
+    g+=`<path d="${d}" fill="none" stroke="#5d6a73" stroke-width="${k==='slow'?3:1.4}"/>`;}
+  if(k==='heat'||k==='high')for(let x=x0+6;x<x1;x+=14)g+=`<circle cx="${x}" cy="${yt+2}" r="${k==='heat'?7:4}" fill="#a3adb5" stroke="#5d6a73"/>`;
+  if(k==='slow')for(let x=x0+10;x<x1;x+=26)g+=`<ellipse cx="${x}" cy="${yb+8}" rx="14" ry="9" fill="#3b4750"/>`;
+  if(k==='good'||k==='fast'||k==='o2')for(let x=x0+40;x<x1;x+=90)g+=`<ellipse cx="${x}" cy="${yb+4}" rx="6" ry="4" fill="#3b4750"/>`;
+  g+=lbl(x0,yt-20,'Cut face (side view) · cutting direction →','#dfe7ec',14);return {svg:g,vb:[40,80,600,220]};}});
+
+/* 10 Weld defects */
+const DEF={por:['Porosity','पोरोसिटी','Damp electrodes or rusty/oily plate'],uc:['Undercut','अंडरकट','Current too high or wrong electrode angle'],ov:['Overlap','ओव्हरलॅप','Travel too slow, too much metal'],sl:['Slag inclusion','स्लॅग इन्क्लुजन','Slag not cleaned between runs'],lof:['Lack of side-wall fusion','साइड-वॉल फ्युजन नाही','Current too low, arc not on the side wall'],ip:['Incomplete root penetration','अपूर्ण रूट पेनिट्रेशन','Root gap too small'],cr:['Crack','क्रॅक','Fast cooling, no preheat, high restraint'],sp:['Spatter','स्पॅटर','Arc too long']};
+T({key:'w10',n:10,title:'Weld defects: identify, cause',mr:'वेल्ड दोष: ओळख व कारण',tag:'Inspection',refs:'Ex 26',
+ goal:'Identify the defect in the weld (surface view or cut section) and choose its most likely cause.',
+ goalMr:'वेल्डमधील दोष (पृष्ठभाग किंवा छेद) ओळखा व त्याचे संभाव्य कारण निवडा.',
+ guide:['Porosity: gas holes. Undercut: groove melted at the toe. Overlap: metal rolled over the toe without fusing.','Slag inclusion: trapped slag inside. Lack of fusion: weld not melted into the side wall.','Incomplete penetration: root not fused through. Crack: line in or beside the weld. Spatter: metal drops around the weld.'],
+ guideMr:'पोरोसिटी: गॅसची छिद्रे. अंडरकट: टोवर खाच. ओव्हरलॅप: न जुळलेला धातू. स्लॅग: आत अडकलेला. रूट पेनिट्रेशन अपूर्ण. क्रॅक: रेषा. स्पॅटर: थेंब.',
+ gen(){return {k:pick(Object.keys(DEF))};},
+ q:()=>['Name the defect and its cause.','दोष व कारण सांगा.'],
+ fields:()=>[fx('d','Defect','दोष','',{opts:[['','—'],...Object.entries(DEF).map(([k,v])=>[k,v[0]])]}),fx('c','Cause','कारण','',{opts:[['','—'],...Object.entries(DEF).map(([k,v])=>[k,v[2]])]})],
+ ans:r=>({d:r.k,c:r.k}),
+ explain:r=>[`${DEF[r.k][0]}, caused by: ${DEF[r.k][2].toLowerCase()}.`,`${DEF[r.k][1]}.`],
+ draw(r){const k=r.k,sec=['sl','lof','ip','cr'].includes(k)&&k!=='cr'?1:0;let g='';
+  if(sec||k==='uc'||k==='ov'){g+=`<path d="M60 220H300L330 160H370L400 220H640V300H60Z" fill="#8a96a0" stroke="#4c5963"/>`;
+    g+=`<path d="M${k==='uc'?318:300} 160Q350 ${k==='ov'?110:130} ${k==='uc'?382:400} 160L370 220H330Z" fill="#c3a26a" stroke="#7a5a2b"/>`;
+    if(k==='ov')g+=`<path d="M270 162Q290 150 300 160" fill="#c3a26a" stroke="#7a5a2b"/><path d="M400 160Q414 150 432 162" fill="#c3a26a" stroke="#7a5a2b"/>`;
+    if(k==='uc')g+=`<path d="M290 160q14 14 28 0M382 160q14 14 28 0" fill="#22303a" stroke="#22303a"/>`;
+    if(k==='sl')g+=`<ellipse cx="350" cy="180" rx="16" ry="7" fill="#1b2328"/>`;
+    if(k==='lof')g+=`<line x1="336" y1="168" x2="324" y2="200" stroke="#1b2328" stroke-width="4"/>`;
+    if(k==='ip')g+=`<path d="M330 220L350 205L370 220" fill="#22303a"/>`;
+    g+=lbl(60,140,'Cut section through the weld','#dfe7ec',14);}
+  else{g+=plate(60,100,580,200,'#9aa4ac')+`<rect x="80" y="180" width="540" height="40" rx="20" fill="#c3a26a" stroke="#7a5a2b"/>`;for(let x=95;x<610;x+=12)g+=`<path d="M${x} 183q8 17 0 34" fill="none" stroke="#7a5a2b"/>`;
+    if(k==='por')for(let i=0;i<12;i++)g+=`<circle cx="${110+i*42}" cy="${192+(i%3)*8}" r="3.5" fill="#1b2328"/>`;
+    if(k==='sp')for(let i=0;i<40;i++)g+=`<circle cx="${90+((i*67)%520)}" cy="${200+(i%2?-1:1)*(28+((i*23)%60))}" r="2.6" fill="#3b4750"/>`;
+    if(k==='cr')g+=`<path d="M120 200l40 3 30-4 50 5 40-3 60 4" fill="none" stroke="#1b2328" stroke-width="2.4"/>`;
+    g+=lbl(60,80,'Weld surface (top view)','#dfe7ec',14);}
+  return {svg:g,vb:[40,60,620,260]};}});
+
+/* 11 Weld gauge */
+T({key:'w11',n:11,title:'Fillet weld gauge: leg and throat',mr:'फिलेट वेल्ड गेज: लेग व थ्रोट',tag:'Inspection',refs:'Ex 27',
+ goal:'Read the leg length of the fillet weld from the 1 mm scale, then work out the throat thickness (0.7 × leg for an equal-leg mitre fillet).',
+ goalMr:'1 mm स्केलवरून फिलेट वेल्डची लेग लांबी वाचा, मग थ्रोट जाडी काढा (समान लेगसाठी 0.7 × लेग).',
+ guide:['Leg = distance from the root to the toe on each plate.','Throat = 0.7 × leg (more exactly 0.707).','Design size is usually the throat: a 6 mm leg gives about a 4.2 mm throat.'],
+ guideMr:'लेग = रूटपासून टोपर्यंत अंतर. थ्रोट = 0.7 × लेग.',
+ gen(){return {L:pick([4,5,6,7,8,9,10])};},
+ q:()=>['Read the leg and work out the throat.','लेग वाचा व थ्रोट काढा.'],
+ fields:()=>[fx('l','Leg','लेग','mm',{tol:0.01}),fx('t','Throat','थ्रोट','mm',{tol:0.15})],
+ ans:r=>({l:r.L,t:+(0.707*r.L).toFixed(1)}),
+ explain:r=>[`Leg ${r.L} mm. Throat = 0.7 × ${r.L} = ${(0.7*r.L).toFixed(1)} mm (0.707 × ${r.L} = ${(0.707*r.L).toFixed(2)}).`,`लेग ${r.L}, थ्रोट ${(0.7*r.L).toFixed(1)} mm.`],
+ draw(r){const s=24,x0=200,y0=320,L=r.L*s;let g=plate(x0-30,y0,500,30)+`<rect x="${x0-30}" y="${y0-300}" width="30" height="300" fill="#8a96a0" stroke="#4c5963" stroke-width="1.5"/>`;
+  g+=`<path d="M${x0} ${y0}L${x0+L} ${y0}L${x0} ${y0-L}Z" fill="#c3a26a" stroke="#7a5a2b" stroke-width="1.5"/>`;
+  for(let m=0;m<=14;m++){g+=line(x0+m*s,y0+30,x0+m*s,y0+30+(m%5===0?18:10),'#ffd23f',1.5);if(m%5===0)g+=lbl(x0+m*s-4,y0+66,m,'#ffd23f',13);}
+  for(let m=0;m<=12;m++){g+=line(x0-30,y0-m*s,x0-30-(m%5===0?18:10),y0-m*s,'#ffd23f',1.5);if(m%5===0)g+=lbl(x0-74,y0-m*s+5,m,'#ffd23f',13);}
+  g+=lbl(x0+120,y0-200,'1 mm per division','#dfe7ec',13);return {svg:g,vb:[100,0,560,420]};}});
+
+/* 12 Welding symbols */
+const WSYM={fillet:'Fillet',sq:'Square groove',v:'V groove',bev:'Bevel groove',u:'U groove'};
+function symShape(k,x,y,dir){const d=dir;switch(k){case 'fillet':return `<path d="M${x} ${y}V${y+28*d}L${x+28} ${y}" fill="none" stroke="#fff" stroke-width="2.5"/>`;case 'sq':return `<path d="M${x} ${y}V${y+24*d}M${x+12} ${y}V${y+24*d}" stroke="#fff" stroke-width="2.5"/>`;case 'v':return `<path d="M${x-14} ${y+26*d}L${x} ${y}L${x+14} ${y+26*d}" fill="none" stroke="#fff" stroke-width="2.5"/>`;case 'bev':return `<path d="M${x} ${y+26*d}V${y}M${x} ${y}L${x+18} ${y+26*d}" fill="none" stroke="#fff" stroke-width="2.5"/>`;case 'u':return `<path d="M${x} ${y}V${y+10*d}A12 12 0 0 ${d>0?0:1} ${x} ${y+30*d}" fill="none" stroke="#fff" stroke-width="2.5"/>`;}}
+T({key:'w12',n:12,title:'Welding symbols',mr:'वेल्डिंग चिन्हे',tag:'Drawing',refs:'LO 17 (AWS A2.4)',
+ goal:'Read the welding symbol (AWS convention): weld type, which side, size, and whether it is welded all round.',
+ goalMr:'वेल्डिंग चिन्ह वाचा (AWS पद्धत): वेल्ड प्रकार, कोणती बाजू, साईज, व सर्व बाजूंनी वेल्ड आहे का.',
+ guide:['Symbol below the reference line = arrow side. Above = other side. Both = both sides.','Size (leg or depth) is written to the left of the symbol; length–pitch to the right.','Circle at the arrow junction = weld all round. Flag = field weld (on site).'],
+ guideMr:'रेषेखाली चिन्ह = ॲरो बाजू, वर = दुसरी बाजू, दोन्ही = दोन्ही बाजू. डावीकडे साईज, उजवीकडे लांबी–पिच. वर्तुळ = सर्व बाजूंनी.',
+ gen(){return {k:pick(Object.keys(WSYM)),side:pick(['arrow','other','both']),size:pick([3,4,5,6,8,10]),all:Math.random()<.3?'yes':'no',len:Math.random()<.35?pick(['50-150','75-200','40-100']):''};},
+ q:()=>['Read this welding symbol.','हे वेल्डिंग चिन्ह वाचा.'],
+ fields:()=>[fx('k','Weld type','वेल्ड प्रकार','',{opts:[['','—'],...Object.entries(WSYM)]}),fx('side','Side','बाजू','',{opts:[['','—'],['arrow','Arrow side'],['other','Other side'],['both','Both sides']]}),fx('size','Size','साईज','mm',{tol:0,sm:1}),fx('all','All round?','सर्व बाजूंनी?','',{opts:[['','—'],['yes','Yes'],['no','No']]})],
+ ans:r=>({k:r.k,side:r.side,size:r.size,all:r.all}),
+ explain:r=>[`${WSYM[r.k]} weld, ${r.side==='both'?'both sides':r.side+' side'}, size ${r.size} mm${r.len?`, intermittent ${r.len.replace('-',' mm long at ')} mm pitch`:''}${r.all==='yes'?', welded all round':''}.`,`${WSYM[r.k]}, ${r.side==='arrow'?'ॲरो बाजू':r.side==='other'?'दुसरी बाजू':'दोन्ही बाजू'}, ${r.size} mm.`],
+ draw(r){const y=200,x1=200,x2=560;let g=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#fff" stroke-width="2.5"/><line x1="${x1}" y1="${y}" x2="${x1-110}" y2="${y+110}" stroke="#fff" stroke-width="2.5"/><path d="M${x1-110} ${y+110}l4 -20 14 14z" fill="#fff"/>`;
+  if(r.all==='yes')g+=`<circle cx="${x1}" cy="${y}" r="10" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+  const sx=360;if(r.side!=='other'){g+=symShape(r.k,sx,y,1)+lbl(sx-50,y+26,r.size,'#ffd23f',18)+(r.len?lbl(sx+40,y+26,r.len,'#ffd23f',16):'');}
+  if(r.side!=='arrow'){g+=symShape(r.k,sx,y,-1)+lbl(sx-50,y-10,r.size,'#ffd23f',18)+(r.len?lbl(sx+40,y-10,r.len,'#ffd23f',16):'');}
+  g+=`<path d="M${x2} ${y}l24 -24M${x2} ${y}l24 24" stroke="#fff" stroke-width="2.5"/>`;
+  return {svg:g,vb:[60,110,540,220]};}});
+
+/* 13 Distortion control */
+const DIST=[
+ ['A 1.2 m long butt seam keeps opening and closing ahead of the weld.','1.2 m लांब बट शिवण वेल्डच्या पुढे उघडते-मिटते.','back','line'],
+ ['Single V butt joint: after welding the plates bend up at the joint (angular distortion).','सिंगल V बट: वेल्डनंतर प्लेट वर वाकतात.','preset','angle'],
+ ['Thick plate with double V preparation; one side welded fully pulls the plate out of line.','डबल V जाड प्लेट; एक बाजू पूर्ण केल्यावर प्लेट वाकते.','balance','dv'],
+ ['Long continuous fillet on thin sheet causes heat build-up and buckling.','पातळ शीटवर लांब सलग फिलेटमुळे उष्णता व बकलिंग.','skip','sheet'],
+ ['Many identical frames must stay square and to size during welding.','अनेक सारख्या फ्रेम वेल्डिंगमध्ये चौरस व मापात राहिल्या पाहिजेत.','jig','frame']];
+const DM={back:'Back-step welding',preset:'Presetting the plates',balance:'Balanced welding, alternate sides',skip:'Skip (intermittent) welding',jig:'Jigs, fixtures and clamps'};
+T({key:'w13',n:13,title:'Distortion control',mr:'डिस्टॉर्शन नियंत्रण',tag:'Fabrication',refs:'Theory LO 2, 18',
+ goal:'Pick the best method to control distortion for the situation shown.',
+ goalMr:'दाखवलेल्या परिस्थितीत डिस्टॉर्शन रोखण्यासाठी योग्य पद्धत निवडा.',
+ guide:['Back-step: weld short lengths in the direction opposite to overall progress.','Presetting: set plates at a small opposite angle so they pull back flat.','Balanced: weld alternately on both sides of the neutral axis.','Skip welding: short welds spaced out to spread the heat. Jigs: hold parts in position.'],
+ guideMr:'बॅक-स्टेप: लहान भाग उलट दिशेने. प्रीसेट: थोड्या उलट कोनात ठेवा. बॅलन्स्ड: दोन्ही बाजूंनी आलटून-पालटून. स्किप: अंतर ठेवून लहान वेल्ड. जिग: पकडून ठेवा.',
+ gen(){return {d:pick(DIST)};},
+ q:r=>[r.d[0],r.d[1]],
+ fields:()=>[fx('m','Method','पद्धत','',{opts:[['','—'],...Object.entries(DM)]})],
+ ans:r=>({m:r.d[2]}),
+ explain:r=>[`${DM[r.d[2]]}.`,`${DM[r.d[2]]}.`],
+ draw(r){const k=r.d[3];let g='';
+  if(k==='line'){g+=plate(60,140,560,40)+plate(60,190,560,40);for(let i=0;i<6;i++)g+=`<path d="M${150+i*80} 185h-60" stroke="#ffd23f" stroke-width="4"/><path d="M${90+i*80} 185l10 -6v12z" fill="#ffd23f"/>`;g+=lbl(60,120,'Overall progress →','#dfe7ec',14);}
+  if(k==='angle'){g+=`<path d="M80 230L330 200V215L80 245Z" fill="#8a96a0" stroke="#4c5963"/><path d="M370 200L620 230V245L370 215Z" fill="#8a96a0" stroke="#4c5963"/><path d="M330 200Q350 186 370 200V215H330Z" fill="#c3a26a"/>`+lbl(80,160,'Plates pulled up after welding','#ffb3b3',14);}
+  if(k==='dv'){g+=plate(80,160,240,60)+plate(380,160,240,60)+`<path d="M320 160L350 190L380 160Z" fill="#c3a26a"/><path d="M320 220L350 190L380 220Z" fill="none" stroke="#ffd23f" stroke-dasharray="5 4"/>`+lbl(80,140,'Double V, 25 mm plate','#dfe7ec',14);}
+  if(k==='sheet'){g+=`<path d="M60 200q70 -30 140 0t140 0t140 0t140 0V230H60Z" fill="#9aa4ac" stroke="#4c5963"/><path d="M60 200H620" stroke="#c3a26a" stroke-width="6"/>`+lbl(60,150,'1.6 mm sheet buckled','#ffb3b3',14);}
+  if(k==='frame'){g+=`<rect x="200" y="80" width="300" height="220" fill="none" stroke="#8a96a0" stroke-width="18"/>`+[0,1,2,3].map(i=>`<rect x="${i%2?476:186}" y="${i<2?66:286}" width="38" height="28" fill="#f2b705"/>`).join('')+lbl(200,330,'Batch of 20 frames','#dfe7ec',14);}
+  return {svg:g,vb:[40,40,620,320]};}});
+
+/* 14 Testing */
+const DPT=[['Clean the weld and dry it','वेल्ड स्वच्छ करून कोरडे करा'],['Apply red penetrant','लाल पेनिट्रंट लावा'],['Wait the dwell time (10–15 min)','ड्वेल टाईम थांबा (10–15 मिनिटे)'],['Wipe off excess penetrant','जास्तीचे पेनिट्रंट पुसा'],['Spray a thin coat of white developer','पांढरा डेव्हलपर पातळ फवारा'],['Inspect for red indications','लाल खुणा तपासा']];
+T({key:'w14',n:14,title:'Weld testing: DPT and bend test',mr:'वेल्ड टेस्टिंग: DPT व बेंड टेस्ट',tag:'Inspection',refs:'Ex 60–64',
+ goal:'Some rounds: put the dye penetrant test (DPT) steps in order. Other rounds: judge a bend test specimen. Reject if any open defect on the bent surface is longer than 3 mm.',
+ goalMr:'काही फेऱ्या: DPT पायऱ्या क्रमाने लावा. इतर: बेंड टेस्ट नमुना तपासा; 3 mm पेक्षा मोठा उघडा दोष असल्यास नापास.',
+ guide:['DPT finds surface cracks and pores only.','Bend test: face bend stretches the weld face, root bend stretches the root.','Acceptance: no open defect over 3 mm in any direction on the convex surface.'],
+ guideMr:'DPT फक्त पृष्ठभागावरील दोष शोधते. बेंड टेस्ट: 3 mm पेक्षा जास्त उघडा दोष नसावा.',
+ gen(){if(Math.random()<.4)return {mode:'dpt',steps:DPT,sh:shuffle(DPT.map((_,i)=>i)),pick:[]};const len=pick([0,1,2,2.5,4,5,6]);return {mode:'bend',len,side:pick(['face','root'])};},
+ q:r=>r.mode==='dpt'?['<b>Dye penetrant test</b>: put the steps in order.','DPT पायऱ्या क्रमाने लावा.']:[`<b>${r.side==='face'?'Face':'Root'} bend</b> specimen, bent 180°. Scale: 1 division = 1 mm.`,`${r.side==='face'?'फेस':'रूट'} बेंड नमुना.`],
+ controls:r=>r.mode==='dpt'?ORD.controls(r):'',onCtl:(r,b)=>r.mode==='dpt'?ORD.ctl(r,b):false,
+ fields:r=>r.mode==='dpt'?[]:[fx('d','Largest defect','सर्वात मोठा दोष','mm',{tol:0.6,sm:1}),fx('res','Result','निकाल','',{opts:[['','—'],['pass','Accept'],['fail','Reject']]})],
+ ans:r=>r.mode==='dpt'?{}:{d:r.len,res:r.len>3?'fail':'pass'},
+ check(r,v){if(r.mode==='dpt')return ORD.check(r);return null;},
+ showAns(r){if(r.mode==='dpt')r.pick=r.steps.map((_,i)=>i);},
+ explain:r=>r.mode==='dpt'?[DPT.map((s,i)=>`${i+1}. ${s[0]}`).join(' · '),DPT.map((s,i)=>`${i+1}. ${s[1]}`).join(' · ')]:[`Largest open defect ${r.len} mm: ${r.len>3?'more than 3 mm → reject':'3 mm or less → accept'}.`,`${r.len} mm: ${r.len>3?'नापास':'पास'}.`],
+ draw(r){if(r.mode==='dpt')return ORD.draw(r,'Dye penetrant test');const s=20,cx=340;let g=`<path d="M120 300A220 220 0 0 1 560 300L520 300A180 180 0 0 0 160 300Z" fill="#9aa4ac" stroke="#4c5963"/>`;
+  g+=`<rect x="${cx-30}" y="78" width="60" height="40" fill="#c3a26a" opacity=".5"/>`;
+  if(r.len)g+=`<line x1="${cx-r.len*s/2}" y1="94" x2="${cx+r.len*s/2}" y2="96" stroke="#1b2328" stroke-width="4"/>`;
+  for(let m=0;m<=8;m++){g+=line(cx-80+m*s,40,cx-80+m*s,m%5===0?60:52,'#ffd23f',1.5);}g+=lbl(cx-84,34,'0','#ffd23f',12)+lbl(cx+16,34,'5','#ffd23f',12)+lbl(120,340,'Weld zone at the top of the bend','#dfe7ec',13);
+  return {svg:g,vb:[100,10,480,350]};}});
+
+/* 15 MIG/TIG setup */
+const TIG={al:['Aluminium','ॲल्युमिनियम','ac','zr'],ss:['Stainless steel','स्टेनलेस स्टील','dcen','th'],ms:['Mild steel','माईल्ड स्टील','dcen','th'],cu:['Copper','तांबे','dcen','th']};
+T({key:'w15',n:15,title:'MIG and TIG setup',mr:'MIG व TIG सेटअप',tag:'GMAW / GTAW',refs:'Ex 66–73, 84–91',
+ goal:'Set up the machine for the job: for MIG (GMAW) choose wire size, polarity, gas and flow; for TIG (GTAW) choose current type, tungsten and gas.',
+ goalMr:'कामासाठी मशीन सेट करा: MIG साठी वायर, पोलॅरिटी, गॅस, फ्लो; TIG साठी करंट प्रकार, टंगस्टन, गॅस.',
+ guide:['MIG on MS: DCEP (electrode positive), CO₂ or Ar + CO₂, 12–18 l/min. Wire 0.8 mm up to 3 mm plate, 1.0 mm for 4–8 mm, 1.2 mm for 10 mm and above.','TIG on steel, stainless and copper: DCEN, thoriated (red) or ceriated tungsten, argon.','TIG on aluminium: AC (cleans the oxide), zirconiated or pure (green) tungsten, argon.','Stainless steel TIG butt joints need back purging with argon.'],
+ guideMr:'MIG MS: DCEP, CO₂/Ar+CO₂, 12–18 l/min; वायर 0.8 (3 mm पर्यंत), 1.0 (4–8), 1.2 (10+). TIG स्टील/SS/तांबे: DCEN, थोरिएटेड टंगस्टन, आर्गॉन. TIG ॲल्युमिनियम: AC, झिरकोनिएटेड टंगस्टन.',
+ gen(){if(Math.random()<.5){const t=pick([2,3,5,6,8,10,12]);return {mode:'mig',t,w:t<=3?'0.8':t<=8?'1.0':'1.2'};}return {mode:'tig',m:pick(Object.keys(TIG))};},
+ q:r=>r.mode==='mig'?[`<b>MIG</b> fillet weld on <b>${r.t} mm</b> mild steel.`,`${r.t} mm MS वर MIG फिलेट.`]:[`<b>TIG</b> butt weld on <b>${TIG[r.m][0].toLowerCase()}</b> sheet.`,`${TIG[r.m][1]} शीटवर TIG.`],
+ fields:r=>r.mode==='mig'?[fx('w','Wire Ø','वायर Ø','mm',{opts:[['','—'],['0.8','0.8'],['1.0','1.0'],['1.2','1.2']]}),fx('p','Polarity','पोलॅरिटी','',{opts:[['','—'],['dcep','DCEP (electrode +)'],['dcen','DCEN (electrode −)'],['ac','AC']]}),fx('g','Gas','गॅस','',{opts:[['','—'],['co2','CO₂ or Ar + CO₂'],['ar','Pure argon'],['o2','Oxygen']]}),fx('f','Gas flow','गॅस फ्लो','l/min',{sm:1})]
+   :[fx('p','Current','करंट','',{opts:[['','—'],['dcen','DCEN (electrode −)'],['dcep','DCEP (electrode +)'],['ac','AC']]}),fx('tu','Tungsten','टंगस्टन','',{opts:[['','—'],['th','Thoriated / ceriated (red/grey)'],['zr','Zirconiated / pure (green)']]}),fx('g','Gas','गॅस','',{opts:[['','—'],['co2','CO₂'],['ar','Argon'],['o2','Oxygen']]})],
+ ans:r=>r.mode==='mig'?{w:r.w,p:'dcep',g:'co2',f:15}:{p:TIG[r.m][2],tu:TIG[r.m][3],g:'ar'},
+ check(r,v){if(r.mode!=='mig')return null;const o={w:v.w===r.w,p:v.p==='dcep',g:v.g==='co2',f:v.f>=12&&v.f<=18};return {ok:Object.values(o).every(Boolean),fields:o};},
+ explain:r=>r.mode==='mig'?[`${r.t} mm MS: ${r.w} mm wire, DCEP, CO₂ or Ar + CO₂ at 12–18 l/min.`,`${r.w} mm वायर, DCEP, CO₂, 12–18 l/min.`]:[`${TIG[r.m][0]}: ${TIG[r.m][2]==='ac'?'AC':'DCEN'}, ${TIG[r.m][3]==='zr'?'zirconiated/pure (green)':'thoriated/ceriated'} tungsten, argon${r.m==='ss'?', back purge with argon':''}.`,`${TIG[r.m][1]}: ${TIG[r.m][2]==='ac'?'AC':'DCEN'}, आर्गॉन.`],
+ draw(r){let g=`<rect x="60" y="60" width="240" height="260" rx="12" fill="#2b3a45" stroke="#1b2328" stroke-width="3"/>`+lbl(80,96,r.mode==='mig'?'GMAW / MIG':'GTAW / TIG','#ffd23f',18)+`<rect x="90" y="120" width="180" height="50" rx="4" fill="#2a3a2c"/>`+lbl(110,153,'? V   ? A','#9cf09c',18);
+  g+=`<rect x="360" y="70" width="60" height="230" rx="26" fill="${r.mode==='mig'?'#5d6a73':'#2f6fe0'}" stroke="#1b2328"/>`+lbl(350,330,'Shielding gas ?','#dfe7ec',13);
+  g+=`<path d="M300 250 C380 330 470 280 520 230" fill="none" stroke="#1b2328" stroke-width="8"/><rect x="510" y="200" width="70" height="20" rx="6" fill="#9aa4ac" transform="rotate(-35 545 210)"/>`+plate(470,300,180,14)+lbl(470,290,r.mode==='mig'?r.t+' mm MS':TIG[r.m][0],'#dfe7ec',13);
+  return {svg:g,vb:[40,40,640,320]};}});
+
+/* ===================== ENGINE ===================== */
+let tk='w1',task=null,round=null,ri=0,att=0,pts=[],log=[],stage='ask',sheetTab='tasks';
+const view={x:0,y:0,s:1};let vb=[0,0,100,100];
+const world=$('#world'),svg=$('#board');
+const PER=()=>100/task.rounds;
+function getBest(){try{return JSON.parse(localStorage.getItem('wfl-best')||'{}')||{};}catch(e){return {};}}
+function setBest(v){const b=getBest();if(v>(b[tk]??-1)){b[tk]=v;try{localStorage.setItem('wfl-best',JSON.stringify(b));}catch(e){}}}
+/* Kaushalya app: a finished task (all rounds) goes back to the trainee side. */
+function tellApp(r){const P=PER(),t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
+  const m=JSON.stringify({task:r.key,score:r.sc,issues:r.log.map((l,i)=>({sev:l.p>0?'warn':'err',p:l.p,en:`Round ${i+1}: ${t(l.q)} ${t(l.fb.en)}`,mr:t(l.fb.mr)})).filter(i=>i.p<P-0.01)});
+  try{if(window.KLab)KLab.postMessage(m);else if(parent!==window)parent.postMessage({kaushalyaLab:m},'*');}catch(e){}
+}
+function startTask(k){tk=k;task=TASKS.find(t=>t.key===k);ri=0;pts=[];log=[];try{localStorage.setItem('wfl-cur',k);}catch(e){}renderGoal();newRound();}
+function newRound(){round=task.gen();att=0;stage='ask';renderPanel();draw(true);renderDots();}
+let focus=null;
+function draw(refit){const d=task.draw.call(task,round,stage!=='ask');world.innerHTML=d.svg;vb=d.vb;focus=d.focus||null;if(refit)fit(true);}
+function applyView(){world.setAttribute('transform',`translate(${view.x.toFixed(1)} ${view.y.toFixed(1)}) scale(${view.s.toFixed(4)})`);}
+function fit(auto){const r=svg.getBoundingClientRect();if(!r.width)return;let s=Math.min((r.width-56)/vb[2],(r.height-16)/vb[3]);view.s=s;view.x=(r.width-48-vb[2]*s)/2-vb[0]*s;view.y=(r.height-vb[3]*s)/2-vb[1]*s;
+  if(auto===true&&focus&&s<0.8){view.s=0.85;view.x=(r.width-48)/2-focus[0]*view.s;view.y=r.height/2-focus[1]*view.s;}applyView();}
+function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect(),s=Math.max(.15,Math.min(8,view.s*f)),wx=(cx-r.left-view.x)/view.s,wy=(cy-r.top-view.y)/view.s;view.s=s;view.x=cx-r.left-wx*s;view.y=cy-r.top-wy*s;applyView();}
+$('#zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.4);};
+$('#zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.4);};
+$('#zfit').onclick=()=>fit();
+const ptrs=new Map();let drag=null;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];drag={pinch:1,d0:Math.hypot(a.x-b.x,a.y-b.y),s0:view.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:view.x,vy:view.y};}
+  else drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(drag.pinch){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],r=svg.getBoundingClientRect(),s=Math.max(.15,Math.min(8,drag.s0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0)),wx=(drag.mx-r.left-drag.vx)/drag.s0,wy=(drag.my-r.top-drag.vy)/drag.s0;view.s=s;view.x=(a.x+b.x)/2-r.left-wx*s;view.y=(a.y+b.y)/2-r.top-wy*s;applyView();return;}
+  view.x=drag.vx+e.clientX-drag.sx;view.y=drag.vy+e.clientY-drag.sy;applyView();});
+const endP=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)drag=null;};
+svg.addEventListener('pointerup',endP);svg.addEventListener('pointercancel',endP);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15);},{passive:false});
+window.addEventListener('resize',()=>fit(true));
+
+function renderGoal(){const g=$('#goal');g.classList.remove('open');g.innerHTML=`<div class="gs"><span class="gt"><b>Task ${task.n}:</b> ${task.title}</span><button class="more" id="gMore">More</button></div><div class="gf"><b>Task ${task.n}: ${task.title}.</b> ${task.goal}<span class="mr">${task.goalMr}</span><button class="more less" id="gLess">Less</button></div>`;$('#gMore').onclick=()=>{g.classList.add('open');fit();};$('#gLess').onclick=()=>{g.classList.remove('open');fit();};
+  $('#hint').textContent='Drag to move, pinch or + to zoom. · ओढून हलवा, झूम करा.';}
+function renderDots(){$('#dots').innerHTML=Array.from({length:task.rounds},(_,i)=>{const p=pts[i];return `<i class="${i===ri&&p===undefined?'cur':p===undefined?'':p>=PER()-0.01?'ok':p>0?'half':'no'}"></i>`;}).join('');}
+function fieldHTML(f){const st=f.state?` ${f.state}`:'';const lab=`<label for="f_${f.id}">${f.lab} <span class="mr">${f.mr}</span></label>`;
+  if(f.opts)return `<div class="fld${st}" data-f="${f.id}">${lab}<div class="in"><select id="f_${f.id}">${f.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></div>`;
+  return `<div class="fld${st}" data-f="${f.id}">${lab}<div class="in"><input id="f_${f.id}" type="text" inputmode="decimal" autocomplete="off" class="${f.sm?'sm':''}"><span class="u">${f.unit||''}</span></div></div>`;}
+function renderPanel(fb){const q=task.q(round),fs=task.fields(round)||[];const keep={};fs.forEach(f=>{const el=$('#f_'+f.id);if(el)keep[f.id]=el.value;});
+  let h=`<div class="q">${q[0]}<span class="mr">${q[1]}</span></div>`;
+  if(task.controls&&stage==='ask')h+=task.controls(round);
+  if(fs.length)h+=`<div class="fields">${fs.map(fieldHTML).join('')}</div>`;
+  if(fb)h+=`<div class="fb ${fb.cls}">${fb.en}<span class="mr">${fb.mr}</span></div>`;
+  h+=`<div class="acts">${stage==='ask'?`<button class="btn primary" id="chkB">Check<small>तपासा</small></button><button class="btn" id="ansB">Show answer<small>उत्तर दाखवा</small></button>`:`<button class="btn primary" id="nextB">${ri+1<task.rounds?'Next round':'See result'}<small>${ri+1<task.rounds?'पुढील फेरी':'निकाल पहा'}</small></button>`}<span class="note">Round ${ri+1} of ${task.rounds}</span></div>`;
+  $('#panel').innerHTML=h;fs.forEach(f=>{const el=$('#f_'+f.id);if(el&&keep[f.id]!==undefined)el.value=keep[f.id];});
+  if(stage!=='ask')fs.forEach(f=>{const el=$('#f_'+f.id);if(el)el.disabled=true;});
+}
+const num=s=>{if(s===undefined||s===null||String(s).trim()==='')return NaN;return parseFloat(String(s).replace(',','.').replace('−','-'));};
+function doCheck(){const fs=task.fields(round)||[],v={};fs.forEach(f=>{const el=$('#f_'+f.id);v[f.id]=f.opts?el.value:num(el.value);});
+  if(fs.some(f=>!f.opts&&isNaN(v[f.id]))){toast('Fill in every answer first.<br><span class="mr">आधी सर्व उत्तरे भरा.</span>');return;}
+  let res=task.check?task.check.call(task,round,v):null;
+  if(!res){const A=task.ans(round),fr={};fs.forEach(f=>{const a=A[f.id];if(f.opts)fr[f.id]=String(v[f.id])===String(a);else if(f.rel)fr[f.id]=Math.abs(v[f.id]-a)<=f.rel*Math.abs(a);else fr[f.id]=Math.abs(v[f.id]-a)<=(f.tol||0)+1e-9;});res={ok:Object.values(fr).every(Boolean),fields:fr};}
+  const ex=task.explain.call(task,round);
+  if(res.ok){const p=res.partial?PER()/2:att===0?PER():PER()/2;finish(p,{cls:'ok',en:'✓ Correct. '+(res.msg?res.msg[0]+' ':'')+ex[0],mr:'बरोबर. '+(res.msg?res.msg[1]+' ':'')+ex[1]},res.fields);}
+  else{att++;if(att>=2){if(task.showAns)task.showAns.call(task,round);finish(0,{cls:'no',en:'✗ Not correct. '+(res.msg?res.msg[0]+' ':'')+'Answer: '+ex[0],mr:'चूक. '+ex[1]},res.fields,true);}
+    else{renderPanel({cls:'no',en:'✗ Not correct yet. '+(res.msg?res.msg[0]+' ':'')+'Try once more.',mr:'अजून बरोबर नाही. '+(res.msg?res.msg[1]+' ':'')+'पुन्हा प्रयत्न करा.'});markFields(res.fields);}}
+}
+function markFields(fr){if(!fr)return;Object.entries(fr).forEach(([k,ok])=>{const el=document.querySelector(`.fld[data-f="${k}"]`);if(el){el.classList.toggle('good',ok);el.classList.toggle('bad',!ok);}});}
+function finish(p,fb,fr,reveal){pts[ri]=p;stage='done';log[ri]={q:task.q(round)[0],fb,p};
+  const fs=task.fields(round)||[];const A=task.ans?task.ans(round):{};const vals={};fs.forEach(f=>{const el=$('#f_'+f.id);vals[f.id]=el?el.value:'';});
+  draw(false);renderPanel(fb);fs.forEach(f=>{const el=$('#f_'+f.id);if(el){el.value=reveal&&A[f.id]!==undefined?A[f.id]:vals[f.id];}});markFields(fr);renderDots();}
+function revealAns(){if(task.showAns)task.showAns.call(task,round);const ex=task.explain.call(task,round);finish(0,{cls:'info',en:'Answer: '+ex[0],mr:'उत्तर: '+ex[1]},null,true);}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='chkB')return doCheck();if(b.id==='ansB')return revealAns();
+  if(b.id==='nextB'){ri++;if(ri>=task.rounds){const sc=Math.round(pts.reduce((a,b)=>a+b,0));setBest(sc);openSheet('check');ri=0;pts=[];const L=log;log=[];lastLog={log:L,sc,key:tk};newRound();renderSheet();tellApp(lastLog);return;}newRound();return;}
+  if(task.onCtl&&stage==='ask'&&task.onCtl.call(task,round,b)){draw(false);renderPanel();}
+});
+$('#panel').addEventListener('input',e=>{if(task.onInput&&stage==='ask'&&task.onInput.call(task,round,e.target))draw(false);});
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')&&stage==='ask')doCheck();});
+
+/* ---------- sheet ---------- */
+let lastLog=null;
+function openSheet(t){sheetTab=t;$('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');renderSheet();}
+function closeSheet(){$('#sheet').classList.remove('open');$('#sheet').setAttribute('aria-hidden','true');}
+function ring(score,col){const c=2*Math.PI*30;return `<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*score/100} ${c}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" style="font:700 19px Barlow,sans-serif;fill:var(--ink)">${score}</text></svg>`;}
+function renderSheet(){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===sheetTab));
+  let h='';
+  if(sheetTab==='check'){
+    if(!lastLog)h='<p class="note">Finish all rounds of a task to see the result here.</p>';
+    else{const T0=TASKS.find(t=>t.key===lastLog.key),pass=lastLog.sc>=90,col=pass?'var(--ok)':lastLog.sc>=60?'var(--warn)':'var(--err)';
+      h+=`<div class="score">${ring(lastLog.sc,col)}<div><h2>${pass?'Passed':'Practise again'}</h2><div class="mr">${pass?'उत्तीर्ण':'पुन्हा सराव करा'}</div><div class="note">Task ${T0.n}: ${T0.title}</div></div></div>`;
+      lastLog.log.forEach((l,i)=>{const P=100/T0.rounds;h+=`<div class="rr"><span class="n ${l.p>=P-0.01?'ok':l.p>0?'half':'no'}">${i+1}</span><div>${l.q}<div class="note">${l.fb.en}</div></div></div>`;});
+      h+=`<p class="note" style="margin-top:10px">Full marks for a first-try answer, half for a second try. A task passes at 90 or more. A new set of rounds has started.</p>`;}
+  }else{
+    const best=getBest(),done=TASKS.filter(t=>best[t.key]>=90).length;
+    h+=`<div class="credit"><small>Developed at</small><b>Government ITI Gevrai, Beed</b><span class="mr">निर्मिती: शासकीय औद्योगिक प्रशिक्षण संस्था, गेवराई, जि. बीड</span></div>`;
+    h+=`<div class="guide"><b>Task ${task.n} guide</b><ul>${task.guide.map(g=>`<li>${g}</li>`).join('')}</ul><span class="mr">${task.guideMr}</span><div class="note" style="margin-top:6px">Syllabus: ${task.refs} (Ex = Welder syllabus exercise)</div></div>`;
+    h+=`<h3>Practice tasks <span class="mr" style="font-weight:400;color:var(--muted);display:inline">सराव</span></h3><p class="note" style="margin:0 0 8px">For the Welder trade. ${done} of ${TASKS.length} passed. Each task gives fresh random rounds every time.</p>`;
+    TASKS.forEach(t=>{const b=best[t.key];h+=`<button class="task${t.key===tk?' cur':''}" data-k="${t.key}"><span class="meta"><span>${t.tag}</span>${b!=null?`<span class="${b>=90?'pass':''}">${b>=90?'✓ Passed':'Best'} ${b}</span>`:''}</span><b>Task ${t.n}: ${t.title}</b><small class="mr">कार्य ${t.n}: ${t.mr}</small></button>`;});
+  }
+  $('#sheetBody').innerHTML=h;$('#sheetBody').scrollTop=0;}
+$('#sheetBody').addEventListener('click',e=>{const t=e.target.closest('.task[data-k]');if(t){startTask(t.dataset.k);closeSheet();}});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{sheetTab=t.dataset.tab;renderSheet();});
+$('#menuBtn').onclick=()=>openSheet('tasks');$('#closeSheet').onclick=closeSheet;
+
+let start='w1';try{const s=localStorage.getItem('wfl-cur');if(s&&TASKS.some(t=>t.key===s))start=s;}catch(e){}
+{const h=location.hash.slice(1);if(TASKS.some(t=>t.key===h))start=h;}
+startTask(start);requestAnimationFrame(()=>fit(true));
+</script>
+</body>
+</html>

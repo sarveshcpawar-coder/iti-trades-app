@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
@@ -163,7 +164,7 @@ class _RegisterTabState extends State<RegisterTab> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Edit batch',
+                            tooltip: tr(context, 'Edit batch'),
                             onPressed: () => _open(BatchFormScreen(batch: b)),
                             icon: const Icon(Icons.edit_outlined),
                           ),
@@ -335,7 +336,9 @@ class _RegisterTabState extends State<RegisterTab> {
         if (app.profile != null) ...[
           const SizedBox(height: 18),
           Text(
-            app.offline
+            app.loginEnded
+                ? 'Saved only on this phone. Log in again to save it online.'
+                : app.offline
                 ? 'Saved on this phone. It goes online when the internet is '
                       'back.'
                 : 'Saved online. Linked trainees see their own part.',

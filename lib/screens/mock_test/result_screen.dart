@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
 import '../../models/mock_test.dart';
 import '../../state/app_state.dart';

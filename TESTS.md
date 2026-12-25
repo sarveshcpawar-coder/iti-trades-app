@@ -1,8 +1,9 @@
 # Test questions
 
-Each trade has one question file inside the app, `assets/tests/<trade>.json`,
-and its pictures in `assets/tests/img/`. A corrected question reaches phones
-with the next app update.
+Each trade has one question file, `assets/tests/<trade>.json`, and its pictures
+in `assets/tests/img/`. The app downloads them from `online/`: after a change
+run `python3 tool/build_online.py` and commit both. Once that is on the main
+branch, phones get it the next time the app opens. No app update is needed.
 
 The app builds the tests by itself:
 

@@ -1,18 +1,21 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show SystemNavigator;
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../l10n/tr.dart';
 import '../models/catalog.dart';
 import '../models/content.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
+import '../widgets/message.dart';
 import 'trainee/home_tab.dart';
 import 'trainee/lab_tab.dart';
 import 'trainee/progress_tab.dart';
 import 'trainee/videos_tab.dart';
 import 'content_screen.dart';
+import 'help_screens.dart' show openPlayStore;
 import 'register/register_tab.dart';
 import 'video_screen.dart';
 import 'trade_screen.dart';
@@ -28,6 +31,18 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  bool _busy = false;
+
+  Future<void> _loginAgain(AppState app) async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    final problem = await app.loginAgain();
+    if (mounted) setState(() => _busy = false);
+    if (problem != null) {
+      messenger.showSnackBar(SnackBar(content: Text(problem)));
+    }
+  }
+
   /// The phone's back button: first to the home tab, then asks before
   /// leaving the app.
   Future<void> _back(AppState app) async {
@@ -96,7 +111,30 @@ class _HomeShellState extends State<HomeShell> {
             NavItem(Icons.person_rounded, 'Profile'),
           ];
     final tab = app.homeTab.clamp(0, pages.length - 1);
-    final stack = IndexedStack(index: tab, children: pages);
+    final stack = Column(
+      children: [
+        if (app.loginEnded)
+          TopNotice(
+            key: const Key('loginAgain'),
+            text:
+                'Your Google login has ended. New changes stay only on this '
+                'phone.',
+            action: 'Log in again',
+            onTap: _busy ? null : () => _loginAgain(app),
+          )
+        else if (app.updateReady)
+          TopNotice(
+            key: const Key('updateApp'),
+            text: 'A new version of the app is ready.',
+            action: 'Update',
+            onTap: () => openPlayStore(context),
+            onClose: app.updateLater,
+          ),
+        Expanded(
+          child: IndexedStack(index: tab, children: pages),
+        ),
+      ],
+    );
     if (isWide(context)) {
       return Scaffold(
         body: Row(
@@ -183,8 +221,8 @@ class _TradesTabState extends State<TradesTab> {
             child: TextField(
               key: const Key('search'),
               onChanged: (v) => setState(() => _q = v),
-              decoration: const InputDecoration(
-                hintText: 'Search trades, e.g. Fitter, फिटर',
+              decoration: InputDecoration(
+                hintText: tr(context, 'Search trades, e.g. Fitter, फिटर'),
                 prefixIcon: Icon(Icons.search, color: K.ink),
               ),
             ),
@@ -564,7 +602,7 @@ class _VideosSection extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remove',
+                      tooltip: tr(context, 'Remove'),
                       icon: const Icon(Icons.delete_outline, color: K.muted),
                       onPressed: () => app.removeVideo(v),
                     ),

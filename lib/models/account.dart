@@ -200,6 +200,17 @@ class JoinRequest {
     traineeId: traineeId,
   );
 
+  JoinRequest withTeacherName(String name) => JoinRequest(
+    code: code,
+    teacher: teacher,
+    teacherName: name,
+    trainee: trainee,
+    sent: sent,
+    status: status,
+    batchId: batchId,
+    traineeId: traineeId,
+  );
+
   Map<String, Object> toJson() => {
     'code': code,
     'teacher': teacher,

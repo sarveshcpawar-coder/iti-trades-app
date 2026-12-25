@@ -1,10 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
+import '../../models/content.dart' show testInfo;
 import '../../models/mock_test.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/layout.dart';
+import '../../widgets/message.dart';
 import '../help_screens.dart' show LinkRow;
 import 'parts.dart';
 import 'result_screen.dart';
@@ -38,6 +41,17 @@ class _TestsScreenState extends State<TestsScreen> {
   late int? _year = widget.year;
   String? _trade;
 
+  /// The trade being downloaded, and whether that failed.
+  String? _getting;
+  bool _failed = false;
+
+  Future<void> _get(AppState app, String trade) async {
+    _getting = trade;
+    _failed = false;
+    final ok = await app.loadBank(trade);
+    if (mounted && _getting == trade) setState(() => _failed = !ok);
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
@@ -45,7 +59,7 @@ class _TestsScreenState extends State<TestsScreen> {
     final shown = [
       for (final t in trades)
         if (widget.tradeIds.contains(t.id) &&
-            (questionBanks[t.id] != null ||
+            (testInfo(t.id) != null ||
                 (!widget.reading && sharedEmployability(1).isNotEmpty)))
           t,
     ];
@@ -69,6 +83,23 @@ class _TestsScreenState extends State<TestsScreen> {
       (t) => t.id == _trade,
       orElse: () => shown.first,
     );
+    if (!app.bankReady(trade.id)) {
+      if (_getting != trade.id) _get(app, trade.id);
+      return TestsPage(
+        title: title,
+        sub: '${trade.name} · ${trade.nameMr}',
+        children: [
+          DownloadMessage(
+            what: 'questions',
+            onRetry: _failed
+                ? () => setState(() {
+                    _get(app, trade.id);
+                  })
+                : null,
+          ),
+        ],
+      );
+    }
     // A trade without its own questions still has employability.
     final bank =
         questionBanks[trade.id] ??
@@ -191,12 +222,12 @@ class _TestsScreenState extends State<TestsScreen> {
       padding: const EdgeInsets.only(top: 20, bottom: 8),
       child: Text.rich(
         TextSpan(
-          text: text,
+          text: tr(context, text),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           children: [
             if (more.isNotEmpty)
               TextSpan(
-                text: ' · $more',
+                text: ' · ${tr(context, more)}',
                 style: const TextStyle(
                   color: K.muted,
                   fontSize: 13,

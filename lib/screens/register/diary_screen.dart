@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../models/split_up.dart';
 import '../../state/app_state.dart';
@@ -74,7 +75,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     children: [
       IconButton(
         key: const Key('prevWeek'),
-        tooltip: 'Previous week',
+        tooltip: tr(context, 'Previous week'),
         onPressed: () => setState(
           () => _mon = DateTime(_mon.year, _mon.month, _mon.day - 7),
         ),
@@ -94,7 +95,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       ),
       IconButton(
         key: const Key('nextWeek'),
-        tooltip: 'Next week',
+        tooltip: tr(context, 'Next week'),
         onPressed: () => setState(
           () => _mon = DateTime(_mon.year, _mon.month, _mon.day + 7),
         ),
@@ -285,7 +286,7 @@ class _DayCard extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              text: '$label  ',
+              text: '${tr(context, label)}  ',
               style: const TextStyle(color: K.muted, fontSize: 12.5),
             ),
             TextSpan(

@@ -40,8 +40,11 @@ Future<void> signIn(WidgetTester tester, {bool trainee = false}) async {
   await tapKey(tester, 'saveTrades');
 }
 
-String textOf(WidgetTester tester, String key) =>
-    tester.widget<Text>(find.byKey(Key(key))).data!;
+String textOf(WidgetTester tester, String key) => tester
+    .widget<Text>(
+      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
+    )
+    .data!;
 
 Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.ensureVisible(find.byKey(Key(key), skipOffstage: false));

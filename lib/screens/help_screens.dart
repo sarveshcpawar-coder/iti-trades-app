@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/tr.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'mock_test/parts.dart' show TestsPage;
@@ -21,6 +22,13 @@ Future<void> openPrivacyPolicy(BuildContext context) => _open(
   context,
   Uri.parse(privacyPolicyUrl),
   'Could not open the page. Check your internet.',
+);
+
+/// The app's page on Google Play.
+Future<void> openPlayStore(BuildContext context) => _open(
+  context,
+  Uri.parse('https://play.google.com/store/apps/details?id=com.kaushalya.iti'),
+  'Could not open Google Play. Check your internet.',
 );
 
 /// Opens the phone's mail app with a message to support, started with what
@@ -230,11 +238,13 @@ class LinkRow extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing.isNotEmpty)
+          if (trailing.isNotEmpty) ...[
+            const SizedBox(width: 8),
             Text(
               trailing,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
             ),
+          ],
           const Icon(Icons.chevron_right),
         ],
       ),

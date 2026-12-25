@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import 'l10n/tr.dart';
 
 /// Kaushalya's look, from the youthful v2 design: warm cream pages, ink
 /// outlines with hard shadows, deep green, saffron and sunny yellow.
@@ -12,6 +14,11 @@ class K {
   static const version =
       '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: 'test')} '
       '(${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: 'local')})';
+
+  /// The build number, or null in a build made by hand.
+  static final build = int.tryParse(
+    const String.fromEnvironment('FLUTTER_BUILD_NUMBER'),
+  );
 
   static const notGovt =
       'Kaushalya is an independent app. It is not a government app and is '

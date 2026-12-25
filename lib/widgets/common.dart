@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../l10n/tr.dart';
 import '../models/catalog.dart';
 import '../state/app_state.dart';
 import '../screens/account/sign_up_screen.dart';
@@ -197,7 +198,7 @@ class AccountMenu extends StatelessWidget {
     );
     return PopupMenuButton<VoidCallback>(
       key: const Key('accountMenu'),
-      tooltip: 'My account',
+      tooltip: tr(context, 'My account'),
       position: PopupMenuPosition.under,
       offset: const Offset(0, 6),
       color: K.paper,
@@ -252,6 +253,78 @@ class EmptyState extends StatelessWidget {
 }
 
 /// Profile tab, shared by instructors and trainees.
+/// The daily attendance reminder: off, or the time it comes.
+class _ReminderRow extends StatelessWidget {
+  const _ReminderRow();
+
+  Future<void> _pick(BuildContext context, AppState app) async {
+    final at = app.remindAt ?? 10 * 60;
+    final time = await showTimePicker(
+      context: context,
+      helpText: tr(context, 'Remind me at'),
+      initialTime: TimeOfDay(hour: at ~/ 60, minute: at % 60),
+    );
+    if (time == null) return;
+    final allowed = await app.reminders!.ask().catchError((_) => false);
+    if (allowed) return app.setRemindAt(time.hour * 60 + time.minute);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Notifications are not allowed. Turn them on for Kaushalya in your '
+          "phone's settings, then try again.",
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final at = app.remindAt;
+    return LinkRow(
+      key: const Key('reminder'),
+      icon: Icons.notifications_active_outlined,
+      color: K.sun,
+      title: 'Attendance reminder',
+      line: at == null
+          ? 'Reminds you if a working day is not marked'
+          : 'On working days, if it is not marked',
+      trailing: at == null
+          ? 'Off'
+          : TimeOfDay(hour: at ~/ 60, minute: at % 60).format(context),
+      onTap: () async {
+        if (at == null) return _pick(context, app);
+        final change = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: K.cream,
+            title: const Text('Attendance reminder'),
+            content: const Text(
+              'Comes on working days when a class is not marked. It does not '
+              'come on holidays or on your leave.',
+            ),
+            actions: [
+              TextButton(
+                key: const Key('reminderOff'),
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Turn off'),
+              ),
+              FilledButton(
+                key: const Key('reminderTime'),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Change time'),
+              ),
+            ],
+          ),
+        );
+        if (change == false) await app.setRemindAt(null);
+        if (change == true && context.mounted) await _pick(context, app);
+      },
+    );
+  }
+}
+
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
 
@@ -308,7 +381,7 @@ class ProfileTab extends StatelessWidget {
                     if (p != null)
                       IconButton(
                         key: const Key('editProfile'),
-                        tooltip: 'Edit my details',
+                        tooltip: tr(context, 'Edit my details'),
                         icon: const Icon(Icons.edit_outlined),
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -367,6 +440,17 @@ class ProfileTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
+              if (app.reminders != null && u?.role == Role.instructor)
+                const _ReminderRow(),
+              LinkRow(
+                key: const Key('language'),
+                icon: Icons.translate,
+                color: K.mint,
+                title: 'भाषा / Language',
+                line: 'Menus and buttons',
+                trailing: app.marathiMenus ? 'मराठी' : 'English',
+                onTap: () => app.setMarathiMenus(!app.marathiMenus),
+              ),
               LinkRow(
                 key: const Key('help'),
                 icon: Icons.help_outline,
