@@ -164,6 +164,22 @@ void main() {
     expect(titles(p, 1), isNot(contains('Welding')));
     expect(titles(p, 1), contains('Soldering'));
     expect(id(p, 1, 'Mason Work'), 'plumber-y1-nimi-m7-s1');
+
+    // Topics the 2025 syllabus added.
+    expect(titles(c, 1), isNot(contains('Database Management Systems')));
+    expect(titles(c, 1), containsAll(['Python Programming', 'MySQL Database']));
+    expect(
+      titles(bank('electrician'), 2),
+      contains('Electric Vehicle Charging'),
+    );
+    expect(
+      titles(w, 2),
+      contains('Smart Wiring, EV Charging and Cable Jointing'),
+    );
+    expect(
+      w.modules(TestKind.nimi, 1).where((m) => m.title == 'Earthing').length,
+      1,
+    );
   });
 
   test('subject tests; employability is shared by every trade', () {
