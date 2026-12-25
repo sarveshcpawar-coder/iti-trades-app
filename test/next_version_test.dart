@@ -295,6 +295,8 @@ void main() {
 
     await open('help');
     expect(find.byKey(const Key('reportProblem')), findsOneWidget);
+    await tester.ensureVisible(find.text('I cannot print a test'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('I cannot print a test'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Finish the test first'), findsOneWidget);

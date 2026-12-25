@@ -32,24 +32,32 @@ String stateLabel(QState s) => switch (s) {
 /// options, Save & Next, Mark for Review & Next, Clear Response, and a
 /// numbered question palette with a Submit button.
 class TestScreen extends StatefulWidget {
-  const TestScreen({super.key, required this.test, required this.questions});
+  TestScreen({super.key, required this.test, required List<Question> questions})
+    : attempt = Attempt(test, questions);
+
+  /// Goes on with a test that was left in the middle.
+  TestScreen.resume(this.attempt, {super.key}) : test = attempt.test;
+
   final MockTest test;
-  final List<Question> questions;
+  final Attempt attempt;
 
   @override
   State<TestScreen> createState() => _TestScreenState();
 }
 
 class _TestScreenState extends State<TestScreen> {
-  late final Attempt _a = Attempt(widget.test, widget.questions);
+  late final Attempt _a = widget.attempt;
+  late final AppState _app = AppScope.read(context);
+  late final AppLifecycleListener _life;
   final _scaffold = GlobalKey<ScaffoldState>();
   Timer? _timer;
-  QLang _lang = QLang.both;
   bool _done = false;
 
   @override
   void initState() {
     super.initState();
+    // Keeps the time used as well when the app is put away.
+    _life = AppLifecycleListener(onInactive: _keep);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       // The clock stops while an explanation is open.
       if (_a.checked[_a.current]) return;
@@ -61,8 +69,19 @@ class _TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _life.dispose();
     _strip.dispose();
     super.dispose();
+  }
+
+  void _keep() {
+    if (!_done) _app.keepTest(_a);
+  }
+
+  /// Changes the attempt and saves it, in case the app closes.
+  void _change(VoidCallback f) {
+    setState(f);
+    _keep();
   }
 
   Question get _q => _a.questions[_a.current];
@@ -72,7 +91,7 @@ class _TestScreenState extends State<TestScreen> {
   final _strip = ScrollController();
 
   void _go(int i) {
-    setState(() => _a.go(i));
+    _change(() => _a.go(i));
     if (_strip.hasClients) {
       _strip.animateTo(
         (i * 44.0 - 130).clamp(0, _strip.position.maxScrollExtent),
@@ -83,7 +102,7 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   void _saveNext() {
-    setState(() => _a.marked[_a.current] = false);
+    _change(() => _a.marked[_a.current] = false);
     if (_last) {
       _openPalette();
     } else {
@@ -92,7 +111,7 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   void _markNext() {
-    setState(() => _a.marked[_a.current] = true);
+    _change(() => _a.marked[_a.current] = true);
     if (_last) {
       _openPalette();
     } else {
@@ -154,8 +173,8 @@ class _TestScreenState extends State<TestScreen> {
     }
     _done = true;
     _timer?.cancel();
-    final r = _a.finish(_lang);
-    AppScope.of(context).saveScore(r.test.id, r.percent);
+    final r = _a.finish();
+    _app.finishTest(r);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => ResultScreen(result: r, timeUp: timeUp),
@@ -169,7 +188,11 @@ class _TestScreenState extends State<TestScreen> {
         builder: (c) => AlertDialog(
           backgroundColor: K.paper,
           title: Text('Leave the test?', style: K.serifStyle(22)),
-          content: const Text('Your answers will not be saved.'),
+          content: Text(
+            _a.answered == 0
+                ? 'You have not answered any question yet.'
+                : 'Your answers are kept. You can continue this test later.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
@@ -177,7 +200,7 @@ class _TestScreenState extends State<TestScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Leave', style: TextStyle(color: Colors.red)),
+              child: const Text('Leave'),
             ),
           ],
         ),
@@ -203,7 +226,9 @@ class _TestScreenState extends State<TestScreen> {
         if (didPop) return;
         if (await _confirmLeave() && context.mounted) {
           _timer?.cancel();
+          _keep();
           Navigator.of(context).pop();
+          _app.refresh();
         }
       },
       child: Scaffold(
@@ -340,8 +365,8 @@ class _TestScreenState extends State<TestScreen> {
 
   Widget _questionPane() {
     final q = _q;
-    final mr = _lang != QLang.english;
-    final en = _lang != QLang.marathi || q.qMr.isEmpty;
+    final mr = _a.lang != QLang.english;
+    final en = _a.lang != QLang.marathi || q.qMr.isEmpty;
     return ListView(
       key: ValueKey(_a.current),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
@@ -373,13 +398,13 @@ class _TestScreenState extends State<TestScreen> {
                             ? Icons.flag
                             : Icons.outlined_flag,
                       ),
-                      onPressed: () => setState(
+                      onPressed: () => _change(
                         () => _a.marked[_a.current] = !_a.marked[_a.current],
                       ),
                     ),
                   _LangSwitch(
-                    value: _lang,
-                    onChanged: (l) => setState(() => _lang = l),
+                    value: _a.lang,
+                    onChanged: (l) => setState(() => _a.lang = l),
                   ),
                 ],
               ),
@@ -408,11 +433,11 @@ class _TestScreenState extends State<TestScreen> {
                                 key: Key('option$i'),
                                 letter: String.fromCharCode(65 + i),
                                 text:
-                                    _lang == QLang.marathi &&
+                                    _a.lang == QLang.marathi &&
                                         q.optionMr(i).isNotEmpty
                                     ? q.optionMr(i)
                                     : q.options[i],
-                                textMr: _lang == QLang.both
+                                textMr: _a.lang == QLang.both
                                     ? q.optionMr(i)
                                     : '',
                                 image: q.optionImage(i),
@@ -420,7 +445,7 @@ class _TestScreenState extends State<TestScreen> {
                                     ? OptionLook.picked
                                     : OptionLook.plain,
                                 onTap: () =>
-                                    setState(() => _a.chosen[_a.current] = i),
+                                    _change(() => _a.chosen[_a.current] = i),
                               ),
                             ),
                       ],
@@ -501,7 +526,7 @@ class _TestScreenState extends State<TestScreen> {
                       color: K.lime,
                       onTap: _a.chosen[_a.current] == null
                           ? null
-                          : () => setState(() => _a.checked[_a.current] = true),
+                          : () => _change(() => _a.checked[_a.current] = true),
                     ),
             ),
             const SizedBox(width: 8),
@@ -548,7 +573,7 @@ class _TestScreenState extends State<TestScreen> {
               key: const Key('clear'),
               onTap: _a.chosen[_a.current] == null
                   ? null
-                  : () => setState(() => _a.chosen[_a.current] = null),
+                  : () => _change(() => _a.chosen[_a.current] = null),
             ),
             _SmallAction(
               'Mark for review & next',

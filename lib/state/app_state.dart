@@ -203,6 +203,62 @@ class AppState extends ChangeNotifier {
     await prefs.setString(_bestKey, jsonEncode(bestScores));
   }
 
+  static const _openKey = 'test_open';
+  static const _pastKey = 'test_past';
+  static const _wrongKey = 'test_wrong';
+
+  /// How many unfinished tests and past results are kept.
+  static const _openMax = 3, _pastMax = 20;
+
+  /// Tests left in the middle, as [Attempt.toJson], newest first.
+  final List<Map> openTests = [];
+
+  /// Finished tests, as [Result.toJson], newest first.
+  final List<Map> pastTests = [];
+
+  /// Ids of questions answered wrong and not yet right, newest first.
+  final List<String> wrongQuestions = [];
+
+  /// Keeps a running test, so that it can be continued after the app closes.
+  /// Does not refresh the screens; see [refresh].
+  Future<void> keepTest(Attempt a) async {
+    openTests.removeWhere((t) => t['t'] == a.test.id);
+    if (a.answered > 0) openTests.insert(0, a.toJson());
+    if (openTests.length > _openMax) openTests.length = _openMax;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_openKey, jsonEncode(openTests));
+  }
+
+  /// Saves the score, the answers and the wrong questions of a test.
+  Future<void> finishTest(Result r) async {
+    openTests.removeWhere((t) => t['t'] == r.test.id);
+    for (var i = 0; i < r.questions.length; i++) {
+      if (r.chosen[i] == null) continue;
+      final id = r.questions[i].id;
+      wrongQuestions.remove(id);
+      if (!r.isRight(i)) wrongQuestions.insert(0, id);
+    }
+    final practice = r.test.kind == TestKind.practice;
+    if (!practice) {
+      pastTests.insert(0, r.toJson());
+      if (pastTests.length > _pastMax) pastTests.length = _pastMax;
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_openKey, jsonEncode(openTests));
+    await prefs.setString(_pastKey, jsonEncode(pastTests));
+    await prefs.setStringList(_wrongKey, wrongQuestions);
+    if (!practice) await saveScore(r.test.id, r.percent);
+  }
+
+  static List<Map> _readMaps(Object? raw) {
+    try {
+      return (jsonDecode(raw as String) as List).cast<Map>().toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
   static const _labKey = 'lab_best';
 
   /// Best score (percent) of each lab task, by [Lab.scoreKey].
@@ -572,6 +628,9 @@ class AppState extends ChangeNotifier {
     PreviewStore._key,
     _videosKey,
     _bestKey,
+    _openKey,
+    _pastKey,
+    _wrongKey,
     _labKey,
     _percentKey,
     _lastVideoKey,
@@ -619,6 +678,19 @@ class AppState extends ChangeNotifier {
           id: max(a[id] ?? 0, b[id] ?? 0),
       });
     }
+    final past = {
+      for (final j in [
+        ..._readMaps(theirs[_pastKey]),
+        ..._readMaps(mine[_pastKey]),
+      ])
+        '${j['at']}': j,
+    };
+    if (past.isNotEmpty) {
+      final newest = past.keys.toList()..sort((a, b) => b.compareTo(a));
+      out[_pastKey] = jsonEncode([
+        for (final k in newest.take(_pastMax)) past[k],
+      ]);
+    }
     final bought = {
       ...((mine[PreviewStore._key] as List?) ?? const []),
       ...((theirs[PreviewStore._key] as List?) ?? const []),
@@ -650,6 +722,15 @@ class AppState extends ChangeNotifier {
         ..clear()
         ..addAll(_readInts(prefs.getString(key)));
     }
+    openTests
+      ..clear()
+      ..addAll(_readMaps(prefs.getString(_openKey)));
+    pastTests
+      ..clear()
+      ..addAll(_readMaps(prefs.getString(_pastKey)));
+    wrongQuestions
+      ..clear()
+      ..addAll(prefs.getStringList(_wrongKey) ?? const []);
     videos.clear();
     videoPositions.clear();
     videoMarks.clear();

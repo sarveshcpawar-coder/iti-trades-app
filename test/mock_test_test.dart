@@ -470,8 +470,11 @@ void main() {
         iti: 'Govt. ITI, Pune',
         instructor: 'S. R. Patil',
       );
-      final english = await answerPaperPages(a.finish(QLang.english), d);
-      final both = await answerPaperPages(a.finish(), d);
+      final english = await answerPaperPages(
+        (a..lang = QLang.english).finish(),
+        d,
+      );
+      final both = await answerPaperPages((a..lang = QLang.both).finish(), d);
       expect(english.length, greaterThan(3));
       expect(both.length, greaterThan(english.length));
       final pdf = await answerPaperPdf(a.finish(), d);
