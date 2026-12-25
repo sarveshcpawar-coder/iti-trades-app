@@ -18,7 +18,9 @@ val keyProps = Properties().apply {
 
 android {
     namespace = "com.kaushalya.iti"
-    compileSdk = flutter.compileSdkVersion
+    // The reminder plugin needs 37; go back to flutter.compileSdkVersion when
+    // that is as high.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

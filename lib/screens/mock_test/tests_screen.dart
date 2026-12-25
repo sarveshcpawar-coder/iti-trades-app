@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
 import '../../models/mock_test.dart';
 import '../../state/app_state.dart';
@@ -191,12 +192,12 @@ class _TestsScreenState extends State<TestsScreen> {
       padding: const EdgeInsets.only(top: 20, bottom: 8),
       child: Text.rich(
         TextSpan(
-          text: text,
+          text: tr(context, text),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           children: [
             if (more.isNotEmpty)
               TextSpan(
-                text: ' · $more',
+                text: ' · ${tr(context, more)}',
                 style: const TextStyle(
                   color: K.muted,
                   fontSize: 13,

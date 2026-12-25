@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show SystemNavigator;
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../l10n/tr.dart';
 import '../models/catalog.dart';
 import '../models/content.dart';
 import '../state/app_state.dart';
@@ -183,8 +184,8 @@ class _TradesTabState extends State<TradesTab> {
             child: TextField(
               key: const Key('search'),
               onChanged: (v) => setState(() => _q = v),
-              decoration: const InputDecoration(
-                hintText: 'Search trades, e.g. Fitter, फिटर',
+              decoration: InputDecoration(
+                hintText: tr(context, 'Search trades, e.g. Fitter, फिटर'),
                 prefixIcon: Icon(Icons.search, color: K.ink),
               ),
             ),
@@ -564,7 +565,7 @@ class _VideosSection extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remove',
+                      tooltip: tr(context, 'Remove'),
                       icon: const Icon(Icons.delete_outline, color: K.muted),
                       onPressed: () => app.removeVideo(v),
                     ),

@@ -3,9 +3,10 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:printing/printing.dart';
 
+import '../l10n/tr.dart';
 import '../models/pdf_index.dart';
 import '../state/app_state.dart';
 import '../theme.dart';

@@ -109,9 +109,7 @@ void main() {
       // The engine must come before the drawings.
       expect(
         html,
-        matches(
-          RegExp('src="anim.js"></script>\\s*<script src="$drawings"'),
-        ),
+        matches(RegExp('src="anim.js"></script>\\s*<script src="$drawings"')),
       );
       // Lessons can be in the page or in its lessons_*.js files.
       final lessons = RegExp(r'src="(lessons_\w+\.js)"')

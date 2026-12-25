@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
@@ -37,7 +38,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
           onBack: () => Navigator.of(context).pop(),
           actions: [
             IconButton(
-              tooltip: 'Previous month',
+              tooltip: tr(context, 'Previous month'),
               onPressed: () =>
                   setState(() => _m = DateTime(_m.year, _m.month - 1)),
               icon: const Icon(Icons.chevron_left, color: Colors.white),
@@ -50,7 +51,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               ),
             ),
             IconButton(
-              tooltip: 'Next month',
+              tooltip: tr(context, 'Next month'),
               onPressed: () =>
                   setState(() => _m = DateTime(_m.year, _m.month + 1)),
               icon: const Icon(Icons.chevron_right, color: Colors.white),

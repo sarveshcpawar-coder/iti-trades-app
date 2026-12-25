@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
@@ -163,7 +164,7 @@ class _RegisterTabState extends State<RegisterTab> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Edit batch',
+                            tooltip: tr(context, 'Edit batch'),
                             onPressed: () => _open(BatchFormScreen(batch: b)),
                             icon: const Icon(Icons.edit_outlined),
                           ),

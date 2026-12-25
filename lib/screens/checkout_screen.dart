@@ -1,7 +1,8 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../l10n/tr.dart';
 import '../models/catalog.dart';
 import '../models/content.dart';
 import '../state/app_state.dart';
@@ -101,8 +102,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         key: const Key('promo'),
                         controller: _promo,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
-                          hintText: 'Have a promo code?',
+                        decoration: InputDecoration(
+                          hintText: tr(context, 'Have a promo code?'),
                         ),
                       ),
                     ),
@@ -255,7 +256,7 @@ class _ItemCard extends StatelessWidget {
         ),
         if (onRemove != null)
           IconButton(
-            tooltip: 'Remove',
+            tooltip: tr(context, 'Remove'),
             onPressed: onRemove,
             icon: const Icon(Icons.close, color: K.muted),
           ),

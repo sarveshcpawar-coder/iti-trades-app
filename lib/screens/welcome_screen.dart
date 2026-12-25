@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../l10n/tr.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'account/sign_up_screen.dart';
@@ -115,6 +116,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
             children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: InkChip(
+                  AppScope.of(context).marathiMenus ? 'English' : 'मराठी',
+                  key: const Key('language'),
+                  onTap: () {
+                    final app = AppScope.read(context);
+                    app.setMarathiMenus(!app.marathiMenus);
+                  },
+                ),
+              ),
               const Center(child: KaushalyaLogo(size: 110)),
               const SizedBox(height: 18),
               Text(

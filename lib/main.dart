@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
 import 'firebase_options.dart';
+import 'l10n/tr.dart';
 import 'screens/account/trade_picker.dart';
 import 'screens/home_shell.dart';
 import 'screens/welcome_screen.dart';
@@ -53,7 +54,10 @@ class KaushalyaApp extends StatelessWidget {
         builder: (context, child) {
           final side = MediaQuery.sizeOf(context).shortestSide;
           if (side > 0) keepUpright(phone: side < 600);
-          return child!;
+          return MenuLanguage(
+            marathi: AppScope.of(context).marathiMenus,
+            child: child!,
+          );
         },
         home: const _Root(),
       ),

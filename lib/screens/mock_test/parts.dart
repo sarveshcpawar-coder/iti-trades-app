@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/mock_test.dart';
 import '../../models/videos.dart';
 import '../../theme.dart';
@@ -111,7 +112,7 @@ class QuestionPicture extends StatelessWidget {
                   right: 4,
                   top: 4,
                   child: IconButton(
-                    tooltip: 'Close',
+                    tooltip: tr(context, 'Close'),
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(c),
                   ),
@@ -202,8 +203,8 @@ class OptionTile extends StatelessWidget {
                       child: Image.asset(
                         'assets/tests/img/$image.png',
                         filterQuality: FilterQuality.medium,
-                        semanticLabel: 'Option $letter picture',
-                        errorBuilder: (_, _, _) => Text(text),
+                        semanticLabel: tr(context, 'Option $letter picture'),
+                        errorBuilder: (_, _, _) => PlainText(text),
                       ),
                     ),
                   )
@@ -290,11 +291,11 @@ class ExplanationBox extends StatelessWidget {
           style: K.mrStyle(14, color: K.ink, weight: FontWeight.w800),
         ),
         if (q.explainMr.isNotEmpty)
-          Text(
+          PlainText(
             q.explainMr,
             style: K.mrStyle(16, color: K.ink, weight: FontWeight.w600),
           ),
-        if (q.explain.isNotEmpty) Text(q.explain),
+        if (q.explain.isNotEmpty) PlainText(q.explain),
       ],
     ),
   );
@@ -421,12 +422,12 @@ class QuestionText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showMr)
-          Text(
+          PlainText(
             q.qMr,
             style: K.mrStyle(19, color: K.ink, weight: FontWeight.w800),
           ),
         if (en || !showMr)
-          Text(
+          PlainText(
             q.q,
             style: showMr
                 ? const TextStyle(color: K.muted, fontSize: 15)

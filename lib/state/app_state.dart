@@ -305,8 +305,22 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  static const _languageKey = 'menu_language';
+
+  /// Menus and buttons in Marathi. Kept per phone, so that the login page
+  /// has it too.
+  bool marathiMenus = false;
+
+  Future<void> setMarathiMenus(bool on) async {
+    marathiMenus = on;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_languageKey, on ? 'mr' : 'en');
+  }
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
+    marathiMenus = prefs.getString(_languageKey) == 'mr';
     final name = prefs.getString('user_name');
     final role = prefs.getString('user_role');
     final saved = prefs.getString(_profileKey);

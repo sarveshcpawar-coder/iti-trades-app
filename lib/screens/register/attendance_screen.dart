@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/register.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
@@ -55,7 +56,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         children: [
                           IconButton(
                             key: const Key('prevDay'),
-                            tooltip: 'Previous day',
+                            tooltip: tr(context, 'Previous day'),
                             onPressed: () => _go(-1),
                             icon: const Icon(Icons.chevron_left),
                           ),
@@ -83,7 +84,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           ),
                           IconButton(
                             key: const Key('nextDay'),
-                            tooltip: 'Next day',
+                            tooltip: tr(context, 'Next day'),
                             onPressed: () => _go(1),
                             icon: const Icon(Icons.chevron_right),
                           ),

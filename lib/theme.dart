@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import 'l10n/tr.dart';
 
 /// Kaushalya's look, from the youthful v2 design: warm cream pages, ink
 /// outlines with hard shadows, deep green, saffron and sunny yellow.

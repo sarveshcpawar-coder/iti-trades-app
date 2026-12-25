@@ -479,8 +479,11 @@ void main() {
     await tap('myAttendance');
     expect(find.text('Absent'), findsWidgets);
     expect(
-      tester.widget<Text>(find.byKey(const Key('aboutDay'))).data,
-      'Absent',
+      find.descendant(
+        of: find.byKey(const Key('aboutDay')),
+        matching: find.text('Absent'),
+      ),
+      findsOneWidget,
     );
     await tap('back');
     await tap('myDiaryTile');

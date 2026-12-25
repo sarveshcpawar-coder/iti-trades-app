@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../../l10n/tr.dart';
 import '../../models/catalog.dart';
 import '../../models/mock_test.dart';
 import '../../state/app_state.dart';
@@ -252,7 +253,7 @@ class _TestScreenState extends State<TestScreen> {
                     children: [
                       _GhostButton(
                         icon: Icons.close,
-                        tooltip: 'Leave test',
+                        tooltip: tr(context, 'Leave test'),
                         onTap: () => Navigator.of(context).maybePop(),
                       ),
                       const SizedBox(width: 12),
@@ -318,7 +319,7 @@ class _TestScreenState extends State<TestScreen> {
                         _GhostButton(
                           key: const Key('openPalette'),
                           icon: Icons.grid_view_rounded,
-                          tooltip: 'All questions',
+                          tooltip: tr(context, 'All questions'),
                           onTap: _openPalette,
                         ),
                       ],
@@ -391,7 +392,7 @@ class _TestScreenState extends State<TestScreen> {
                   if (_pyq)
                     IconButton(
                       key: const Key('flag'),
-                      tooltip: 'Flag question',
+                      tooltip: tr(context, 'Flag question'),
                       color: _a.marked[_a.current] ? K.sun : Colors.white,
                       icon: Icon(
                         _a.marked[_a.current]

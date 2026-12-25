@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../l10n/tr.dart';
 import '../models/videos.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
@@ -152,8 +153,8 @@ class _VideoScreenState extends State<VideoScreen> {
           key: const Key('markLabel'),
           controller: label,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'What happens here, e.g. Threading starts',
+          decoration: InputDecoration(
+            hintText: tr(context, 'What happens here, e.g. Threading starts'),
           ),
           onSubmitted: (_) => Navigator.of(ctx).pop(true),
         ),
@@ -250,7 +251,7 @@ class _VideoScreenState extends State<VideoScreen> {
     if (_full) {
       final exit = IconButton(
         key: const Key('exitFullscreen'),
-        tooltip: 'Exit full screen',
+        tooltip: tr(context, 'Exit full screen'),
         style: IconButton.styleFrom(backgroundColor: Colors.black54),
         onPressed: () => _setFull(false),
         icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
@@ -541,7 +542,7 @@ class _TimestampPanel extends StatelessWidget {
                     ),
                     if (chapters[i].mine)
                       IconButton(
-                        tooltip: 'Remove',
+                        tooltip: tr(context, 'Remove'),
                         visualDensity: VisualDensity.compact,
                         onPressed: () => onRemove(chapters[i]),
                         icon: Icon(
@@ -665,8 +666,8 @@ class _AddVideoSheetState extends State<_AddVideoSheet> {
         TextField(
           key: const Key('videoTitle'),
           controller: _title,
-          decoration: const InputDecoration(
-            hintText: 'Name, e.g. PVC pipe joint',
+          decoration: InputDecoration(
+            hintText: tr(context, 'Name, e.g. PVC pipe joint'),
           ),
         ),
         const SizedBox(height: 10),
@@ -674,7 +675,7 @@ class _AddVideoSheetState extends State<_AddVideoSheet> {
           key: const Key('videoLink'),
           controller: _link,
           keyboardType: TextInputType.url,
-          decoration: const InputDecoration(hintText: 'YouTube link'),
+          decoration: InputDecoration(hintText: tr(context, 'YouTube link')),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -682,8 +683,11 @@ class _AddVideoSheetState extends State<_AddVideoSheet> {
           controller: _chapters,
           minLines: 2,
           maxLines: 5,
-          decoration: const InputDecoration(
-            hintText: 'Timestamps (optional), one per line:\n0:00 Tools\n2:15 Cutting the pipe',
+          decoration: InputDecoration(
+            hintText: tr(
+              context,
+              'Timestamps (optional), one per line:\n0:00 Tools\n2:15 Cutting the pipe',
+            ),
           ),
         ),
         if (_error != null) ...[
