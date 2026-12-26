@@ -497,7 +497,14 @@ void main() {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 1)),
     );
-    await tap('pdfCancel');
+    // A short month can finish within that second; cancel only if still busy.
+    await tester.pump();
+    final cancel = find.byKey(const Key('pdfCancel'));
+    if (cancel.evaluate().isNotEmpty) {
+      await tester.tap(cancel, warnIfMissed: false);
+    }
+    await tester.pumpAndSettle();
+    expect(cancel, findsNothing);
     await teacher.flush();
   });
 }

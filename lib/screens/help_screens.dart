@@ -17,6 +17,29 @@ Future<void> _open(BuildContext context, Uri uri, String orElse) async {
   if (!ok) messenger.showSnackBar(SnackBar(content: Text(orElse)));
 }
 
+/// Official government pages for the information the app uses. Google Play
+/// asks apps with government information to link to its source.
+const officialSources = [
+  (
+    'srcDgt',
+    'DGT, Government of India',
+    'dgt.gov.in',
+    'https://dgt.gov.in',
+  ),
+  (
+    'srcCts',
+    'CTS syllabus and guidelines (DGT)',
+    'dgt.gov.in/en/cts-guidelines-details',
+    'https://dgt.gov.in/en/cts-guidelines-details',
+  ),
+  (
+    'srcBharatSkills',
+    'Bharat Skills (DGT)',
+    'bharatskills.gov.in',
+    'https://bharatskills.gov.in',
+  ),
+];
+
 Future<void> openPrivacyPolicy(BuildContext context) => _open(
   context,
   Uri.parse(privacyPolicyUrl),
@@ -180,6 +203,30 @@ class PoliciesScreen extends StatelessWidget {
       Text('About the app', style: K.serifStyle(20)),
       const SizedBox(height: 8),
       const Text(K.notGovt, style: TextStyle(height: 1.5)),
+      const SizedBox(height: 18),
+      Text('Official sources', style: K.serifStyle(20)),
+      const SizedBox(height: 8),
+      const Text(
+        'Trade syllabi, the CTS exam pattern and other government '
+        'information in this app come from the Directorate General of '
+        'Training (DGT), Government of India. Check the official pages '
+        'below for the latest versions.',
+        style: TextStyle(height: 1.5),
+      ),
+      const SizedBox(height: 10),
+      for (final (key, title, line, url) in officialSources)
+        LinkRow(
+          key: Key(key),
+          icon: Icons.account_balance_outlined,
+          color: K.sky,
+          title: title,
+          line: line,
+          onTap: () => _open(
+            context,
+            Uri.parse(url),
+            'Could not open the page. Check your internet.',
+          ),
+        ),
     ],
   );
 }

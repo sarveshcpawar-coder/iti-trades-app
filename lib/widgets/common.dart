@@ -382,7 +382,7 @@ class ProfileTab extends StatelessWidget {
                 icon: Icons.description_outlined,
                 color: K.lilac,
                 title: 'Policies',
-                line: 'Privacy and how the app works',
+                line: 'Privacy, official sources, how the app works',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const PoliciesScreen(),
