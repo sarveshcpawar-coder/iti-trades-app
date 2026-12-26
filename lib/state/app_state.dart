@@ -20,7 +20,9 @@ import '../models/videos.dart';
 import '../services/documents.dart';
 import '../services/cloud_store.dart' show CloudConflict;
 import '../services/fetch_text.dart';
-import '../services/identity.dart' show SignedIn;
+import '../services/identity.dart' show LoginEnded, SignedIn;
+import '../services/online_content.dart';
+import '../theme.dart' show K;
 import 'accounts.dart';
 
 export '../models/account.dart' show Role;
@@ -99,11 +101,13 @@ class AppState extends ChangeNotifier {
     PurchaseStore? store,
     Accounts? accounts,
     Documents? documents,
+    OnlineContent? online,
     this.prices = const PriceList(),
     this.syncDelay = const Duration(seconds: 3),
   }) : store = store ?? PreviewStore(),
        accounts = accounts ?? Accounts.preview(),
-       documents = documents ?? Documents();
+       documents = documents ?? Documents(),
+       online = online ?? OnlineContent();
 
   final PurchaseStore store;
   final Accounts accounts;
@@ -169,25 +173,97 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Loads each trade's question file (`assets/tests/<trade>.json`) and the
-  /// best scores. Trades without a file simply have no tests.
-  Future<void> loadQuestionBanks() async {
-    final prefs = await SharedPreferences.getInstance();
-    for (final t in trades) {
-      // Copies downloaded by older versions, which would hide the new files.
-      await prefs.remove('tests_${t.id}');
-      try {
-        final text = await rootBundle.loadString(
-          'assets/tests/${t.id}.json',
-          cache: false,
-        );
-        // The files are large: read them off the main thread on phones.
-        final bank = await compute(QuestionBank.parse, text);
-        if (bank != null) questionBanks[bank.tradeId] = bank;
-        notifyListeners();
-      } catch (_) {}
+  /// The lessons, labs and question files, downloaded when first needed.
+  final OnlineContent online;
+
+  /// Reads the list of online files, gets the question files of the person's
+  /// trades, and then looks for newer ones.
+  Future<void> openOnline() async {
+    await online.open();
+    _onlineChanged();
+    if (await online.refresh()) _onlineChanged();
+  }
+
+  void _onlineChanged() {
+    bankInfo
+      ..clear()
+      ..addAll({
+        for (final MapEntry(:key, value: f) in online.files.entries)
+          if (f.shown > 0) key.substring('tests-'.length): (f.shown, f.years),
+      });
+    notifyListeners();
+    _loadMyBanks();
+  }
+
+  void _loadMyBanks() {
+    for (final id in profile?.trades ?? const <String>[]) {
+      loadBank(id);
+    }
+  }
+
+  /// By question file: the fingerprint of the one in use.
+  final _banks = <String, String>{};
+
+  static const _sharedBank = 'employability';
+
+  /// True when the questions of [tradeId], and the employability questions
+  /// all trades share, are ready to use.
+  bool bankReady(String tradeId) => [tradeId, _sharedBank].every(
+    (t) => _banks.containsKey('tests-$t') || online.files['tests-$t'] == null,
+  );
+
+  /// Gets the questions of [tradeId] for the tests. False if they could not
+  /// be downloaded.
+  Future<bool> loadBank(String tradeId) async {
+    final ok = await Future.wait([_bank(_sharedBank), _bank(tradeId)]);
+    return !ok.contains(false);
+  }
+
+  Future<bool> _bank(String tradeId) async {
+    final name = 'tests-$tradeId';
+    final file = online.files[name];
+    if (file == null || _banks[name] == file.sha) return true;
+    final text = await online.load(name);
+    // The files are large: read them off the main thread on phones.
+    final bank = text == null ? null : await compute(QuestionBank.parse, text);
+    if (bank == null) return _banks.containsKey(name);
+    _banks[name] = file.sha;
+    if (tradeId == _sharedBank) {
+      employabilityBank = bank;
+    } else {
+      questionBanks[tradeId] = bank;
     }
     notifyListeners();
+    return true;
+  }
+
+  /// True when Google Play has a newer version of the app.
+  bool get updateReady =>
+      !_updateLater && online.latestBuild > (K.build ?? 1 << 31);
+  bool _updateLater = false;
+
+  void updateLater() {
+    _updateLater = true;
+    notifyListeners();
+  }
+
+  static const _lessonsKey = 'lessons_done';
+
+  /// Ticked lessons by lesson page, in the page's own ids.
+  final Map<String, List> lessonsDone = {};
+
+  Future<void> saveLessonsDone(String page, List done) async {
+    lessonsDone[page] = done;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_lessonsKey, jsonEncode(lessonsDone));
+  }
+
+  static Map<String, List> _readLists(Object? raw) {
+    try {
+      return (jsonDecode(raw as String) as Map).cast<String, List>();
+    } catch (_) {
+      return {};
+    }
   }
 
   static const _bestKey = 'test_best';
@@ -322,6 +398,7 @@ class AppState extends ChangeNotifier {
     await _loadClass(prefs);
     loaded = true;
     notifyListeners();
+    _loadMyBanks();
     await refreshLinks();
   }
 
@@ -352,7 +429,9 @@ class AppState extends ChangeNotifier {
     await _restorePersonal(prefs);
     await _loadClass(prefs);
     homeTab = 0;
+    loginEnded = false;
     notifyListeners();
+    _loadMyBanks();
     await refreshLinks();
   }
 
@@ -369,6 +448,7 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_scoped(_profileDirtyKey), true);
     notifyListeners();
+    _loadMyBanks();
     await _pushProfile(prefs);
   }
 
@@ -385,6 +465,42 @@ class AppState extends ChangeNotifier {
   /// True when the last try to reach the online class failed, so what is
   /// shown may be old and changes are waiting on this phone.
   bool offline = false;
+
+  /// True when Google has ended the login. The person can go on working, but
+  /// nothing is saved online until [loginAgain].
+  bool loginEnded = false;
+
+  /// Notes why the online class could not be reached, and says it.
+  String _problem(Object e) {
+    if (e is! LoginEnded) return _noNet;
+    loginEnded = true;
+    notifyListeners();
+    return 'Your Google login has ended. Please log in again.';
+  }
+
+  /// Opens the Google login again for the same account. Returns a problem to
+  /// show, or null.
+  Future<String?> loginAgain() async {
+    final p = profile;
+    if (p == null) return null;
+    try {
+      final who = await accounts.identity.signIn();
+      if (who == null) return null;
+      if (who.uid != p.uid) {
+        await accounts.identity.signOut();
+        return p.email.isEmpty
+            ? 'Please choose the same Google account as before.'
+            : 'Please choose ${p.email}. To use another account, log out '
+                  'first.';
+      }
+    } catch (_) {
+      return _noNet;
+    }
+    loginEnded = false;
+    notifyListeners();
+    await refreshLinks();
+    return null;
+  }
 
   /// Gets the latest: join requests and the register (instructor), or the
   /// link and own diary (trainee). Without internet, the last copy stays.
@@ -419,12 +535,17 @@ class AppState extends ChangeNotifier {
             ? await accounts.myBatch(p)
             : null;
         if (profile?.uid != p.uid) return true;
-        myJoin = r;
+        // The instructor may have corrected their name since.
+        final k = r == null ? null : await accounts.classByCode(r.code);
+        if (profile?.uid != p.uid) return true;
+        myJoin = k?.uid == r?.teacher ? r?.withTeacherName(k!.name) : r;
         myBatch = b;
         await _keepMyClass(prefs);
       }
-    } catch (_) {
+      if (ok) loginEnded = false;
+    } catch (e) {
       ok = false;
+      if (profile?.uid == p.uid) _problem(e);
     }
     if (profile?.uid != p.uid) return true;
     offline = !ok;
@@ -461,8 +582,8 @@ class AppState extends ChangeNotifier {
         p,
       );
       await _keepProfile(p.copyWith(teacher: k.uid));
-    } catch (_) {
-      return _noNet;
+    } catch (e) {
+      return _problem(e);
     }
     await refreshLinks();
     return null;
@@ -478,8 +599,8 @@ class AppState extends ChangeNotifier {
     if (p == null || p.teacher.isEmpty) return null;
     try {
       await accounts.leave(p);
-    } catch (_) {
-      return _noNet;
+    } catch (e) {
+      return _problem(e);
     }
     await _keepProfile(p.copyWith(teacher: ''));
     myJoin = null;
@@ -518,8 +639,8 @@ class AppState extends ChangeNotifier {
     } on CloudConflict {
       await refreshLinks();
       return 'This trainee took the request back';
-    } catch (_) {
-      return _noNet;
+    } catch (e) {
+      return _problem(e);
     }
     _links++;
     // One app account per register row, and one row per account.
@@ -553,8 +674,8 @@ class AppState extends ChangeNotifier {
       await accounts.decline(r);
     } on CloudConflict {
       // The trainee took it back already.
-    } catch (_) {
-      return _noNet;
+    } catch (e) {
+      return _problem(e);
     }
     await refreshLinks();
     return null;
@@ -607,6 +728,7 @@ class AppState extends ChangeNotifier {
     profile = null;
     batches.clear();
     offline = false;
+    loginEnded = false;
     joinRequests = [];
     myJoin = null;
     myBatch = null;
@@ -637,6 +759,7 @@ class AppState extends ChangeNotifier {
     _posKey,
     _marksKey,
     _yearKey,
+    _lessonsKey,
   ];
 
   /// Best results: the higher one is kept when two phones differ.
@@ -678,6 +801,13 @@ class AppState extends ChangeNotifier {
           id: max(a[id] ?? 0, b[id] ?? 0),
       });
     }
+    final lessons = _readLists(theirs[_lessonsKey]);
+    for (final MapEntry(:key, :value) in _readLists(
+      mine[_lessonsKey],
+    ).entries) {
+      lessons[key] = {...?lessons[key], ...value}.toList();
+    }
+    if (lessons.isNotEmpty) out[_lessonsKey] = jsonEncode(lessons);
     final past = {
       for (final j in [
         ..._readMaps(theirs[_pastKey]),
@@ -722,6 +852,9 @@ class AppState extends ChangeNotifier {
         ..clear()
         ..addAll(_readInts(prefs.getString(key)));
     }
+    lessonsDone
+      ..clear()
+      ..addAll(_readLists(prefs.getString(_lessonsKey)));
     openTests
       ..clear()
       ..addAll(_readMaps(prefs.getString(_openKey)));
@@ -823,7 +956,10 @@ class AppState extends ChangeNotifier {
     if (p != null) {
       try {
         await _syncing;
-        await accounts.delete(p);
+        if (!await accounts.delete(p)) {
+          return 'Nothing was deleted. To delete the account, log in to '
+              'Google when it asks.';
+        }
       } catch (_) {
         return 'Your account could not be deleted online. Please check the '
             'internet and try again.';
@@ -838,6 +974,7 @@ class AppState extends ChangeNotifier {
     }
     try {
       await documents.clear();
+      await online.clear();
     } catch (_) {
       // Nothing was downloaded, or the folder cannot be reached.
     }
@@ -1078,7 +1215,8 @@ class AppState extends ChangeNotifier {
     } on CloudConflict {
       // Another device saved in between: read it and go again, once.
       return again && !gone() && await _sync(uid, again: false);
-    } catch (_) {
+    } catch (e) {
+      if (!gone()) _problem(e);
       return false;
     } finally {
       if (!gone()) {
@@ -1096,9 +1234,15 @@ class AppState extends ChangeNotifier {
     await saveRegister();
   }
 
-  Future<void> removeBatch(Batch b) async {
+  /// Deletes [b] with its attendance and diary, on every device, and ends
+  /// the link of its trainees. Returns a problem to show, or null.
+  Future<String?> removeBatch(Batch b) async {
+    for (final t in b.trainees.where((t) => t.linked).toList()) {
+      if (await unlink(b, t) case final problem?) return problem;
+    }
     batches.remove(b);
     await saveRegister();
+    return null;
   }
 
   static const _videosKey = 'my_videos';

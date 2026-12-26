@@ -32,6 +32,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final absent = b.count(_d, 'A');
     final present = b.count(_d, 'P');
     final beforeStart = _d.isBefore(b.start);
+    final future = _d.isAfter(dateOnly(DateTime.now()));
     return Scaffold(
       backgroundColor: R.paper,
       body: RegisterPaper(
@@ -102,7 +103,18 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                       padding: const EdgeInsets.fromLTRB(28, 10, 20, 0),
                       child: DaySettings(batch: b, date: _d),
                     ),
-                    if (working) ...[
+                    if (working && future)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(28, 22, 20, 0),
+                        child: Text(
+                          'This day has not come yet. Attendance can be '
+                          'marked on the day itself. A holiday or your leave '
+                          'can be set now.',
+                          key: Key('futureDay'),
+                          style: TextStyle(color: K.muted),
+                        ),
+                      )
+                    else if (working) ...[
                       RegisterSection(
                         'प्रशिक्षणार्थी (Trainees)',
                         trailing: Text(

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/mock_test.dart';
@@ -69,7 +71,7 @@ class TestsPage extends StatelessWidget {
   );
 }
 
-/// A question picture from the app's files. Tap to see it large.
+/// A question picture. Tap to see it large.
 class QuestionPicture extends StatelessWidget {
   const QuestionPicture(this.name, {super.key, this.height = 170});
   final String name;
@@ -77,8 +79,8 @@ class QuestionPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget img({double? h, BoxFit fit = BoxFit.contain}) => Image.asset(
-      'assets/tests/img/$name.png',
+    Widget img({double? h, BoxFit fit = BoxFit.contain}) => Image.memory(
+      questionPicture(name) ?? Uint8List(0),
       height: h,
       fit: fit,
       filterQuality: FilterQuality.medium,
@@ -199,8 +201,8 @@ class OptionTile extends StatelessWidget {
                       padding: const EdgeInsets.all(4),
                       color: Colors.white,
                       constraints: const BoxConstraints(maxHeight: 76),
-                      child: Image.asset(
-                        'assets/tests/img/$image.png',
+                      child: Image.memory(
+                        questionPicture(image) ?? Uint8List(0),
                         filterQuality: FilterQuality.medium,
                         semanticLabel: 'Option $letter picture',
                         errorBuilder: (_, _, _) => Text(text),

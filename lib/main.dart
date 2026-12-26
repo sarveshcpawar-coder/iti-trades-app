@@ -30,7 +30,7 @@ void main() {
   );
   state.load();
   state.loadVideoManifest();
-  state.loadQuestionBanks();
+  state.openOnline();
   runApp(KaushalyaApp(state: state));
 }
 

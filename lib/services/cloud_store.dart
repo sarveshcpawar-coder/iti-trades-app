@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'identity.dart' show LoginEnded;
+
 /// One online record and the version it is at.
 class CloudDoc {
   const CloudDoc(this.path, this.data, this.version);
@@ -90,6 +92,7 @@ class FirestoreStore implements CloudStore {
   };
 
   static Never _fail(http.Response r, String what) {
+    if (r.statusCode == 401) throw const LoginEnded();
     // 409 already exists or changed; 404 / FAILED_PRECONDITION: gone.
     if (r.statusCode == 409 ||
         r.statusCode == 404 ||
@@ -221,11 +224,15 @@ class MemoryStore implements CloudStore {
   /// Set to act as if there is no internet.
   bool offline = false;
 
+  /// Set to act as if the Google login has ended.
+  bool loggedOut = false;
+
   /// Every path stored, for tests.
   Iterable<String> get paths => _docs.keys;
 
   void _check() {
     if (offline) throw http.ClientException('No internet');
+    if (loggedOut) throw const LoginEnded();
   }
 
   static Map<String, dynamic> _copy(Map m) =>
