@@ -5,7 +5,7 @@ import '../../models/mock_test.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/layout.dart';
-import '../help_screens.dart' show LinkRow;
+import '../help_screens.dart' show LinkRow, PoliciesScreen;
 import 'parts.dart';
 import 'result_screen.dart';
 import 'test_screen.dart';
@@ -342,6 +342,15 @@ class _TestsScreenState extends State<TestsScreen> {
           onTap: () =>
               open(PastResultsScreen(tradeId: bank.tradeId, year: year)),
         ),
+      const SizedBox(height: 18),
+      LinkRow(
+        key: const Key('testSources'),
+        icon: Icons.account_balance_outlined,
+        color: K.sky,
+        title: 'Official sources',
+        line: 'Syllabus and exam pattern from DGT. Not a government app',
+        onTap: () => open(const PoliciesScreen()),
+      ),
     ];
   }
 }
