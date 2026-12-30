@@ -23,8 +23,8 @@ const officialSources = [
   (
     'srcDgt',
     'DGT, Government of India',
-    'dgt.gov.in',
-    'https://dgt.gov.in',
+    'dgt.gov.in/en',
+    'https://dgt.gov.in/en',
   ),
   (
     'srcCts',
