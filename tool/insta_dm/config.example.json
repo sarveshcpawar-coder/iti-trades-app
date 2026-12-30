@@ -1,0 +1,10 @@
+{
+  "reel_url": "https://www.instagram.com/reel/PASTE_YOUR_REEL/",
+  "message": "WRITE YOUR DM HERE",
+  "public_reply": "",
+  "keyword": "",
+  "skip_usernames": [],
+  "seconds_between_messages": 6,
+  "max_messages_per_check": 50,
+  "api_version": "v23.0"
+}

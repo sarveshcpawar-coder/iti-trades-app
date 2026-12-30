@@ -1,0 +1,3 @@
+# Token, settings and the record of who was messaged. Never commit these.
+private/
+__pycache__/
