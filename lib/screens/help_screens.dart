@@ -34,9 +34,15 @@ const officialSources = [
   ),
   (
     'srcBharatSkills',
-    'Bharat Skills (DGT)',
-    'bharatskills.gov.in',
-    'https://bharatskills.gov.in',
+    'Bharat Skills: CTS material and question banks (DGT)',
+    'bharatskills.gov.in/Home/CTS',
+    'https://bharatskills.gov.in/Home/CTS',
+  ),
+  (
+    'srcNimi',
+    'NIMI: instructional media and question banks',
+    'nimi.gov.in',
+    'https://nimi.gov.in',
   ),
 ];
 
@@ -207,10 +213,10 @@ class PoliciesScreen extends StatelessWidget {
       Text('Official sources', style: K.serifStyle(20)),
       const SizedBox(height: 8),
       const Text(
-        'Trade syllabi, the CTS exam pattern and other government '
-        'information in this app come from the Directorate General of '
-        'Training (DGT), Government of India. Check the official pages '
-        'below for the latest versions.',
+        'Trade syllabi, the CTS exam pattern and question banks in this '
+        'app come from the Directorate General of Training (DGT) and NIMI, '
+        'Government of India. Kaushalya is not a government app. Check '
+        'the official pages below for the latest versions.',
         style: TextStyle(height: 1.5),
       ),
       const SizedBox(height: 10),
